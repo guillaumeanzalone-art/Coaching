@@ -60,6 +60,13 @@ jobs:
           done
           exit "$missing"
 
+      - name: Traçabilité de la republication App Store Connect
+        shell: bash
+        run: |
+          echo "Republication de GA Coaching ${{ env.RELEASE_VERSION }}"
+          echo "Code source : ${{ github.sha }}"
+          echo "Exécution : ${{ github.run_id }}"
+
       - name: Installer les dépendances
         run: npm ci
 
