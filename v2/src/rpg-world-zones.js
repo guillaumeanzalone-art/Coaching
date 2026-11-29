@@ -1,6 +1,8 @@
+import {NEW_REGIONS,attachWorldLinks,featureBlocks} from './rpg-world-geography.js'
 import {EXPANSION_MOBS as M,marshLand,marshBridge,STONE_WALLS} from './rpg-world-expansion.js'
 // Original maps. A shared 23×19 navigation grid with discrete MMORPG map transitions.
-export const REGION_MAPS = Object.freeze({
+export const REGION_MAPS = Object.freeze(attachWorldLinks({
+  ...NEW_REGIONS,
   town: {
     title:'VALEBRUME', subtitle:'Prairies de l’Aube · zone 1', spawn:{x:11,y:11},
     portals:[{x:21,y:10,to:'forest',arrival:{x:2,y:10},label:'Forêt de Brumefeuille'},{x:16,y:8,to:'home',arrival:{x:11,y:12},label:'Maison du joueur'},{x:18,y:8,to:'farm',arrival:{x:11,y:13},label:'Ferme'}],
@@ -24,9 +26,9 @@ export const REGION_MAPS = Object.freeze({
     npcs:[{id:'keeper',x:4,y:10,name:'Veilleur',job:'Gardien des cryptes',lines:['Le colosse protège le cœur des cryptes. Garde des potions avant de l’affronter.']}],
     creatures:[{id:'ruin-golem',kind:'golem',x:9,y:10,name:'Sentinelle de basalte',color:'#8696b0',maxHp:145,reward:105,damage:22,coins:31},{id:'ruin-wolf',kind:'wolf',x:14,y:9,name:'Spectre de cendre',color:'#c2a3e9',maxHp:125,reward:100,damage:20,coins:27},{id:'ruin-boss',kind:'golem',boss:true,x:18,y:11,name:'COLOSSE D’ARKANE',color:'#f2b970',maxHp:380,reward:300,damage:32,coins:100}]
   }
-})
+}))
 export const worldRegion=id=>REGION_MAPS[id]||REGION_MAPS.town
 export function regionBlocks(id){
-  const blocks=new Set((worldRegion(id).trees||[]).map(([x,y])=>x+','+y));if(id==='home'){for(let y=1;y<18;y++)for(let x=1;x<22;x++)if(x<8||x>14||y<7||y>15||y===8&&(x===9||x===13)||x===11&&y===10)blocks.add(x+','+y)}if(id==='marsh')for(let y=1;y<18;y++)for(let x=1;x<22;x++)if(!marshLand(x,y)&&!marshBridge(x,y))blocks.add(x+','+y);return blocks
+  const blocks=new Set((worldRegion(id).trees||[]).map(([x,y])=>x+','+y));if(id==='home'){for(let y=1;y<18;y++)for(let x=1;x<22;x++)if(x<8||x>14||y<7||y>15||y===8&&(x===9||x===13)||x===11&&y===10)blocks.add(x+','+y)}if(id==='marsh')for(let y=1;y<18;y++)for(let x=1;x<22;x++)if(!marshLand(x,y)&&!marshBridge(x,y))blocks.add(x+','+y);for(let y=1;y<18;y++)for(let x=1;x<22;x++)if(featureBlocks(worldRegion(id),x,y))blocks.add(x+','+y);return blocks
 }
 export function worldPortalAt(id,x,y){return worldRegion(id).portals.find(p=>p.x===x&&p.y===y)}
