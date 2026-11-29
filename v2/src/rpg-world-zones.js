@@ -24,6 +24,6 @@ export const REGION_MAPS = Object.freeze({
 })
 export const worldRegion=id=>REGION_MAPS[id]||REGION_MAPS.town
 export function regionBlocks(id){
-  return new Set((worldRegion(id).trees||[]).map(([x,y])=>x+','+y))
+  const blocks=new Set((worldRegion(id).trees||[]).map(([x,y])=>x+','+y));if(id==='home'){for(let y=1;y<18;y++)for(let x=1;x<22;x++)if(x<8||x>14||y<7||y>15||y===8&&(x===9||x===13)||x===11&&y===10)blocks.add(x+','+y)}return blocks
 }
 export function worldPortalAt(id,x,y){return worldRegion(id).portals.find(p=>p.x===x&&p.y===y)}
