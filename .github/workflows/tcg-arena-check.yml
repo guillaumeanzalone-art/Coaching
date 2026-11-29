@@ -30,6 +30,8 @@ on:
       - 'v2/src/rpg-world-progression.js'
       - 'v2/src/rpg-world-progression-ui.js'
       - 'v2/src/rpg-world-3d.js'
+      - 'v2/src/rpg-world-monster-sprites.js'
+      - 'v2/public/valebrume/monsters/**'
       - 'v2/tests/valebrume-browser.html'
       - 'v2/tests/valebrume-browser.mjs'
       - 'v2/src/rpg-world-actors.js'
