@@ -500,3 +500,9 @@
  .ga-world .ga-world-shortcuts{--slot:40px;right:9px;bottom:calc(var(--dock-height) + 110px)}
  .ga-world .vb-shortcut-picker{right:0;max-height:180px}
 }
+
+/* Notifications must never cover the shortcut buttons or selector. */
+.ga-world .ga-world-shortcuts{z-index:7}
+.ga-world .ga-world-hud .ga-world-bubble{bottom:calc(var(--dock-height) + 127px);z-index:5}
+@container(max-width:410px){.ga-world .ga-world-shortcuts{--slot:40px;right:90px}}
+@container(max-width:370px){.ga-world .ga-world-shortcuts{right:9px}.ga-world .ga-world-hud .ga-world-bubble{bottom:calc(var(--dock-height) + 208px)}}
