@@ -1,3 +1,4 @@
+import {ICON_IDS,ICON_COLS,ICON_ROWS,recipeIconId,itemIconId} from './rpg-world-forge-icons.js'
 import {questView} from './rpg-world-quests.js'
 import {ITEMS,MONSTERS,DROP_TABLES,RARITIES,RARITY_COLORS,SLOTS,SLOT_NAMES,dropRate} from './rpg-world-items.js'
 import {CROPS,RECIPES,farmFor,farmerLevel,quantity,canCraft} from './rpg-world-crafting.js'
@@ -7,7 +8,17 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const statNames={damage:'Dégâts',defense:'Défense',hp:'PV max',sp:'PM max',range:'Portée',attackDelay:'Intervalle (ms)',healOnHit:'Soin par impact',regen:'Régénération PM'}
 const statsText=o=>Object.entries(o||{}).map(([k,v])=>esc(statNames[k]||k)+' '+(v>0?'+':'')+v).join(' · ')||'—'
 const rarity=i=>'<span class="vb-rarity" style="color:'+RARITY_COLORS[i.rarity]+'">'+RARITIES[i.rarity]+'</span>'
-const icon=i=>'<span class="vb-item-icon">'+esc(i.icon)+'</span>'
+const itemIds=new Map(Object.entries(ITEMS).map(([id,i])=>[i,id]))
+const atlasUrl=(import.meta.env?.BASE_URL||'/')+'valebrume/forge/icons.png'
+function pixelIcon(id,fallback='?'){
+ const index=ICON_IDS.indexOf(id)
+ if(index<0)return '<span class="vb-icon-fallback" aria-hidden="true">'+esc(fallback)+'</span>'
+ return '<span class="vb-pixel-icon" data-icon-id="'+esc(id)+'" aria-hidden="true" style="background-image:url(\''+esc(atlasUrl)+'\');background-size:'+(ICON_COLS*100)+'% '+(ICON_ROWS*100)+'%;background-position:'+(index%ICON_COLS*100/(ICON_COLS-1))+'% '+(Math.floor(index/ICON_COLS)*100/(ICON_ROWS-1))+'%"></span>'
+}
+const icon=i=>'<span class="vb-item-icon">'+pixelIcon(itemIconId(itemIds.get(i)),i.icon)+'</span>'
+export function recipeOutcomes(recipe){
+ return recipe.rates.map((rate,index)=>({rate,index,item:ITEMS['forge_'+recipe.id+'_'+index]||null}))
+}
 // Inventory view only: item bonuses come directly from the existing catalogue.
 export function inventoryComparison(item,current){
  const keys=new Set([...Object.keys(item?.stats||{}),...Object.keys(current?.stats||{})])
@@ -28,12 +39,12 @@ export function classChoiceHtml(selected=''){
  return '<div class="vb-class-dialog" role="dialog" aria-modal="true" aria-label="Choisir une classe"><div class="vb-class-inner"><h2>Choisis ta voie</h2><p>Cette décision est définitive pour Valebrume. Ta progression et ton sac sont conservés.</p><div class="vb-class-grid">'+classCards(selected)+'</div><button type="button" data-vb-confirm '+(selected?'':'disabled')+'>Confirmer '+(CLASSES[selected]?.name||'la classe')+'</button><p data-vb-confirm-note>Choisis une classe, puis confirme ton choix.</p></div></div>'
 }
 export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}){
- let tab='',selected='',merchant=false,activeReveal=null,revealController=null,lastCraft=-10000,craftBusy=false,bagSelection=null
+ let tab='',selected='',merchant=false,activeReveal=null,revealController=null,lastCraft=-10000,craftBusy=false,bagSelection=null,forgeSelection=null,forgeResult=false,forgeScroll=0
  const nav=host.querySelector('[data-vb-nav]'),panel=host.querySelector('[data-vb-panel]'),choice=host.querySelector('[data-vb-choice]')
  function displayChoice(){choice.hidden=p.classConfirmed;choice.innerHTML=p.classConfirmed?'':classChoiceHtml(selected)}
  function stopReveal(){revealController?.cancel();revealController=null;activeReveal=null;craftBusy=false;lastCraft=performance.now()}
- function close(detailFirst=true){if(!tab)return false;if(detailFirst&&tab==='inventory'&&bagSelection){closeItem();return true}if(activeReveal)stopReveal();bagSelection=null;tab='';render();host.querySelector('[data-world-canvas]')?.focus({preventScroll:true});return true}
- function open(name){if(tab===name){close(false);return}if(activeReveal)stopReveal();bagSelection=null;tab=name;render(true)}
+ function close(detailFirst=true){if(!tab)return false;if(detailFirst&&tab==='inventory'&&bagSelection){closeItem();return true}if(detailFirst&&tab==='forge'&&!activeReveal&&(forgeSelection||forgeResult)){closeRecipe();return true}if(activeReveal)stopReveal();bagSelection=null;forgeSelection=null;forgeResult=false;forgeScroll=0;tab='';render();host.querySelector('[data-world-canvas]')?.focus({preventScroll:true});return true}
+ function open(name){if(tab===name){close(false);return}if(activeReveal)stopReveal();bagSelection=null;forgeSelection=null;forgeResult=false;forgeScroll=0;tab=name;render(true)}
  function objectCard(e,slot=null){
    const i=ITEMS[e?.id];if(!i)return '<article class="vb-item"><strong>'+esc(e?.name||e?.id||'Objet ancien')+'</strong><small>Objet conservé · données anciennes</small></article>'
    const equipped=!!e.uid&&Object.values(p.equipped).includes(e.uid),can=canEquip(p,i)
@@ -97,20 +108,42 @@ export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}
    const f=farmFor(p),level=farmerLevel(f.xp),now=clock()
    return '<h3>Paysan · niveau '+level+' · '+f.xp+' XP</h3><p>Lin : 1 min après arrosage · Racine runique : 5 min, niveau 2.</p><div class="vb-equip-grid">'+f.plots.map((a,i)=>'<section class="vb-farm-plot"><strong>Parcelle '+(i+1)+'</strong>'+(a?'<p>'+CROPS[a.crop].name+' · '+(!a.watered?'À arroser':now>=a.readyAt?'Mûre':'Maturité dans '+Math.ceil((a.readyAt-now)/1000)+' s')+'</p>'+(a.watered?'<button data-vb-harvest="'+i+'" '+(now<a.readyAt?'disabled':'')+'>Récolter</button>':'<button data-vb-water="'+i+'">Arroser</button>'):'<p>Terre libre</p>'+Object.entries(CROPS).map(([id,c])=>'<button data-vb-plant="'+id+'" data-plot="'+i+'" '+(level<c.level||!quantity(p,c.seed)?'disabled':'')+'>Planter '+c.name+' ('+quantity(p,c.seed)+')'+(level<c.level?' · niv. '+c.level:'')+'</button>').join(''))+'</section>').join('')+'</div>'
  }
+ function forgeReady(r){return actions.nearForge()&&canCraft(p,player.coins,r.id)}
  function forge(){
+   return '<div class="vb-forge-grid" aria-label="Recettes de forge">'+Object.values(RECIPES).map(r=>'<button type="button" class="vb-forge-tile" data-vb-recipe="'+esc(r.id)+'" data-ready="'+forgeReady(r)+'" aria-label="'+esc(r.name)+'" aria-pressed="'+(forgeSelection===r.id)+'">'+pixelIcon(recipeIconId(r.id),r.icon)+'</button>').join('')+'</div>'
+ }
+ function recipeDetail(r){
+   const ingredients=Object.entries(r.ingredients).map(([id,n])=>{const have=quantity(p,id),ok=have>=n;return '<div class="vb-forge-ingredient">'+icon(ITEMS[id])+'<div><strong>'+esc(ITEMS[id].name)+'</strong><small class="'+(ok?'vb-delta-good':'vb-delta-bad')+'">'+have+'/'+n+' · '+(ok?'✓':'Manque '+(n-have))+'</small></div></div>'}).join('')
+   const goldOK=player.coins>=r.cost
+   return '<header class="vb-detail-title"><div class="vb-recipe-large">'+pixelIcon(recipeIconId(r.id),r.icon)+'</div><div><strong>'+esc(r.name)+'</strong><small>'+esc(CLASSES[r.role].name)+'</small></div><button type="button" data-vb-recipe-close aria-label="Fermer la recette">×</button></header><div class="vb-detail-body vb-recipe-body"><h4>Ingrédients</h4>'+ingredients+'<p class="'+(goldOK?'vb-delta-good':'vb-delta-bad')+'">Or : '+player.coins+'/'+r.cost+' · '+(goldOK?'✓':'Manque '+(r.cost-player.coins))+'</p><h4>Chances et statistiques possibles</h4><small>La rareté et les statistiques définitives sont tirées à la fabrication.</small><div class="vb-recipe-rates">'+recipeOutcomes(r).map(({rate,index,item})=>'<div data-vb-rate="'+index+'"><span style="color:'+RARITY_COLORS[index]+'">'+RARITIES[index]+'</span><b>'+statValue(rate)+' %</b><small>'+ (rate>0&&item?statsText(item.stats)+(item.effect?' · '+esc(item.effect):''):'Non disponible')+'</small></div>').join('')+'</div>'+(!actions.nearForge()?'<p class="vb-item-restriction">Approche-toi de Borin pour fabriquer.</p>':'')+'</div><div class="vb-detail-actions"><button type="button" data-vb-craft="'+esc(r.id)+'" '+(forgeReady(r)?'':'disabled')+'>Fabriquer</button></div>'
+ }
+ function lastForgeResult(){
    const receipt=p.lastForge,plan=revealPlan(receipt),entry=plan&&p.bag.find(e=>e.uid===receipt.uid&&e.id===receipt.id)
-   const result=plan?'<article class="vb-forge-result" data-vb-result data-rarity="'+plan.rarity+'" data-item-id="'+esc(receipt.id)+'" style="--forge-rarity:'+plan.color+'">'+finalReelsHtml(receipt)+'<div><strong>Dernière fabrication : '+esc(plan.item.name)+'</strong><small>'+statsText(plan.item.stats)+'</small>'+(plan.item.effect?'<p>'+esc(plan.item.effect)+'</p>':'')+(entry?objectCard(entry):'<p>Cette arme ne se trouve plus dans ton sac.</p>')+'</div></article>':''
-   return '<h3>Forge de Borin · '+player.coins+' or</h3>'+result+Object.values(RECIPES).map(r=>'<article class="vb-node"><strong>'+r.name+' · '+CLASSES[r.role].name+'</strong><small>'+Object.entries(r.ingredients).map(([id,n])=>ITEMS[id].name+' '+quantity(p,id)+'/'+n).join(' · ')+' · '+r.cost+' or</small><small>'+r.rates.map((v,i)=>RARITIES[i]+' '+v.toLocaleString('fr-FR')+' %').join(' · ')+'</small><button data-vb-craft="'+r.id+'" '+(!actions.nearForge()||!canCraft(p,player.coins,r.id)?'disabled':'')+'>Fabriquer</button></article>').join('')
+   return plan?'<article class="vb-forge-result" data-vb-result data-rarity="'+plan.rarity+'" data-item-id="'+esc(receipt.id)+'" style="--forge-rarity:'+plan.color+'">'+finalReelsHtml(receipt)+'<div><strong>Dernière fabrication : '+esc(plan.item.name)+'</strong><small>'+statsText(plan.item.stats)+'</small>'+(plan.item.effect?'<p>'+esc(plan.item.effect)+'</p>':'')+(entry?objectCard(entry):'<p>Cette arme ne se trouve plus dans ton sac.</p>')+'</div></article>':'<p>Aucune fabrication enregistrée.</p>'
+ }
+ function refreshRecipe(){
+   const detail=panel.querySelector('[data-vb-recipe-detail]');if(!detail)return
+   const r=RECIPES[forgeSelection]
+   panel.classList.toggle('vb-forge-selected',!!r)
+   detail.hidden=!r
+   detail.innerHTML=r?recipeDetail(r):''
+   panel.querySelectorAll('[data-vb-recipe]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.vbRecipe===forgeSelection)))
+ }
+ function closeRecipe(){
+   const id=forgeSelection
+   if(forgeResult){forgeResult=false;forgeSelection=null;render(true);panel.querySelector('.vb-panel-content').scrollTop=forgeScroll;return}
+   forgeSelection=null;refreshRecipe()
+   panel.querySelector('[data-vb-recipe="'+id+'"]')?.focus({preventScroll:true})
  }
  function render(resetScroll=false){
    if(activeReveal&&tab==='forge'&&panel.querySelector('[data-vb-reveal]'))return
    nav.querySelectorAll('[data-vb-tab]').forEach(b=>{const selected=b.dataset.vbTab===tab;b.setAttribute('aria-selected',String(selected));b.setAttribute('aria-expanded',String(selected))})
-   panel.hidden=!tab;panel.classList.toggle('vb-inventory-panel',tab==='inventory');if(!tab)return
+   panel.hidden=!tab;panel.classList.toggle('vb-inventory-panel',tab==='inventory');panel.classList.toggle('vb-forge-panel',tab==='forge');panel.classList.toggle('vb-forge-selected',tab==='forge'&&!activeReveal&&!forgeResult&&!!forgeSelection);panel.classList.toggle('vb-forge-result-mode',tab==='forge'&&(!!activeReveal||forgeResult));if(!tab)return
    const scroll=resetScroll||activeReveal?0:panel.querySelector('.vb-panel-content')?.scrollTop||0
-   panel.innerHTML='<div class="vb-panel-title"><strong id="vb-panel-heading">'+({inventory:'Inventaire',bestiary:'Bestiaire',skills:'Compétences',quests:'Quêtes',farm:'Ferme',forge:'Forge'}[tab])+'</strong><button type="button" data-vb-close aria-label="Fermer">×</button></div><div class="vb-panel-content">'+(tab==='inventory'?inventory():tab==='bestiary'?bestiary():tab==='quests'?quests():tab==='farm'?farm():tab==='forge'?(activeReveal?forgeRevealHtml(activeReveal):forge()):skills())+'</div>'+(tab==='inventory'?'<section class="vb-item-detail" data-vb-item-detail hidden aria-label="Fiche objet"></section>':'')
+   panel.innerHTML='<div class="vb-panel-title"><strong id="vb-panel-heading">'+({inventory:'Inventaire',bestiary:'Bestiaire',skills:'Compétences',quests:'Quêtes',farm:'Ferme',forge:'Forge'}[tab])+'</strong>'+(tab==='forge'&&!activeReveal?(forgeResult?'<button type="button" data-vb-forge-back aria-label="Retour aux recettes">↶</button>':p.lastForge?'<button type="button" data-vb-forge-history aria-label="Dernière fabrication">◷</button>':''):'')+'<button type="button" data-vb-close aria-label="Fermer">×</button></div><div class="vb-panel-content">'+(tab==='inventory'?inventory():tab==='bestiary'?bestiary():tab==='quests'?quests():tab==='farm'?farm():tab==='forge'?(activeReveal?forgeRevealHtml(activeReveal):forgeResult?lastForgeResult():forge()):skills())+'</div>'+(tab==='inventory'?'<section class="vb-item-detail" data-vb-item-detail hidden aria-label="Fiche objet"></section>':'')+(tab==='forge'&&!activeReveal&&!forgeResult?'<section class="vb-recipe-detail" data-vb-recipe-detail hidden aria-label="Fiche de recette"></section>':'')
    panel.setAttribute('role','region');panel.setAttribute('aria-labelledby','vb-panel-heading')
    panel.querySelector('.vb-panel-content').scrollTop=scroll
-   if(tab==='inventory')refreshItem()
+   if(tab==='inventory')refreshItem();if(tab==='forge')refreshRecipe()
  }
 
  function click(e){
@@ -122,6 +155,9 @@ export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}
    else if(b.hasAttribute('data-vb-close')){close(false)}
    else if(d.vbItem&&tab==='inventory'){bagSelection=d.vbItem;refreshItem();panel.querySelector('[data-vb-item-close]')?.focus({preventScroll:true})}
    else if(b.hasAttribute('data-vb-item-close')){closeItem()}
+   else if(d.vbRecipe&&tab==='forge'&&!activeReveal&&!forgeResult){forgeSelection=d.vbRecipe;refreshRecipe();panel.querySelector('[data-vb-recipe-close]')?.focus({preventScroll:true})}
+   else if(b.hasAttribute('data-vb-recipe-close')||b.hasAttribute('data-vb-forge-back')){closeRecipe()}
+   else if(b.hasAttribute('data-vb-forge-history')&&tab==='forge'){forgeScroll=panel.querySelector('.vb-panel-content').scrollTop;forgeSelection=null;forgeResult=true;render(true)}
    else if(b.hasAttribute('data-vb-use-potion')){actions.usePotion();render()}
    else if(b.hasAttribute('data-vb-skip')){revealController?.finish(false)}
    else if(b.hasAttribute('data-vb-pin-quest')){actions.pinQuest();render()}
@@ -133,15 +169,16 @@ export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}
    else if(d.vbPlant){actions.farm('plant',Number(d.plot),d.vbPlant);render()}
    else if(d.vbWater!==undefined){actions.farm('water',Number(d.vbWater));render()}
    else if(d.vbHarvest!==undefined){actions.farm('harvest',Number(d.vbHarvest));render()}
-   else if(d.vbCraft&&!craftBusy&&!activeReveal&&e.detail<=1&&performance.now()-lastCraft>650){
-     craftBusy=true;lastCraft=performance.now();const result=actions.craft(d.vbCraft)
+   else if(d.vbCraft&&tab==='forge'&&forgeSelection===d.vbCraft&&!b.disabled&&!craftBusy&&!activeReveal&&e.detail<=1&&performance.now()-lastCraft>650){
+     craftBusy=true;lastCraft=performance.now();forgeScroll=panel.querySelector('.vb-panel-content').scrollTop;const result=actions.craft(d.vbCraft)
      if(!result){craftBusy=false;render();return}
      const receipt=result.receipt||p.lastForge
+     forgeSelection=null;forgeResult=true
      if(!revealPlan(receipt)||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){craftBusy=false;render();return}
      activeReveal=receipt;render();const sound=prepareForgeSound()
      revealController=animateForgeReveal(panel.querySelector('[data-vb-reveal]'),receipt,{sound,onFinish:()=>{activeReveal=null;revealController=null;craftBusy=false;lastCraft=performance.now();render();const result=panel.querySelector('[data-vb-result]');if(result){result.classList.add('is-new');result.setAttribute('tabindex','-1');result.focus({preventScroll:true})}}})
    }
  }
  host.addEventListener('click',click);displayChoice();render()
- return {refresh:()=>render(),close,isOpen:()=>!!tab,show:name=>{if(activeReveal&&name!==tab)stopReveal();const changed=tab!==name;if(changed)bagSelection=null;tab=name;render(changed)},tick:()=>{if(tab==='inventory'&&bagSelection==='item:potion'){const b=panel.querySelector('[data-vb-use-potion]');if(b)b.disabled=player.potions<=0||player.hp>=player.maxHp}if(tab==='farm'&&!panel.contains(document.activeElement))render();if(tab==='forge'){for(const b of panel.querySelectorAll('[data-vb-craft]'))b.disabled=!actions.nearForge()||!canCraft(p,player.coins,b.dataset.vbCraft)}},merchant:yes=>{if(merchant!==yes){merchant=yes;if(tab==='inventory')render()}},dispose:()=>{if(activeReveal)stopReveal();host.removeEventListener('click',click)}}
+ return {refresh:()=>render(),close,isOpen:()=>!!tab,show:name=>{if(activeReveal&&name!==tab)stopReveal();const changed=tab!==name;if(changed){bagSelection=null;forgeSelection=null;forgeResult=false;forgeScroll=0}tab=name;render(changed)},tick:()=>{if(tab==='inventory'&&bagSelection==='item:potion'){const b=panel.querySelector('[data-vb-use-potion]');if(b)b.disabled=player.potions<=0||player.hp>=player.maxHp}if(tab==='farm'&&!panel.contains(document.activeElement))render();if(tab==='forge'){for(const b of panel.querySelectorAll('[data-vb-recipe]'))b.dataset.ready=String(forgeReady(RECIPES[b.dataset.vbRecipe]));for(const b of panel.querySelectorAll('[data-vb-craft]'))b.disabled=!forgeReady(RECIPES[b.dataset.vbCraft])}},merchant:yes=>{if(merchant!==yes){merchant=yes;if(tab==='inventory')render()}},dispose:()=>{if(activeReveal)stopReveal();host.removeEventListener('click',click)}}
 }
