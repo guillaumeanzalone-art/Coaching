@@ -32,5 +32,5 @@ export function canCraft(p,coins,id){const r=RECIPES[id];return !!r&&coins>=r.co
 // Synchronous operation; caller persists coins and entire bag in one localStorage write.
 export function craft(p,coins,id,rng=Math.random){if(!canCraft(p,coins,id))return null;const r=RECIPES[id],rarity=craftRarity(r,rng),itemId='forge_'+id+'_'+rarity;if(!ITEMS[itemId])return null
  for(const [k,n] of Object.entries(r.ingredients))consume(p,k,n)
- const entry=addItem(p,itemId)[0];return {entry,coins:coins-r.cost,rarity,item:ITEMS[itemId]}
+ const entry=addItem(p,itemId)[0];p.lastForge={id:entry.id,uid:entry.uid,recipe:id};return {entry,coins:coins-r.cost,rarity,item:ITEMS[itemId],receipt:{...p.lastForge}}
 }
