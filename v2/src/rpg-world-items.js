@@ -16,7 +16,7 @@ for(const [id,name,role,icon,advanced] of [
   forged['forge_'+id+'_'+r]=item(name+(r===6?' · Héritage royal':''),r,icon,'weapon',stats,[role],10+5*r+(advanced?15:0),effect)
  }
 }
-export const ITEMS=Object.freeze({
+const catalogue={
   ...forged,
   alpha_fang:item('Croc du chef de meute',2,'◇',null,{},[],30),
   alpha_charm:item('Serment de la meute',6,'❋','accessory',{damage:5,range:.5},[],155,'Signature du Chef de meute : +5 dégâts et +0,5 portée.'),
@@ -52,7 +52,15 @@ export const ITEMS=Object.freeze({
   ash_charm:item('Amulette du Spectre',5,'❋','accessory',{damage:8,regen:2},[],125,'Signature du Spectre de cendre.'),
   arkane_shard:item('Fragment d’Arkane',2,'◆',null,{},[],18),
   arkane_blade:item('Lame du Colosse',6,'⚔','weapon',{damage:13,defense:3,healOnHit:3},['warrior'],200,'Récupère 3 PV par impact. Signature du Colosse d’Arkane.')
-})
+}
+// Visual identity is keyed by item/model, never by rarity alone.
+function itemVisual(id,i){
+ if(i.slot==='weapon'){if(i.classes.includes('archer'))return id==='starter_bow'?'bow-wood':id==='wolf_bow'||id.startsWith('forge_royal_bow_')?'bow-moon':'bow-recurve';return i.classes.includes('mage')?'staff':'sword'}
+ if(i.slot==='armor')return ['wolf_coat','ancient_mantle'].includes(id)?'travel-coat':'vest'
+ if(i.slot==='accessory')return id==='king_crown'?'crown':'charm'
+ return null
+}
+export const ITEMS=Object.freeze(Object.fromEntries(Object.entries(catalogue).map(([id,i])=>[id,i.slot?{...i,visual:itemVisual(id,i)}:i])))
 const drop=(id,quantity,probability,signature=false)=>({id,quantity,probability,signature})
 export const DROP_TABLES=Object.freeze({
   'wolf-chief':[drop('alpha_fang',1,.85),drop('fang',2,.50),drop('alpha_charm',1,.015,true)],
