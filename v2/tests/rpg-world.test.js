@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { WORLD_SPAWN, WORLD_NPCS, WORLD_CREATURES, isWorldWalkable, findWorldPath, worldStorageKey } from '../src/rpg-world.js'
+import { worldHeading, WORLD_HEADINGS, worldSkill, worldLevel, worldLevelThreshold } from '../src/rpg-world-actors.js'
+import { REGION_MAPS, worldPortalAt } from '../src/rpg-world-zones.js'
 const source = path => readFile(new URL(path, import.meta.url),'utf8')
 
 test('Valebrume has a safe spawn, reachable NPCs and distinct creatures', () => {
@@ -18,7 +20,9 @@ test('A* moves one tile at a time and never crosses obstacles', () => {
     let prev=WORLD_SPAWN
     for(const step of path) {
       assert.equal(isWorldWalkable(step.x,step.y),true)
-      assert.equal(Math.abs(prev.x-step.x)+Math.abs(prev.y-step.y),1)
+      const dx=Math.abs(prev.x-step.x),dy=Math.abs(prev.y-step.y)
+      assert.equal(Math.max(dx,dy),1)
+      if(dx&&dy){assert.equal(isWorldWalkable(prev.x,step.y),true);assert.equal(isWorldWalkable(step.x,prev.y),true)}
       prev=step
     }
     assert.deepEqual(prev,target)
@@ -41,4 +45,32 @@ test('RPG has a new exploration tab without removing the legacy progression', as
   assert.match(rpg,/data-rpg-tab="progression"/)
   assert.match(rpg,/data-rpg-tab="equipment"/)
   assert.match(rpg,/disposeWorld\?\.\(\)/)
+})
+
+test('eight-direction walking includes direct diagonals and all facings', () => {
+  assert.deepEqual(findWorldPath({x:11,y:11},{x:13,y:13}),[{x:12,y:12},{x:13,y:13}])
+  const headings=new Set([[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]].map(([x,y])=>worldHeading(x,y)))
+  assert.equal(headings.size,WORLD_HEADINGS.length)
+})
+test('every connected region has walkable arrivals, reachable portals and monsters', () => {
+  for (const [id,zone] of Object.entries(REGION_MAPS)) {
+    assert.equal(isWorldWalkable(zone.spawn.x,zone.spawn.y,id),true)
+    for(const p of zone.portals) {
+      assert.ok(findWorldPath(zone.spawn,p,id).length>0,id+' '+p.label)
+      assert.equal(worldPortalAt(id,p.x,p.y),p)
+      assert.equal(isWorldWalkable(p.arrival.x,p.arrival.y,p.to),true)
+    }
+    for(const m of zone.creatures||[])assert.ok(findWorldPath(zone.spawn,m,id).length>0,m.id)
+    for(const n of zone.npcs||[])assert.ok(findWorldPath(zone.spawn,n,id).length>0,n.id)
+  }
+  assert.ok(REGION_MAPS.ruins.creatures.some(c=>c.boss))
+})
+test('class skill costs, cooldowns and progression are distinct and deterministic', () => {
+  assert.equal(new Set(['warrior','archer','mage'].map(c=>worldSkill(c).name)).size,3)
+  assert.ok(worldSkill('archer').range>worldSkill('warrior').range)
+  for(const c of ['warrior','archer','mage']) {
+    assert.ok(worldSkill(c).cost>0)
+    assert.ok(worldSkill(c).cooldown>=2000)
+  }
+  for(let level=1;level<=20;level++)assert.equal(worldLevel(worldLevelThreshold(level)),level)
 })
