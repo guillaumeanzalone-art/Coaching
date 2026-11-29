@@ -299,7 +299,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     mob.hp=Math.max(0,mob.hp-dmg)
     if(mob.hp>0&&hitsLeft>1)pendingHit={mobId,special,range,ability,hitsLeft:hitsLeft-1,at:now+100}
     addEffect('damage',mob.drawX,mob.drawY,critical?'CRIT '+dmg:String(dmg),critical?'#ffdd70':special?ability.color:'#fff4de',now)
-    addEffect(special?'spell':'slash',player.drawX,player.drawY,'',special?ability.color:'#fff2bf',now,mob.drawX,mob.drawY)
+    addEffect(classKey==='archer'?'arrow':special?'spell':'slash',player.drawX,player.drawY,'',special?ability.color:'#fff2bf',now,mob.drawX,mob.drawY)
     announce(mob.name+' · '+dmg+' dégâts'+(critical?' critiques':'')+'.')
     if(mob.hp>0&&mob.species==='king'){const summons=bossWaves(ecology,map,mob,WORLD_CREATURES[0],{walkable,portals:worldRegion(player.region).portals,player,npcs,rng:spawnRng});if(summons.length)announce('Le Roi appelle '+summons.length+' Mousselets en renfort !')}
     if(!mob.hp){
@@ -417,6 +417,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       if(a.depth<=0||b.depth<=0)continue
       ctx.save();ctx.globalAlpha=Math.max(0,1-age/950)
       if(e.kind==='damage'){ctx.font='900 18px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#27343b';ctx.strokeText(e.value,a.x,a.y-age*.045);ctx.fillStyle=e.color;ctx.fillText(e.value,a.x,a.y-age*.045)}
+      else if(e.kind==='arrow'){const t=Math.min(1,age/130),x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t,angle=Math.atan2(b.y-a.y,b.x-a.x);if(age<240){ctx.translate(x,y);ctx.rotate(angle);ctx.strokeStyle='#69492f';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-15,0);ctx.lineTo(3,0);ctx.stroke();ctx.strokeStyle='#eee6c9';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-15,-1);ctx.lineTo(3,-1);ctx.stroke();ctx.fillStyle='#d5dedb';ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(0,-3);ctx.lineTo(0,3);ctx.fill()}}
       else{const t=Math.min(1,age/240);ctx.strokeStyle=e.color;ctx.lineWidth=e.kind==='spell'?5:3;ctx.beginPath();ctx.moveTo(a.x+(b.x-a.x)*Math.max(0,t-.22),a.y+(b.y-a.y)*Math.max(0,t-.22));ctx.lineTo(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t);ctx.stroke();ctx.beginPath();ctx.arc(b.x,b.y,7+age*.025,0,Math.PI*2);ctx.stroke()}
       ctx.restore()
     }
