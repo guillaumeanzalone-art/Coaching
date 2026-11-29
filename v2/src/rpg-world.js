@@ -5,6 +5,7 @@
  */
 import { drawWorldActor, worldHeading, worldSkill, worldLevel, worldLevelThreshold } from './rpg-world-actors.js'
 import { REGION_MAPS, worldRegion, regionBlocks, worldPortalAt } from './rpg-world-zones.js'
+import { importRoActor, importRoTexture, restoreRoAssets, clearRoAssets, drawRoActor, drawRoTexture, hasRoAsset, RO_ROLES } from './rpg-world-ro-assets.js'
 
 export const WORLD_WIDTH = 23
 export const WORLD_HEIGHT = 19
@@ -101,7 +102,7 @@ function clamp(v,min,max) { return Math.max(min,Math.min(max,v)) }
 function distance(a,b) { return Math.hypot(a.x-b.x,a.y-b.y) }
 
 /** Mount the live world into a dedicated tab; return a full event/RAF cleanup. */
-export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey='', onOpenCombats}={}) {
+export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''}={}) {
   if (!host || typeof document === 'undefined') return () => {}
   const save = readSave(athleteSlug)
   const player = {...save,drawX:save.x,drawY:save.y,hp:100,maxHp:100,sp:60,maxSp:60,face:0,attackUntil:0}
@@ -131,7 +132,8 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     + '<div class="ga-world-area"><span data-world-region></span><small data-world-region-subtitle></small></div><div class="ga-world-minimap"><canvas data-world-minimap width="140" height="116" aria-label="Mini-carte de Valebrume"></canvas><small>CARTE LOCALE</small></div><div class="ga-world-quest" data-world-quest></div>'
     + '<div class="ga-world-bubble" data-world-dialog role="status"></div>'
     + '<div class="ga-world-controls" aria-label="Déplacements"><button data-move="-1,-1" aria-label="Haut">▲</button><div><button data-move="-1,1" aria-label="Gauche">◀</button><button data-world-attack aria-label="Attaquer">⚔</button><button data-move="1,-1" aria-label="Droite">▶</button></div><button data-move="1,1" aria-label="Bas">▼</button></div>'
-    + '<div class="ga-world-target" data-world-target hidden></div><div class="ga-world-hotbar"><button type="button" data-world-attack><b>⚔</b><small>Attaque</small><kbd>ESPACE</kbd></button><button type="button" data-world-skill><b>✧</b><small data-world-skill-name></small><kbd>1</kbd></button><button type="button" data-world-potion><b>✚</b><small data-world-potions></small><kbd>2</kbd></button><button type="button" data-world-home><b>⌂</b><small>Village</small><kbd>3</kbd></button></div></div><div class="ga-world-footer"><span data-world-hint>Appuie sur le terrain pour te déplacer. Approche les personnages et les monstres.</span><button type="button" data-world-combats>Combats officiels ↗</button></div>'
+    + '<div class="ga-world-target" data-world-target hidden></div><div class="ga-world-hotbar"><button type="button" data-world-attack><b>⚔</b><small>Attaque</small><kbd>ESPACE</kbd></button><button type="button" data-world-skill><b>✧</b><small data-world-skill-name></small><kbd>1</kbd></button><button type="button" data-world-potion><b>✚</b><small data-world-potions></small><kbd>2</kbd></button><button type="button" data-world-home><b>⌂</b><small>Village</small><kbd>3</kbd></button></div></div><div class="ga-world-footer"><span data-world-hint>Appuie sur le terrain pour te déplacer. Approche les personnages et les monstres.</span><button type="button" data-world-assets aria-expanded="false">Graphismes RO</button></div>'
+    + '<section class="ga-ro-assets" data-ro-panel hidden><h3>Graphismes Ragnarok compatibles</h3><p>Importe tes fichiers de jeu SPR et ACT extraits, ou des textures PNG, WebP ou BMP. Les ressources restent sur cet appareil et ne sont pas envoyées au serveur.</p><div class="ga-ro-import-grid"><label>Personnage / créature<select data-ro-role><option value="warrior">Guerrier</option><option value="archer">Archer</option><option value="mage">Mage</option><option value="npc">PNJ</option><option value="slime">Mousselet</option><option value="wolf">Louve</option><option value="golem">Golem / boss</option></select></label><label>Sprite (.spr)<input type="file" data-ro-spr accept=".spr"></label><label>Animation (.act)<input type="file" data-ro-act accept=".act"></label><button type="button" data-ro-import>Importer le sprite</button><label>Type de décor<select data-ro-terrain><option value="grass">Herbe</option><option value="road">Chemin</option><option value="ruins">Sol du donjon</option><option value="tree">Arbre</option><option value="house">Maison</option></select></label><label>Texture / image<input type="file" data-ro-texture accept="image/png,image/webp,image/bmp,.bmp"></label><button type="button" data-ro-import-texture>Importer le décor</button><button type="button" data-ro-clear>Réinitialiser les graphismes</button></div><p data-ro-status role="status">Aucun pack externe chargé.</p></section>'
     + '<p class="ga-world-disclaimer">Exploration expérimentale sauvegardée sur cet appareil uniquement. Aucun effet sur les XP, coffres, équipements ou programmes sportifs officiels.</p></section>'
   const canvas=host.querySelector('[data-world-canvas]'),ctx=canvas.getContext('2d')
   if (!ctx) return () => { host.replaceChildren() }
@@ -141,6 +143,13 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   host.querySelector('[data-world-skill-name]').textContent=skill.name
   const ui=sel=>host.querySelector(sel)
   const mini=ui('[data-world-minimap]').getContext('2d')
+  function refreshAssetStatus(message=''){
+    if(!active)return
+    const count=[...RO_ROLES,'grass','road','ruins','tree','house'].filter(hasRoAsset).length
+    ui('[data-ro-status]').textContent=message|| (count?count+' ressource(s) RO chargée(s) sur cet appareil.':'Aucun pack externe chargé : graphismes de base utilisés.')
+    ui('[data-world-assets]').textContent=count?'Graphismes RO ('+count+')':'Graphismes RO'
+  }
+  restoreRoAssets().then(()=>refreshAssetStatus()).catch(()=>refreshAssetStatus('Les graphismes locaux n’ont pas pu être restaurés.'))
   function updateArea(){const zone=worldRegion(player.region);ui('[data-world-region]').textContent=zone.title;ui('[data-world-region-subtitle]').textContent=zone.subtitle}
   updateArea()
   function updateHud(now=0){
@@ -307,8 +316,12 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       ev.stopPropagation();if(player.potions>0&&player.hp<player.maxHp){player.potions--;player.hp=Math.min(player.maxHp,player.hp+45);addEffect('damage',player.drawX,player.drawY,'+45 PV','#a0ffad',performance.now());writeSave(athleteSlug,player);updateHud(performance.now())}
     } else if (button.hasAttribute('data-world-home')) {
       ev.stopPropagation();target=null;pendingSkill=false;if(player.region!=='town')changeRegion('town',WORLD_SPAWN);else routeTo(WORLD_SPAWN)
-    } else if (button.hasAttribute('data-world-combats')) {
-      ev.stopPropagation();onOpenCombats?.()
+    } else if (button.hasAttribute('data-world-assets')) {
+      ev.stopPropagation();const panel=ui('[data-ro-panel]');panel.hidden=!panel.hidden;button.setAttribute('aria-expanded',String(!panel.hidden))
+    } else if (button.hasAttribute('data-ro-import')||button.hasAttribute('data-ro-import-texture')||button.hasAttribute('data-ro-clear')) {
+      ev.stopPropagation();button.disabled=true
+      const task=button.hasAttribute('data-ro-import')?importRoActor(ui('[data-ro-role]').value,ui('[data-ro-spr]').files[0],ui('[data-ro-act]').files[0]):button.hasAttribute('data-ro-import-texture')?importRoTexture(ui('[data-ro-terrain]').value,ui('[data-ro-texture]').files[0]):clearRoAssets()
+      Promise.resolve(task).then(()=>refreshAssetStatus()).catch(err=>refreshAssetStatus(err?.message||'Import impossible.')).finally(()=>{button.disabled=false})
     }
   }
   function tileColor(x,y) {
@@ -324,6 +337,11 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     ctx.moveTo(p.x,p.y-tH/2);ctx.lineTo(p.x+tW/2,p.y)
     ctx.lineTo(p.x,p.y+tH/2);ctx.lineTo(p.x-tW/2,p.y)
     ctx.closePath();ctx.fillStyle=color;ctx.fill()
+    const tex=player.region==='ruins'?'ruins':((player.region==='town'&&((x>=9&&x<=14&&y>=8&&y<=13)||(x===11&&y>4&&y<17)||(y===10&&x>4&&x<20)))||(player.region==='forest'&&(y>=9&&y<=11||x>=17&&y>=9&&y<=15)))?'road':'grass'
+    ctx.save();ctx.clip()
+    const imported=drawRoTexture(ctx,tex,p.x-tW/2,p.y-tH/2,tW,tH)
+    ctx.restore()
+    if(imported)return
     ctx.strokeStyle='rgba(22,56,40,.07)';ctx.lineWidth=.5;ctx.stroke()
     // Stable ground detail; no per-frame random flickering.
     for(let n=0;n<4;n++){const k=(x*41+y*67+n*113)%97;const px=(k%13)-6,py=((k*7)%9)-4;ctx.fillStyle=n%2?'#fff2b219':'#244e3a20';ctx.fillRect(p.x+px*3,p.y+py*2,2+(k%3),1)}
@@ -340,6 +358,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   }
   function tree(x,y) {
     shadow(x,y,20)
+    if(drawRoTexture(ctx,'tree',x-44,y-93,88,96))return
     ctx.fillStyle='#704e39';ctx.fillRect(x-5,y-22,10,21)
     for(const [dx,dy,r] of [[0,-42,20],[-13,-28,15],[13,-29,17]]) {
       ctx.fillStyle='#244f41';ctx.beginPath();ctx.arc(x+dx+1,y+dy+3,r,0,Math.PI*2);ctx.fill()
@@ -348,6 +367,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   }
   function house(x,y,w) {
     shadow(x,y,32+w*5)
+    if(drawRoTexture(ctx,'house',x-65,y-110,130,115))return
     ctx.fillStyle='#d7c0a0';ctx.fillRect(x-32,y-30,64,32)
     ctx.fillStyle='#825a4e';ctx.beginPath();ctx.moveTo(x-40,y-29);ctx.lineTo(x,y-62);ctx.lineTo(x+40,y-29);ctx.closePath();ctx.fill()
     ctx.fillStyle='#eacaa8';ctx.fillRect(x-6,y-18,13,20)
@@ -358,9 +378,10 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     if(c.hp<=0)return
     const bounce=Math.sin(now/270+c.x)*2
     shadow(p.x,p.y,14)
-    ctx.save();ctx.translate(p.x,p.y-15+bounce)
-    ctx.fillStyle=c.color;ctx.strokeStyle='rgba(30,48,53,.65)';ctx.lineWidth=3
     const kind=c.kind||c.id
+    const imported=drawRoActor(ctx,kind,p.x,p.y,{dir:c.move?worldHeading(c.x-c.move.x,c.y-c.move.y):worldHeading(player.x-c.x,player.y-c.y),moving:!!c.move,action:now-c.attackAt<350?'attack':'idle',now,scale:c.boss?2:1.25})
+    if(!imported){ctx.save();ctx.translate(p.x,p.y-15+bounce)
+    ctx.fillStyle=c.color;ctx.strokeStyle='rgba(30,48,53,.65)';ctx.lineWidth=3
     if(kind==='slime'){
       ctx.beginPath();ctx.ellipse(0,0,19,16,0,Math.PI,0);ctx.lineTo(18,5);ctx.quadraticCurveTo(0,16,-18,5);ctx.closePath();ctx.fill();ctx.stroke()
     }else if(kind==='wolf'){
@@ -369,14 +390,15 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       ctx.fillRect(-17,-16,34,30);ctx.strokeRect(-17,-16,34,30);ctx.fillRect(-9,-27,18,15)
     }
     ctx.fillStyle='#152332';ctx.fillRect(-9,-5,5,5);ctx.fillRect(5,-5,5,5)
-    ctx.restore()
+    ctx.restore()}
     ctx.fillStyle='#132e32';ctx.fillRect(p.x-20,p.y-52,40,5)
     ctx.fillStyle=now-c.hitAt<220?'#ffe4b6':'#ea7676';ctx.fillRect(p.x-20,p.y-52,40*(c.hp/c.maxHp),5)
     tag(c.boss?'♛ '+c.name:c.name,p.x,p.y-57,c.color)
   }
   function person(p,opts={}){
     shadow(p.x,p.y,16)
-    drawWorldActor(ctx,p.x,p.y,{role:opts.role||'npc',dir:opts.dir||0,step:opts.step||0,action:opts.action||'idle',scale:1.35})
+    const role=opts.role||'npc',dir=opts.dir||0,action=opts.action||'idle'
+    if(!drawRoActor(ctx,role,p.x,p.y,{dir,action,moving:!!opts.moving,now:performance.now(),scale:1.35}))drawWorldActor(ctx,p.x,p.y,{role,dir,step:opts.step||0,action,scale:1.35})
     if(opts.name)tag(opts.name,p.x,p.y-65,opts.color||'#faf3dc')
   }
   function drawMinimap(){
@@ -439,7 +461,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
         tag('Butin',p.x,p.y-20,'#ffe09b');hitBoxes.push({kind:'loot',item:a.item,l:p.x-18,r:p.x+18,t:p.y-34,b:p.y+10})
       }else if(a.kind==='npc'){
         person(p,{name:a.name,role:'npc',color:'#fff2ab'});hitBoxes.push({kind:'npc',x:a.x,y:a.y,l:p.x-24,r:p.x+24,t:p.y-75,b:p.y+7})
-      }else person(p,{name:athleteName||'Toi',role:classKey||'warrior',dir:player.face,step:route.length?Math.floor(now/110)%4:0,action:now<player.attackUntil?'attack':'idle'})
+      }else person(p,{name:athleteName||'Toi',role:classKey||'warrior',dir:player.face,step:route.length?Math.floor(now/110)%4:0,moving:route.length>0,action:now<player.attackUntil?'attack':'idle'})
     }
     for(const e of effects){
       const age=now-e.at;if(age>950)continue
@@ -517,7 +539,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     frame=requestAnimationFrame(tick)
   }
   function onKey(ev) {
-    if(!host.contains(document.activeElement))return
+    if(!host.contains(document.activeElement)||document.activeElement?.matches('input,select,textarea'))return
     const dirs={ArrowUp:[-1,-1],ArrowDown:[1,1],ArrowLeft:[-1,1],ArrowRight:[1,-1]}
     if(dirs[ev.key]){ev.preventDefault();const [dx,dy]=dirs[ev.key];target=null;routeTo({x:player.x+dx,y:player.y+dy})}
     if(ev.code==='Space'){ev.preventDefault();attack(performance.now())}
