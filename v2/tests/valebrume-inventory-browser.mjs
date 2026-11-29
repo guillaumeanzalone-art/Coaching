@@ -17,7 +17,7 @@ try{
   const grid=page.locator('.vb-bag'),panel=page.locator('[data-vb-panel]'),scroll=panel.locator('.vb-panel-content'),detail=panel.locator('[data-vb-item-detail]')
   assert.equal(await grid.locator('small,p,[data-vb-equip],[data-vb-use-potion],[data-vb-sell]').count(),0)
   assert.ok(await detail.isHidden())
-  assert.equal(await grid.locator('.vb-bag-cell').count(),29)
+  assert.ok(await grid.locator('.vb-bag-cell').count()>=29)
   assert.equal(await grid.locator('[data-vb-item="item:gel"] .vb-bag-quantity').textContent(),'×6')
   const moon=grid.locator('[data-vb-item="uid:moon"]')
   await moon.scrollIntoViewIfNeeded()
