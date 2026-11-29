@@ -389,3 +389,34 @@ test('transparent exported equipment atlas matches all editable source pixels',a
  for(let y=0;y<height;y++){assert.equal(raw[y*(width+1)],0);assert.deepEqual([...raw.subarray(y*(width+1)+1,(y+1)*(width+1))],[...data.subarray(y*width,(y+1)*width)])}
  for(const [i,name] of PIECES.entries()){let count=0;for(let y=0;y<CELL;y++)for(let x=0;x<CELL;x++)count+=Number(data[(Math.floor(i/4)*CELL+y)*width+i%4*CELL+x]!==0);assert.ok(count>10,name)}
 })
+
+
+test('quest journal mirrors existing quest state, counters, markers and exact rewards',async()=>{
+ const {questView}=await import('../src/rpg-world-quests.js')
+ const q={quest:0,kills:9,questStart:0}
+ assert.equal(questView(q).marker,'!');assert.equal(questView(q).count,0)
+ q.quest=1;q.questStart=9;q.kills=11
+ assert.equal(questView(q).count,2);assert.equal(questView(q).marker,null)
+ q.kills=12;assert.equal(questView(q).marker,'?')
+ q.quest=2;assert.equal(questView(q).completed,true);assert.equal(questView(q).marker,null)
+ assert.equal(questView(q).rewards,'100 XP · 40 or · 3 potions')
+})
+test('Archer and Warrior atlases match source pixels in all 80 poses per class and layer',async()=>{
+ const {actorAtlas,actorPixels,newActorPose,ACTOR_ACTIONS}=await import('../src/rpg-world-actor-art.js')
+ const {inflateSync}=await import('node:zlib')
+ for(const role of ['archer','warrior'])for(const layer of ['body','near']){
+  const {width,height,data}=actorAtlas(role,layer),png=await readFile(new URL('../public/valebrume/actors/'+role+'-'+layer+'.png',import.meta.url))
+  assert.equal(png.readUInt32BE(16),width);assert.equal(png.readUInt32BE(20),height)
+  const chunks={};for(let at=8;at<png.length;){const len=png.readUInt32BE(at),name=png.toString('ascii',at+4,at+8);(chunks[name]||=[]).push(png.subarray(at+8,at+8+len));at+=len+12}
+  assert.equal(chunks.tRNS[0][0],0)
+  const raw=inflateSync(Buffer.concat(chunks.IDAT))
+  for(let y=0;y<height;y++)assert.deepEqual(raw.subarray(y*(width+1)+1,(y+1)*(width+1)),Buffer.from(data.subarray(y*width,(y+1)*width)))
+ }
+ for(let dir=0;dir<8;dir++)for(const [action,count] of ACTOR_ACTIONS)for(let step=0;step<count;step++){
+  const a=actorPixels('archer',dir,step,action),w=actorPixels('warrior',dir,step,action)
+  assert.notDeepEqual(a,w);assert.ok(a.some(x=>x));assert.ok(w.some(x=>x))
+  assert.ok(a.subarray(76*64,77*64).some(Boolean));assert.ok(w.subarray(76*64,77*64).some(Boolean))
+ }
+ assert.notEqual(newActorPose('archer',0,0,'attack').handX,newActorPose('archer',0,1,'attack').handX)
+ assert.notEqual(newActorPose('warrior',0,1,'attack').handY,newActorPose('warrior',0,2,'attack').handY)
+})
