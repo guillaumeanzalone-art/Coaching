@@ -37,3 +37,14 @@ export function projectileContact(origin,dir,range,mobs,walkable){
  return {distance,mob,blocked:!mob&&wall<=range}
 }
 export function validAttackKey(key){const k=String(key||'').toLowerCase();return /^[a-z]$/.test(k)?k:'a'}
+
+// Joystick displacement is measured in screen pixels, then projected onto
+// the actual ground plane. The resulting normalized vector is never quantized.
+export function normalizeAim(x,y){
+ const n=Math.hypot(x,y);return Number.isFinite(n)&&n>1e-7?{x:x/n,y:y/n}:null
+}
+export function joystickAim(dx,dy,origin,project,pick){
+ const n=Math.hypot(dx,dy);if(!Number.isFinite(n)||n<6)return null
+ const foot=project(origin.x,origin.y,0),q=pick(foot.x+dx/n*32,foot.y+dy/n*32)
+ return q?normalizeAim(q.x-origin.x,q.y-origin.y):null
+}
