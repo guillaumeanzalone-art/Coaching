@@ -420,3 +420,13 @@ test('Archer and Warrior atlases match source pixels in all 80 poses per class a
  assert.notEqual(newActorPose('archer',0,0,'attack').handX,newActorPose('archer',0,1,'attack').handX)
  assert.notEqual(newActorPose('warrior',0,1,'attack').handY,newActorPose('warrior',0,2,'attack').handY)
 })
+
+test('inventory comparison uses the actual item bonus, including lost stats and empty slot',async()=>{
+ const {inventoryComparison,materialUsage}=await import('../src/rpg-world-progression-ui.js')
+ assert.deepEqual(inventoryComparison(ITEMS.wolf_bow,ITEMS.starter_bow),[{key:'damage',value:7,delta:4},{key:'range',value:.8,delta:.8}])
+ assert.deepEqual(inventoryComparison(ITEMS.starter_bow,ITEMS.wolf_bow),[{key:'damage',value:3,delta:-4},{key:'range',value:0,delta:-.8}])
+ assert.deepEqual(inventoryComparison(ITEMS.starter_bow,undefined),[{key:'damage',value:3,delta:null}])
+ assert.match(materialUsage('flax'),/Arc de la Prairie/)
+ assert.match(materialUsage('root_seed'),/Paysan niveau 2/)
+ assert.match(materialUsage('stone'),/Aucune recette connue/)
+})
