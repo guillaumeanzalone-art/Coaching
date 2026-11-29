@@ -6,6 +6,8 @@ import { worldHeading, WORLD_HEADINGS, worldSkill, worldLevel, worldLevelThresho
 import { REGION_MAPS, worldPortalAt } from '../src/rpg-world-zones.js'
 import { decodeRoSpr, decodeRoAct } from '../src/rpg-world-ro-assets.js'
 import { cameraBasis, projectWorld, pickWorldGround } from '../src/rpg-world-3d.js'
+import {ITEMS,DROP_TABLES,MONSTERS,RARITIES,rollDrops,dropRate} from '../src/rpg-world-items.js'
+import {CLASSES,nodesFor,migrateProgress,chooseClass,statsFor,damageFor,availablePoints,syncPoints,addItem,equip,unequip,unlockNode,assignSkill,selectedSkill,victory,collectDrop,revealed,sellItem} from '../src/rpg-world-progression.js'
 const source = path => readFile(new URL(path, import.meta.url),'utf8')
 
 test('Valebrume has a safe spawn, reachable NPCs and distinct creatures', () => {
@@ -162,4 +164,92 @@ test('impact clock and movement marker are present, and old saves preserve extra
   assert.match(world,/resolveHit\(now\)/)
   assert.match(world,/\{\.\.\.old,region:player\.region/)
   assert.match(world,/data-world-journal/)
+})
+
+test('Valebrume class confirmation is locked and starter Archer has ranged Tir précis',()=>{
+ const p=migrateProgress({xp:0})
+ assert.equal(p.classConfirmed,false)
+ assert.equal(chooseClass(p,'archer'),true)
+ assert.equal(chooseClass(p,'mage'),false)
+ assert.equal(statsFor(p).range,4)
+ assert.equal(selectedSkill(p).name,'Tir précis')
+ assert.equal(selectedSkill(p).range,5)
+ assert.equal(p.bag[0].id,'starter_bow')
+ assert.ok(p.equipped.weapon)
+})
+test('legacy warrior choice preserves inventory and credits existing levels exactly once',()=>{
+ const save={xp:450,hp:82,coins:70,quest:1,class:'warrior',inventory:[{id:'starter_sword',uid:'old',quantity:1},{id:'gel',quantity:5}],equipped:{weapon:'old'}}
+ const p=migrateProgress(save)
+ assert.equal(availablePoints(p),3)
+ assert.equal(chooseClass(p,'mage'),true)
+ assert.ok(p.bag.some(x=>x.uid==='old'))
+ assert.equal(p.bag.find(x=>x.id==='gel').quantity,5)
+ assert.notEqual(p.equipped.weapon,'old')
+ assert.equal(equip(p,'old'),false)
+ assert.equal(unlockNode(p,'m_frost'),false)
+ assert.equal(unlockNode(p,'m_mana'),true)
+ assert.equal(unlockNode(p,'m_frost'),true)
+ assert.equal(assignSkill(p,'m_frost'),true)
+ const restored=migrateProgress({...save,valebrume:JSON.parse(JSON.stringify(p))})
+ assert.equal(restored.classConfirmed,true)
+ assert.equal(availablePoints(restored),1)
+ assert.equal(statsFor(restored).sp,110)
+ assert.equal(selectedSkill(restored).slow,3000)
+ syncPoints(restored,450);assert.equal(availablePoints(restored),1)
+ syncPoints(restored,800);assert.equal(availablePoints(restored),2)
+})
+test('all nine monsters have independent exact rates and a distinct signature',()=>{
+ assert.deepEqual(Object.keys(DROP_TABLES).sort(),Object.keys(MONSTERS).sort())
+ assert.equal(RARITIES.length,7)
+ const signatures=new Set()
+ for(const [id,table] of Object.entries(DROP_TABLES)){
+  for(const d of table){assert.ok(ITEMS[d.id]);assert.ok(d.probability>0&&d.probability<1);assert.ok(Number.isInteger(d.quantity))}
+  const signature=table.find(d=>d.signature);assert.ok(signature,id);assert.ok(!signatures.has(signature.id));signatures.add(signature.id)
+  assert.deepEqual(rollDrops(id,()=>.99999),[])
+  assert.equal(rollDrops(id,()=>0).length,table.length)
+ }
+ assert.equal(dropRate(DROP_TABLES.wolf[0]),'35 %')
+ assert.equal(dropRate(DROP_TABLES.slime[2]),'0,2 %')
+ const rolls=[.5,.99,.001];assert.deepEqual(rollDrops('slime',()=>rolls.shift()),[{id:'gel',quantity:1},{id:'moss_heart',quantity:1}])
+})
+test('bestiary unlock on kill, individual monster/item reveal only on pickup, survives sale and reload',()=>{
+ const p=migrateProgress();chooseClass(p,'warrior')
+ victory(p,'slime');assert.equal(p.victories.slime,1)
+ assert.equal(revealed(p,'slime','gel'),false)
+ addItem(p,'gel',3);assert.equal(revealed(p,'slime','gel'),false)
+ assert.equal(collectDrop(p,'wolf',{id:'gel',quantity:1}),false)
+ assert.equal(collectDrop(p,'slime',{id:'gel',quantity:1}),true)
+ assert.equal(revealed(p,'slime','gel'),true)
+ assert.equal(revealed(p,'slime','moss_heart'),false)
+ assert.equal(revealed(p,'wolf','gel'),false)
+ assert.equal(sellItem(p,'gel'),2)
+ const next=migrateProgress({valebrume:JSON.parse(JSON.stringify(p))})
+ assert.equal(revealed(next,'slime','gel'),true)
+ assert.equal(next.bag.find(e=>e.id==='gel').quantity,3)
+})
+test('equipment modifies real damage, defense and unique effects; items stack only if not equipment',()=>{
+ const p=migrateProgress();chooseClass(p,'archer')
+ const before=damageFor(p,0)
+ assert.equal(unequip(p,'weapon'),true)
+ assert.equal(damageFor(p,0),before-3)
+ const [bow]=addItem(p,'wolf_bow',2)
+ assert.equal(p.bag.filter(x=>x.id==='wolf_bow').length,2)
+ assert.equal(equip(p,bow.uid),true)
+ assert.equal(damageFor(p,0),before+4)
+ assert.equal(statsFor(p).range,4.8)
+ const [heart]=addItem(p,'moss_heart')
+ equip(p,heart.uid);assert.equal(statsFor(p).healOnHit,2)
+ unequip(p,'accessory');assert.equal(statsFor(p).healOnHit,0)
+ addItem(p,'fang',2);addItem(p,'fang',3);assert.equal(p.bag.find(e=>e.id==='fang').quantity,5)
+})
+test('all trees have two branches of two nodes with live passives and assignable abilities',()=>{
+ for(const id of Object.keys(CLASSES)){
+  const p=migrateProgress({xp:800});chooseClass(p,id)
+  for(const branch of CLASSES[id].branches){
+   const [first,second]=branch.nodes;assert.equal(unlockNode(p,second.id),false)
+   assert.equal(unlockNode(p,first.id),true);assert.equal(unlockNode(p,second.id),true)
+   if(second.ability){assert.equal(assignSkill(p,second.id),true);assert.equal(selectedSkill(p).name,second.ability.name)}
+  }
+  assert.equal(availablePoints(p),0)
+ }
 })
