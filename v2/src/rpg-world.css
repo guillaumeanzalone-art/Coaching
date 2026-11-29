@@ -452,3 +452,12 @@
 .ga-world .ga-world-controls button[data-move]{touch-action:none;user-select:none;-webkit-user-select:none}
 @container(max-width:660px){.ga-world .ga-world-manual-attack{display:grid;place-items:center}}
 @media(pointer:coarse){.ga-world .ga-world-manual-attack{display:grid;place-items:center}}
+
+/* Analog aim: the right thumb controls direction independently of the left pad. */
+.ga-world .ga-world-aim-stick{display:grid;place-items:center;width:84px;height:84px;right:14px;bottom:calc(var(--dock-height) + 18px);padding:0;border:1px solid #e5cc9299;background:#1c302cc9;box-shadow:0 3px 12px #0006;overflow:visible;touch-action:none;isolation:isolate}
+.ga-world .ga-world-aim-stick:active,.ga-world .ga-world-aim-stick.is-aiming{background:#263f34e8;border-color:#f7dc99}
+.ga-world .ga-world-aim-ring{position:absolute;inset:6px;border:1px dashed #c4b58b66;border-radius:50%;pointer-events:none}
+.ga-world .ga-world-aim-knob{display:grid;place-items:center;width:43px;height:43px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#977c50,#57432d);border:2px solid #e1c587;box-shadow:0 2px 8px #0008;font-weight:800;color:#fff0cc;font-size:19px;pointer-events:none;will-change:transform}
+.ga-world .ga-world-aim-caption{position:absolute;bottom:-14px;font-size:10px;line-height:12px;letter-spacing:.06em;color:#f3e1be;text-shadow:0 1px 3px #000;font-weight:700;pointer-events:none}
+@container(max-width:660px){.ga-world .ga-world-aim-stick{width:76px;height:76px;right:10px;bottom:calc(var(--dock-height) + 20px)}.ga-world .ga-world-aim-knob{width:39px;height:39px}}
+@container(max-width:340px){.ga-world .ga-world-aim-stick{width:68px;height:68px;right:7px}}
