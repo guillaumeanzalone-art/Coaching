@@ -1,3 +1,4 @@
+import {EXPANSION_POP,safeArrival} from './rpg-world-expansion.js'
 // All population and event timings use epoch milliseconds. Inject clock/rng only in tests.
 const box=(x1,y1,x2,y2)=>({x1,y1,x2,y2})
 const pop=(min,max,zones,respawn=[8000,20000],extra=[35000,70000])=>({min,max,zones,respawn,extra})
@@ -6,7 +7,8 @@ export const SPAWN_CONFIG={
   slime:pop(5,8,[box(6,9,10,11),box(6,13,10,16),box(14,11,20,16),box(11,4,13,7)]),
   wolf:pop(1,1,[box(16,4,18,5)]),golem:pop(1,1,[box(15,13,19,15)])
  },
- forest:{'forest-slime':pop(1,1,[box(7,9,9,11)]),'forest-wolf':pop(1,1,[box(14,8,16,10)]),'forest-golem':pop(1,1,[box(16,11,19,13)]),'wolf-chief':pop(1,1,[box(14,10,19,13)],[1800000,1800000])},
+ forest:{...EXPANSION_POP.forest,'forest-slime':pop(1,1,[box(7,9,9,11)]),'forest-wolf':pop(1,1,[box(14,8,16,10)]),'forest-golem':pop(1,1,[box(16,11,19,13)]),'wolf-chief':pop(1,1,[box(14,10,19,13)],[1800000,1800000])},
+ marsh:EXPANSION_POP.marsh,stonewatch:EXPANSION_POP.stonewatch,
  ruins:{'ruin-golem':pop(1,1,[box(8,9,10,11)]),'ruin-wolf':pop(1,1,[box(13,8,15,10)]),'ruin-boss':pop(1,1,[box(17,10,19,12)],[60000,90000])}
 }
 export const BOSS_CONFIG={
@@ -37,11 +39,12 @@ export function enterMap(root,id,now,templates){
  // Populate a newly introduced species once, without touching existing timers.
  for(const [species,cfg] of Object.entries(SPAWN_CONFIG[id]||{}))if(!Object.hasOwn(map.pending,species)){map.pending[species]=Array.from({length:Math.max(0,cfg.min-map.actors.filter(a=>a.species===species&&a.hp>0).length)},()=>({due:now}));map.extra[species]=now+cfg.extra[0]}
  // Existing persisted actors retain HP, ids, position and wave flags; transient animation clocks reset.
- for(const a of map.actors){a.drawX=a.x;a.drawY=a.y;a.move=null;a.hitAt=0;a.attackAt=0;a.moveAt=0;a.rootUntil=0;a.slowUntil=0;a.cast=null;a.aoeAt=0}
+ for(const a of map.actors){a.drawX=a.x;a.drawY=a.y;a.move=null;a.hitAt=0;a.attackAt=0;a.moveAt=0;a.rootUntil=0;a.slowUntil=0;a.cast=null;a.aoeAt=0;a.recoverUntil=0;a.vulnerableUntil=0;a.aggroUntil=0}
  return map
 }
 export function tickPopulation(root,id,map,now,{templates,walkable,portals=[],player,npcs=[],rng=Math.random,announce=()=>{}}){
  let changed=false
+ const spawnWalkable=(x,y)=>walkable(x,y)&&!safeArrival(id,{x,y},portals)
  const occupied=()=>[...map.actors.filter(a=>a.hp>0),...npcs]
  for(const [species,cfg] of Object.entries(SPAWN_CONFIG[id]||{})){
   const template=templates.find(t=>t.id===species);if(!template)continue
@@ -50,14 +53,14 @@ export function tickPopulation(root,id,map,now,{templates,walkable,portals=[],pl
   while(count+pending.length<cfg.min){pending.push({due:now+randomDelay(cfg.respawn,rng)});changed=true}
   for(let i=pending.length-1;i>=0;i--){
    const entry=pending[i];if(entry.due>now||count>=cfg.max)continue
-   const pos=chooseSpawn(cfg.zones,occupied(),walkable,portals,player,rng,entry.avoid?[entry.avoid]:[])
+   const pos=chooseSpawn(cfg.zones,occupied(),spawnWalkable,portals,player,rng,entry.avoid?[entry.avoid]:[])
    if(!pos){entry.due=now+3000;changed=true;continue}
    map.actors.push(spawnActor(root,template,pos));pending.splice(i,1);count++;changed=true
   }
   if(count+pending.length>=cfg.max)continue
   if(now>=(map.extra[species]??Infinity)){
    map.extra[species]=now+randomDelay(cfg.extra,rng);changed=true
-   if(count>=cfg.min&&rng()<.5){const pos=chooseSpawn(cfg.zones,occupied(),walkable,portals,player,rng);if(pos)map.actors.push(spawnActor(root,template,pos))}
+   if(count>=cfg.min&&rng()<.5){const pos=chooseSpawn(cfg.zones,occupied(),spawnWalkable,portals,player,rng);if(pos)map.actors.push(spawnActor(root,template,pos))}
   }
  }
  if(id==='town')for(const [species,cfg] of Object.entries(BOSS_CONFIG)){
@@ -66,7 +69,7 @@ export function tickPopulation(root,id,map,now,{templates,walkable,portals=[],pl
   if(live){event.active=live.id;if(now>=event.due){event.due=now+cfg.interval;changed=true}continue}
   event.active=null
   if(now<event.due)continue
-  const pos=chooseSpawn(cfg.zones,occupied(),walkable,portals,player,rng)
+  const pos=chooseSpawn(cfg.zones,occupied(),spawnWalkable,portals,player,rng)
   if(!pos)continue
   const a=spawnActor(root,cfg.template,pos,{waves:[]});map.actors.push(a);event.active=a.id;event.due=now+cfg.interval;changed=true
   announce(a.name+' est apparu dans la Prairie de l’Aube !')
