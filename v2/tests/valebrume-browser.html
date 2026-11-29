@@ -18,6 +18,7 @@ if(!location.search.includes('retain')&&!location.search.includes('population'))
  state.valebrume={...state.valebrume,ecology:root};localStorage.setItem(worldStorageKey(slug),JSON.stringify(state))
 }
 if(location.search.includes('forge-test')&&!location.search.includes('retain')){const state=JSON.parse(localStorage.getItem(worldStorageKey(slug)));Object.assign(state,{x:17,y:9,coins:1000,fresh:false});Object.assign(state.valebrume,{classId:'mage',classConfirmed:true,bag:[{id:'starter_staff',uid:'test-staff',quantity:1},{id:'king_core',quantity:14},{id:'ancient_core',quantity:14},{id:'rune_root',quantity:14}],equipped:{weapon:'test-staff'}});localStorage.setItem(worldStorageKey(slug),JSON.stringify(state));sessionStorage.setItem('vb-craft-count','0')}
+if(location.search.includes('equipment-test')&&!location.search.includes('retain')){const state=JSON.parse(localStorage.getItem(worldStorageKey(slug)));Object.assign(state,{x:11,y:11,region:'town',fresh:false});Object.assign(state.valebrume,{classId:'archer',classConfirmed:true,bag:[{id:'starter_bow',uid:'wood',quantity:1},{id:'forge_bow_0',uid:'recurve',quantity:1},{id:'wolf_bow',uid:'moon',quantity:1},{id:'wolf_coat',uid:'coat',quantity:1}],equipped:{weapon:'wood'}});localStorage.setItem(worldStorageKey(slug),JSON.stringify(state))}
 let roll=.5
 let live
 window.worldTest={
