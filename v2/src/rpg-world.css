@@ -424,3 +424,23 @@
  .ga-world .vb-inventory-panel .vb-equipment-slot button{max-width:49px}
 }
 @container(max-width:340px){.ga-world .ga-world-hud .vb-inventory-panel .vb-bag{grid-template-columns:repeat(5,minmax(0,1fr))}.ga-world .vb-equipment-stats small{font-size:8px}}
+
+/* Supplied career portraits and evolution chart, inside the established HUD. */
+.ga-world .vb-career-sprite{width:48px;height:64px;object-fit:contain;image-rendering:pixelated;flex:none}
+.ga-world .vb-career-pictures{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;background:radial-gradient(ellipse at center,#61775533,transparent 70%)}
+.ga-world .vb-class-inner{max-height:100%;overflow:auto;overscroll-behavior:contain}
+.ga-world .vb-class-card .vb-career-pictures{height:66px}
+.ga-world .ga-world-hud .vb-career-panel{width:min(710px,calc(100% - 20px));--talent-width:100%}
+.ga-world .vb-career-overview{display:grid;gap:8px;padding-top:8px;color:#e9d6ae}
+.ga-world .vb-career-overview>small{font-size:11px;color:#bac9b9}
+.ga-world .vb-career-start{display:flex;align-items:center;justify-content:center;gap:8px}
+.ga-world .vb-career-scroll{overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;display:grid;gap:8px;padding:4px}
+.ga-world .vb-career-row{display:flex;align-items:center;gap:12px;min-width:365px;background:#203733;border:1px solid #6e896d66;border-radius:6px;padding:6px}
+.ga-world .vb-career-branches{display:grid;gap:6px}
+.ga-world .vb-career-branches>div{display:flex;align-items:center;gap:8px}
+.ga-world .vb-career-node{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-width:100px;max-width:126px;gap:2px;padding:3px 5px;border:1px solid #748b7966;background:#283d36;border-radius:5px}
+.ga-world .vb-career-node.current{border-color:#f0ca82;background:#48543a}
+.ga-world .vb-career-node b{font-size:11px}
+.ga-world .vb-career-node small{font-size:10px;color:#bfc9b9}
+.ga-world .vb-career-node button{min-height:32px;min-width:80px;font-size:10px}
+@container(max-width:660px){.ga-world .ga-world-hud .vb-career-panel{width:auto;height:min(390px,calc(100% - var(--dock-height) - 10px));--talent-width:100%}.ga-world .vb-career-row{min-width:340px;gap:6px}.ga-world .vb-career-node{min-width:92px}.ga-world .vb-career-sprite{width:42px;height:56px}}
