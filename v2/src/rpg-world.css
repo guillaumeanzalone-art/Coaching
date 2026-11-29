@@ -360,3 +360,15 @@
  .ga-world .vb-talent-panel .vb-panel-content{width:100%}
  .ga-world .vb-talent-detail{height:min(270px,calc(100% - 53px))}
 }
+
+/* World atlas stays inside the existing HUD. Horizontal panning never reaches the terrain. */
+.ga-world .ga-world-minimap .vb-world-open{display:block;width:100%;min-height:27px;margin:3px 0 0;border:1px solid #aa956e;border-radius:4px;background:#203a36;color:#f3dfb5;font-size:11px;font-weight:700;pointer-events:auto;touch-action:manipulation;cursor:pointer}
+.ga-world .ga-world-hud .vb-world-panel{width:min(920px,calc(100% - 20px));height:min(650px,calc(100% - 82px));max-height:calc(100% - 82px)}
+.ga-world .vb-world-summary{display:flex;flex-direction:column;gap:3px;padding:5px 4px;color:#f0dba6;font-size:13px}
+.ga-world .vb-world-summary small,.ga-world .vb-world-legend{color:#b9c8b8;font-size:11px}
+.ga-world .vb-world-map-scroll{width:100%;max-width:100%;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;border:1px solid #9b987052;border-radius:8px;background:#253d39}
+.ga-world .vb-world-map-scroll svg{display:block;width:900px;max-width:none;height:590px}
+.ga-world .vb-world-legend{padding:7px 3px}
+.ga-world .vb-world-exits{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:5px;font-size:12px}
+.ga-world .vb-world-exits>div{padding:6px;background:#263d36;border:1px solid #71837655;border-radius:4px}
+@container(max-width:660px){.ga-world .ga-world-hud .vb-world-panel{width:auto;height:min(410px,calc(100% - var(--dock-height) - 10px));max-height:calc(100% - var(--dock-height) - 10px)}.ga-world .ga-world-minimap .vb-world-open{min-height:24px}}
