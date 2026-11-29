@@ -9,7 +9,7 @@ try{
   const mobile=width<500,page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,isMobile:mobile,hasTouch:mobile}),errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   const tap=async loc=>mobile?loc.tap():loc.click()
-  const attack=async()=>mobile?tap(page.locator('.ga-world-manual-attack')):page.keyboard.press('a')
+  const attack=async()=>{if(mobile)await tap(page.locator('.ga-world-manual-attack'));else {await page.locator('[data-world-canvas]').focus();await page.keyboard.press('a')}}
   const state=()=>page.evaluate(()=>{const s=worldTest.state(),p=s.player;return {x:p.drawX,y:p.drawY,face:p.face,started:p.attackStarted,route:s.route.length,hp:s.mobs.find(m=>m.name==='Mousselet cible')?.hp,other:s.mobs.find(m=>m.name==='Mousselet arrière')?.hp,shots:s.projectiles.length}})
   const ground=async(x,y,z=0)=>{const q=await page.evaluate(([x,y,z])=>worldTest.project(x,y,z),[x,y,z]);if(mobile)await page.touchscreen.tap(q.x,q.y);else await page.mouse.click(q.x,q.y)}
   await page.goto(url+'&'+role)
@@ -26,6 +26,7 @@ try{
   await page.waitForFunction(()=>worldTest.state().mobs.find(m=>m.name==='Mousselet cible').hp<500,null,{timeout:8000})
   await page.waitForTimeout(700)
   const hit=await state()
+  console.log('HIT PASS',role,width,hit.hp)
   assert.equal(hit.started,first.started,'no queued attacks');assert.equal(hit.other,500,'only first contact');assert.equal(hit.x,start.x);assert.equal(hit.y,start.y)
   assert.equal(await page.evaluate(()=>worldTest.state().monsterLabels.find(m=>m.health?.numeric)?.health.hp),hit.hp)
   await page.locator('.ga-world-stage').screenshot({path:'valebrume-test-results/directional-'+role+'-'+width+'.png'})
@@ -55,8 +56,10 @@ try{
   await page.waitForFunction(t=>worldTest.state().player.attackStarted>t,opened.started)
   const stopped=await state();assert.equal(stopped.route,0)
   await page.waitForTimeout(900);const still=await state();assert.equal(still.route,0);assert.equal(still.x,stopped.x);assert.equal(still.y,stopped.y)
+  console.log('MOVEMENT AND MISS PASS',role,width)
   await page.goto(url+'&'+role+'&wall')
   await page.waitForFunction(()=>worldTest.state()?.player.valebrume.classConfirmed)
+  await page.locator('[data-world-canvas]').focus()
   const wall=await state();await attack()
   await page.waitForFunction(()=>worldTest.state().player.attackStarted>0)
   await page.waitForTimeout(950)
