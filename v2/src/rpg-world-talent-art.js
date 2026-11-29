@@ -1,5 +1,5 @@
 // Original hand-drawn 32px indexed pixel art. No external assets.
-export const TALENT_ICONS=['warrior','archer','mage','w_guard','w_wall','w_stance','w_power','w_cleave','a_range','a_snare','a_stride','a_speed','a_double','m_mana','m_frost','m_power','m_burst']
+export const TALENT_ICONS=['warrior','archer','mage','w_guard','w_wall','w_stance','w_power','w_cleave','a_range','a_snare','a_stride','a_speed','a_double','m_mana','m_frost','m_power','m_burst','a_precision']
 export const TALENT_COLS=4,TALENT_CELL=32,TALENT_ROWS=Math.ceil(TALENT_ICONS.length/TALENT_COLS)
 export const TALENT_PALETTE=['#000000','#202a30','#4b5966','#8296a3','#cbdce0','#f6efca','#79523c','#c0935e','#ebc571','#9e4e39','#eb774e','#ffd295','#3d6044','#74a76a','#b6dc8e','#4c829e','#84d1e5','#c2f3ff','#51446e','#9165bf','#d4a6ef','#fff0ff']
 export function talentAtlas(){
@@ -31,5 +31,6 @@ export function talentAtlas(){
  draw('m_frost',()=>{for(const p of [[[16,2],[16,30]],[[4,8],[28,24]],[[4,24],[28,8]]])line(p,16,3);for(const [x,y] of [[16,6],[16,26],[8,10],[24,22],[8,22],[24,10]]){rect(x-2,y-2,5,5,17)}rect(14,14,5,5,5)})
  draw('m_power',()=>{poly([[16,1],[27,11],[24,24],[16,30],[8,24],[5,11]],19);poly([[16,5],[23,13],[16,25],[9,13]],20);line([[16,7],[12,13],[16,20]],21,2);ring(16,15,14,18)})
  draw('m_burst',()=>{poly([[16,1],[20,10],[29,5],[24,14],[31,19],[21,20],[24,30],[16,24],[8,30],[11,20],[1,19],[8,14],[3,5],[12,10]],19);poly([[16,8],[21,14],[24,19],[17,22],[10,19],[11,13]],20);rect(14,14,5,5,21)})
+ draw('a_precision',()=>{arrow(4,28,27,5,8);poly([[20,2],[29,2],[29,11],[25,8],[22,11],[22,7],[17,7]],4);line([[23,5],[27,4]],5,2);line([[3,14],[12,14]],14,2)})
  return {width,height,data}
 }
