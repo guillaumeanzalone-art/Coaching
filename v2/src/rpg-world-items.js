@@ -32,15 +32,15 @@ export const ITEMS=Object.freeze({
 })
 const drop=(id,quantity,probability,signature=false)=>({id,quantity,probability,signature})
 export const DROP_TABLES=Object.freeze({
-  slime:[drop('gel',1,.65),drop('moss_guard',1,.12),drop('moss_heart',1,.002,true)],
-  wolf:[drop('fang',1,.35),drop('wolf_coat',1,.08),drop('wolf_bow',1,.0015,true)],
-  golem:[drop('stone',1,.55),drop('roclin_plate',1,.035,true)],
-  'forest-slime':[drop('ancient_gel',2,.48),drop('ancient_seed',1,.025,true)],
-  'forest-wolf':[drop('thorn',1,.45),drop('thorn_ring',1,.012,true)],
-  'forest-golem':[drop('bark',2,.45),drop('forest_mail',1,.01,true)],
-  'ruin-golem':[drop('basalt',2,.5),drop('basalt_staff',1,.008,true)],
-  'ruin-wolf':[drop('ash',2,.48),drop('ash_charm',1,.003,true)],
-  'ruin-boss':[drop('arkane_shard',3,.7),drop('arkane_blade',1,.005,true)]
+  slime:[drop('gel',1,.65),drop('moss_guard',1,.12),drop('moss_heart',1,.002,true),drop('potion',1,.20)],
+  wolf:[drop('fang',1,.35),drop('wolf_coat',1,.08),drop('wolf_bow',1,.0015,true),drop('potion',1,.20)],
+  golem:[drop('stone',1,.55),drop('roclin_plate',1,.035,true),drop('potion',1,.20)],
+  'forest-slime':[drop('ancient_gel',2,.48),drop('ancient_seed',1,.025,true),drop('potion',1,.20)],
+  'forest-wolf':[drop('thorn',1,.45),drop('thorn_ring',1,.012,true),drop('potion',1,.20)],
+  'forest-golem':[drop('bark',2,.45),drop('forest_mail',1,.01,true),drop('potion',1,.20)],
+  'ruin-golem':[drop('basalt',2,.5),drop('basalt_staff',1,.008,true),drop('potion',1,.20)],
+  'ruin-wolf':[drop('ash',2,.48),drop('ash_charm',1,.003,true),drop('potion',1,.20)],
+  'ruin-boss':[drop('arkane_shard',3,.7),drop('arkane_blade',1,.005,true),drop('potion',1,.20)]
 })
 export function rollDrops(monster,rng=Math.random){return (DROP_TABLES[monster]||[]).filter(d=>rng()<d.probability).map(d=>({id:d.id,quantity:d.quantity}))}
 export function dropRate(d){return new Intl.NumberFormat('fr-FR',{maximumFractionDigits:4}).format(d.probability*100)+' %'}
