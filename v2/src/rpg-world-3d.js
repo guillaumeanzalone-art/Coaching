@@ -1,3 +1,5 @@
+import {NEW_REGIONS,featureAt} from './rpg-world-geography.js'
+import {marshLand,marshBridge} from './rpg-world-expansion.js'
 import {monsterRank} from './rpg-world-monster-hud.js'
 import {NPC_IDS,NPC_PALETTE,npcPixels} from './rpg-world-npc-art.js'
 import {townTree,canopyObstructs,crownBlocks,TOWN_CAMERA} from './rpg-world-town-art.js'
@@ -50,7 +52,7 @@ function surface(kind){
 }
 // Continuous, original terrain texture: one world-space atlas, not grid tiles.
 function groundAtlas(region,trees=[]){
-  const n=region==='town'?2048:1024,c=canvas(n,n),g=c.getContext('2d'),r=rng(710),isRuin=region==='ruins'
+  const n=region==='town'?2048:1024,c=canvas(n,n),g=c.getContext('2d'),r=rng(710),zone=NEW_REGIONS[region],isRuin=region==='ruins'||region==='stonewatch'||zone?.biome==='crypt'
   const im=g.createImageData(n,n),d=im.data
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){
     const x=-12+i/n*48,z=-12+j/n*48
@@ -59,10 +61,10 @@ function groundAtlas(region,trees=[]){
     const path=Math.min(Math.abs(z-bend)-1.18,Math.abs(x-vertical)-1.12,Math.hypot(x-11,z-10.5)-2.6)
     const blend=isRuin?1:Math.max(0,Math.min(1,.5-path*1.8+noise(x*3,z*3)*.28))
     const variation=noise(x*.7,z*.7)*14+noise(x*3.8,z*3.8)*6+(r()-.5)*13
-    const grass=region==='forest'?[73,108,65]:[112,140,78],road=isRuin?[115,119,129]:[184,166,128]
+    const grass=zone?.palette.grass||(region==='forest'?[73,108,65]:[112,140,78]),road=zone?.palette.road||(isRuin?[115,119,129]:[184,166,128])
     const k=(j*n+i)*4
     for(let a=0;a<3;a++)d[k+a]=Math.max(0,Math.min(255,grass[a]*(1-blend)+road[a]*blend+variation))
-    d[k+3]=255
+    const f=zone&&featureAt(zone,Math.round(x),Math.round(z));if(f?.kind==='water'||region==='marsh'&&!marshLand(Math.round(x),Math.round(z))&&!marshBridge(Math.round(x),Math.round(z))){d[k]=49+variation*.4;d[k+1]=105+variation*.6;d[k+2]=118+variation*.7}d[k+3]=255
   }
   g.putImageData(im,0,0)
   for(let i=0;i<(region==='town'?30000:14000);i++){
@@ -176,7 +178,7 @@ function buildScene(region,trees,cottages){
       model.crowns.forEach(({center,radii},i)=>ellipsoid(vertices,...center,...radii,[.92+(i%3)*.035,.98,.76+(i%2)*.11],seed*11+i))
       canopies.push({...model,vertices,alpha:1,fade:false});return
     }
-    if(region==='ruins'){box(scene.ruins,x,0,z,.68,2.6,.68);box(scene.stone,x,2.6,z,.86,.22,.86);return}
+    if(region==='ruins'||region==='stonewatch'){box(scene.ruins,x,0,z,.68,2.6,.68);box(scene.stone,x,2.6,z,.86,.22,.86);return}
     const height=2.4+rand()*.8
     cylinder(scene.wood,x,z,height,.22,[.95,.85,.76])
     const clusters=[[0,height+.45,0,.94,1.03,.91],[-.62,height+.05,.1,.72,.74,.69],[.55,height+.05,.34,.74,.78,.74],[.15,height+.1,-.59,.79,.77,.74]]
@@ -192,7 +194,23 @@ function buildScene(region,trees,cottages){
     }
   }
   trees.forEach(([x,z,type],i)=>tree(x,z,i,type))
-  if(region!=='ruins')for(let i=0;i<18;i++){const x=i%2?-3-rand()*4:27+rand()*4,z=-3+rand()*29;tree(x,z,90+i)}
+  const zone=NEW_REGIONS[region]
+  if(zone)for(const f of zone.features){
+    const x=f.x+(f.w-1)/2,z=f.y+(f.h-1)/2,w=f.w*.96,d=f.h*.96
+    if(f.kind==='water'){quad(scene.flat,[x-w/2,.01,z-d/2],[x+w/2,.01,z-d/2],[x+w/2,.01,z+d/2],[x-w/2,.01,z+d/2],[.18,.38,.44]);for(let i=0;i<5;i++)box(scene.flat,x,.014,z-d/2+(i+.5)*d/5,w*.77,.004,.035,[.31,.53,.57])}
+    else if(f.kind==='bridge'){for(let i=0;i<f.h*3;i++)box(scene.wood,x,.035,z-d/2+(i+.5)*d/(f.h*3),w,.025,d/(f.h*3)*.94,[1,.95,.82])}
+    else if(f.kind==='house'){box(scene.stone,x,0,z,w,.24,d);box(scene.wall,x,.24,z,w,1.9,d);const y=2.14,a=[x-w/2-.12,y,z-d/2-.15],b=[x+w/2+.12,y,z-d/2-.15],c=[x+w/2+.12,y,z+d/2+.15],e=[x-w/2-.12,y,z+d/2+.15],r=[x-w/2-.12,y+.92,z],t=[x+w/2+.12,y+.92,z];quad(scene.roof,a,b,t,r);quad(scene.roof,e,r,t,c);tri(scene.wall,a,r,e,white);tri(scene.wall,b,c,t,white);box(scene.wood,x,0,z+d/2+.02,.56,1.35,.04)}
+    else if(f.kind==='stall'){box(scene.wood,x,0,z,w,.8,d);for(const dx of [-w*.42,w*.42])for(const dz of [-d*.4,d*.4])box(scene.wood,x+dx,0,z+dz,.12,1.7,.12);for(let i=0;i<6;i++)box(scene.roof,x-w/2+(i+.5)*w/6,1.65,z,w/6,.10,d+.22,i%2?[1.3,1.1,.7]:[.65,.8,.75])}
+    else if(f.kind==='field'){box(scene.flat,x,0,z,w,.025,d,[.35,.23,.13]);for(let i=0;i<f.w*3;i++)for(let j=0;j<f.h*2;j++)box(scene.flat,x-w/2+(i+.5)*w/(f.w*3),.02,z-d/2+(j+.5)*d/(f.h*2),.08,.18,.08,[.54,.64,.22])}
+    else if(f.kind==='fountain'){box(scene.stone,x,0,z,w,.38,d);box(scene.flat,x,.39,z,w*.72,.012,d*.67,[.25,.53,.63]);box(scene.stone,x,.39,z,.18,.55,.18)}
+    else if(f.kind==='hay'){box(scene.wood,x,0,z,w,.8,d,[1.2,1.16,.62]);box(scene.wood,x,.8,z,w*.74,.4,d*.72,[1.2,1.16,.62])}
+    else if(f.kind==='stump'){cylinder(scene.wood,x,z,.45,.36,[1,1,1]);box(scene.wood,x,.45,z,.55,.05,.55,[1.2,1.2,1.2])}
+    else if(f.kind==='dune'||f.kind==='cliff'){const tint=f.kind==='dune'?[1.2,1.06,.73]:[.83,.89,1.02];for(let i=0;i<3;i++)ellipsoid(scene.stone,x+(i-1)*w*.23,.4,z+(i%2-.5)*d*.2,w*.28,(f.kind==='dune'?1.0:2.3)+i*.13,d*.48,tint,i+17)}
+    else {box(scene.ruins,x,0,z,w,f.kind==='monolith'?2.1:f.kind==='altar'?.85:1.65,d);box(scene.stone,x,f.kind==='monolith'?2.1:f.kind==='altar'?.85:1.65,z,w*.86,.18,d*.86)}
+  }
+  if(region==='marsh')for(let y=1;y<18;y++)for(let x=1;x<22;x++)if(marshBridge(x,y)&&!marshLand(x,y))for(let k=0;k<3;k++)box(scene.wood,x,.012,y-.5+(k+.5)/3,.98,.025,.31)
+
+  if(!zone&&region!=='ruins'&&region!=='stonewatch'&&region!=='marsh')for(let i=0;i<18;i++){const x=i%2?-3-rand()*4:27+rand()*4,z=-3+rand()*29;tree(x,z,90+i)}
   for(const h of cottages){
     const x=h.x+(h.w-1)/2,z=h.y+(h.h-1)/2,w=h.w*.97,d=h.h*.98,H=2.15
     box(scene.stone,x,0,z,w+.16,.29,d+.16)
@@ -281,6 +299,7 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
   function immediate(vertices,tex){if(!vertices.length)return;gl.bindBuffer(gl.ARRAY_BUFFER,dynamic);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);draw(dynamic,vertices.length/8,tex)}
   function sceneFor(region){
     if(staticMeshes.has(region))return staticMeshes.get(region)
+    for(const [id,meshes] of staticMeshes){for(const m of meshes)gl.deleteBuffer(m.b);staticMeshes.delete(id);const t=groundTextures.get(id);if(t)gl.deleteTexture(t);groundTextures.delete(id)}
     const {scene:s,canopies}=buildScene(region,region==='town'?trees:regionTrees(region),region==='town'?cottages:[])
     const m=[]
     const ground=texture(gl,groundAtlas(region,region==='town'?trees:[]),true);groundTextures.set(region,ground)
@@ -306,7 +325,7 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     fx=snap?tx:fx+(tx-fx)*factor;fz=snap?tz:fz+(tz-fz)*factor
     lastRegion=region;lastTime=now;camera=cameraBasis(fx,fz,w,h,region)
     gl.viewport(0,0,canvasEl.width,canvasEl.height);gl.useProgram(program)
-    const fog=region==='ruins'?[.35,.39,.45]:[.64,.74,.56]
+    const fog=NEW_REGIONS[region]?.palette.fog|| (region==='ruins'||region==='stonewatch'?[.35,.39,.45]:[.64,.74,.56])
     gl.clearColor(...fog,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
     for(const k of ['eye','forward','right','up'])gl.uniform3fv(unis[k],camera[k])
     gl.uniform2f(unis.scale,1/(camera.tan*camera.aspect),1/camera.tan);gl.uniform3fv(unis.fog,fog);gl.uniform1i(unis.tex,0)
@@ -382,5 +401,5 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     return false
   }
   function dispose(){for(const meshes of staticMeshes.values())for(const m of meshes)gl.deleteBuffer(m.b);for(const t of [...Object.values(material),...spriteTextures.values(),...groundTextures.values()])gl.deleteTexture(t);gl.deleteBuffer(dynamic);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs)}
-  return {render,project,pick,occluded,dispose,viewState:()=>({camera,canopies:(staticMeshes.get(lastRegion)||[]).filter(m=>m.canopy).map(m=>({x:m.canopy.x,z:m.canopy.z,type:m.canopy.type,alpha:m.canopy.alpha,fade:m.canopy.fade}))})}
+  return {render,project,pick,occluded,dispose,viewState:()=>({camera,loadedMaps:[...staticMeshes.keys()],canopies:(staticMeshes.get(lastRegion)||[]).filter(m=>m.canopy).map(m=>({x:m.canopy.x,z:m.canopy.z,type:m.canopy.type,alpha:m.canopy.alpha,fade:m.canopy.fade}))})}
 }
