@@ -69,6 +69,13 @@ if(location.search.includes('prairie-test')&&!location.search.includes('retain')
  const state=JSON.parse(localStorage.getItem(worldStorageKey(slug))||'{}'),point=location.search.includes('river')?{x:273,y:54}:location.search.includes('exit')?{x:538,y:70}:location.search.includes('orchard')?{x:108,y:26}:{x:11,y:16};
  Object.assign(state,point,{region:'town',fresh:false,xp:0,hp:100,sp:65});Object.assign(state.valebrume||=( {} ),{classId:'archer',classConfirmed:true,bag:[{id:'starter_bow',uid:'prairie-bow',quantity:1}],equipped:{weapon:'prairie-bow'},ecology:{next:1,maps:{}}});localStorage.setItem(worldStorageKey(slug),JSON.stringify(state))
 }
+if(location.search.includes('aim-test')&&!location.search.includes('retain')){
+ const state=JSON.parse(localStorage.getItem(worldStorageKey(slug))||'{}'),root={next:1,maps:{}},map=enterMap(root,'town',time,WORLD_CREATURES)
+ Object.assign(state,{x:11,y:11,region:'town',fresh:false,xp:0,hp:100,sp:65});Object.assign(state.valebrume||={}, {classId:'archer',classConfirmed:true,bag:[{id:'starter_bow',uid:'aim-bow',quantity:1}],equipped:{weapon:'aim-bow'},ecology:root})
+ for(const [i,[x,y]] of [[14,12],[120,23],[122,23],[124,23],[126,23]].entries()){const a=spawnActor(root,WORLD_CREATURES[0],{x,y});if(i===0){a.name='Cible oblique';a.hp=a.maxHp=500}map.actors.push(a)}
+ map.prairieVersion=1;map.pending={slime:[],wolf:[],golem:[]}
+ localStorage.setItem(worldStorageKey(slug),JSON.stringify(state))
+}
 let roll=.5
 let live
 window.worldTest={
