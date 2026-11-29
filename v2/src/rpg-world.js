@@ -1,4 +1,4 @@
-import {facingVector,meleeTarget,projectileContact,validAttackKey} from './rpg-world-directional-combat.js'
+import {facingVector,meleeTarget,projectileContact,wallDistance,validAttackKey} from './rpg-world-directional-combat.js'
 import {initialCareer,evolveCareer,careerFor} from './rpg-world-careers.js'
 import {worldSafeArrival,featureAt} from './rpg-world-geography.js'
 import {monsterRank,healthDisplay,RANK_LABELS} from './rpg-world-monster-hud.js'
@@ -148,7 +148,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     + '<div class="ga-world-stage"><canvas data-world-canvas aria-label="Village 3D interactif. Touchez le sol pour marcher." tabindex="0"></canvas><canvas class="ga-world-overlay" data-world-overlay aria-hidden="true"></canvas><div class="ga-world-hud" data-world-hud>'
     + '<div class="ga-world-stats ga-world-character"><div><small>AVENTURIER</small><b data-world-name></b><span data-world-level></span></div><div class="ga-world-vitals"><label>PV <b data-world-hp>100 / 100</b><i><em data-hp-bar></em></i></label><label>PM <b data-world-sp></b><i><em data-sp-bar></em></i></label><label>EXP <b data-world-xp></b><i><em data-xp-bar></em></i></label></div><div class="ga-world-wallet"><small>GOLD</small><b data-world-coins></b><span><b data-world-kills>0</b> monstres</span></div></div>'
     + '<div class="ga-world-area"><span data-world-region></span><small data-world-region-subtitle></small></div><div class="ga-world-minimap"><canvas data-world-minimap width="140" height="116" aria-label="Mini-carte de Valebrume"></canvas><small>CARTE LOCALE</small><button type="button" class="vb-world-open" data-vb-tab="world" aria-label="Ouvrir la carte du monde" aria-expanded="false">Monde</button></div><div class="ga-world-quest" data-world-quest></div>'
-    + '<div class="ga-world-bubble" data-world-dialog><span data-world-dialog-text role="status"></span><button type="button" data-world-dialog-close aria-label="Fermer le dialogue">×</button></div><div class="ga-world-journal"><small>JOURNAL</small><div data-world-journal aria-live="polite"></div><span data-world-hint>Terrain : déplacement · A : attaque directionnelle · 1 : compétence.</span></div>'
+    + '<div class="ga-world-bubble" data-world-dialog><span data-world-dialog-text role="status"></span><button type="button" data-world-dialog-close aria-label="Fermer le dialogue">×</button></div><div class="ga-world-journal"><small>JOURNAL</small><div data-world-journal aria-live="polite"></div><span data-world-hint>Terrain : déplacement · '+attackKey.toUpperCase()+' : attaque directionnelle · 1 : compétence.</span></div>'
     + '<div class="ga-world-controls" aria-label="Déplacements"><button data-move="-1,-1" aria-label="Haut">▲</button><div><button data-move="-1,1" aria-label="Gauche">◀</button><span class="ga-world-pad-center" aria-hidden="true"></span><button data-move="1,-1" aria-label="Droite">▶</button></div><button data-move="1,1" aria-label="Bas">▼</button></div>'
     + '<button type="button" class="ga-world-manual-attack" data-world-attack aria-label="Attaque directionnelle">A</button><div class="ga-world-target" data-world-target hidden></div><div class="ga-world-dock"><div class="ga-world-hotbar"><button type="button" data-world-attack><b>⚔</b><small>Attaque</small><kbd data-world-attack-key>'+attackKey.toUpperCase()+'</kbd></button><button type="button" data-world-skill><b>✧</b><small data-world-skill-name></small><kbd>1</kbd></button><button type="button" data-world-potion><b>✚</b><small data-world-potions></small><kbd>2</kbd></button><button type="button" data-world-home><b>⌂</b><small>Village</small><kbd>3</kbd></button></div><nav class="vb-menu" data-vb-nav aria-label="Menus de Valebrume"><button data-vb-tab="inventory" aria-selected="false">Sac</button><button data-vb-tab="bestiary" aria-selected="false">Bestiaire</button><button data-vb-tab="quests" aria-selected="false">Quêtes</button><button data-vb-tab="skills" aria-selected="false">Compétences</button><button data-vb-tab="farm" aria-selected="false">Ferme</button><button data-vb-tab="forge" aria-selected="false">Forge</button></nav></div><section class="vb-panel" data-vb-panel hidden></section><div data-vb-choice hidden></div></div></div>'
     + '<p class="ga-world-disclaimer">Exploration expérimentale sauvegardée sur cet appareil uniquement. Aucun effet sur les XP, coffres, équipements ou programmes sportifs officiels.</p></section>'
@@ -273,7 +273,8 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     const {origin,dir,range,role,special,ability}=hit
     if(role==='warrior'){
       const mob=meleeTarget(origin,dir,range,creatures,walkable)
-      const end=mob?{x:mob.drawX,y:mob.drawY}:{x:origin.x+dir.x*range,y:origin.y+dir.y*range}
+      const reach=Math.min(range,wallDistance(origin,dir,range,walkable))
+      const end=mob?{x:mob.drawX,y:mob.drawY}:{x:origin.x+dir.x*reach,y:origin.y+dir.y*reach}
       addEffect('slash',origin.x,origin.y,'',special?ability.color:'#fff2bf',now,end.x,end.y)
       if(mob)applyHit(mob,hit,now)
     }else{
@@ -509,6 +510,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   }
   function onKey(ev) {
     if(ev.defaultPrevented||ev.isComposing||ev.ctrlKey||ev.metaKey||ev.altKey)return
+    if(ev.target?.closest?.('input,select,textarea,[contenteditable]:not([contenteditable="false"])'))return
     const inWorld=host.contains(document.activeElement)||document.activeElement===document.body
     if(ev.key==='Escape'&&inWorld){if(progressUI?.close()){ev.preventDefault();return}if(dialog.classList.contains('visible')){dialog.classList.remove('visible');ev.preventDefault();canvas.focus({preventScroll:true})}return}
     if(progressUI?.isOpen()||document.activeElement?.closest('[data-vb-nav],[data-vb-panel],[data-vb-choice],[data-world-dialog]')){
@@ -519,7 +521,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     if(!p.classConfirmed||(!host.contains(document.activeElement)&&document.activeElement!==document.body)||document.activeElement?.matches('input,select,textarea,[contenteditable=true]'))return
     const dirs={ArrowUp:[-1,-1],ArrowDown:[1,1],ArrowLeft:[-1,1],ArrowRight:[1,-1]}
     if(dirs[ev.key]){ev.preventDefault();if(performance.now()<player.attackUntil)return;const [dx,dy]=dirs[ev.key];player.face=worldHeading(dx,dy);target=null;routeTo({x:player.x+dx,y:player.y+dy})}
-    if(ev.key.toLowerCase()===attackKey){ev.preventDefault();if(!ev.repeat)attack(performance.now())}
+    if(ev.key?.toLowerCase()===attackKey){ev.preventDefault();if(!ev.repeat)attack(performance.now())}
     if(ev.key==='1'){ev.preventDefault();if(!ev.repeat)attack(performance.now(),true)}
     if(ev.key==='2'){ev.preventDefault();ui('[data-world-potion]').click()}
     if(ev.key==='3'){ev.preventDefault();ui('[data-world-home]').click()}
