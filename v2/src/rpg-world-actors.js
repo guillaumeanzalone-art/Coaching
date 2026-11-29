@@ -1,3 +1,4 @@
+import {CAREER_BY_ID} from './rpg-world-careers.js'
 import {actorPixels,newActorPose,ACTOR_PALETTE,ACTOR_CELL} from './rpg-world-actor-art.js'
 import {actorPose,drawEquipmentPiece,drawWeapon,appearanceKey} from './rpg-world-equipment.js'
 // Original Team GA sprite composer: pre-rendered pixel layers and eight screen headings.
@@ -18,15 +19,38 @@ const palettes={
 }
 // Original pixel-grid layers, with the same 64×80 footprint as the previous actor.
 const bodyLayers=new Map()
-function pixelLayer(role,dir,step,action,layer){
- const key=[role,dir,step,action,layer].join(':');if(bodyLayers.has(key))return bodyLayers.get(key)
+const tint=(hex,k)=>'#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(hex.slice(i,i+2),16)*k)).toString(16).padStart(2,'0')).join('')
+function careerPalette(role,career){
+ const base=palettes[role]||palettes.warrior;if(!career)return base
+ return {...base,cloth:career.color,dark:tint(career.color,.62),metal:tint(career.color,1.24),trim:career.rank>=2?'#edbd79':'#d5b894'}
+}
+function careerColors(role,career){
+ if(!career)return ACTOR_PALETTE
+ const colors=[...ACTOR_PALETTE],c=career.color
+ const indices=role==='archer'?[8,9,10,11,12,13,14]:[15,16,20,17,18,22,23]
+ for(const [i,shade] of indices.map((i,j)=>[i,[.48,.70,1,1.15,1.32,1.10,1.42][j]]))colors[i]=tint(c,shade)
+ if(career.rank>=2)colors[indices[6]]='#edbd79'
+ return colors
+}
+// Tailoring is part of the costume, never a second weapon or a fake equipped item.
+function careerTrim(c,career,pose){
+ if(!career||career.rank<2)return
+ const {cx,shoulderY,flip,side,archer}=pose
+ c.save();if(flip){c.translate(64,0);c.scale(-1,1)}
+ c.fillStyle='#302331';c.fillRect(cx+(archer?5:8),shoulderY-4,side?5:8,5)
+ c.fillStyle='#edbd79';c.fillRect(cx+(archer?6:9),shoulderY-3,side?3:6,2)
+ if(career.rank===3){c.fillStyle='#ffdf96';c.fillRect(cx-2,shoulderY+8,3,3);c.fillRect(cx-1,shoulderY+11,1,3)}
+ c.restore()
+}
+function pixelLayer(role,dir,step,action,layer,career){
+ const key=[role,dir,step,action,layer,career?.id||''].join(':');if(bodyLayers.has(key))return bodyLayers.get(key)
  const c=document.createElement('canvas');[c.width,c.height]=ACTOR_CELL
  const g=c.getContext('2d'),image=g.createImageData(c.width,c.height),data=actorPixels(role,dir,step,action,layer)
- const rgb=ACTOR_PALETTE.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)))
+ const rgb=careerColors(role,career).map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)))
  for(let i=0;i<data.length;i++)if(data[i])image.data.set([...rgb[data[i]],255],i*4)
  g.putImageData(image,0,0);bodyLayers.set(key,c);return c
 }
-function newFrame(role,dir,step,action,a){
+function newFrame(role,dir,step,action,a,career){
  const canvas=document.createElement('canvas');canvas.width=64;canvas.height=80
  const c=canvas.getContext('2d'),p=newActorPose(role,dir,step,action)
  c.imageSmoothingEnabled=false
@@ -44,21 +68,23 @@ function newFrame(role,dir,step,action,a){
   }
  }
  inPose(()=>{if(a.armor==='travel-coat')coat(true)})
- c.drawImage(pixelLayer(role,dir,step,action,'body'),0,0)
+ c.drawImage(pixelLayer(role,dir,step,action,'body',career),0,0)
+ careerTrim(c,career,p)
  inPose(()=>{
   if(a.armor==='travel-coat')coat(p.rear)
   if(a.armor==='vest')drawEquipmentPiece(c,'vest',p.cx,p.shoulderY+13,{sx:p.archer?.75:1,sy:.8})
   if(a.accessory==='charm'&&!p.rear)drawEquipmentPiece(c,'charm',p.cx,p.shoulderY+5,{sx:.48,sy:.48})
   weapon()
  })
- c.drawImage(pixelLayer(role,dir,step,action,'near'),0,0)
+ c.drawImage(pixelLayer(role,dir,step,action,'near',career),0,0)
  inPose(()=>{if(a.accessory==='crown')drawEquipmentPiece(c,'crown',p.cx,12+p.bob,{sx:.83,sy:.83,anchorY:15})})
  return canvas
 }
-export function makeActorFrame(role,dir,step,action,appearance={}){
-  if(role==='archer'||role==='warrior')return newFrame(role,dir,step,action,appearance)
+export function makeActorFrame(role,dir,step,action,appearance={},careerId=null){
+  const career=CAREER_BY_ID[careerId]
+  if(role==='archer'||role==='warrior')return newFrame(role,dir,step,action,appearance,career)
   const canvas=document.createElement('canvas');canvas.width=64;canvas.height=80
-  const composite=canvas.getContext('2d'),pal=palettes[role]||palettes.warrior,pose=actorPose(dir,step,action)
+  const composite=canvas.getContext('2d'),pal=careerPalette(role,career),pose=actorPose(dir,step,action)
   const {rear,side,flip,stride,bob,swing}=pose
   let c,layer
   function nextLayer(){if(layer)composite.drawImage(layer,0,0);layer=document.createElement('canvas');layer.width=64;layer.height=80;c=layer.getContext('2d');c.imageSmoothingEnabled=false;c.translate(flip?64:0,0);c.scale(flip?-1:1,1);c.translate(side?-3:0,bob)}
@@ -87,6 +113,7 @@ export function makeActorFrame(role,dir,step,action,appearance={}){
     line([[31,33],[32,55]],pal.trim,2)
     line([[20,33],[18,52]],'#ffffff25',1.5)
   }
+  if(career?.rank>=2){line([[23,32],[30,34],[39,32]],'#edbd79',2);if(career.rank===3)poly([[30,38],[34,38],[34,42],[30,42]],'#ffdf96')}
   nextLayer()
   if(appearance.armor==='travel-coat')drawEquipmentPiece(c,rear?'coat-back':'coat-front',32+stride*.10,47,{sx:side?.77:1,sy:.91})
   else if(appearance.armor==='vest')drawEquipmentPiece(c,'vest',32,45,{sx:.86,sy:.8})
@@ -119,10 +146,10 @@ export function makeActorFrame(role,dir,step,action,appearance={}){
   composite.drawImage(layer,0,0)
   return canvas
 }
-export function drawWorldActor(ctx,x,y,{role='warrior',dir=0,step=0,action='idle',scale=1.5,appearance={}}={}){
-  const key=[role,dir,step,action,appearanceKey(appearance)].join(':')
+export function drawWorldActor(ctx,x,y,{role='warrior',dir=0,step=0,action='idle',scale=1.5,appearance={},careerId=null}={}){
+  const key=[role,dir,step,action,appearanceKey(appearance),careerId].join(':')
   let img=cache.get(key)
-  if(!img){img=makeActorFrame(role,dir,step,action,appearance);cache.set(key,img)}
+  if(!img){img=makeActorFrame(role,dir,step,action,appearance,careerId);cache.set(key,img)}
   const factor=scale*.64
   ctx.save();ctx.imageSmoothingEnabled=false
   ctx.drawImage(img,Math.round(x-32*factor),Math.round(y-77*factor),64*factor,80*factor)
