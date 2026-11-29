@@ -15,6 +15,8 @@ import {
 
 ﻿import { supabase } from './supabase.js'
 import { xpProgressFromTotal } from './xp.js'
+import { mountRpgWorld } from './rpg-world.js'
+import './rpg-world.css'
 import { loadRpgInventory, renderRpgEquipment, handleRpgEquipmentAction, updateRpgEquipmentUi } from './rpg-equipment.js'
 import { createRpgCaseState, setRpgCaseLevel, loadRpgCasePrices, renderRpgCases, handleRpgCaseAction } from './rpg-cases.js'
 import { createRpgCollectionState, loadRpgCollections, renderRpgCollection, updateRpgCollectionFilter, handleRpgCollectionAction } from './rpg-collection.js'
@@ -1122,6 +1124,7 @@ export async function mountRpg(
   let progress = null
   let inventory = []
   let uiNotice = null
+  let disposeWorld = null
 
   function setUiNotice(message, tone = 'error') {
     const text = String(message || '').trim()
@@ -1156,6 +1159,7 @@ export async function mountRpg(
   }
 
   const RPG_TABS = new Set([
+    'world',
     'progression',
     'equipment',
     'cases',
@@ -1176,9 +1180,9 @@ export async function mountRpg(
 
       return RPG_TABS.has(value)
         ? value
-        : 'progression'
+        : 'world'
     } catch {
-      return 'progression'
+      return 'world'
     }
   }
 
@@ -1266,6 +1270,8 @@ export async function mountRpg(
   }
 
   function renderSelector() {
+    disposeWorld?.()
+    disposeWorld = null
     root.innerHTML = `
       <main class="rpg-page">
         <header class="rpg-topbar">
@@ -1348,6 +1354,8 @@ export async function mountRpg(
   }
 
   function renderProfile() {
+    disposeWorld?.()
+    disposeWorld = null
     const athlete =
       selectedAthlete()
 
@@ -1356,6 +1364,10 @@ export async function mountRpg(
       selectedSlug
 
     let content = ''
+
+    if (activeTab === 'world') {
+      content = '<div class="rpg-world-mount" data-rpg-world></div>'
+    }
 
     if (
       activeTab ===
@@ -1538,6 +1550,15 @@ export async function mountRpg(
           <button
             type="button"
             role="tab"
+            aria-selected="${activeTab === 'world' ? 'true' : 'false'}"
+            data-rpg-tab="world"
+            class="${activeTab === 'world' ? 'active' : ''}"
+          >
+            🗺️ Explorer
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected="${activeTab === 'progression' ? 'true' : 'false'}"
             data-rpg-tab="progression"
             class="${
@@ -1620,10 +1641,24 @@ export async function mountRpg(
       </main>
     `
 
+    if (activeTab === 'world') {
+      disposeWorld = mountRpgWorld(root.querySelector('[data-rpg-world]'), {
+        athleteSlug: selectedSlug,
+        athleteName: name,
+        classKey: progress?.rpg_class,
+        onOpenCombats: () => {
+          activeTab = 'progression'
+          saveTab(activeTab)
+          renderProfile()
+        },
+      })
+    }
     revealActiveRpgTab()
   }
 
   async function loadSelected() {
+    disposeWorld?.()
+    disposeWorld = null
     if (!selectedSlug) {
       renderSelector()
       return
@@ -2234,6 +2269,8 @@ export async function mountRpg(
           '[data-rpg-back]'
         )
       ) {
+        disposeWorld?.()
+        disposeWorld = null
         root.onclick = null
         options.onBack?.()
         return
