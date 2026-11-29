@@ -95,7 +95,7 @@ function readSave(slug) {
       return {...value,region,x:pos.x,y:pos.y,kills:nonnegative(value.kills),xp:nonnegative(value.xp),coins:nonnegative(value.coins),potions:Math.min(99,nonnegative(value.potions??3)),quest:Math.min(2,nonnegative(value.quest)),questStart:nonnegative(value.questStart)}
     }
   } catch {}
-  return { ...WORLD_SPAWN, region:'town',kills:0,xp:0,coins:0,potions:3,quest:0,questStart:0 }
+  return { ...WORLD_SPAWN, region:'town',kills:0,xp:0,coins:0,potions:3,quest:0,questStart:0,fresh:true }
 }
 function writeSave(slug, player) {
   try {
@@ -156,7 +156,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   const ui=sel=>host.querySelector(sel)
   const mini=ui('[data-world-minimap]').getContext('2d')
   const commit=()=>{refreshStats();updateHud(performance.now());saveProgress()}
-  progressUI=createProgressUI(host,{p,player,portrait:mobPortrait,actions:{choose:id=>{if(!chooseClass(p,id))return false;commit();return true},equip:uid=>{if(equip(p,uid))commit()},unequip:slot=>{if(unequip(p,slot))commit()},unlock:id=>{if(unlockNode(p,id))commit()},assign:id=>{if(assignSkill(p,id))commit()},sell:key=>{const merchant=npcs.find(n=>n.id==='merchant');if(!merchant||distance(player,merchant)>1.5)return;const gold=sellItem(p,key);if(gold){player.coins+=gold;announce('Elya : Objet vendu pour '+gold+' or.');commit()}}}})
+  progressUI=createProgressUI(host,{p,player,portrait:mobPortrait,actions:{choose:id=>{if(!chooseClass(p,id))return false;refreshStats();if(p.fresh){player.hp=player.maxHp;player.sp=player.maxSp;delete p.fresh}lastRegen=lastSp=performance.now();commit();canvas.focus({preventScroll:true});return true},equip:uid=>{if(equip(p,uid))commit()},unequip:slot=>{if(unequip(p,slot))commit()},unlock:id=>{if(unlockNode(p,id))commit()},assign:id=>{if(assignSkill(p,id))commit()},sell:key=>{const merchant=npcs.find(n=>n.id==='merchant');if(!merchant||distance(player,merchant)>1.5)return;const gold=sellItem(p,key);if(gold){player.coins+=gold;announce('Elya : Objet vendu pour '+gold+' or.');commit()}}}})
   saveProgress()
   function updateArea(){const zone=worldRegion(player.region);ui('[data-world-region]').textContent=zone.title;ui('[data-world-region-subtitle]').textContent=zone.subtitle}
   updateArea()
@@ -477,7 +477,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     frame=requestAnimationFrame(tick)
   }
   function onKey(ev) {
-    if(!p.classConfirmed||!host.contains(document.activeElement)||document.activeElement?.matches('input,select,textarea'))return
+    if(!p.classConfirmed||(!host.contains(document.activeElement)&&document.activeElement!==document.body)||document.activeElement?.matches('input,select,textarea,[contenteditable=true]'))return
     const dirs={ArrowUp:[-1,-1],ArrowDown:[1,1],ArrowLeft:[-1,1],ArrowRight:[1,-1]}
     if(dirs[ev.key]){ev.preventDefault();const [dx,dy]=dirs[ev.key];target=null;routeTo({x:player.x+dx,y:player.y+dy})}
     if(ev.code==='Space'){ev.preventDefault();attack(performance.now())}
