@@ -267,6 +267,44 @@ try{
     return {loaded,checks}
   })
   assert.ok(sprites.loaded.every(Boolean));assert.equal(sprites.checks.length,72);assert.ok(sprites.checks.every(Boolean))
+  // Actual inventory controls, pose-synchronized pixel composition, and reload.
+  const equipPage=await browser.newPage({viewport:{width:1200,height:900}})
+  equipPage.on('pageerror',e=>errors.push(e.message))
+  await equipPage.goto('http://127.0.0.1:4173/tests/valebrume-browser.html?equipment-test')
+  await equipPage.waitForFunction(()=>worldTest.state()?.player.valebrume.classConfirmed)
+  const readAppearance=()=>equipPage.evaluate(async()=>{const {equipmentAppearance}=await import('/src/rpg-world-equipment.js');return equipmentAppearance(worldTest.state().player.valebrume)})
+  assert.equal((await readAppearance()).weapon,'bow-wood')
+  await equipPage.locator('[data-vb-tab="inventory"]').click()
+  await equipPage.locator('[data-vb-equip="coat"]').click()
+  await equipPage.locator('[data-vb-equip="recurve"]').click()
+  assert.deepEqual(await readAppearance(),{weapon:'bow-recurve',armor:'travel-coat',accessory:null})
+  await equipPage.locator('[data-vb-close]').click()
+  await equipPage.screenshot({path:'valebrume-test-results/equipment-recurve-coat.png'})
+  const frames=await equipPage.evaluate(async()=>{
+   const {makeActorFrame}=await import('/src/rpg-world-actors.js')
+   const img=new Image();img.src='/valebrume/equipment/atlas.png';await img.decode()
+   const checks=[]
+   for(let dir=0;dir<8;dir++)for(const [action,count] of [['idle',2],['walk',4],['attack',4]])for(let step=0;step<count;step++){
+    const image=a=>makeActorFrame('archer',dir,step,action,a).toDataURL()
+    const bare=image({}),wood=image({weapon:'bow-wood'}),rec=image({weapon:'bow-recurve'}),coat=image({weapon:'bow-recurve',armor:'travel-coat'})
+    checks.push(bare!==wood&&wood!==rec&&rec!==coat)
+   }
+   return {checks,width:img.naturalWidth,height:img.naturalHeight}
+  })
+  assert.equal(frames.width,192);assert.equal(frames.height,144);assert.equal(frames.checks.length,80);assert.ok(frames.checks.every(Boolean))
+  await equipPage.locator('[data-vb-tab="inventory"]').click()
+  await equipPage.locator('[data-vb-equip="moon"]').click()
+  await equipPage.locator('[data-vb-close]').click()
+  assert.equal((await readAppearance()).weapon,'bow-moon')
+  await equipPage.screenshot({path:'valebrume-test-results/equipment-moon-coat.png'})
+  await equipPage.goto('http://127.0.0.1:4173/tests/valebrume-browser.html?equipment-test&retain')
+  await equipPage.waitForFunction(()=>worldTest.state()?.player.valebrume.classConfirmed)
+  assert.deepEqual(await readAppearance(),{weapon:'bow-moon',armor:'travel-coat',accessory:null})
+  await equipPage.locator('[data-vb-tab="inventory"]').click()
+  await equipPage.locator('[data-vb-unequip="weapon"]').click()
+  await equipPage.locator('[data-vb-unequip="armor"]').click()
+  assert.deepEqual(await readAppearance(),{weapon:null,armor:null,accessory:null})
+  await equipPage.close()
   // Compare actual WebGL pixels for two colored test sprites in front of / behind an opaque tree.
   const depth=await page.evaluate(async()=>{
     const {createWorld3D,projectWorld,cameraBasis}=await import('/src/rpg-world-3d.js')
