@@ -358,3 +358,34 @@ test('supplied monster atlas layout and animation clocks are valid',async()=>{
  assert.deepEqual(monsterFrame({hitAt:1000},1050),{action:'hurt',frame:0})
  assert.deepEqual(monsterFrame({deathAt:1000},1330),{action:'death',frame:2})
 })
+
+
+test('equipment appearances follow equipped instances only, preserving combat data and reload',async()=>{
+ const {equipmentAppearance,appearanceKey,actorPose}=await import('../src/rpg-world-equipment.js')
+ const p=migrateProgress({xp:200});chooseClass(p,'archer')
+ const initial=equipmentAppearance(p),before=damageFor(p,200)
+ assert.equal(initial.weapon,'bow-wood');assert.equal(initial.armor,null)
+ const [bow]=addItem(p,'wolf_bow'),[coat]=addItem(p,'wolf_coat'),[rec]=addItem(p,'forge_bow_0')
+ assert.deepEqual(equipmentAppearance(p),initial);assert.equal(damageFor(p,200),before)
+ assert.ok(equip(p,bow.uid));assert.ok(equip(p,coat.uid))
+ assert.deepEqual(equipmentAppearance(p),{weapon:'bow-moon',armor:'travel-coat',accessory:null})
+ assert.ok(equip(p,rec.uid));assert.equal(equipmentAppearance(p).weapon,'bow-recurve')
+ const restored=migrateProgress({xp:200,valebrume:JSON.parse(JSON.stringify(p))})
+ assert.equal(appearanceKey(equipmentAppearance(restored)),appearanceKey(equipmentAppearance(p)))
+ unequip(restored,'weapon');unequip(restored,'armor')
+ assert.deepEqual(equipmentAppearance(restored),{weapon:null,armor:null,accessory:null})
+ for(const i of Object.values(ITEMS))if(i.slot)assert.ok(i.visual)
+ assert.notEqual(actorPose(0,1,'attack').handY,actorPose(0,2,'attack').handY)
+ assert.notEqual(actorPose(0,1,'walk').handY,actorPose(0,3,'walk').handY)
+})
+test('transparent exported equipment atlas matches all editable source pixels',async()=>{
+ const {CELL,PIECES,PALETTE,pixelAtlas}=await import('../src/rpg-world-equipment-art.js')
+ const {readFile}=await import('node:fs/promises'),{inflateSync}=await import('node:zlib')
+ const {width,height,data}=pixelAtlas(),png=await readFile(new URL('../public/valebrume/equipment/atlas.png',import.meta.url))
+ assert.equal(png.readUInt32BE(16),width);assert.equal(png.readUInt32BE(20),height)
+ const chunks={};for(let at=8;at<png.length;){const len=png.readUInt32BE(at),name=png.toString('ascii',at+4,at+8);(chunks[name]||=[]).push(png.subarray(at+8,at+8+len));at+=len+12}
+ assert.equal(chunks.tRNS[0][0],0);assert.equal(chunks.PLTE[0].length,PALETTE.length*3)
+ const raw=inflateSync(Buffer.concat(chunks.IDAT))
+ for(let y=0;y<height;y++){assert.equal(raw[y*(width+1)],0);assert.deepEqual([...raw.subarray(y*(width+1)+1,(y+1)*(width+1))],[...data.subarray(y*width,(y+1)*width)])}
+ for(const [i,name] of PIECES.entries()){let count=0;for(let y=0;y<CELL;y++)for(let x=0;x<CELL;x++)count+=Number(data[(Math.floor(i/4)*CELL+y)*width+i%4*CELL+x]!==0);assert.ok(count>10,name)}
+})
