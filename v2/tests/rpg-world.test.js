@@ -5,6 +5,7 @@ import { WORLD_SPAWN, WORLD_NPCS, WORLD_CREATURES, isWorldWalkable, findWorldPat
 import { worldHeading, WORLD_HEADINGS, worldSkill, worldLevel, worldLevelThreshold } from '../src/rpg-world-actors.js'
 import { REGION_MAPS, worldPortalAt } from '../src/rpg-world-zones.js'
 import { decodeRoSpr, decodeRoAct } from '../src/rpg-world-ro-assets.js'
+import { cameraBasis, projectWorld, pickWorldGround } from '../src/rpg-world-3d.js'
 const source = path => readFile(new URL(path, import.meta.url),'utf8')
 
 test('Valebrume has a safe spawn, reachable NPCs and distinct creatures', () => {
@@ -39,12 +40,13 @@ test('world profile saves remain local and namespaced', async () => {
   assert.doesNotMatch(world,/from ['"]\.\/supabase/)
   assert.doesNotMatch(world,/supabase\.(?:rpc|from|auth)/)
 })
-test('RPG has a new exploration tab without removing the legacy progression', async () => {
+test('RPG exposes only two game modes and the leaderboard', async () => {
   const rpg=await source('../src/rpg.js')
   assert.match(rpg,/mountRpgWorld/)
   assert.match(rpg,/data-rpg-tab="world"/)
-  assert.match(rpg,/data-rpg-tab="progression"/)
-  assert.match(rpg,/data-rpg-tab="equipment"/)
+  assert.match(rpg,/data-rpg-tab="clicker"/)
+  assert.match(rpg,/data-rpg-tab="leaderboard"/)
+  assert.doesNotMatch(rpg,/data-rpg-tab="(?:progression|equipment|cases|collection)"/)
   assert.match(rpg,/disposeWorld\?\.\(\)/)
 })
 
@@ -76,14 +78,40 @@ test('class skill costs, cooldowns and progression are distinct and deterministi
   for(let level=1;level<=20;level++)assert.equal(worldLevel(worldLevelThreshold(level)),level)
 })
 
-test('historical clicker and raid fights are not accessible from the RPG', async () => {
-  const [main,rpg,world]=await Promise.all([source('../src/main.js'),source('../src/rpg.js'),source('../src/rpg-world.js')])
+test('clicker is accessible only as its own mode, Valebrume opens directly without any asset import', async () => {
+  const [main,rpg,world,scene]=await Promise.all([source('../src/main.js'),source('../src/rpg.js'),source('../src/rpg-world.js'),source('../src/rpg-world-3d.js')])
   assert.doesNotMatch(main,/mountIdleGame|renderIdleGameScreen/)
-  assert.doesNotMatch(rpg,/renderRpgCombatLauncher|startRpgCombat|renderRpgRaid|startRpgRaidFight|onOpenCombats/)
-  assert.doesNotMatch(world,/data-world-combats|onOpenCombats/)
+  assert.match(rpg,/renderRpgCombatLauncher/)
+  assert.match(rpg,/startRpgCombat/)
+  assert.doesNotMatch(world,/data-world-combats|onOpenCombats|data-world-assets|data-ro-import|drawRoActor|drawRoTexture/)
   assert.match(rpg,/function savedTab\(\) \{ return 'world' \}/)
-  assert.match(world,/drawRoActor/)
-  assert.match(world,/drawRoTexture/)
+  assert.match(world,/createWorld3D/)
+  assert.match(scene,/getContext\('webgl'/)
+  assert.match(scene,/gl\.enable\(gl\.DEPTH_TEST\)/)
+  assert.match(scene,/discard/)
+  assert.match(scene,/groundAtlas/)
+  assert.doesNotMatch(world,/function diamond/)
+})
+test('perspective camera projects and raycasts the same ground position on phone and desktop',()=>{
+  for(const [width,height] of [[390,580],[1280,750]]) {
+    const camera=cameraBasis(11,11,width,height)
+    for(const [x,z] of [[11,11],[12,9],[9,10],[12,12],[10.3,11.8]]) {
+      const screen=projectWorld(camera,x,0,z),hit=pickWorldGround(camera,screen.x,screen.y)
+      assert.ok(screen.depth>0)
+      assert.ok(Math.abs(hit.x-x)<1e-8)
+      assert.ok(Math.abs(hit.y-z)<1e-8)
+    }
+    const near=projectWorld(camera,12,0,12),far=projectWorld(camera,10,0,10)
+    assert.ok(near.depth<far.depth)
+  }
+})
+test('village tree blocks its cell but the character can walk around it on either side',()=>{
+  assert.equal(isWorldWalkable(13,10),false)
+  assert.equal(isWorldWalkable(8,12),false)
+  const p=findWorldPath({x:9,y:13},{x:7,y:11})
+  assert.ok(p.length>=3)
+  assert.deepEqual(p.at(-1),{x:7,y:11})
+  assert.ok(p.every(c=>isWorldWalkable(c.x,c.y)))
 })
 test('decode indexed RO SPR 2.1 with RLE, transparent palette index, and strict bounds',()=>{
   const a=new Uint8Array(8+6+4+1024)
