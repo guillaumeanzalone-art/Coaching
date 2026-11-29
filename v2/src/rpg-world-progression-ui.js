@@ -16,7 +16,7 @@ const statNames={damage:'Dégâts',defense:'Défense',hp:'PV max',sp:'PM max',ra
 const statsText=o=>Object.entries(o||{}).map(([k,v])=>esc(statNames[k]||k)+' '+(v>0?'+':'')+v).join(' · ')||'—'
 const rarity=i=>'<span class="vb-rarity" style="color:'+RARITY_COLORS[i.rarity]+'">'+RARITIES[i.rarity]+'</span>'
 const talentUrl=(import.meta.env?.BASE_URL||'/')+'valebrume/talents/icons.png'
-function talentIcon(id){
+export function talentIcon(id){
  const i=TALENT_ICONS.indexOf(id)
  return '<span class="vb-pixel-icon" data-talent-icon="'+esc(id)+'" aria-hidden="true" style="background-image:url(\''+esc(talentUrl)+'\');background-size:'+(TALENT_COLS*100)+'% '+(TALENT_ROWS*100)+'%;background-position:'+(i%TALENT_COLS*100/(TALENT_COLS-1))+'% '+(Math.floor(i/TALENT_COLS)*100/(TALENT_ROWS-1))+'%"></span>'
 }
@@ -39,7 +39,8 @@ function pixelIcon(id,fallback='?'){
  if(index<0)return '<span class="vb-icon-fallback" aria-hidden="true">'+esc(fallback)+'</span>'
  return '<span class="vb-pixel-icon" data-icon-id="'+esc(id)+'" aria-hidden="true" style="background-image:url(\''+esc(atlasUrl)+'\');background-size:'+(ICON_COLS*100)+'% '+(ICON_ROWS*100)+'%;background-position:'+(index%ICON_COLS*100/(ICON_COLS-1))+'% '+(Math.floor(index/ICON_COLS)*100/(ICON_ROWS-1))+'%"></span>'
 }
-const icon=i=>{const id=itemIds.get(i),local=itemIconId(id);return '<span class="vb-item-icon">'+(local?pixelIcon(local):inventoryIconSvg(id))+'</span>'}
+export const inventoryItemIcon=i=>{const id=itemIds.get(i),local=itemIconId(id);return '<span class="vb-item-icon">'+(local?pixelIcon(local):inventoryIconSvg(id))+'</span>'}
+const icon=inventoryItemIcon
 export function recipeOutcomes(recipe){
  return recipe.rates.map((rate,index)=>({rate,index,item:ITEMS['forge_'+recipe.id+'_'+index]||null}))
 }
@@ -173,7 +174,7 @@ export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}
    const statLabel=k=>k==='moveSpeed'?'Vitesse de déplacement':k==='attackDelay'?'Intervalle d’attaque (ms)':statNames[k]||k
    const value=(k,v)=>statValue(k==='moveSpeed'?(1+v)*100:v)+(k==='moveSpeed'?' %':'')
    const effects=a?'<p>'+esc(a.detail)+'</p><div class="vb-talent-facts"><span>Dégâts : '+statValue(a.multiplier*100)+' %'+(a.hits>1?' × '+a.hits+' impacts':'')+'</span><span>'+a.cost+' PM</span><span>Recharge : '+statValue(a.cooldown/1000)+' s</span><span>Portée : '+statValue(a.range+statsFor(p).bonusRange)+'</span></div>':talentComparison(p,id).map(({key,before,after})=>'<p data-vb-talent-stat="'+esc(key)+'">'+esc(statLabel(key))+' : '+value(key,before)+' → '+value(key,after)+'</p>').join('')
-   return '<header class="vb-detail-title"><div class="vb-recipe-large">'+talentIcon(id==='starter'?p.classId:id)+'</div><div><strong>'+esc(n.name)+'</strong><small>'+(a?'Sort actif':'Bonus passif')+' · '+(acquired?'Acquis':accessible?'Accessible':'Verrouillé')+'</small></div><button type="button" data-vb-talent-close aria-label="Fermer la compétence">×</button></header><div class="vb-detail-body"><h4>Effet</h4>'+effects+'<p>Coût : '+n.cost+' point(s) · '+availablePoints(p)+' disponible(s)</p><p class="'+(prerequisite?'vb-delta-good':'vb-delta-bad')+'">'+(prerequisite?'✓':'Manquant :')+' '+esc(req?.name||'Capacité de départ')+'</p>'+(!acquired&&availablePoints(p)<n.cost?'<p class="vb-delta-bad">Points insuffisants.</p>':'')+'<small>Rang unique · '+(acquired?'déjà acquis':n.cost+' point pour débloquer')+'</small></div><div class="vb-detail-actions">'+(!acquired?'<button type="button" data-vb-unlock="'+esc(id)+'" '+(accessible?'':'disabled')+'>Débloquer</button>':a?'<button type="button" data-vb-assign="'+esc(id)+'" '+(p.activeSkill===id?'disabled':'')+'>'+(p.activeSkill===id?'Assigné (1)':'Assigner (1)')+'</button>':'<span>✓ Bonus appliqué</span>')+'</div>'
+   return '<header class="vb-detail-title"><div class="vb-recipe-large">'+talentIcon(id==='starter'?p.classId:id)+'</div><div><strong>'+esc(n.name)+'</strong><small>'+(a?'Sort actif':'Bonus passif')+' · '+(acquired?'Acquis':accessible?'Accessible':'Verrouillé')+'</small></div><button type="button" data-vb-talent-close aria-label="Fermer la compétence">×</button></header><div class="vb-detail-body"><h4>Effet</h4>'+effects+'<p>Coût : '+n.cost+' point(s) · '+availablePoints(p)+' disponible(s)</p><p class="'+(prerequisite?'vb-delta-good':'vb-delta-bad')+'">'+(prerequisite?'✓':'Manquant :')+' '+esc(req?.name||'Capacité de départ')+'</p>'+(!acquired&&availablePoints(p)<n.cost?'<p class="vb-delta-bad">Points insuffisants.</p>':'')+'<small>Rang unique · '+(acquired?'déjà acquis':n.cost+' point pour débloquer')+'</small></div><div class="vb-detail-actions">'+(!acquired?'<button type="button" data-vb-unlock="'+esc(id)+'" '+(accessible?'':'disabled')+'>Débloquer</button>':a?'<button type="button" data-vb-assign="'+esc(id)+'" '+(p.shortcuts?.skills?.[0]===id?'disabled':'')+'>'+(p.shortcuts?.skills?.[0]===id?'Assigné (1)':'Assigner (1)')+'</button>':'<span>✓ Bonus appliqué</span>')+'</div>'
  }
  function refreshTalent(){
    const detail=panel.querySelector('[data-vb-talent-detail]');if(!detail)return
