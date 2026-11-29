@@ -1,3 +1,4 @@
+import {questView} from './rpg-world-quests.js'
 import {ITEMS,MONSTERS,DROP_TABLES,RARITIES,RARITY_COLORS,SLOTS,SLOT_NAMES,dropRate} from './rpg-world-items.js'
 import {CROPS,RECIPES,farmFor,farmerLevel,quantity,canCraft} from './rpg-world-crafting.js'
 import {revealPlan,forgeRevealHtml,finalReelsHtml,animateForgeReveal,prepareForgeSound} from './rpg-world-forge-reveal.js'
@@ -36,6 +37,10 @@ export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}
    if(!ids.length)return '<p>Vaincs une créature pour découvrir sa fiche. Les objets restent secrets tant que tu ne les as pas ramassés.</p>'
    return ids.map(id=>'<article class="vb-monster"><header><img alt="" src="'+portrait(MONSTERS[id].kind)+'"><div><strong>'+MONSTERS[id].name+'</strong><small>'+p.victories[id]+' victoire(s)</small></div></header><div>'+DROP_TABLES[id].map(d=>revealed(p,id,d.id)?'<div class="vb-drop">'+icon(ITEMS[d.id])+'<span>'+esc(ITEMS[d.id].name)+' ×'+d.quantity+' · '+rarity(ITEMS[d.id])+'</span><b>'+dropRate(d)+'</b></div>':'<div class="vb-drop unknown"><span>????</span><b>???? %</b></div>').join('')+'</div></article>').join('')
  }
+ function quests(){
+   const q=questView(player),pinned=p.questPinned!==false
+   return '<div class="vb-quest-journal"><h3>Quêtes actives</h3>'+(q.active?'<article class="vb-node"><strong>'+q.title+'</strong><small>Maëlle · Prairie de l’Aube</small><p data-vb-quest-objective>'+q.objective+'</p><progress max="3" value="'+q.count+'"></progress><small>'+q.count+'/3 créatures · Récompenses : '+q.rewards+'</small><button data-vb-pin-quest aria-pressed="'+pinned+'">'+(pinned?'Désépingler':'Épingler')+'</button></article>':'<p>Aucune quête active.</p>')+'<h3>Disponibles</h3>'+(!q.active&&!q.completed?'<article class="vb-node"><strong>! '+q.title+'</strong><p>Parle à Maëlle pour accepter la quête.</p><small>'+q.rewards+'</small><button data-vb-pin-quest aria-pressed="'+pinned+'">'+(pinned?'Désépingler':'Épingler')+'</button></article>':'<p>Aucune nouvelle quête.</p>')+'<h3>Terminées</h3>'+(q.completed?'<article class="vb-node"><strong>✓ '+q.title+'</strong><small>3/3 · Récompenses obtenues : '+q.rewards+'</small></article>':'<p>Aucune quête terminée.</p>')+'</div>'
+ }
  function skills(){
    if(!p.classConfirmed)return '<p>Choisis ta classe.</p>'
    const c=CLASSES[p.classId],points=availablePoints(p),nodes=nodesFor(p.classId)
@@ -56,7 +61,7 @@ export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}
    nav.querySelectorAll('[data-vb-tab]').forEach(b=>{const selected=b.dataset.vbTab===tab;b.setAttribute('aria-selected',String(selected));b.setAttribute('aria-expanded',String(selected))})
    panel.hidden=!tab;if(!tab)return
    const scroll=resetScroll||activeReveal?0:panel.querySelector('.vb-panel-content')?.scrollTop||0
-   panel.innerHTML='<div class="vb-panel-title"><strong id="vb-panel-heading">'+({inventory:'Inventaire',bestiary:'Bestiaire',skills:'Compétences',farm:'Ferme',forge:'Forge'}[tab])+'</strong><button type="button" data-vb-close aria-label="Fermer">×</button></div><div class="vb-panel-content">'+(tab==='inventory'?inventory():tab==='bestiary'?bestiary():tab==='farm'?farm():tab==='forge'?(activeReveal?forgeRevealHtml(activeReveal):forge()):skills())+'</div>'
+   panel.innerHTML='<div class="vb-panel-title"><strong id="vb-panel-heading">'+({inventory:'Inventaire',bestiary:'Bestiaire',skills:'Compétences',quests:'Quêtes',farm:'Ferme',forge:'Forge'}[tab])+'</strong><button type="button" data-vb-close aria-label="Fermer">×</button></div><div class="vb-panel-content">'+(tab==='inventory'?inventory():tab==='bestiary'?bestiary():tab==='quests'?quests():tab==='farm'?farm():tab==='forge'?(activeReveal?forgeRevealHtml(activeReveal):forge()):skills())+'</div>'
    panel.setAttribute('role','region');panel.setAttribute('aria-labelledby','vb-panel-heading')
    panel.querySelector('.vb-panel-content').scrollTop=scroll
  }
@@ -69,6 +74,7 @@ export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}
    else if(d.vbTab){open(d.vbTab)}
    else if(b.hasAttribute('data-vb-close')){close()}
    else if(b.hasAttribute('data-vb-skip')){revealController?.finish(false)}
+   else if(b.hasAttribute('data-vb-pin-quest')){actions.pinQuest();render()}
    else if(d.vbEquip){actions.equip(d.vbEquip);render()}
    else if(d.vbUnequip){actions.unequip(d.vbUnequip);render()}
    else if(d.vbUnlock){actions.unlock(d.vbUnlock);render()}
