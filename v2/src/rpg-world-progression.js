@@ -1,3 +1,4 @@
+import {isNovice} from './rpg-world-careers.js'
 import {ITEMS,SLOTS,DROP_TABLES} from './rpg-world-items.js'
 import {worldLevel} from './rpg-world-actors.js'
 const active=(name,detail,cost,cooldown,range,multiplier,color,extra={})=>({name,detail,cost,cooldown,range,multiplier,color,...extra})
@@ -46,7 +47,7 @@ export function chooseClass(p,id){
 }
 export function unlockNode(p,id){
  const n=nodesFor(p.classId).find(n=>n.id===id)
- if(!p.classConfirmed||!n||p.nodes.includes(id)||availablePoints(p)<n.cost||n.requires&&!p.nodes.includes(n.requires))return false
+ if(!p.classConfirmed||isNovice(p)||!n||p.nodes.includes(id)||availablePoints(p)<n.cost||n.requires&&!p.nodes.includes(n.requires))return false
  p.nodes.push(id);return true
 }
 export function assignSkill(p,id){if(id!=='starter'&&!nodesFor(p.classId).some(n=>n.id===id&&n.ability&&p.nodes.includes(id)))return false;p.activeSkill=id;return true}
