@@ -1,3 +1,4 @@
+import {NPC_IDS,NPC_PALETTE,npcPixels} from './rpg-world-npc-art.js'
 import {townTree,canopyObstructs,crownBlocks,TOWN_CAMERA} from './rpg-world-town-art.js'
 import {equipmentAppearance,appearanceKey} from './rpg-world-equipment.js'
 import {MONSTER_SHEETS,monsterSheet,monsterFrame,sheetFrame,preloadMonsterSheets} from './rpg-world-monster-sprites.js'
@@ -226,6 +227,13 @@ function actorImage(draw,role,dir,step,action,appearance={}){
   draw(g,48,98,{role,dir,step,action,scale:1.8,appearance})
   return c
 }
+function npcImage(id){
+ const c=canvas(64,80),g=c.getContext('2d'),im=g.createImageData(64,80),pixels=npcPixels(id),palette=NPC_PALETTE.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)))
+ for(let i=0;i<pixels.length;i++)if(pixels[i])im.data.set([...palette[pixels[i]],255],i*4)
+ g.putImageData(im,0,0)
+ const out=canvas(96,100),ctx=out.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(c,11,9,74,92)
+ return out
+}
 function mobImage(kind,step,attack){
   const c=canvas(96,80),g=c.getContext('2d'),bounce=[0,3,0,-2][step]||0
   g.translate(48,75+(kind==='slime'?0:bounce))
@@ -305,7 +313,7 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     if(destination)protectedPoints.push([destination.x,.04,destination.y])
     for(const mob of mobs)if(mob.selected)protectedPoints.push([mob.x,.15,mob.y],[mob.x,.8,mob.y],[mob.x,1.35,mob.y])
     for(const m of meshes){
-      if(m.canopy){const c=m.canopy;c.fade=canopyObstructs(camera.eye,protectedPoints,c.crowns);const a=c.fade?.13:1;c.alpha=snap?a:c.alpha+(a-c.alpha)*(1-Math.exp(-dt/90));if(c.alpha<.985)continue}
+      if(m.canopy){const c=m.canopy;c.fade=canopyObstructs(camera.eye,protectedPoints,c.crowns);const a=c.fade?.10:1;c.alpha=snap?a:c.alpha+(a-c.alpha)*(1-Math.exp(-dt/90));if(c.alpha<.985)continue}
       draw(m.b,m.count,m.tex)
     }
     const floor=[]
@@ -320,7 +328,7 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     const appearance=equipmentAppearance(player.valebrume,role)
     const playerTex=sprite('a:'+role+':'+dir+':'+step+':'+action+':'+appearanceKey(appearance),()=>actorImage(drawActor,role,dir,step,action,appearance))
     billboard(player.drawX,player.drawY,1.34,1.52,playerTex)
-    for(const a of actors){const t=sprite('npc',()=>actorImage(drawActor,'npc',0,0,'idle'));billboard(a.x,a.y,1.34,1.52,t)}
+    for(const a of actors){const custom=region==='town'&&NPC_IDS.includes(a.id),t=sprite(custom?'npc:'+a.id:'npc',()=>custom?npcImage(a.id):actorImage(drawActor,'npc',0,0,'idle'));billboard(a.x,a.y,1.34,1.52,t)}
     for(const m of [...mobs,...deaths]){
       const kind=['king','ancient','wolf-chief'].includes(m.species)?m.species:m.kind||m.species||m.id
       const pose=monsterFrame(m,now),sheet=monsterSheet(kind)
@@ -356,7 +364,7 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     const end=[x,height,z],d=sub(end,camera.eye)
     const list=lastRegion==='town'?trees:regionTrees(lastRegion)
     if(lastRegion==='town'){
-      for(const m of staticMeshes.get('town')||[]){const c=m.canopy;if(!c)continue;if(!c.fade&&c.alpha>=.985&&c.crowns.some(v=>crownBlocks(camera.eye,end,v)))return true;for(const path of c.paths)for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i];for(let t=0;t<=1;t+=.2){const q=a.map((v,j)=>v+(b[j]-v)*t);if(crownBlocks(camera.eye,end,{center:q.slice(0,3),radii:[q[3],q[3],q[3]]}))return true}}}
+      for(const m of staticMeshes.get('town')||[]){const c=m.canopy;if(!c)continue;const den=d[0]**2+d[2]**2,t0=((c.x-camera.eye[0])*d[0]+(c.z-camera.eye[2])*d[2])/den;if(t0<-.2||t0>1.2||Math.hypot(camera.eye[0]+d[0]*t0-c.x,camera.eye[2]+d[2]*t0-c.z)>2.5)continue;if(!c.fade&&c.alpha>=.985&&c.crowns.some(v=>crownBlocks(camera.eye,end,v)))return true;for(const path of c.paths)for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i];for(let t=0;t<=1;t+=.2){const q=a.map((v,j)=>v+(b[j]-v)*t);if(crownBlocks(camera.eye,end,{center:q.slice(0,3),radii:[q[3],q[3],q[3]]}))return true}}}
     }else for(const [tx,tz] of list){
       const denom=d[0]**2+d[2]**2,t=((tx-camera.eye[0])*d[0]+(tz-camera.eye[2])*d[2])/denom
       if(t<=0||t>=.99)continue
