@@ -168,3 +168,5 @@
 .ga-world .vb-class-card strong{font-size:18px;color:#f5d698}.ga-world .vb-class-card small{color:#d6dacc;font-size:11px}.ga-world .vb-branch-preview{font-size:10px;border-top:1px solid #b5a47b42;padding-top:5px;width:100%}
 .ga-world [data-vb-confirm]{width:100%;font-weight:800}
 @media(max-width:580px){.ga-world .vb-class-grid,.ga-world .vb-equip-grid,.ga-world .vb-bag{grid-template-columns:1fr}.ga-world .vb-class-card{gap:3px!important}.ga-world .vb-class-inner{padding:12px}.ga-world .vb-panel{max-height:45vh}.ga-world .vb-skill-tree{gap:4px}.ga-world .vb-node{padding:6px}.ga-world .vb-panel button{font-size:11px;padding:6px}}
+
+.ga-world .vb-farm-plot{display:flex;flex-direction:column;gap:6px}.ga-world .vb-farm-plot strong{color:#e8ca8e}.ga-world .vb-farm-plot button{white-space:normal}.ga-world .vb-panel .vb-node+.vb-node{margin-top:6px}
