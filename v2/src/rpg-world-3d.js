@@ -146,13 +146,13 @@ function buildScene(region,trees,cottages){
 function disk(out,x,z,r,y,color,ratio=1){for(let i=0;i<24;i++){const a=i*Math.PI/12,b=(i+1)*Math.PI/12;tri(out,[x,y,z],[x+r*Math.cos(a),y,z+r*ratio*Math.sin(a)],[x+r*Math.cos(b),y,z+r*ratio*Math.sin(b)],color)}}
 function ring(out,x,z,r,y,color){for(let i=0;i<32;i++){const a=i*Math.PI/16,b=(i+1)*Math.PI/16;quad(out,[x+r*Math.cos(a),y,z+r*Math.sin(a)],[x+r*Math.cos(b),y,z+r*Math.sin(b)],[x+(r-.045)*Math.cos(b),y,z+(r-.045)*Math.sin(b)],[x+(r-.045)*Math.cos(a),y,z+(r-.045)*Math.sin(a)],color)}}
 function actorImage(draw,role,dir,step,action){
-  const c=canvas(96,112),g=c.getContext('2d')
-  draw(g,48,100,{role,dir,step,action,scale:2.2})
+  const c=canvas(96,100),g=c.getContext('2d')
+  draw(g,48,98,{role,dir,step,action,scale:1.8})
   return c
 }
 function mobImage(kind,step,attack){
-  const c=canvas(96,96),g=c.getContext('2d'),bounce=[0,3,0,-2][step]||0
-  g.translate(48,77+bounce)
+  const c=canvas(96,80),g=c.getContext('2d'),bounce=[0,3,0,-2][step]||0
+  g.translate(48,75+bounce)
   const ellipse=(x,y,rx,ry,color)=>{g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill()}
   const poly=(points,color)=>{g.fillStyle=color;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()}
   if(kind==='slime'){
@@ -227,8 +227,8 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     immediate(floor,material.flat)
     const step=walking?Math.floor(now/100)%4:0,action=now<player.attackUntil?'attack':'idle',dir=player.face||0
     const playerTex=sprite('a:'+role+':'+dir+':'+step+':'+action,()=>actorImage(drawActor,role,dir,step,action))
-    billboard(player.drawX,player.drawY,1.18,1.38,playerTex)
-    for(const a of actors){const t=sprite('npc',()=>actorImage(drawActor,'npc',0,0,'idle'));billboard(a.x,a.y,1.18,1.38,t)}
+    billboard(player.drawX,player.drawY,1.34,1.52,playerTex)
+    for(const a of actors){const t=sprite('npc',()=>actorImage(drawActor,'npc',0,0,'idle'));billboard(a.x,a.y,1.34,1.52,t)}
     for(const m of mobs){const kind=m.kind||m.id,step=Math.floor(now/160)%4,attack=now-m.attackAt<300,t=sprite('m:'+kind+':'+step+':'+attack,()=>mobImage(kind,step,attack));const s=m.boss?1.7:1;billboard(m.x,m.y,1.25*s,1.25*s,t)}
     for(const l of loot)billboard(l.x,l.y,.6,.6,sprite('loot',()=>iconImage('loot')))
     for(const p of portals)billboard(p.x,p.y,1.1,1.1,sprite('portal',()=>iconImage('portal')))
