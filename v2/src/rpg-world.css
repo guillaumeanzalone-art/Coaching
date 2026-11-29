@@ -38,3 +38,53 @@
 @media(prefers-reduced-motion:reduce) {
   .ga-world-bubble,.ga-world-controls button { transition:none; }
 }
+
+/* World HUD v2 — compact classic MMORPG windows, always separate from coaching CSS. */
+.ga-world .ga-world-character{display:grid;grid-template-columns:minmax(100px,1fr) minmax(135px,2.1fr) minmax(60px,.65fr);gap:0;overflow:hidden;background:linear-gradient(130deg,#293e40,#142528 65%);border:1px solid #a49c786b;border-radius:12px;padding:11px 13px;box-shadow:inset 0 1px #eee2b124;margin-bottom:9px}
+.ga-world .ga-world-character>div{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.ga-world .ga-world-character small{font-size:9px;letter-spacing:.14em;color:#d4c293}
+.ga-world .ga-world-character>div>b{font-family:Georgia,serif;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ga-world .ga-world-character>div>span{background:none;border:0;padding:0;color:#c1d0ca;font-size:10px}
+.ga-world .ga-world-vitals{padding:0 14px;border-left:1px solid #e4c88c25;border-right:1px solid #e4c88c25}
+.ga-world .ga-world-vitals label{font-size:9px;line-height:1;display:grid;grid-template-columns:24px 1fr;gap:3px;color:#d0d8d2;font-weight:800}
+.ga-world .ga-world-vitals b{text-align:right;font-size:9px}
+.ga-world .ga-world-vitals i{height:6px;grid-column:1/-1;overflow:hidden;background:#101d23;border:1px solid #c3cbb02d;border-radius:3px}
+.ga-world .ga-world-vitals em{height:100%;display:block;background:linear-gradient(90deg,#9b474c,#e78370);transition:width .15s}
+.ga-world .ga-world-vitals label:nth-child(2) em{background:linear-gradient(90deg,#3c5d98,#75c9e9)}
+.ga-world .ga-world-vitals label:nth-child(3) em{background:linear-gradient(90deg,#5b875e,#b6d87d)}
+.ga-world .ga-world-wallet{padding-left:10px;text-align:right}
+.ga-world .ga-world-wallet>b{color:#f5d18c}
+.ga-world .ga-world-stage{height:clamp(400px,64vh,650px);border:2px solid #ab8a5d;background:#85aa83}
+.ga-world .ga-world-minimap{position:absolute;z-index:4;top:13px;right:13px;background:#152a2ae8;padding:5px;border:1px solid #c3a570;border-radius:9px;text-align:center;pointer-events:none;box-shadow:0 3px 14px #10232180}
+.ga-world .ga-world-minimap canvas{display:block;width:116px;height:96px;border-radius:4px;image-rendering:pixelated}
+.ga-world .ga-world-minimap small{font-size:8px;letter-spacing:.1em;color:#dac79c}
+.ga-world .ga-world-quest{position:absolute;z-index:3;top:74px;left:15px;max-width:calc(100% - 165px);border:1px solid #b39a657a;background:#283e33e6;color:#ffedbe;line-height:1.35;border-radius:7px;padding:7px 9px;font-size:10px;font-weight:800;pointer-events:none}
+.ga-world .ga-world-bubble{top:111px;max-width:calc(100% - 30px)}
+.ga-world .ga-world-target{position:absolute;z-index:3;left:50%;bottom:98px;transform:translateX(-50%);border:1px solid #c5a877;background:#1e2e33ed;color:#ffe5b6;font-size:11px;padding:7px 12px;border-radius:8px;white-space:nowrap;pointer-events:none}
+.ga-world .ga-world-hotbar{position:absolute;z-index:5;bottom:12px;right:12px;display:flex;align-items:stretch;gap:5px;padding:6px;background:#101c24da;border:1px solid #bba0739e;border-radius:10px;box-shadow:0 5px 12px #0005}
+.ga-world .ga-world-hotbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:58px;height:60px;padding:3px 5px;border-radius:6px;background:linear-gradient(150deg,#455251,#22333a);border:1px solid #cdb7877a;color:#fff0c8;cursor:pointer;touch-action:manipulation}
+.ga-world .ga-world-hotbar button b{font-size:19px;line-height:1.1;color:#f8d08d}
+.ga-world .ga-world-hotbar button small{font-size:9px;line-height:1.15;margin-top:4px;max-width:64px;overflow-wrap:normal;text-align:center}
+.ga-world .ga-world-hotbar button kbd{font-family:inherit;font-size:8px;margin-top:4px;color:#bac7c5}
+.ga-world .ga-world-hotbar button:disabled{opacity:.48;cursor:not-allowed}
+.ga-world .ga-world-hotbar button:active:not(:disabled){transform:scale(.96);background:#566a54}
+@media(max-width:580px){
+ .ga-world .ga-world-character{grid-template-columns:minmax(70px,.9fr) minmax(108px,1.6fr) minmax(46px,.5fr);padding:9px 8px}
+ .ga-world .ga-world-character>div>b{font-size:13px}
+ .ga-world .ga-world-vitals{padding:0 7px}
+ .ga-world .ga-world-wallet{padding-left:5px}
+ .ga-world .ga-world-stage{height:clamp(430px,63vh,580px)}
+ .ga-world .ga-world-minimap{top:9px;right:8px}
+ .ga-world .ga-world-minimap canvas{width:86px;height:72px}
+ .ga-world .ga-world-area{left:8px;top:9px;font-size:11px;padding:7px 9px}
+ .ga-world .ga-world-quest{left:8px;top:66px;max-width:calc(100% - 115px);font-size:9px}
+ .ga-world .ga-world-bubble{left:8px;top:105px;max-width:calc(100% - 16px)}
+ .ga-world .ga-world-hotbar{right:7px;bottom:8px;gap:3px;padding:4px}
+ .ga-world .ga-world-hotbar button{min-width:35px;width:43px;height:54px;padding:3px 2px}
+ .ga-world .ga-world-hotbar button small{font-size:8px}
+ .ga-world .ga-world-hotbar button kbd{display:none}
+ .ga-world .ga-world-controls{bottom:75px;left:7px}
+ .ga-world .ga-world-controls button{width:32px;height:32px;border-radius:8px;font-size:13px}
+ .ga-world .ga-world-controls button[data-world-attack]{width:36px;height:36px}
+ .ga-world .ga-world-target{bottom:73px;left:auto;right:8px;transform:none;font-size:10px}
+}
