@@ -2,6 +2,8 @@
 
 ## Statut de migration
 
+La **phase 0** (archivage du TCG en façade et arrêt des boosters automatiques) est terminée. La nouvelle exploration est la phase 1 ; les migrations SQL historiques restent inchangées.
+
 - Le jeu de cartes TCG est **retiré de la navigation** et son code est conservé en archive dans `v2/src/tcg-*`, `v2/public/tcg` et les migrations SQL déjà appliquées.
 - Les récompenses de boosters TCG **ne sont plus déclenchées automatiquement** lorsqu'une séance est terminée.
 - Les cartes, packs, decks, collections, récompenses passées et données Supabase ne sont pas supprimés. Une éventuelle reconversion de ces objets nécessitera une migration séparée, tracée et réversible.
