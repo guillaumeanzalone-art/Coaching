@@ -444,3 +444,11 @@
 .ga-world .vb-career-node small{font-size:10px;color:#bfc9b9}
 .ga-world .vb-career-node button{min-height:32px;min-width:80px;font-size:10px}
 @container(max-width:660px){.ga-world .ga-world-hud .vb-career-panel{width:auto;height:min(390px,calc(100% - var(--dock-height) - 10px));--talent-width:100%}.ga-world .vb-career-row{min-width:340px;gap:6px}.ga-world .vb-career-node{min-width:92px}.ga-world .vb-career-sprite{width:42px;height:56px}}
+
+/* Directional combat: separate left-thumb movement from right-thumb attack. */
+.ga-world .ga-world-pad-center{display:inline-block;width:36px;height:36px;align-self:center;pointer-events:none}
+.ga-world .ga-world-manual-attack{display:none;position:absolute;right:12px;bottom:calc(var(--dock-height) + 18px);z-index:6;width:58px;height:58px;border-radius:50%;border:2px solid #d4bc82;background:radial-gradient(circle at 35% 25%,#876945,#403a2e);color:#fff0cb;font-size:23px;font-weight:800;box-shadow:0 3px 10px #0007;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.ga-world .ga-world-manual-attack:active{background:#ad8758}
+.ga-world .ga-world-controls button[data-move]{touch-action:none;user-select:none;-webkit-user-select:none}
+@container(max-width:660px){.ga-world .ga-world-manual-attack{display:grid;place-items:center}}
+@media(pointer:coarse){.ga-world .ga-world-manual-attack{display:grid;place-items:center}}
