@@ -260,7 +260,7 @@ function buildPrairieSector(scene,{sx,sy}){
   if(surface==='water'&&n>.35){const a=[cx-.32,.008,cz+.11],b=[cx+.32,.008,cz+.14];quad(scene.flat,a,b,[b[0],.008,b[2]+.035],[a[0],.008,a[2]+.035],[.37,.62,.66])}
   if(surface==='grass'&&n>.48){for(let k=0;k<3;k++){const dx=(k-1)*.09;tri(scene.flat,[cx+dx-.027,.01,cz],[cx+dx+.027,.01,cz],[cx+dx+.035,.12+Math.abs(n)*.13,cz-.07],[.36+k*.07,.53+k*.07,.24])}}
   if(surface==='ford'){for(let i=0;i<2;i++)box(scene.stone,cx+(i-.5)*.32,.005,cz,.29,.015,.34,[.75,.89,.83])}
-  if(surface==='bridge'){box(scene.wood,cx,.002,cz,.98,.016,.98,[1.12,1.06,.86]);if(Math.abs(cz-54)>1.1){box(scene.wood,cx,0,cz,.14,.5,.14);box(scene.wood,cx,.42,cz,.98,.12,.10)}}
+  if(surface==='bridge'){box(scene.wood,cx,.002,cz,.98,.016,.98,[1.12,1.06,.86]);if(Math.abs(cz-54)>.9){const edge=cz+Math.sign(cz-54)*.43;box(scene.wood,cx,0,edge,.14,.5,.14);box(scene.wood,cx,.42,edge,.98,.12,.10)}}
  }
  for(const [x,z,r] of PRAIRIE_ROCKS)if(contains(x,z))ellipsoid(scene.stone,x,.22,z,r,r*.55,r*.75,[.85,.91,.79],x+z)
  // Local landmarks are original geometry, not invisible collision fences.
