@@ -31,7 +31,7 @@ const trees = [
 ]
 const cottages = [{x:7,y:5,w:3,h:2}, {x:15,y:6,w:2,h:2}]
 export const WORLD_NPCS = Object.freeze([
-  { id: 'guide', x: 12, y: 9, name: 'Maëlle', job: 'Guide du village', lines: ['Bienvenue à Valebrume ! Explore les chemins et découvre les créatures.', 'Tes vraies statistiques restent dans le RPG Team GA. Cette zone est une bêta indépendante.'] },
+  { id: 'guide', x: 12, y: 7, name: 'Maëlle', job: 'Guide du village', lines: ['Bienvenue à Valebrume ! Explore les chemins et découvre les créatures.', 'Tes vraies statistiques restent dans le RPG Team GA. Cette zone est une bêta indépendante.'] },
   { id: 'forge', x: 17, y: 9, name: 'Borin', job: 'Maître forgeron', lines: ['Apporte tes matériaux et les récoltes de ta ferme !'] },
   { id: 'merchant', x: 9, y: 12, name: 'Elya', job: 'Marchande', lines: ['Les objets du RPG officiel sont conservés dans ton inventaire.', 'Ici tu peux te promener et tester le combat sans dépenser une pièce.'] },
 ])
