@@ -227,7 +227,8 @@
 .ga-world .ga-world-hud .vb-bag{grid-template-columns:1fr}
 .ga-world .ga-world-hud .vb-forge-result{grid-template-columns:1fr}
 .ga-world .ga-world-hud .ga-world-bubble{visibility:hidden;padding-right:30px;max-width:min(240px,calc(100% - 20px))}
-.ga-world .ga-world-hud .ga-world-bubble.visible{visibility:visible;pointer-events:auto}
+.ga-world .ga-world-hud .ga-world-bubble.visible{visibility:visible;pointer-events:none}
+.ga-world .ga-world-hud .ga-world-bubble.visible [data-world-dialog-close]{pointer-events:auto}
 .ga-world [data-world-dialog-close]{position:absolute;right:4px;top:4px;border:0;background:none;color:inherit;font-size:18px;line-height:1;cursor:pointer;padding:3px 5px;touch-action:manipulation}
 .ga-world .ga-world-hud [data-vb-choice]{position:absolute;inset:0;z-index:12;pointer-events:auto}
 .ga-world .ga-world-hud [data-vb-choice][hidden]{display:none}
