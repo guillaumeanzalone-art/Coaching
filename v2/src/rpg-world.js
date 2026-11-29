@@ -7,7 +7,7 @@ import { drawWorldActor, worldHeading, worldSkill, worldLevel, worldLevelThresho
 import { REGION_MAPS, worldRegion, regionBlocks, worldPortalAt } from './rpg-world-zones.js'
 import { createWorld3D, mobPortrait } from './rpg-world-3d.js'
 import { ITEMS, rollDrops } from './rpg-world-items.js'
-import { migrateProgress, chooseClass, syncPoints, statsFor, selectedSkill, damageFor, equip, unequip, unlockNode, assignSkill, victory, collectDrop, sellItem } from './rpg-world-progression.js'
+import { migrateProgress, chooseClass, syncPoints, statsFor, movementSpeed, physicalDefense, selectedSkill, damageFor, equip, unequip, unlockNode, assignSkill, victory, collectDrop, sellItem } from './rpg-world-progression.js'
 import {questView} from './rpg-world-quests.js'
 import { createProgressUI } from './rpg-world-progression-ui.js'
 import { ecologyFor, enterMap, tickPopulation, removeActor, bossWaves, resetBossCombat } from './rpg-world-ecology.js'
@@ -117,7 +117,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   classKey=p.classId||'warrior'
   const player = {...save,valebrume:p,drawX:save.x,drawY:save.y,hp:Math.min(p.classConfirmed?initialStats.hp:Math.max(initialStats.hp,Number(save.hp)||0),Math.max(1,Number(save.hp??initialStats.hp))),maxHp:initialStats.hp,sp:Math.min(initialStats.sp,Math.max(0,Number(save.sp??initialStats.sp))),maxSp:initialStats.sp,face:0,attackUntil:0,attackStarted:0,walkDistance:0}
   farmFor(p)
-  let skill=selectedSkill(p),progressUI,lastFarmTick=0
+  let skill=selectedSkill(p),progressUI,lastFarmTick=0,guard=null
   const effects=[], loot=[], deaths=[]
   const refreshStats=()=>{const stats=statsFor(p);classKey=p.classId||'warrior';skill=selectedSkill(p);player.maxHp=stats.hp;player.maxSp=stats.sp;player.hp=Math.min(player.hp,stats.hp);player.sp=Math.min(player.sp,stats.sp);return stats}
   function saveProgress(){syncPoints(p,player.xp);writeSave(athleteSlug,player);progressUI?.refresh()}
@@ -135,7 +135,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   function changeRegion(id,arrival){
     if(!REGION_MAPS[id])return
     player.region=id;player.x=arrival.x;player.y=arrival.y;player.drawX=arrival.x;player.drawY=arrival.y
-    route=[];from=null;target=null;destination=null;pendingSkill=false;pendingHit=null;player.attackUntil=0;effects.length=0;loot.length=0;deaths.length=0;hitBoxes=[]
+    route=[];from=null;target=null;destination=null;pendingSkill=false;pendingHit=null;player.attackUntil=0;effects.length=0;loot.length=0;deaths.length=0;hitBoxes=[];guard=null
     map=enterMap(ecology,id,clock(),templates(id));creatures=map.actors;npcs=id==='town'?WORLD_NPCS:worldRegion(id).npcs||[]
     population(announce)
     if(id==='farm')progressUI?.show('farm');else progressUI?.refresh()
@@ -293,6 +293,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     mob.hitAt=now
     const critical=Math.random()<.13
     const dmg=damageFor(p,player.xp,ability,Math.random()*4-2,critical)
+    if(ability?.guard){guard={value:ability.guard,until:now+ability.guardDuration};addEffect('damage',player.drawX,player.drawY,'+'+ability.guard+' DEF', '#b8d8ed',now)}
     if(ability?.root)mob.rootUntil=now+ability.root
     if(ability?.slow)mob.slowUntil=now+ability.slow
     player.hp=Math.min(player.maxHp,player.hp+statsFor(p).healOnHit)
@@ -437,7 +438,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       if(!from){from={x:player.x,y:player.y};progress=0}
       const to=route[0]
       player.face=worldHeading(to.x-from.x,to.y-from.y)
-      progress+=dt*4.8/Math.max(.01,Math.hypot(to.x-from.x,to.y-from.y))
+      progress+=dt*movementSpeed(p)/Math.max(.01,Math.hypot(to.x-from.x,to.y-from.y))
       const t=Math.min(1,progress)
       player.drawX=from.x+(to.x-from.x)*t;player.drawY=from.y+(to.y-from.y)*t
       if(t>=1){
@@ -472,7 +473,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       else if(mob.hp>0&&mob.eventBoss&&!mob.cast&&distance(player,mob)<5&&(mob.hitAt||distance(player,mob)<3)&&now-(mob.aoeAt||0)>mob.aoeCooldown){mob.aoeAt=now;mob.attackAt=now;mob.move=null;mob.cast={x:player.drawX,y:player.drawY,radius:mob.aoeRadius,start:now,impact:now+mob.aoeDelay,type:mob.species==='ancient'?'leap':'earth'};announce(mob.name+(mob.species==='ancient'?' prépare un bond !':' prépare une onde de terre !'))}
       if(p.classConfirmed&&mob.hp>0&&!mob.cast&&distance(player,mob)<1.65&&now-mob.attackAt>2100){
         mob.attackAt=now
-        const damage=Math.max(1,(mob.damage??(mob.species==='golem'?15:mob.species==='wolf'?12:8))-statsFor(p).defense)
+        const damage=Math.max(1,(mob.damage??(mob.species==='golem'?15:mob.species==='wolf'?12:8))-physicalDefense(p,guard,now))
         player.hp=Math.max(0,player.hp-damage)
         addEffect('damage',player.drawX,player.drawY,'−'+damage,'#ff9a91',now)
         host.querySelector('[data-world-hp]').textContent=player.hp+' / '+player.maxHp
