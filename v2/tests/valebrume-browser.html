@@ -14,7 +14,7 @@ if(!location.search.includes('retain')&&!location.search.includes('population'))
  const root={next:1,maps:{}},map=enterMap(root,'town',time,WORLD_CREATURES)
  for(const [x,y] of [location.search.includes('manual-mobile')?[9,13]:location.search.includes('manual-aim')||location.search.includes('talent-test')?[12,12]:[9,10],[6,15],[7,16],[19,14],[20,15]])map.actors.push(spawnActor(root,WORLD_CREATURES[0],{x,y}))
  for(const t of WORLD_CREATURES.slice(1))map.actors.push(spawnActor(root,t,{x:t.x,y:t.y}))
- map.pending={slime:[],wolf:[],golem:[]}
+ map.prairieVersion=1;map.pending={slime:[],wolf:[],golem:[]}
  state.valebrume={...state.valebrume,ecology:root};localStorage.setItem(worldStorageKey(slug),JSON.stringify(state))
 }
 if(location.search.includes('forge-test')&&!location.search.includes('retain')){const state=JSON.parse(localStorage.getItem(worldStorageKey(slug)));Object.assign(state,{x:17,y:9,coins:1000,fresh:false});Object.assign(state.valebrume,{classId:'mage',classConfirmed:true,bag:[{id:'starter_staff',uid:'test-staff',quantity:1},{id:'king_core',quantity:14},{id:'ancient_core',quantity:14},{id:'rune_root',quantity:14}],equipped:{weapon:'test-staff'}});localStorage.setItem(worldStorageKey(slug),JSON.stringify(state));sessionStorage.setItem('vb-craft-count','0')}
@@ -23,7 +23,7 @@ if(location.search.includes('quest-test')&&!location.search.includes('retain')){
  const state=JSON.parse(localStorage.getItem(worldStorageKey(slug))),root={next:1,maps:{}},map=enterMap(root,'town',time,WORLD_CREATURES)
  Object.assign(state,{x:12,y:8,quest:0,kills:0,xp:0,coins:0,potions:0,fresh:false})
  for(const [x,y] of (location.search.includes('warrior')?[[10,8],[6,15],[7,15],[19,14],[20,15]]:[[10,8],[10,7],[10,9],[7,15],[19,14]]))map.actors.push(spawnActor(root,WORLD_CREATURES[0],{x,y}))
- map.pending={slime:[],wolf:[],golem:[]}
+ map.prairieVersion=1;map.pending={slime:[],wolf:[],golem:[]}
  Object.assign(state.valebrume,{classId:location.search.includes('warrior')?'warrior':'archer',classConfirmed:true,ecology:root,bag:[{id:'starter_bow',uid:'wood',quantity:1},{id:'starter_sword',uid:'sword',quantity:1},{id:'forge_bow_0',uid:'recurve',quantity:1},{id:'wolf_coat',uid:'coat',quantity:1}],equipped:{weapon:location.search.includes('warrior')?'sword':'wood'}})
  localStorage.setItem(worldStorageKey(slug),JSON.stringify(state))
 }
@@ -46,7 +46,7 @@ if(location.search.includes('network-test')||location.search.includes('boss-hud-
  Object.assign(state.valebrume,{classId:'archer',classConfirmed:true,bag:[{id:'starter_bow',uid:'wood',quantity:1}],equipped:{weapon:'wood'},ecology:root})
  for(const [x,y] of (boss?[[12,12],[6,15],[7,16],[19,14],[20,15]]:[[8,9],[6,15],[7,16],[19,14],[20,15]]))map.actors.push(spawnActor(root,WORLD_CREATURES[0],{x,y}))
  for(const t of WORLD_CREATURES.slice(1))map.actors.push(spawnActor(root,t,{x:t.x,y:t.y}))
- map.pending={slime:[],wolf:[],golem:[]}
+ map.prairieVersion=1;map.pending={slime:[],wolf:[],golem:[]}
  if(boss){for(const [id,pos] of [['ancient',{x:10,y:9}],['king',{x:13,y:12}]]){const a=spawnActor(root,BOSS_CONFIG[id].template,pos,{waves:[]});map.actors.push(a);map.bosses[id].active=a.id}
  const king=map.actors.find(a=>a.species==='king');map.actors.push(spawnActor(root,WORLD_CREATURES[0],{x:12,y:13},{summoned:true,owner:king.id,name:'Mousselet invoqué',reward:0,coins:0}))}
  localStorage.setItem(worldStorageKey(slug),JSON.stringify(state))
@@ -63,7 +63,11 @@ if(location.search.includes('direction-test')&&!location.search.includes('retain
  const points=wall?[[11,11],[6,15],[7,16],[19,14],[20,15]]:[[11,13],[12,14],[7,16],[19,14],[20,15]]
  for(const [i,[x,y]] of points.entries()){const a=spawnActor(root,WORLD_CREATURES[0],{x,y});Object.assign(a,{hp:500,maxHp:500,attackAt:1e9,aoeAt:1e9});if(i===0)a.name='Mousselet cible';if(i===1)a.name='Mousselet arrière';map.actors.push(a)}
  for(const t of WORLD_CREATURES.slice(1)){const a=spawnActor(root,t,{x:t.x,y:t.y});Object.assign(a,{attackAt:1e9,moveAt:1e9,aoeAt:1e9});map.actors.push(a)}
- map.pending={slime:[],wolf:[],golem:[]};localStorage.setItem(worldStorageKey(slug),JSON.stringify(state))
+ map.prairieVersion=1;map.pending={slime:[],wolf:[],golem:[]};localStorage.setItem(worldStorageKey(slug),JSON.stringify(state))
+}
+if(location.search.includes('prairie-test')&&!location.search.includes('retain')){
+ const state=JSON.parse(localStorage.getItem(worldStorageKey(slug))||'{}'),point=location.search.includes('river')?{x:273,y:54}:location.search.includes('exit')?{x:538,y:70}:location.search.includes('orchard')?{x:108,y:26}:{x:11,y:16};
+ Object.assign(state,point,{region:'town',fresh:false,xp:0,hp:100,sp:65});Object.assign(state.valebrume||=( {} ),{classId:'archer',classConfirmed:true,bag:[{id:'starter_bow',uid:'prairie-bow',quantity:1}],equipped:{weapon:'prairie-bow'},ecology:{next:1,maps:{}}});localStorage.setItem(worldStorageKey(slug),JSON.stringify(state))
 }
 let roll=.5
 let live
