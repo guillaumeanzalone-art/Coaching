@@ -200,7 +200,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       else if(player.quest===1)announce('Maëlle : Il reste '+Math.max(0,3-(player.kills-player.questStart))+' créature(s) à vaincre.')
       else announce('Maëlle : Merci, garde de Valebrume !')
     }else if(npc.id==='forge'){progressUI?.show('forge');announce('Borin : Choisis une recette et apporte les composants.');}
-    else if(npc.id==='merchant'){progressUI?.merchant(true);progressUI?.show('inventory');if(player.coins>=15&&player.potions<99){player.coins-=15;player.potions++;announce('Elya : Une potion achetée pour 15 or.')}else announce('Elya : Ouvre ton inventaire pour vendre des objets.')}
+    else if(npc.id==='merchant'){progressUI?.merchant(true);if(player.coins>=15&&player.potions<99){player.coins-=15;player.potions++;announce('Elya : Une potion achetée pour 15 or.')}else announce('Elya : Ouvre ton inventaire pour vendre des objets.')}
     else announce(npc.name+' : '+npc.lines[0])
     saveProgress();updateHud(performance.now())
   }
