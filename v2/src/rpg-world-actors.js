@@ -15,50 +15,69 @@ const palettes={
   npc:{metal:'#dbc797',dark:'#775878',cloth:'#9a6d85',trim:'#f9df96',hair:'#584034'},
 }
 function makeFrame(role,dir,step,action){
-  const canvas=document.createElement('canvas')
-  canvas.width=40;canvas.height=48
-  const c=canvas.getContext('2d')
-  const pal=palettes[role]||palettes.warrior
-  const rear=dir>=3&&dir<=5
-  const side=dir===2||dir===6
-  const flip=dir>=5
-  c.translate(flip?40:0,0);c.scale(flip?-1:1,1)
-  const pixel=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)}
-  const poly=(points,color)=>{c.fillStyle=color;c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()}
-  const outline='#262733', skin='#e8b78c',light='#ffe1b4'
-  const gait=[0,-2,0,2][step]||0,bob=step%2,ox=side?-2:0
-  c.translate(ox,bob)
-  // Boots, trousers, cloak and layered equipment.
-  pixel(13,32+gait,6,10,outline);pixel(21,32-gait,6,10,outline)
-  pixel(14,33+gait,4,6,pal.dark);pixel(22,33-gait,4,6,pal.dark)
-  pixel(12,39+gait,7,3,'#493a35');pixel(21,39-gait,7,3,'#493a35')
-  poly([[11,18],[29,18],[32,36],[8,36]],outline)
-  poly([[12,19],[28,19],[30,34],[10,34]],pal.cloth)
-  pixel(12,23,16,10,pal.dark)
-  pixel(13,23,14,5,pal.metal);pixel(14,24,12,2,'#e4e0d5')
-  pixel(12,31,16,3,'#3b353d');pixel(19,31,3,3,pal.trim)
-  pixel(8,21,6,10,outline);pixel(9,22,4,7,pal.metal);pixel(10,29,3,3,skin)
-  pixel(27,21,5,11,outline);pixel(28,22,3,8,pal.metal)
-  if(rear){poly([[12,18],[28,18],[32,37],[8,37]],pal.cloth);pixel(18,19,4,14,pal.trim)}
-  // Hair silhouette, face and directional details.
-  pixel(13,6,14,2,outline);pixel(11,8,18,13,outline)
-  pixel(12,8,16,7,pal.hair);pixel(13,14,14,8,rear?pal.hair:skin)
-  pixel(14,10,5,2,'#ffffff22');pixel(12,12,3,6,pal.hair)
-  if(!rear){pixel(15,15,side?4:3,2,light);pixel(15,17,2,2,outline);if(!side)pixel(23,17,2,2,outline);pixel(18,20,4,1,'#a56863')}
-  if(role==='mage'){poly([[9,11],[15,9],[18,1],[24,7],[30,11]],outline);poly([[11,10],[16,8],[19,2],[23,8],[28,10]],pal.dark);pixel(11,10,18,2,pal.trim)}
-  if(role==='warrior'){pixel(11,8,18,3,pal.metal);pixel(18,6,5,6,pal.metal);pixel(13,8,12,1,'#f6f4dc')}
-  // Weapon layer tracks pose; attack has a raised silhouette.
-  if(role==='warrior'){if(action==='attack'){pixel(30,9,3,19,outline);pixel(31,8,1,16,'#e6ebf3');pixel(27,23,8,3,pal.trim)}else{pixel(31,18,3,19,outline);pixel(32,18,1,15,'#e6ebf3');pixel(29,33,7,3,pal.trim)}}
-  if(role==='archer'){c.strokeStyle='#69452a';c.lineWidth=3;c.beginPath();c.arc(31,25,9,-Math.PI/2,Math.PI/2);c.stroke();pixel(30,16,1,18,'#e9d6ad')}
-  if(role==='mage'){pixel(31,15,2,24,'#79563d');pixel(29,9,6,7,outline);pixel(30,10,4,5,'#b4e8ff');pixel(31,10,2,2,'#fff')}
+  const canvas=document.createElement('canvas');canvas.width=64;canvas.height=80
+  const c=canvas.getContext('2d'),pal=palettes[role]||palettes.warrior
+  const rear=dir>=3&&dir<=5,side=dir===2||dir===6,flip=dir>=5
+  c.translate(flip?64:0,0);c.scale(flip?-1:1,1)
+  const outline='#302c34',skin='#d9a47c',light='#ffe2b0'
+  function poly(points,fill,stroke=outline,width=1.6){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.lineJoin='round';c.stroke()}}
+  function oval(x,y,rx,ry,fill,stroke=outline,width=1.5){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}}
+  function line(points,color,width){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.stroke()}
+  const stride=[0,-6,0,6][step]||0,bob=step%2?1:0
+  c.translate(side?-3:0,bob)
+  const leftX=side?27:24,rightX=side?36:39
+  // Distinct limb silhouettes in walk frames, feet stay near ground.
+  for(const [x,delta] of [[leftX,stride],[rightX,-stride]]){
+    poly([[x-5,51],[x+5,51],[x+4+delta*.35,64],[x+4+delta*.65,71],[x-5+delta*.65,71],[x-5+delta*.35,64]],pal.dark)
+    poly([[x-5+delta*.65,66],[x+4+delta*.65,66],[x+6+delta*.65,73],[x+3+delta*.65,76],[x-7+delta*.65,76],[x-7+delta*.65,72]],'#5a4138')
+    line([[x-4+delta*.65,68],[x+3+delta*.65,68]],'#b68c5a',1.4)
+  }
+  poly([[21,29],[42,29],[46,55],[40,60],[25,58],[17,54]],pal.cloth)
+  poly([[21,31],[42,31],[41,49],[36,54],[26,52],[22,46]],pal.dark)
+  poly([[23,33],[40,33],[39,43],[32,47],[24,43]],pal.metal)
+  line([[25,35],[32,36],[38,35]],'#eee5cf',1.8)
+  line([[20,50],[43,50]],'#45343a',5)
+  poly([[29,47],[35,47],[35,53],[29,53]],pal.trim)
+  if(rear){
+    poly([[20,30],[42,30],[48,58],[38,55],[33,60],[24,56],[15,58]],pal.cloth)
+    line([[31,33],[32,55]],pal.trim,2)
+    line([[20,33],[18,52]],'#ffffff25',1.5)
+  }
+  const swing=action==='attack'?-13:stride*.65
+  poly([[20,31],[13,34],[13,43+swing*.4],[18,47+swing*.5],[23,41],[24,33]],pal.dark)
+  oval(17,35,5,4,pal.metal);oval(17,47+swing*.5,3.5,4,skin)
+  poly([[42,31],[49,34],[50,44-swing*.7],[45,48-swing*.7],[40,42]],pal.dark)
+  oval(46,35,5,4,pal.metal);oval(46,47-swing*.7,3.5,4,skin)
+  // Face, asymmetrical swept hair and distinct rear / side poses.
+  oval(32,19,13,14,pal.hair)
+  if(!rear){
+    oval(side?29:32,22,side?9:11,11,skin)
+    poly([[19,19],[20,11],[26,5],[39,7],[46,14],[44,23],[40,18],[36,12],[29,16],[24,19],[22,24]],pal.hair)
+    line([[23,11],[29,8],[37,9]],'#ffffff40',1.7)
+    oval(side?25:27,22,1.65,2.3,'#34303a',null);if(!side)oval(36,22,1.65,2.3,'#34303a',null)
+    oval(side?25:27,21.5,.6,.6,light,null);if(!side)oval(36,21.5,.6,.6,light,null)
+    line([[30,28],[34,28]],'#a95f5b',1)
+    oval(41,25,2.7,3.8,skin)
+  }else{poly([[20,16],[24,7],[38,6],[45,13],[44,27],[39,32],[24,29]],pal.hair);line([[25,11],[33,9],[40,13]],'#ffffff40',1.8)}
+  if(role==='mage'){poly([[14,14],[24,11],[29,0],[38,5],[42,11],[52,14],[47,18],[18,18]],pal.dark);line([[17,15],[48,15]],pal.trim,2.5)}
+  if(role==='warrior'){poly([[20,15],[22,8],[30,4],[40,8],[45,16],[42,20],[22,20]],pal.metal);line([[24,10],[31,7],[39,10]],'#f6edd4',2);line([[31,5],[31,16]],pal.dark,2)}
+  if(role==='archer'){poly([[19,16],[20,9],[28,5],[41,10],[45,17],[38,21],[23,20]],pal.dark);line([[22,12],[36,9],[45,4]],pal.trim,2)}
+  // Weapons move with the attack pose rather than a static icon.
+  c.save();c.translate(47,45-swing*.7)
+  if(action==='attack')c.rotate(-1.05)
+  if(role==='warrior'){poly([[-2,3],[-3,-25],[0,-30],[3,-25],[2,3]],'#d6dce0');line([[0,-25],[0,-2]],'#fff5d5',1);line([[-6,2],[6,2]],pal.trim,3);line([[0,4],[0,10]],'#674b35',3)}
+  if(role==='mage'){line([[0,-22],[0,14]],'#674b35',3);oval(0,-26,6,7,'#71c9d8');oval(-2,-28,2.6,2.8,'#e3ffff',null)}
+  if(role==='archer'){c.strokeStyle='#a87842';c.lineWidth=3;c.beginPath();c.arc(-3,-3,15,-Math.PI/2,Math.PI/2);c.stroke();line([[-3,-18],[-3,12]],'#e4d4a7',1);if(action==='attack')line([[-7,-4],[13,-4]],'#ddd6af',2)}
+  c.restore()
   return canvas
 }
 export function drawWorldActor(ctx,x,y,{role='warrior',dir=0,step=0,action='idle',scale=1.5}={}){
   const key=[role,dir,step,action].join(':')
   let img=cache.get(key)
   if(!img){img=makeFrame(role,dir,step,action);cache.set(key,img)}
-  ctx.save();ctx.imageSmoothingEnabled=false
-  ctx.drawImage(img,Math.round(x-20*scale),Math.round(y-43*scale),40*scale,48*scale)
+  const factor=scale*.64
+  ctx.save();ctx.imageSmoothingEnabled=true
+  ctx.drawImage(img,Math.round(x-32*factor),Math.round(y-77*factor),64*factor,80*factor)
   ctx.restore()
 }
 export const WORLD_SKILLS=Object.freeze({
