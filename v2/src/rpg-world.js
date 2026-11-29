@@ -5,7 +5,10 @@
  */
 import { drawWorldActor, worldHeading, worldSkill, worldLevel, worldLevelThreshold } from './rpg-world-actors.js'
 import { REGION_MAPS, worldRegion, regionBlocks, worldPortalAt } from './rpg-world-zones.js'
-import { createWorld3D } from './rpg-world-3d.js'
+import { createWorld3D, mobPortrait } from './rpg-world-3d.js'
+import { ITEMS, rollDrops } from './rpg-world-items.js'
+import { migrateProgress, chooseClass, syncPoints, statsFor, selectedSkill, damageFor, equip, unequip, unlockNode, assignSkill, victory, collectDrop, sellItem } from './rpg-world-progression.js'
+import { createProgressUI } from './rpg-world-progression-ui.js'
 
 export const WORLD_WIDTH = 23
 export const WORLD_HEIGHT = 19
@@ -97,7 +100,7 @@ function readSave(slug) {
 function writeSave(slug, player) {
   try {
     const old=JSON.parse(localStorage.getItem(worldStorageKey(slug))||'{}')
-    localStorage.setItem(worldStorageKey(slug),JSON.stringify({...old,region:player.region,x:player.x,y:player.y,kills:player.kills,xp:player.xp,coins:player.coins,potions:player.potions,quest:player.quest,questStart:player.questStart}))
+    localStorage.setItem(worldStorageKey(slug),JSON.stringify({...old,region:player.region,x:player.x,y:player.y,kills:player.kills,xp:player.xp,coins:player.coins,potions:player.potions,quest:player.quest,questStart:player.questStart,hp:player.hp,sp:player.sp,valebrume:player.valebrume}))
   } catch {}
 }
 function clamp(v,min,max) { return Math.max(min,Math.min(max,v)) }
@@ -107,8 +110,13 @@ function distance(a,b) { return Math.hypot(a.x-b.x,a.y-b.y) }
 export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey='',onFrame}={}) {
   if (!host || typeof document === 'undefined') return () => {}
   const save = readSave(athleteSlug)
-  const player = {...save,drawX:save.x,drawY:save.y,hp:100,maxHp:100,sp:60,maxSp:60,face:0,attackUntil:0,attackStarted:0,walkDistance:0}
-  const skill=worldSkill(classKey), effects=[], loot=[]
+  const p=migrateProgress(save),initialStats=statsFor(p)
+  classKey=p.classId||'warrior'
+  const player = {...save,valebrume:p,drawX:save.x,drawY:save.y,hp:Math.min(initialStats.hp,Math.max(1,Number(save.hp??initialStats.hp))),maxHp:initialStats.hp,sp:Math.min(initialStats.sp,Math.max(0,Number(save.sp??initialStats.sp))),maxSp:initialStats.sp,face:0,attackUntil:0,attackStarted:0,walkDistance:0}
+  let skill=selectedSkill(p),progressUI
+  const effects=[], loot=[]
+  const refreshStats=()=>{const stats=statsFor(p);classKey=p.classId||'warrior';skill=selectedSkill(p);player.maxHp=stats.hp;player.maxSp=stats.sp;player.hp=Math.min(player.hp,stats.hp);player.sp=Math.min(player.sp,stats.sp);return stats}
+  function saveProgress(){syncPoints(p,player.xp);writeSave(athleteSlug,player);progressUI?.refresh()}
   let skillAt=-10000, lastSp=0, lastHud=0, pendingSkill=false, hitBoxes=[], pendingHit=null
   const spawnCreatures=id=>(id==='town'?WORLD_CREATURES:worldRegion(id).creatures).map(c=>({...c,homeX:c.x,homeY:c.y,drawX:c.x,drawY:c.y,hp:c.maxHp,downUntil:0,hitAt:0,attackAt:0,moveAt:0,move:null}))
   let creatures=spawnCreatures(player.region)
@@ -129,6 +137,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   let destination=null
   host.innerHTML = '<section class="ga-world" aria-label="Exploration RPG">'
     + '<div class="ga-world-heading"><div><span class="ga-world-kicker">TEAM GA · MONDE OUVERT</span><h2>Les terres de Valebrume</h2><small>Explore · rencontre · combats en temps réel</small></div><span class="ga-world-beta">BÊTA JOUABLE</span></div>'
+    + '<nav class="vb-menu" data-vb-nav aria-label="Menus de Valebrume"><button data-vb-tab="inventory" aria-selected="false">Inventaire</button><button data-vb-tab="bestiary" aria-selected="false">Bestiaire</button><button data-vb-tab="skills" aria-selected="false">Compétences</button></nav><section class="vb-panel" data-vb-panel hidden></section><div data-vb-choice hidden></div>'
     + '<div class="ga-world-stage"><canvas data-world-canvas aria-label="Village 3D interactif. Touchez le sol pour marcher." tabindex="0"></canvas><canvas class="ga-world-overlay" data-world-overlay aria-hidden="true"></canvas>'
     + '<div class="ga-world-stats ga-world-character"><div><small>AVENTURIER</small><b data-world-name></b><span data-world-level></span></div><div class="ga-world-vitals"><label>PV <b data-world-hp>100 / 100</b><i><em data-hp-bar></em></i></label><label>PM <b data-world-sp></b><i><em data-sp-bar></em></i></label><label>EXP <b data-world-xp></b><i><em data-xp-bar></em></i></label></div><div class="ga-world-wallet"><small>GOLD</small><b data-world-coins></b><span><b data-world-kills>0</b> monstres</span></div></div>'
     + '<div class="ga-world-area"><span data-world-region></span><small data-world-region-subtitle></small></div><div class="ga-world-minimap"><canvas data-world-minimap width="140" height="116" aria-label="Mini-carte de Valebrume"></canvas><small>CARTE LOCALE</small></div><div class="ga-world-quest" data-world-quest></div>'
@@ -146,6 +155,9 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   host.querySelector('[data-world-skill-name]').textContent=skill.name
   const ui=sel=>host.querySelector(sel)
   const mini=ui('[data-world-minimap]').getContext('2d')
+  const commit=()=>{refreshStats();updateHud(performance.now());saveProgress()}
+  progressUI=createProgressUI(host,{p,player,portrait:mobPortrait,actions:{choose:id=>{if(!chooseClass(p,id))return false;commit();return true},equip:uid=>{if(equip(p,uid))commit()},unequip:slot=>{if(unequip(p,slot))commit()},unlock:id=>{if(unlockNode(p,id))commit()},assign:id=>{if(assignSkill(p,id))commit()},sell:key=>{const merchant=npcs.find(n=>n.id==='merchant');if(!merchant||distance(player,merchant)>1.5)return;const gold=sellItem(p,key);if(gold){player.coins+=gold;announce('Elya : Objet vendu pour '+gold+' or.');commit()}}}})
+  saveProgress()
   function updateArea(){const zone=worldRegion(player.region);ui('[data-world-region]').textContent=zone.title;ui('[data-world-region-subtitle]').textContent=zone.subtitle}
   updateArea()
   function updateHud(now=0){
@@ -160,8 +172,10 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     ui('[data-world-coins]').textContent=String(player.coins)
     ui('[data-world-kills]').textContent=String(player.kills)
     ui('[data-world-potions]').textContent='Potion ×'+player.potions
+    syncPoints(p,player.xp)
+    ui('[data-world-skill-name]').textContent=skill.name
     const btn=ui('[data-world-skill]'), remain=Math.max(0,skill.cooldown-(now-skillAt))
-    btn.disabled=remain>0||player.sp<skill.cost
+    btn.disabled=!p.classConfirmed||remain>0||player.sp<skill.cost
     btn.title=skill.detail+' · '+skill.cost+' PM'+(remain?' · '+Math.ceil(remain/1000)+' s':'')
     ui('[data-world-potion]').disabled=!player.potions||player.hp===player.maxHp
     const quest=ui('[data-world-quest]')
@@ -176,9 +190,9 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       else if(player.quest===1&&player.kills-player.questStart>=3){player.quest=2;player.xp+=100;player.coins+=40;player.potions=Math.min(99,player.potions+3);announce('Maëlle : Bravo ! Tu es désormais garde de Valebrume.')}
       else if(player.quest===1)announce('Maëlle : Il reste '+Math.max(0,3-(player.kills-player.questStart))+' créature(s) à vaincre.')
       else announce('Maëlle : Merci, garde de Valebrume !')
-    }else if(npc.id==='merchant'&&player.coins>=15&&player.potions<99){player.coins-=15;player.potions++;announce('Elya : Une potion achetée pour 15 or.')}
+    }else if(npc.id==='merchant'){progressUI?.merchant(true);if(player.coins>=15&&player.potions<99){player.coins-=15;player.potions++;announce('Elya : Une potion achetée pour 15 or.')}else announce('Elya : Ouvre ton inventaire pour vendre des objets.')}
     else announce(npc.name+' : '+npc.lines[0])
-    writeSave(athleteSlug,player);updateHud(performance.now())
+    saveProgress();updateHud(performance.now())
   }
   function announce(message) {
     hint.textContent=message
@@ -225,7 +239,8 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     }
     return false
   }
-  function attackRange(){return classKey==='archer'?4:classKey==='mage'?3.5:1.5}
+  function attackRange(){return statsFor(p).range}
+  function skillRange(){return skill.range+statsFor(p).bonusRange}
   function approach(mob,range){
     const candidates=[]
     for(let y=Math.max(1,mob.y-Math.ceil(range));y<=Math.min(WORLD_HEIGHT-2,mob.y+Math.ceil(range));y++)
@@ -243,53 +258,60 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   }
   function attack(now, special=false) {
     let mob=creatures.find(c=>c.id===target?.id&&c.hp>0)
-    const range=special?skill.range:attackRange()
+    if(!p.classConfirmed){announce('Choisis ta classe avant de combattre.');return}
+    const range=special?skillRange():attackRange()
     if(!mob){mob=creatures.filter(c=>c.hp>0&&distance(player,c)<=range+1).sort((a,b)=>distance(player,a)-distance(player,b))[0]
       if(!mob){announce('Sélectionne une créature.');return}
       target={type:'creature',id:mob.id}
     }
     if(special&&(now-skillAt<skill.cooldown||player.sp<skill.cost))return
     if(distance(player,mob)>range){pendingSkill=special;approach(mob,range);return}
-    if(pendingHit||now-attackAt<650)return
+    if(pendingHit||now-attackAt<statsFor(p).attackDelay)return
     if(special){skillAt=now;player.sp-=skill.cost;pendingSkill=false}
     attackAt=now;player.attackStarted=now;player.attackUntil=now+420
     player.face=worldHeading(mob.x-player.x,mob.y-player.y)
-    pendingHit={mobId:mob.id,special,at:now+210,range}
+    pendingHit={mobId:mob.id,special,at:now+210,range,ability:special?{...skill}:null,hitsLeft:special?(skill.hits||1):1}
     updateHud(now)
   }
   function resolveHit(now){
     if(!pendingHit||now<pendingHit.at)return
-    const {mobId,special,range}=pendingHit;pendingHit=null
+    const {mobId,special,range,ability,hitsLeft}=pendingHit;pendingHit=null
     const mob=creatures.find(c=>c.id===mobId&&c.hp>0)
     if(!mob||distance(player,mob)>range+.45)return
     mob.hitAt=now
-    const base=classKey==='mage'?18:classKey==='archer'?15:14
     const critical=Math.random()<.13
-    const dmg=Math.max(1,Math.round((base+worldLevel(player.xp)*2+(Math.random()*4-2))*(special?skill.multiplier:1)*(critical?1.5:1)))
+    const dmg=damageFor(p,player.xp,ability,Math.random()*4-2,critical)
+    if(ability?.root)mob.rootUntil=now+ability.root
+    if(ability?.slow)mob.slowUntil=now+ability.slow
+    player.hp=Math.min(player.maxHp,player.hp+statsFor(p).healOnHit)
     mob.hp=Math.max(0,mob.hp-dmg)
-    addEffect('damage',mob.drawX,mob.drawY,critical?'CRIT '+dmg:String(dmg),critical?'#ffdd70':special?skill.color:'#fff4de',now)
-    addEffect(special?'spell':'slash',player.drawX,player.drawY,'',special?skill.color:'#fff2bf',now,mob.drawX,mob.drawY)
+    if(mob.hp>0&&hitsLeft>1)pendingHit={mobId,special,range,ability,hitsLeft:hitsLeft-1,at:now+100}
+    addEffect('damage',mob.drawX,mob.drawY,critical?'CRIT '+dmg:String(dmg),critical?'#ffdd70':special?ability.color:'#fff4de',now)
+    addEffect(special?'spell':'slash',player.drawX,player.drawY,'',special?ability.color:'#fff2bf',now,mob.drawX,mob.drawY)
     announce(mob.name+' · '+dmg+' dégâts'+(critical?' critiques':'')+'.')
     if(!mob.hp){
       mob.downUntil=now+9000
       player.kills++;player.xp+=mob.reward??(mob.id==='golem'?45:mob.id==='wolf'?30:20)
       const coins=mob.coins??(mob.id==='golem'?14:mob.id==='wolf'?9:5)
-      loot.push({x:mob.x,y:mob.y,coins,at:now})
+      victory(p,mob.id);syncPoints(p,player.xp)
+      loot.push({x:mob.x,y:mob.y,coins,items:rollDrops(mob.id),monster:mob.id,at:now})
       addEffect('damage',mob.x,mob.y,'+ EXP','#a8eb8d',now)
       announce(mob.name+' vaincu ! Clique sur le butin doré.')
       target=null;pendingSkill=false
-      writeSave(athleteSlug,player)
-    }
+      saveProgress()
+    }else writeSave(athleteSlug,player)
     updateHud(now)
   }
   function collect(item){
     if(distance(player,item)>1.6){routeTo(item);return false}
     const i=loot.indexOf(item);if(i<0)return false
-    loot.splice(i,1);player.coins+=item.coins
-    if(Math.random()<.2)player.potions=Math.min(99,player.potions+1)
-    announce('Butin récupéré : '+item.coins+' or.');writeSave(athleteSlug,player);updateHud(performance.now());return true
+    const gold=item.coins||0;player.coins+=gold;item.coins=0
+    const drop=item.items?.shift();if(drop)collectDrop(p,item.monster,drop)
+    if(!item.items?.length)loot.splice(i,1)
+    announce('Butin récupéré : '+[gold?gold+' or':'',drop?ITEMS[drop.id].name+' ×'+drop.quantity:''].filter(Boolean).join(' · ')+(item.items?.length?' · Clique encore pour les autres objets.':''));saveProgress();updateHud(performance.now());return true
   }
   function onPointer(ev) {
+    if(!p.classConfirmed)return
     ev.preventDefault()
     canvas.focus({preventScroll:true})
     const rect=canvas.getBoundingClientRect(),x=ev.clientX-rect.left,y=ev.clientY-rect.top
@@ -306,7 +328,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   }
   function onControl(ev) {
     const button=ev.target.closest('button')
-    if (!button || !host.contains(button)) return
+    if (!button || !host.contains(button)||!p.classConfirmed) return
     if (button.hasAttribute('data-move')) {
       ev.stopPropagation()
       const [dx,dy]=button.dataset.move.split(',').map(Number)
@@ -357,7 +379,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     const labels=[]
     for(const n of npcs)labels.push({...n,kind:'npc',height:1.45,color:'#fff1ad'})
     for(const m of mobs)labels.push({...m,kind:'mob',height:m.boss?2.2:1.3,color:m.color})
-    for(const item of loot)labels.push({...item,kind:'loot',item,name:'Butin',height:.53,color:'#ffe2a3'})
+    for(const item of loot)labels.push({...item,kind:'loot',item,name:item.items?.length?'Butin · '+item.items.length+' objet(s)':'Butin',height:.53,color:'#ffe2a3'})
     for(const p of portals)labels.push({...p,kind:'portal',name:'→ '+p.label,height:1.2,color:'#e9c9ff'})
     labels.push({kind:'player',x:player.drawX,y:player.drawY,name:athleteName||'Toi',height:1.45,color:'#fff'})
     for(const l of labels){
@@ -411,23 +433,23 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       if(target.type==='portal'&&distance(player,target.portal)<=1.2){changeRegion(target.portal.to,target.portal.arrival)}
       else if(target.type==='loot'){if(collect(target.item))target=null;else if(!loot.includes(target.item))target=null}
       else if(npc&&distance(player,npc)<=1.5){speak(npc);target=null}
-      else if(mob){if(distance(player,mob)>(pendingSkill?skill.range:attackRange()))approach(mob,pendingSkill?skill.range:attackRange());else if(pendingSkill||now-attackAt>650)attack(now,pendingSkill)}
+      else if(mob){if(distance(player,mob)>(pendingSkill?skillRange():attackRange()))approach(mob,pendingSkill?skillRange():attackRange());else if(pendingSkill||now-attackAt>statsFor(p).attackDelay)attack(now,pendingSkill)}
     }
     for(const mob of creatures) {
       if(mob.hp===0&&now>=mob.downUntil){mob.hp=mob.maxHp;mob.hitAt=0;mob.attackAt=now;mob.x=mob.homeX;mob.y=mob.homeY;mob.drawX=mob.x;mob.drawY=mob.y;mob.move=null}
       if(mob.hp>0){
-        if(mob.move){const t=Math.min(1,(now-mob.move.at)/440);mob.drawX=mob.move.x+(mob.x-mob.move.x)*t;mob.drawY=mob.move.y+(mob.y-mob.move.y)*t;if(t===1)mob.move=null}
-        else if(now-mob.moveAt>1700&&distance(player,mob)>1.7&&!(player.region==='town'&&mob.id==='slime')){
+        if(mob.move){const t=Math.min(1,(now-mob.move.at)/(mob.move.duration||440));mob.drawX=mob.move.x+(mob.x-mob.move.x)*t;mob.drawY=mob.move.y+(mob.y-mob.move.y)*t;if(t===1)mob.move=null}
+        else if(now>(mob.rootUntil||0)&&now-mob.moveAt>1700&&distance(player,mob)>1.7&&!(player.region==='town'&&mob.id==='slime')){
           mob.moveAt=now+Math.random()*1300
           let dest=null
           if((mob.hitAt&&now-mob.hitAt<10000)||((mob.kind||mob.id)==='wolf'&&distance(player,mob)<4)||mob.boss&&distance(player,mob)<5)dest=pathTo(mob,{x:player.x,y:player.y})[0]
           else {const dx=Math.floor(Math.random()*3)-1,dy=Math.floor(Math.random()*3)-1;const x=mob.x+dx,y=mob.y+dy;if(walkable(x,y)&&(!dx||!dy||walkable(mob.x+dx,mob.y)&&walkable(mob.x,mob.y+dy))&&distance({x,y},{x:mob.homeX,y:mob.homeY})<3)dest={x,y}}
-          if(dest&&distance(dest,worldRegion(player.region).spawn)>3.5&&!(dest.x===player.x&&dest.y===player.y)){mob.move={x:mob.x,y:mob.y,at:now};mob.x=dest.x;mob.y=dest.y}
+          if(dest&&distance(dest,worldRegion(player.region).spawn)>3.5&&!(dest.x===player.x&&dest.y===player.y)){mob.move={x:mob.x,y:mob.y,at:now,duration:now<(mob.slowUntil||0)?880:440};mob.x=dest.x;mob.y=dest.y}
         }
       }
-      if(mob.hp>0&&distance(player,mob)<1.65&&now-mob.attackAt>2100){
+      if(p.classConfirmed&&mob.hp>0&&distance(player,mob)<1.65&&now-mob.attackAt>2100){
         mob.attackAt=now
-        const damage=mob.damage??(mob.id==='golem'?15:mob.id==='wolf'?12:8)
+        const damage=Math.max(1,(mob.damage??(mob.id==='golem'?15:mob.id==='wolf'?12:8))-statsFor(p).defense)
         player.hp=Math.max(0,player.hp-damage)
         addEffect('damage',player.drawX,player.drawY,'−'+damage,'#ff9a91',now)
         host.querySelector('[data-world-hp]').textContent=player.hp+' / '+player.maxHp
@@ -443,16 +465,16 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       lastRegen=now;player.hp=Math.min(player.maxHp,player.hp+6)
       host.querySelector('[data-world-hp]').textContent=player.hp+' / '+player.maxHp
     }
-    if(now-lastSp>1100){lastSp=now;player.sp=Math.min(player.maxSp,player.sp+2)}
+    if(now-lastSp>1100){lastSp=now;player.sp=Math.min(player.maxSp,player.sp+2+statsFor(p).regen)}
     while(effects.length&&now-effects[0].at>1000)effects.shift()
     for(let i=loot.length-1;i>=0;i--)if(now-loot[i].at>120000)loot.splice(i,1)
-    if(now-lastHud>150){lastHud=now;updateHud(now);drawMinimap()}
+    if(now-lastHud>150){lastHud=now;updateHud(now);drawMinimap();const merchant=npcs.find(n=>n.id==='merchant');if(!merchant||distance(player,merchant)>1.5)progressUI?.merchant(false)}
     if(now>noticeTimer)dialog.classList.remove('visible')
     paint(now)
     frame=requestAnimationFrame(tick)
   }
   function onKey(ev) {
-    if(!host.contains(document.activeElement)||document.activeElement?.matches('input,select,textarea'))return
+    if(!p.classConfirmed||!host.contains(document.activeElement)||document.activeElement?.matches('input,select,textarea'))return
     const dirs={ArrowUp:[-1,-1],ArrowDown:[1,1],ArrowLeft:[-1,1],ArrowRight:[1,-1]}
     if(dirs[ev.key]){ev.preventDefault();const [dx,dy]=dirs[ev.key];target=null;routeTo({x:player.x+dx,y:player.y+dy})}
     if(ev.code==='Space'){ev.preventDefault();attack(performance.now())}
@@ -468,7 +490,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   updateHud(performance.now());drawMinimap()
   function dispose() {
     if(!active)return
-    active=false;cancelAnimationFrame(frame);scene.dispose()
+    active=false;cancelAnimationFrame(frame);scene.dispose();progressUI?.dispose()
     writeSave(athleteSlug,player)
     canvas.removeEventListener('pointerdown',onPointer)
     host.removeEventListener('click',onControl)
