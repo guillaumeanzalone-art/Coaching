@@ -1,3 +1,4 @@
+import {EXPANSION_LOOT,EXPANSION_MOBS,EXPANSION_RECIPES} from './rpg-world-expansion.js'
 // Original Valebrume catalogue. Rates are probabilities per kill, not weights.
 export const RARITIES=['Normal','Peu commun','Rare','Épique','Légendaire','Mythique','Unique']
 export const RARITY_COLORS=['#b8bfc3','#80d890','#72b8ff','#c59af7','#f2c267','#ff88ba','#ffdb83']
@@ -16,7 +17,9 @@ for(const [id,name,role,icon,advanced] of [
   forged['forge_'+id+'_'+r]=item(name+(r===6?' · Héritage royal':''),r,icon,'weapon',stats,[role],10+5*r+(advanced?15:0),effect)
  }
 }
+for(const [id,name,role,icon] of EXPANSION_RECIPES)for(let r=0;r<6;r++)forged['forge_'+id+'_'+r]=item(name,r,icon,'weapon',{damage:({forest_bow:8,marsh_staff:10,stone_sword:12}[id])+[0,2,4,7,10,14][r]},[role],18+5*r)
 const catalogue={
+  ...Object.fromEntries(EXPANSION_LOOT.map(([,name,id,,price])=>[id,item(name,0,'◆',null,{},[],price)])),
   ...forged,
   alpha_fang:item('Croc du chef de meute',2,'◇',null,{},[],30),
   alpha_charm:item('Serment de la meute',6,'❋','accessory',{damage:5,range:.5},[],155,'Signature du Chef de meute : +5 dégâts et +0,5 portée.'),
@@ -63,6 +66,7 @@ function itemVisual(id,i){
 export const ITEMS=Object.freeze(Object.fromEntries(Object.entries(catalogue).map(([id,i])=>[id,i.slot?{...i,visual:itemVisual(id,i)}:i])))
 const drop=(id,quantity,probability,signature=false)=>({id,quantity,probability,signature})
 export const DROP_TABLES=Object.freeze({
+  ...Object.fromEntries(EXPANSION_LOOT.map(([mob,,id,rate])=>[mob,[drop(id,1,rate,true),drop('potion',1,.20)]])),
   'wolf-chief':[drop('alpha_fang',1,.85),drop('fang',2,.50),drop('alpha_charm',1,.015,true)],
   ancient:[drop('ancient_core',1,.85),drop('ancient_mantle',1,.08,true),drop('potion',2,.30)],
   king:[drop('king_core',1,1),drop('king_crown',1,.015,true),drop('ancient_core',2,.60)],
@@ -79,6 +83,7 @@ export const DROP_TABLES=Object.freeze({
 export function rollDrops(monster,rng=Math.random){return (DROP_TABLES[monster]||[]).filter(d=>rng()<d.probability).map(d=>({id:d.id,quantity:d.quantity}))}
 export function dropRate(d){return new Intl.NumberFormat('fr-FR',{maximumFractionDigits:4}).format(d.probability*100)+' %'}
 export const MONSTERS=Object.freeze({
+ ...Object.fromEntries(Object.entries(EXPANSION_MOBS).map(([id,m])=>[id,{name:m.name,kind:id}])),
  slime:{name:'Mousselet',kind:'slime'},wolf:{name:'Louvebrume',kind:'wolf'},ancient:{name:'Mousselet Ancien',kind:'ancient'},king:{name:'Roi des Mousses',kind:'king'},'wolf-chief':{name:'Chef de meute des Louves',kind:'wolf-chief'},golem:{name:'Roclin',kind:'golem'},
  'forest-slime':{name:'Mousselet ancien',kind:'slime'},'forest-wolf':{name:'Louve des ronces',kind:'wolf'},'forest-golem':{name:'Gardien sylvestre',kind:'golem'},
  'ruin-golem':{name:'Sentinelle de basalte',kind:'golem'},'ruin-wolf':{name:'Spectre de cendre',kind:'wolf'},'ruin-boss':{name:'Colosse d’Arkane',kind:'golem'}
