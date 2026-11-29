@@ -51,6 +51,11 @@ if(location.search.includes('network-test')||location.search.includes('boss-hud-
  const king=map.actors.find(a=>a.species==='king');map.actors.push(spawnActor(root,WORLD_CREATURES[0],{x:12,y:13},{summoned:true,owner:king.id,name:'Mousselet invoqué',reward:0,coins:0}))}
  localStorage.setItem(worldStorageKey(slug),JSON.stringify(state))
 }
+if(location.search.includes('career-test')&&!location.search.includes('retain')){
+ const state=JSON.parse(localStorage.getItem(worldStorageKey(slug)));Object.assign(state,{x:11,y:11,region:'town',fresh:false,xp:120050,hp:120,sp:60});
+ Object.assign(state.valebrume,{classId:'warrior',classConfirmed:true,careerId:'novice',nodes:[],earned:49,bag:[{id:'starter_sword',uid:'career-sword',quantity:1},{id:'gel',quantity:7}],equipped:{weapon:'career-sword'}})
+ localStorage.setItem(worldStorageKey(slug),JSON.stringify(state))
+}
 let roll=.5
 let live
 window.worldTest={
