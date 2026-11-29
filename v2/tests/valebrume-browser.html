@@ -4,6 +4,7 @@ import {mountRpgWorld,worldStorageKey} from '../src/rpg-world.js'
 Math.random=()=>.5
 const slug='browser-test'
 if(!location.search.includes('retain'))localStorage.removeItem(worldStorageKey(slug))
+if(location.search.includes('legacy'))localStorage.setItem(worldStorageKey(slug),JSON.stringify({x:11,y:11,region:'town',xp:200,coins:77,kills:4,quest:1,questStart:2,potions:3,hp:82,class:'warrior',inventory:[{id:'starter_sword',uid:'old-sword',quantity:1},{id:'gel',quantity:5}],equipped:{weapon:'old-sword'}}))
 let live
 window.worldTest={
   project:(x,z,y=0)=>{const r=document.querySelector('[data-world-canvas]').getBoundingClientRect(),p=live.project(x,z,y);return {x:r.left+p.x,y:r.top+p.y}},
