@@ -5,6 +5,14 @@ import {
   handleRpgLeaderboardAction,
 } from './rpg-leaderboard.js'
 
+import {
+  createRpgRaidState,
+  loadRpgRaidState,
+  renderRpgRaid,
+  handleRpgRaidAction,
+  startRpgRaidFight,
+} from './rpg-raid.js'
+
 ﻿import { supabase } from './supabase.js'
 import { xpProgressFromTotal } from './xp.js'
 import { mountRpgWorld } from './rpg-world.js'
@@ -13,6 +21,12 @@ import { loadRpgInventory, renderRpgEquipment, handleRpgEquipmentAction, updateR
 import { createRpgCaseState, setRpgCaseLevel, loadRpgCasePrices, renderRpgCases, handleRpgCaseAction } from './rpg-cases.js'
 import { createRpgCollectionState, loadRpgCollections, renderRpgCollection, updateRpgCollectionFilter, handleRpgCollectionAction } from './rpg-collection.js'
 import { installRpgAudioControls, playRpgMenuMusic } from './rpg-audio.js'
+import {
+  createRpgCombatState,
+  renderRpgCombatLauncher,
+  setRpgCombatDifficulty,
+  startRpgCombat
+} from './rpg-combat.js'
 import {
   createRpgForgeState,
   loadRpgCasinoState,
@@ -1074,6 +1088,9 @@ export async function mountRpg(
 ) {
   installRpgAudioControls()
   installRpgBestiarySpriteEnhancer(root)
+  const combatState =
+    createRpgCombatState()
+
   const forgeState =
     createRpgForgeState()
 
@@ -1141,14 +1158,7 @@ export async function mountRpg(
     )
   }
 
-  const RPG_TABS = new Set([
-    'world',
-    'progression',
-    'equipment',
-    'cases',
-    'collection',
-    'leaderboard',
-  ])
+  const RPG_TABS = new Set(['world','clicker','leaderboard'])
 
   function tabStorageKey(slug = selectedSlug) {
     return `ga-rpg-active-tab-v2:${String(slug || 'global')}`
@@ -1215,6 +1225,10 @@ export async function mountRpg(
 
   const caseState = createRpgCaseState()
   const collectionState = createRpgCollectionState()
+
+  /* RPG 6F RAID + LEADERBOARD V2 */
+  const raidState =
+    createRpgRaidState()
 
   const leaderboardState =
     createRpgLeaderboardState()
@@ -1337,7 +1351,7 @@ export async function mountRpg(
 
     if (
       activeTab ===
-      'progression'
+      'clicker'
     ) {
       content = `
         ${progressionHtml(
@@ -1355,17 +1369,7 @@ export async function mountRpg(
             canEdit(),
         })}
 
-      `
-    }
-
-    if (
-      activeTab ===
-      'equipment'
-    ) {
-      /* FORGE EQUIPMENT UI V2 */
-
-      content = `
-        ${renderRpgForge({
+        ${renderRpgCombatLauncher({
           athleteSlug:
             selectedSlug,
 
@@ -1377,58 +1381,17 @@ export async function mountRpg(
             canEdit(),
 
           state:
-            forgeState,
+            combatState,
         })}
 
-        ${renderRpgEquipment({
+        ${renderRpgRaid({
           progress,
-          inventory,
-          itemCollection:
-            collectionState.itemCollection,
-
           canEdit:
             canEdit(),
+          state:
+            raidState,
         })}
       `
-    }
-
-    if (
-      activeTab ===
-      'cases'
-    ) {
-      content =
-        renderRpgCases({
-          athleteSlug:
-            selectedSlug,
-
-          progress,
-          inventory,
-
-          canEdit:
-            canEdit(),
-
-          state:
-            caseState,
-          mobilityDropBoost:
-            Boolean(healthState.mobilityCompleted),
-        })
-    }
-
-    if (
-      activeTab ===
-      'collection'
-    ) {
-      content =
-        renderRpgCollection({
-          progress,
-          inventory,
-
-          canEdit:
-            canEdit(),
-
-          state:
-            collectionState,
-        })
     }
 
     if (
@@ -1448,8 +1411,8 @@ export async function mountRpg(
         <section class="rpg-empty-production-v45">
           <div aria-hidden="true">🕸️</div>
           <strong>Cette section n’est pas disponible.</strong>
-          <small>Retourne sur Progression puis réessaie.</small>
-          <button type="button" data-rpg-tab="progression">← Progression</button>
+          <small>Retourne dans Valebrume puis réessaie.</small>
+          <button type="button" data-rpg-tab="world">← Valebrume</button>
         </section>
       `
     }
@@ -1490,91 +1453,10 @@ export async function mountRpg(
           }
         </header>
 
-        <nav class="rpg-tabs" aria-label="Navigation RPG">
-          <button
-            type="button"
-            role="tab"
-            aria-selected="${activeTab === 'world' ? 'true' : 'false'}"
-            data-rpg-tab="world"
-            class="${activeTab === 'world' ? 'active' : ''}"
-          >
-            🗺️ Explorer
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected="${activeTab === 'progression' ? 'true' : 'false'}"
-            data-rpg-tab="progression"
-            class="${
-              activeTab ===
-              'progression'
-                ? 'active'
-                : ''
-            }"
-          >
-            ⚡ Progression
-            <span class="rpg-daily-tab-v48 ${healthState.mobilityCompleted ? 'done' : ''}">${healthState.mobilityCompleted ? '✓ DAILY' : 'DAILY'}</span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected="${activeTab === 'equipment' ? 'true' : 'false'}"
-            data-rpg-tab="equipment"
-            class="${
-              activeTab ===
-              'equipment'
-                ? 'active'
-                : ''
-            }"
-          >
-            🛡️ Équipement
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected="${activeTab === 'cases' ? 'true' : 'false'}"
-            data-rpg-tab="cases"
-            class="${
-              activeTab ===
-              'cases'
-                ? 'active'
-                : ''
-            }"
-          >
-            📦 Coffres
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected="${activeTab === 'collection' ? 'true' : 'false'}"
-            data-rpg-tab="collection"
-            class="${
-              activeTab ===
-              'collection'
-                ? 'active'
-                : ''
-            }"
-          >
-            👾 Collection
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected="${activeTab === 'leaderboard' ? 'true' : 'false'}"
-            data-rpg-tab="leaderboard"
-            class="${
-              activeTab ===
-              'leaderboard'
-                ? 'active'
-                : ''
-            }"
-          >
-            🏆 Classement
-          </button>
+        <nav class="rpg-tabs rpg-mode-tabs" aria-label="Navigation RPG">
+          <button type="button" role="tab" aria-selected="${activeTab === 'clicker'}" data-rpg-tab="clicker" class="${activeTab === 'clicker' ? 'active' : ''}">⚔ RPG Clicker</button>
+          <button type="button" role="tab" aria-selected="${activeTab === 'world'}" data-rpg-tab="world" class="${activeTab === 'world' ? 'active' : ''}">🌳 RPG Valebrume</button>
+          <button type="button" role="tab" aria-selected="${activeTab === 'leaderboard'}" data-rpg-tab="leaderboard" class="${activeTab === 'leaderboard' ? 'active' : ''}">🏆 Classement</button>
         </nav>
 
         ${renderUiNotice()}
@@ -1660,6 +1542,13 @@ export async function mountRpg(
           inventory
         ),
 
+        loadRpgRaidState({
+          athleteSlug:
+            selectedSlug,
+          state:
+            raidState,
+        }),
+
         loadRpgHealth({
           athleteSlug:
             selectedSlug,
@@ -1726,6 +1615,29 @@ export async function mountRpg(
         return
       }
 
+
+      /* COMBAT DIFFICULTY HANDLER V2 */
+
+      const combatDifficulty =
+        event.target.closest(
+          '[data-rpg-combat-difficulty-v2]'
+        )
+
+      if (
+        combatDifficulty &&
+        selectedSlug &&
+        progress
+      ) {
+        setRpgCombatDifficulty(
+          combatState,
+          selectedSlug,
+          combatDifficulty.value,
+          progress
+        )
+
+        renderProfile()
+        return
+      }
 
       const equipmentUiControl = event.target.closest('[data-rpg-equipment-sort], [data-rpg-equipment-rarity], [data-rpg-equipment-sort-value], [data-rpg-equipment-rarity-value]')
 
@@ -1895,6 +1807,117 @@ export async function mountRpg(
         return
       }
 
+      const raidActionV2 =
+        event.target.closest(
+          '[data-rpg-raid-refresh-v2], [data-rpg-raid-join-v2], [data-rpg-raid-start-v2]'
+        )
+
+      if (
+        raidActionV2 &&
+        selectedSlug &&
+        progress
+      ) {
+        try {
+          const result =
+            await handleRpgRaidAction({
+              element:
+                raidActionV2,
+              athleteSlug:
+                selectedSlug,
+              state:
+                raidState,
+              canEdit:
+                canEdit(),
+            })
+
+          if (
+            result?.startFight
+          ) {
+            const athlete =
+              selectedAthlete()
+
+            await startRpgRaidFight({
+              athleteSlug:
+                selectedSlug,
+              athleteName:
+                athlete?.name ||
+                selectedSlug,
+              athleteEmoji:
+                athlete?.emoji ||
+                '🏋️',
+              state:
+                raidState,
+              onFinished:
+                async () => {
+                  const [
+                    nextProgress,
+                    nextInventory,
+                  ] =
+                    await Promise.all([
+                      fetchProgress(
+                        selectedSlug
+                      ),
+                      loadRpgInventory(
+                        selectedSlug
+                      ),
+                    ])
+
+                  progress =
+                    nextProgress
+
+                  inventory =
+                    nextInventory
+
+                  await Promise.all([
+                    loadRpgRaidState({
+                      athleteSlug:
+                        selectedSlug,
+                      state:
+                        raidState,
+                    }),
+                    loadRpgCollections(
+                      selectedSlug,
+                      collectionState,
+                      inventory
+                    ),
+                  ])
+
+                  renderProfile()
+                },
+            })
+
+            return
+          }
+
+          if (
+            result?.handled ||
+            result?.refresh ||
+            result?.joined
+          ) {
+            progress =
+              await fetchProgress(
+                selectedSlug
+              )
+
+            renderProfile()
+            return
+          }
+        } catch (error) {
+          console.error(
+            'RPG RAID ACTION ERROR',
+            error
+          )
+
+          setUiNotice(
+            error?.message ||
+            'Action Raid impossible.'
+          )
+
+          renderProfile()
+          return
+        }
+      }
+
       /* FORGE CLICK HANDLER V2 */
 
       const forgeTarget =
@@ -1976,6 +1999,92 @@ export async function mountRpg(
       }
 
 
+      /* COMBAT CLICK HANDLER V2 */
+
+      const combatStartButton =
+        event.target.closest(
+          '[data-rpg-combat-start-v2]'
+        )
+
+      const bossStartButton =
+        event.target.closest(
+          '[data-rpg-boss-start-v2]'
+        )
+
+      if (
+        combatStartButton ||
+        bossStartButton
+      ) {
+        if (
+          !selectedSlug ||
+          !progress ||
+          !canEdit()
+        ) {
+          return
+        }
+
+        const isBoss =
+          !!bossStartButton
+
+        try {
+          await startRpgCombat({
+            athleteSlug:
+              selectedSlug,
+
+            progress,
+
+            state:
+              combatState,
+
+            isBoss,
+
+            onFinished:
+              async () => {
+                const [
+                  nextProgress,
+                  nextInventory,
+                ] =
+                  await Promise.all([
+                    fetchProgress(
+                      selectedSlug
+                    ),
+
+                    loadRpgInventory(
+                      selectedSlug
+                    ),
+                  ])
+
+                progress =
+                  nextProgress
+
+                inventory =
+                  nextInventory
+
+                await loadRpgCollections(
+                  selectedSlug,
+                  collectionState,
+                  inventory
+                )
+
+                renderProfile()
+              },
+          })
+        } catch (error) {
+          console.error(
+            'RPG COMBAT START ERROR',
+            error
+          )
+
+          setUiNotice(
+            error?.message ||
+            'Impossible de lancer le combat.'
+          )
+          renderProfile()
+        }
+
+        return
+      }
+
       if (
         event.target.closest(
           '[data-rpg-back]'
@@ -2011,6 +2120,9 @@ export async function mountRpg(
 
         activeTab =
           savedTab(selectedSlug)
+
+        combatState.selectedDifficulty =
+          null
 
         await loadSelected()
         return
