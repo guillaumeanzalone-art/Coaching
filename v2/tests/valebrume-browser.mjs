@@ -255,6 +255,18 @@ try{
   assert.equal(await forgePage.locator('[data-vb-reveal]').count(),0)
   await checkResult(6,11)
   await forgePage.close()
+  // All actual atlases load and every frame contains visible pixels.
+  const sprites=await page.evaluate(async()=>{
+    const {preloadMonsterSheets,MONSTER_SHEETS,MONSTER_ANIMATIONS,sheetFrame}=await import('/src/rpg-world-monster-sprites.js')
+    const loaded=await preloadMonsterSheets()
+    const checks=[]
+    for(const id of Object.keys(MONSTER_SHEETS))for(const [action,a] of Object.entries(MONSTER_ANIMATIONS))for(let i=0;i<a.count;i++){
+      const c=sheetFrame(id,action,i),pixels=c?.getContext('2d').getImageData(0,0,c.width,c.height).data
+      checks.push(!!pixels&&pixels.some((v,j)=>j%4===3&&v>127))
+    }
+    return {loaded,checks}
+  })
+  assert.ok(sprites.loaded.every(Boolean));assert.equal(sprites.checks.length,72);assert.ok(sprites.checks.every(Boolean))
   // Compare actual WebGL pixels for two colored test sprites in front of / behind an opaque tree.
   const depth=await page.evaluate(async()=>{
     const {createWorld3D,projectWorld,cameraBasis}=await import('/src/rpg-world-3d.js')
