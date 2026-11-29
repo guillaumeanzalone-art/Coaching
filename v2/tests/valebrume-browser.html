@@ -1,7 +1,7 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Valebrume browser test</title><style>body{margin:0;background:#101e23;color:#eee;font-family:system-ui}#world{width:min(100%,1000px);margin:auto}</style></head><body><div id="world"></div><script type="module">
 import '../src/rpg-world.css'
 import {mountRpgWorld,worldStorageKey,WORLD_CREATURES} from '../src/rpg-world.js'
-import {enterMap,spawnActor} from '../src/rpg-world-ecology.js'
+import {BOSS_CONFIG,enterMap,spawnActor} from '../src/rpg-world-ecology.js'
 Math.random=()=>.5
 const slug='browser-test'
 if(!location.search.includes('retain'))localStorage.removeItem(worldStorageKey(slug))
@@ -37,6 +37,18 @@ if(location.search.includes('talent-test')&&!location.search.includes('retain'))
  const state=JSON.parse(localStorage.getItem(worldStorageKey(slug))),role=location.search.includes('warrior')?'warrior':location.search.includes('archer')?'archer':'mage'
  Object.assign(state,{x:11,y:11,region:'town',fresh:false,xp:0,hp:100,sp:60})
  Object.assign(state.valebrume,{classId:role,classConfirmed:true,earned:5,nodes:[],activeSkill:'starter',bag:[],equipped:{}})
+ localStorage.setItem(worldStorageKey(slug),JSON.stringify(state))
+}
+if(location.search.includes('network-test')||location.search.includes('boss-hud-test')){
+ const state=JSON.parse(localStorage.getItem(worldStorageKey(slug))),root={next:1,maps:{}},map=enterMap(root,'town',time,WORLD_CREATURES)
+ const boss=location.search.includes('boss-hud-test')
+ Object.assign(state,{x:11,y:boss?11:16,region:'town',fresh:false,xp:0,hp:100,sp:65})
+ Object.assign(state.valebrume,{classId:'archer',classConfirmed:true,bag:[{id:'starter_bow',uid:'wood',quantity:1}],equipped:{weapon:'wood'},ecology:root})
+ for(const [x,y] of (boss?[[10,11],[6,15],[7,16],[19,14],[20,15]]:[[8,9],[6,15],[7,16],[19,14],[20,15]]))map.actors.push(spawnActor(root,WORLD_CREATURES[0],{x,y}))
+ for(const t of WORLD_CREATURES.slice(1))map.actors.push(spawnActor(root,t,{x:t.x,y:t.y}))
+ map.pending={slime:[],wolf:[],golem:[]}
+ if(boss){for(const [id,pos] of [['ancient',{x:10,y:9}],['king',{x:13,y:12}]]){const a=spawnActor(root,BOSS_CONFIG[id].template,pos,{waves:[]});map.actors.push(a);map.bosses[id].active=a.id}
+ const king=map.actors.find(a=>a.species==='king');map.actors.push(spawnActor(root,WORLD_CREATURES[0],{x:12,y:13},{summoned:true,owner:king.id,name:'Mousselet invoqué',reward:0,coins:0}))}
  localStorage.setItem(worldStorageKey(slug),JSON.stringify(state))
 }
 let roll=.5
