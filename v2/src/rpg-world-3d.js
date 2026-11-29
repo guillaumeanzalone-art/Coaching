@@ -1,4 +1,4 @@
-import {PRAIRIE_WIDTH,PRAIRIE_HEIGHT,SECTOR_SIZE,PRAIRIE_TREES,PRAIRIE_ROCKS,PRAIRIE_MARKS,prairieSurface,prairieSectors,roadDistance,riverCenter} from './rpg-world-prairie.js'
+import {PRAIRIE_WIDTH,PRAIRIE_HEIGHT,SECTOR_SIZE,PRAIRIE_TREES,PRAIRIE_ROCKS,PRAIRIE_HILLS,PRAIRIE_MARKS,prairieSurface,prairieSectors,roadDistance,riverCenter} from './rpg-world-prairie.js'
 import {careerFor} from './rpg-world-careers.js'
 import {NEW_REGIONS,featureAt} from './rpg-world-geography.js'
 import {marshLand,marshBridge} from './rpg-world-expansion.js'
@@ -212,7 +212,7 @@ function buildScene(region,trees,cottages,sector=null){
   }
   if(region==='marsh')for(let y=1;y<18;y++)for(let x=1;x<22;x++)if(marshBridge(x,y)&&!marshLand(x,y))for(let k=0;k<3;k++)box(scene.wood,x,.012,y-.5+(k+.5)/3,.98,.025,.31)
 
-  if(!sector&&!zone&&region!=='ruins'&&region!=='stonewatch'&&region!=='marsh')for(let i=0;i<18;i++){const x=i%2?-3-rand()*4:27+rand()*4,z=-3+rand()*29;tree(x,z,90+i)}
+  if(!sector&&!zone&&region!=='town'&&region!=='ruins'&&region!=='stonewatch'&&region!=='marsh')for(let i=0;i<18;i++){const x=i%2?-3-rand()*4:27+rand()*4,z=-3+rand()*29;tree(x,z,90+i)}
   for(const h of cottages){
     const x=h.x+(h.w-1)/2,z=h.y+(h.h-1)/2,w=h.w*.97,d=h.h*.98,H=2.15
     box(scene.stone,x,0,z,w+.16,.29,d+.16)
@@ -262,6 +262,7 @@ function buildPrairieSector(scene,{sx,sy}){
   if(surface==='ford'){for(let i=0;i<2;i++)box(scene.stone,cx+(i-.5)*.32,.005,cz,.29,.015,.34,[.75,.89,.83])}
   if(surface==='bridge'){box(scene.wood,cx,.002,cz,.98,.016,.98,[1.12,1.06,.86]);if(Math.abs(cz-54)>.9){const edge=cz+Math.sign(cz-54)*.43;box(scene.wood,cx,0,edge,.14,.5,.14);box(scene.wood,cx,.42,edge,.98,.12,.10)}}
  }
+ for(const [x,z,rx,rz] of PRAIRIE_HILLS)if(contains(x,z))ellipsoid(scene.grass,x,-.12,z,rx,.78,rz,[.9,1.02,.82],x+z)
  for(const [x,z,r] of PRAIRIE_ROCKS)if(contains(x,z))ellipsoid(scene.stone,x,.22,z,r,r*.55,r*.75,[.85,.91,.79],x+z)
  // Local landmarks are original geometry, not invisible collision fences.
  for(const m of PRAIRIE_MARKS){const x=m.x,z=m.y-2.5;if(!contains(x,z))continue
