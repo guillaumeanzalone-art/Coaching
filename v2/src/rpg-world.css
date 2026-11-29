@@ -138,3 +138,33 @@
  .ga-world .ga-world-journal{right:7px;bottom:63px;width:42%;font-size:9px;max-height:55px;overflow:hidden}
  .ga-world .ga-world-target{right:7px;bottom:124px;left:auto;transform:none}
 }
+
+/* Valebrume progression: separate windows, existing world HUD untouched. */
+.ga-world .vb-menu{display:flex;gap:6px;margin:0 0 8px;flex-wrap:wrap}
+.ga-world .vb-menu button,.ga-world .vb-panel button,.ga-world .vb-class-dialog button{font:inherit;cursor:pointer;color:#f5ead0;background:#253b39;border:1px solid #9a835c;border-radius:5px;padding:7px 11px;font-size:12px;touch-action:manipulation}
+.ga-world .vb-menu button[aria-selected=true],.ga-world .vb-class-card.chosen{background:#655339;border-color:#f1d08c;box-shadow:0 0 0 1px #f1d08c}
+.ga-world .vb-panel button:disabled,.ga-world .vb-class-dialog button:disabled{opacity:.45;cursor:not-allowed}
+.ga-world .vb-panel{margin:0 0 9px;background:#17292a;color:#eee5d1;border:1px solid #8e7a59;border-radius:8px;padding:12px;max-height:360px;overflow:auto;font-size:12px}
+.ga-world .vb-panel[hidden],.ga-world [data-vb-choice][hidden]{display:none}
+.ga-world .vb-panel-title{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #9c89604d;padding-bottom:7px;position:sticky;top:-12px;background:#17292a;z-index:1}
+.ga-world .vb-panel h3{font-size:14px;margin:12px 0 6px;color:#ebcc90}.ga-world .vb-panel h4{margin:0 0 5px;color:#e9cf97}
+.ga-world .vb-panel p{margin:7px 0}.ga-world .vb-equip-grid,.ga-world .vb-skill-tree{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ga-world .vb-skill-tree{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+.ga-world .vb-equip-grid>section,.ga-world .vb-skill-tree>section{padding:8px;border:1px solid #7e90705b;border-radius:6px;background:#213637}
+.ga-world .vb-bag{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.ga-world .vb-item,.ga-world .vb-node{display:flex;gap:8px;align-items:flex-start;background:#263e3b;border:1px solid #8d94714d;padding:9px;border-radius:5px}
+.ga-world .vb-item>div{min-width:0;flex:1}.ga-world .vb-item small,.ga-world .vb-node small,.ga-world .vb-monster small{display:block;font-size:11px;color:#c5cdbd;line-height:1.45;margin-top:3px}
+.ga-world .vb-rarity{font-size:10px;font-weight:700}.ga-world .vb-item-icon{display:inline-grid;place-items:center;min-width:25px;height:28px;background:#17272b;border:1px solid #a48a5e;border-radius:4px;font-size:16px;color:#efda9b}
+.ga-world .vb-item-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.ga-world .vb-node{flex-direction:column;gap:5px}.ga-world .vb-tree-link{text-align:center;color:#d2bb82;padding:3px}
+.ga-world .vb-monster{border:1px solid #8d94714d;padding:10px;margin:8px 0;background:#213637;border-radius:7px}.ga-world .vb-monster header{display:flex;align-items:center;gap:9px}
+.ga-world .vb-monster img{width:62px;height:56px;object-fit:contain;image-rendering:pixelated;background:#152d2c;border-radius:5px}
+.ga-world .vb-drop{display:flex;align-items:center;gap:7px;padding:6px 0;border-top:1px solid #899c7333}.ga-world .vb-drop>b{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}.ga-world .vb-drop.unknown{color:#9ca8a0}
+.ga-world .vb-class-dialog{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#101d20df;padding:16px;overflow:auto}
+.ga-world .vb-class-inner{max-width:860px;width:100%;padding:18px;background:#1a302f;border:1px solid #b39b6d;border-radius:10px;color:#f4e7ca;max-height:94dvh;overflow:auto}
+.ga-world .vb-class-inner h2{font-size:23px;margin:0 0 8px;color:#f2d298}.ga-world .vb-class-inner p{font-size:12px;margin:8px 0}
+.ga-world .vb-class-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.ga-world .vb-class-grid .vb-class-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:6px;padding:12px;min-width:0;white-space:normal}
+.ga-world .vb-class-card strong{font-size:18px;color:#f5d698}.ga-world .vb-class-card small{color:#d6dacc;font-size:11px}.ga-world .vb-branch-preview{font-size:10px;border-top:1px solid #b5a47b42;padding-top:5px;width:100%}
+.ga-world [data-vb-confirm]{width:100%;font-weight:800}
+@media(max-width:580px){.ga-world .vb-class-grid,.ga-world .vb-equip-grid,.ga-world .vb-bag{grid-template-columns:1fr}.ga-world .vb-class-card{gap:3px!important}.ga-world .vb-class-inner{padding:12px}.ga-world .vb-panel{max-height:45vh}.ga-world .vb-skill-tree{gap:4px}.ga-world .vb-node{padding:6px}.ga-world .vb-panel button{font-size:11px;padding:6px}}
