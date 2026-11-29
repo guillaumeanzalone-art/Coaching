@@ -4,7 +4,20 @@ export const RARITY_COLORS=['#b8bfc3','#80d890','#72b8ff','#c59af7','#f2c267','#
 export const SLOTS=['weapon','armor','accessory']
 export const SLOT_NAMES={weapon:'Arme',armor:'Armure',accessory:'Accessoire'}
 const item=(name,rarity,icon,slot,stats={},classes=[],price=0,effect='')=>({name,rarity,icon,slot,stats,classes,price,effect})
+const forged={}
+for(const [id,name,role,icon,advanced] of [
+ ['sword','Épée de la Prairie','warrior','⚔',false],['bow','Arc de la Prairie','archer','🏹',false],['staff','Bâton de la Prairie','mage','✦',false],
+ ['royal_sword','Épée des Mousses','warrior','⚔',true],['royal_bow','Arc des Mousses','archer','🏹',true],['royal_staff','Bâton des Mousses','mage','✦',true]
+]){
+ for(let r=0;r<=(advanced?6:5);r++){
+  const stats={damage:(advanced?8:5)+[0,2,4,7,10,14,16][r]}
+  let effect=''
+  if(r===6){if(role==='warrior'){stats.healOnHit=5;effect='Soin de 5 PV par impact.'}else if(role==='archer'){stats.range=1.5;effect='Portée des tirs et compétences +1,5.'}else{stats.regen=4;effect='Régénération supplémentaire de 4 PM par cycle.'}}
+  forged['forge_'+id+'_'+r]=item(name+(r===6?' · Héritage royal':''),r,icon,'weapon',stats,[role],10+5*r+(advanced?15:0),effect)
+ }
+}
 export const ITEMS=Object.freeze({
+  ...forged,
   ancient_core:item('Noyau de mousse ancienne',2,'◆',null,{},[],35),
   king_core:item('Cœur royal des Mousses',4,'◆',null,{},[],100),
   ancient_mantle:item('Cape du bond ancien',3,'⬟','armor',{defense:5,hp:20},[],65),
