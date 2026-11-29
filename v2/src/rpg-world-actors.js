@@ -82,7 +82,7 @@ export function drawWorldActor(ctx,x,y,{role='warrior',dir=0,step=0,action='idle
 }
 export const WORLD_SKILLS=Object.freeze({
   warrior:{name:'Frappe lourde',detail:'Double attaque',cost:12,cooldown:2600,range:1.8,multiplier:2.5,color:'#f8ba68'},
-  archer:{name:'Double flèche',detail:'Tir à distance',cost:12,cooldown:2400,range:5,multiplier:2.3,color:'#b1ed89'},
+  archer:{name:'Tir précis',detail:'Tir à distance',cost:12,cooldown:2400,range:5,multiplier:2.3,color:'#b1ed89'},
   mage:{name:'Éclair arcanique',detail:'Magie à distance',cost:16,cooldown:2900,range:5.5,multiplier:2.8,color:'#b5a6ff'},
 })
 export const worldSkill=role=>WORLD_SKILLS[role]||WORLD_SKILLS.warrior
