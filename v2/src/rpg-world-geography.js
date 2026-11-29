@@ -1,3 +1,4 @@
+import {prairieSafe} from './rpg-world-prairie.js'
 import {EXPANSION_MOBS as M} from './rpg-world-expansion.js'
 // World geography is independent of the renderer and save format. Each link has two physical exits.
 const palettes={
@@ -72,7 +73,7 @@ export function attachWorldLinks(maps){
  return maps
 }
 export function worldSafeArrival(id,point,portals){
- return !!NEW_REGIONS[id]?.safe||portals.some(p=>Math.hypot(point.x-p.x,point.y-p.y)<=(id==='town'?2.1:3.2))
+ return !!NEW_REGIONS[id]?.safe||(id==='town'&&point.x>23&&prairieSafe(point.x,point.y))||portals.some(p=>Math.hypot(point.x-p.x,point.y-p.y)<=(id==='town'?2.1:3.2))
 }
 export function featureAt(zone,x,y){return zone?.features?.find(f=>x>=f.x&&x<f.x+f.w&&y>=f.y&&y<f.y+f.h)}
 export const SOLID_FEATURES=new Set(['water','house','stall','fountain','hay','stump','monolith','dune','ruin','altar','cliff'])
