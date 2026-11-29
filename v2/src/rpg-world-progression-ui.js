@@ -18,7 +18,8 @@ export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}
  const nav=host.querySelector('[data-vb-nav]'),panel=host.querySelector('[data-vb-panel]'),choice=host.querySelector('[data-vb-choice]')
  function displayChoice(){choice.hidden=p.classConfirmed;choice.innerHTML=p.classConfirmed?'':classChoiceHtml(selected)}
  function stopReveal(){revealController?.cancel();revealController=null;activeReveal=null;craftBusy=false;lastCraft=performance.now()}
- function open(name){if(activeReveal)stopReveal();tab=tab===name?'':name;render()}
+ function close(){if(!tab)return false;if(activeReveal)stopReveal();tab='';render();host.querySelector('[data-world-canvas]')?.focus({preventScroll:true});return true}
+ function open(name){if(tab===name){close();return}if(activeReveal)stopReveal();tab=name;render(true)}
  function objectCard(e,slot=null){
    const i=ITEMS[e?.id];if(!i)return '<article class="vb-item"><strong>'+esc(e?.name||e?.id||'Objet ancien')+'</strong><small>Objet conservé · données anciennes</small></article>'
    const equipped=!!e.uid&&Object.values(p.equipped).includes(e.uid),can=canEquip(p,i)
@@ -50,14 +51,23 @@ export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}
    const result=plan?'<article class="vb-forge-result" data-vb-result data-rarity="'+plan.rarity+'" data-item-id="'+esc(receipt.id)+'" style="--forge-rarity:'+plan.color+'">'+finalReelsHtml(receipt)+'<div><strong>Dernière fabrication : '+esc(plan.item.name)+'</strong><small>'+statsText(plan.item.stats)+'</small>'+(plan.item.effect?'<p>'+esc(plan.item.effect)+'</p>':'')+(entry?objectCard(entry):'<p>Cette arme ne se trouve plus dans ton sac.</p>')+'</div></article>':''
    return '<h3>Forge de Borin · '+player.coins+' or</h3>'+result+Object.values(RECIPES).map(r=>'<article class="vb-node"><strong>'+r.name+' · '+CLASSES[r.role].name+'</strong><small>'+Object.entries(r.ingredients).map(([id,n])=>ITEMS[id].name+' '+quantity(p,id)+'/'+n).join(' · ')+' · '+r.cost+' or</small><small>'+r.rates.map((v,i)=>RARITIES[i]+' '+v.toLocaleString('fr-FR')+' %').join(' · ')+'</small><button data-vb-craft="'+r.id+'" '+(!actions.nearForge()||!canCraft(p,player.coins,r.id)?'disabled':'')+'>Fabriquer</button></article>').join('')
  }
- function render(){if(activeReveal&&tab==='forge'&&panel.querySelector('[data-vb-reveal]'))return;nav.querySelectorAll('[data-vb-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.vbTab===tab)));panel.hidden=!tab;if(!tab)return;panel.innerHTML='<div class="vb-panel-title"><strong>'+({inventory:'Inventaire',bestiary:'Bestiaire',skills:'Compétences',farm:'Ferme',forge:'Forge'}[tab])+'</strong><button type="button" data-vb-close aria-label="Fermer">×</button></div>'+(tab==='inventory'?inventory():tab==='bestiary'?bestiary():tab==='farm'?farm():tab==='forge'?(activeReveal?forgeRevealHtml(activeReveal):forge()):skills())}
+ function render(resetScroll=false){
+   if(activeReveal&&tab==='forge'&&panel.querySelector('[data-vb-reveal]'))return
+   nav.querySelectorAll('[data-vb-tab]').forEach(b=>{const selected=b.dataset.vbTab===tab;b.setAttribute('aria-selected',String(selected));b.setAttribute('aria-expanded',String(selected))})
+   panel.hidden=!tab;if(!tab)return
+   const scroll=resetScroll||activeReveal?0:panel.querySelector('.vb-panel-content')?.scrollTop||0
+   panel.innerHTML='<div class="vb-panel-title"><strong id="vb-panel-heading">'+({inventory:'Inventaire',bestiary:'Bestiaire',skills:'Compétences',farm:'Ferme',forge:'Forge'}[tab])+'</strong><button type="button" data-vb-close aria-label="Fermer">×</button></div><div class="vb-panel-content">'+(tab==='inventory'?inventory():tab==='bestiary'?bestiary():tab==='farm'?farm():tab==='forge'?(activeReveal?forgeRevealHtml(activeReveal):forge()):skills())+'</div>'
+   panel.setAttribute('role','region');panel.setAttribute('aria-labelledby','vb-panel-heading')
+   panel.querySelector('.vb-panel-content').scrollTop=scroll
+ }
+
  function click(e){
    const b=e.target.closest('button');if(!b||!host.contains(b))return
    const d=b.dataset
    if(d.vbClass){selected=d.vbClass;displayChoice()}
    else if(b.hasAttribute('data-vb-confirm')&&selected){if(actions.choose(selected)){displayChoice();render()}}
    else if(d.vbTab){open(d.vbTab)}
-   else if(b.hasAttribute('data-vb-close')){if(activeReveal)stopReveal();tab='';render()}
+   else if(b.hasAttribute('data-vb-close')){close()}
    else if(b.hasAttribute('data-vb-skip')){revealController?.finish(false)}
    else if(d.vbEquip){actions.equip(d.vbEquip);render()}
    else if(d.vbUnequip){actions.unequip(d.vbUnequip);render()}
@@ -77,5 +87,5 @@ export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}
    }
  }
  host.addEventListener('click',click);displayChoice();render()
- return {refresh:render,show:name=>{if(activeReveal&&name!==tab)stopReveal();tab=name;render()},tick:()=>{if(tab==='farm'&&!panel.contains(document.activeElement))render();if(tab==='forge'){for(const b of panel.querySelectorAll('[data-vb-craft]'))b.disabled=!actions.nearForge()||!canCraft(p,player.coins,b.dataset.vbCraft)}},merchant:yes=>{if(merchant!==yes){merchant=yes;if(tab==='inventory')render()}},dispose:()=>{if(activeReveal)stopReveal();host.removeEventListener('click',click)}}
+ return {refresh:()=>render(),close,isOpen:()=>!!tab,show:name=>{if(activeReveal&&name!==tab)stopReveal();const changed=tab!==name;tab=name;render(changed)},tick:()=>{if(tab==='farm'&&!panel.contains(document.activeElement))render();if(tab==='forge'){for(const b of panel.querySelectorAll('[data-vb-craft]'))b.disabled=!actions.nearForge()||!canCraft(p,player.coins,b.dataset.vbCraft)}},merchant:yes=>{if(merchant!==yes){merchant=yes;if(tab==='inventory')render()}},dispose:()=>{if(activeReveal)stopReveal();host.removeEventListener('click',click)}}
 }
