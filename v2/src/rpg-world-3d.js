@@ -1,3 +1,4 @@
+import {equipmentAppearance,appearanceKey} from './rpg-world-equipment.js'
 import {MONSTER_SHEETS,monsterSheet,monsterFrame,sheetFrame,preloadMonsterSheets} from './rpg-world-monster-sprites.js'
 /**
  * Valebrume 3D — original WebGL renderer. No RO game assets, no dependency, no server.
@@ -204,9 +205,9 @@ function buildScene(region,trees,cottages){
 }
 function disk(out,x,z,r,y,color,ratio=1){for(let i=0;i<24;i++){const a=i*Math.PI/12,b=(i+1)*Math.PI/12;tri(out,[x,y,z],[x+r*Math.cos(a),y,z+r*ratio*Math.sin(a)],[x+r*Math.cos(b),y,z+r*ratio*Math.sin(b)],color)}}
 function ring(out,x,z,r,y,color){for(let i=0;i<32;i++){const a=i*Math.PI/16,b=(i+1)*Math.PI/16;quad(out,[x+r*Math.cos(a),y,z+r*Math.sin(a)],[x+r*Math.cos(b),y,z+r*Math.sin(b)],[x+(r-.045)*Math.cos(b),y,z+(r-.045)*Math.sin(b)],[x+(r-.045)*Math.cos(a),y,z+(r-.045)*Math.sin(a)],color)}}
-function actorImage(draw,role,dir,step,action){
+function actorImage(draw,role,dir,step,action,appearance={}){
   const c=canvas(96,100),g=c.getContext('2d')
-  draw(g,48,98,{role,dir,step,action,scale:1.8})
+  draw(g,48,98,{role,dir,step,action,scale:1.8,appearance})
   return c
 }
 function mobImage(kind,step,attack){
@@ -292,7 +293,8 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     for(const m of mobs)if(m.selected)ring(floor,m.x,m.y,.48,.04,[.96,.73,.31])
     immediate(floor,material.flat)
     const action=now<player.attackUntil?'attack':walking?'walk':'idle',step=action==='attack'?Math.min(3,Math.floor((now-(player.attackStarted||now))/105)):walking?Math.floor((player.walkDistance||0)*2.8)%4:Math.floor(now/550)%2,dir=player.face||0
-    const playerTex=sprite('a:'+role+':'+dir+':'+step+':'+action,()=>actorImage(drawActor,role,dir,step,action))
+    const appearance=equipmentAppearance(player.valebrume,role)
+    const playerTex=sprite('a:'+role+':'+dir+':'+step+':'+action+':'+appearanceKey(appearance),()=>actorImage(drawActor,role,dir,step,action,appearance))
     billboard(player.drawX,player.drawY,1.34,1.52,playerTex)
     for(const a of actors){const t=sprite('npc',()=>actorImage(drawActor,'npc',0,0,'idle'));billboard(a.x,a.y,1.34,1.52,t)}
     for(const m of [...mobs,...deaths]){
