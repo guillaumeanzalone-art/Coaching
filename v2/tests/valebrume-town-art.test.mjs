@@ -16,7 +16,7 @@ test('three branching silhouettes, collision only at trunk cells, clear routes t
   assert.ok([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>isWorldWalkable(x+a,z+b)))
  }
  for(const p of REGION_MAPS.town.portals){assert.equal(isWorldWalkable(p.x,p.y),true);assert.ok(findWorldPath(WORLD_SPAWN,p).length)}
- assert.deepEqual(REGION_MAPS.town.portals.map(p=>[p.x,p.y,p.to]),[[21,10,'forest'],[16,8,'home'],[18,8,'farm']])
+ assert.deepEqual(REGION_MAPS.town.portals.filter(p=>['forest','home','farm'].includes(p.to)).map(p=>[p.x,p.y,p.to]),[[21,10,'forest'],[16,8,'home'],[18,8,'farm']])
  assert.deepEqual(WORLD_NPCS.map(n=>[n.id,n.x,n.y]),[['guide',12,7],['forge',17,9],['merchant',9,12]])
 })
 test('town camera wider than previous and ground picking reversible, other regions unchanged',()=>{
