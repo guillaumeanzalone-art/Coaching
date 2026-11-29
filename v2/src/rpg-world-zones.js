@@ -2,9 +2,11 @@
 export const REGION_MAPS = Object.freeze({
   town: {
     title:'VALEBRUME', subtitle:'Prairies de l’Aube · zone 1', spawn:{x:11,y:11},
-    portals:[{x:21,y:10,to:'forest',arrival:{x:2,y:10},label:'Forêt de Brumefeuille'}],
+    portals:[{x:21,y:10,to:'forest',arrival:{x:2,y:10},label:'Forêt de Brumefeuille'},{x:16,y:8,to:'home',arrival:{x:11,y:12},label:'Maison du joueur'},{x:18,y:8,to:'farm',arrival:{x:11,y:13},label:'Ferme'}],
     theme:'town'
   },
+  home:{title:'MA MAISON',subtitle:'Refuge personnel · zone sûre',spawn:{x:11,y:12},theme:'home',trees:[],npcs:[],creatures:[],portals:[{x:11,y:15,to:'town',arrival:{x:16,y:9},label:'Sortie de la maison'},{x:14,y:12,to:'farm',arrival:{x:11,y:13},label:'Ferme'}]},
+  farm:{title:'MA FERME',subtitle:'Métier Paysan · zone sûre',spawn:{x:11,y:13},theme:'farm',trees:[[4,5],[17,5],[5,15],[18,15]],npcs:[],creatures:[],portals:[{x:11,y:16,to:'town',arrival:{x:16,y:9},label:'Retour devant la maison'}]},
   forest: {
     title:'BRUMEFEUILLE',subtitle:'Forêt des murmures · zone 2',spawn:{x:2,y:10},theme:'forest',
     trees:[[4,3],[5,3],[5,4],[8,4],[9,4],[10,4],[12,3],[14,4],[15,4],[18,3],[19,3],[4,7],[5,7],[7,7],[10,8],[11,8],[13,7],[17,7],[18,7],[20,7],[3,13],[4,13],[7,14],[8,14],[11,13],[12,14],[15,15],[16,14],[19,13],[20,14],[5,16],[10,16]],
