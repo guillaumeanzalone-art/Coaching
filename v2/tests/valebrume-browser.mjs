@@ -280,6 +280,18 @@ try{
   assert.deepEqual(await readAppearance(),{weapon:'bow-recurve',armor:'travel-coat',accessory:null})
   await equipPage.locator('[data-vb-close]').click()
   await equipPage.screenshot({path:'valebrume-test-results/equipment-recurve-coat.png'})
+  await equipPage.locator('[data-move="-1,1"]').click()
+  await equipPage.waitForFunction(()=>worldTest.state().player.x===10&&worldTest.state().player.y===12)
+  const heading=await equipPage.evaluate(()=>worldTest.state().player.face)
+  await equipPage.locator('[data-move="1,-1"]').click()
+  await equipPage.waitForFunction(()=>worldTest.state().player.x===11&&worldTest.state().player.y===11)
+  assert.notEqual(await equipPage.evaluate(()=>worldTest.state().player.face),heading)
+  await equipPage.locator('[data-world-skill]').click()
+  await equipPage.waitForFunction(()=>worldTest.state().player.attackStarted>0)
+  await equipPage.screenshot({path:'valebrume-test-results/equipment-attack.png'})
+  await equipPage.waitForFunction(()=>worldTest.state().player.kills>0)
+  assert.equal((await readAppearance()).armor,'travel-coat')
+
   const frames=await equipPage.evaluate(async()=>{
    const {makeActorFrame}=await import('/src/rpg-world-actors.js')
    const img=new Image();img.src='/valebrume/equipment/atlas.png';await img.decode()
