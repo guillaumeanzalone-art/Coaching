@@ -1,0 +1,428 @@
+{
+  "cellule": [
+    48,
+    64
+  ],
+  "ancrage_sol": [
+    24,
+    58
+  ],
+  "pose": "repos, trois-quarts gauche",
+  "note": "Sprites composites du pack fourni, utilisés pour le catalogue; animations et équipement en jeu restent séparés.",
+  "classes": [
+    {
+      "id": "novice",
+      "nom": "Novice",
+      "rang": 0,
+      "sprites": [
+        "novice/a.png",
+        "novice/b.png"
+      ]
+    },
+    {
+      "id": "super_novice",
+      "nom": "Super novice",
+      "rang": 2,
+      "sprites": [
+        "super_novice/a.png",
+        "super_novice/b.png"
+      ]
+    },
+    {
+      "id": "metier_0",
+      "nom": "Guerrier",
+      "rang": 1,
+      "sprites": [
+        "metier_0/a.png",
+        "metier_0/b.png"
+      ]
+    },
+    {
+      "id": "branche_0_0",
+      "nom": "Chevalier",
+      "rang": 2,
+      "sprites": [
+        "branche_0_0/a.png",
+        "branche_0_0/b.png"
+      ]
+    },
+    {
+      "id": "branche_0_0_avance",
+      "nom": "Chevalier royal",
+      "rang": 3,
+      "sprites": [
+        "branche_0_0_avance/a.png",
+        "branche_0_0_avance/b.png"
+      ]
+    },
+    {
+      "id": "branche_0_1",
+      "nom": "Croisé",
+      "rang": 2,
+      "sprites": [
+        "branche_0_1/a.png",
+        "branche_0_1/b.png"
+      ]
+    },
+    {
+      "id": "branche_0_1_avance",
+      "nom": "Paladin",
+      "rang": 3,
+      "sprites": [
+        "branche_0_1_avance/a.png",
+        "branche_0_1_avance/b.png"
+      ]
+    },
+    {
+      "id": "metier_1",
+      "nom": "Mage",
+      "rang": 1,
+      "sprites": [
+        "metier_1/a.png",
+        "metier_1/b.png"
+      ]
+    },
+    {
+      "id": "branche_1_0",
+      "nom": "Sorcier",
+      "rang": 2,
+      "sprites": [
+        "branche_1_0/a.png",
+        "branche_1_0/b.png"
+      ]
+    },
+    {
+      "id": "branche_1_0_avance",
+      "nom": "Archimage",
+      "rang": 3,
+      "sprites": [
+        "branche_1_0_avance/a.png",
+        "branche_1_0_avance/b.png"
+      ]
+    },
+    {
+      "id": "branche_1_1",
+      "nom": "Sage",
+      "rang": 2,
+      "sprites": [
+        "branche_1_1/a.png",
+        "branche_1_1/b.png"
+      ]
+    },
+    {
+      "id": "branche_1_1_avance",
+      "nom": "Professeur",
+      "rang": 3,
+      "sprites": [
+        "branche_1_1_avance/a.png",
+        "branche_1_1_avance/b.png"
+      ]
+    },
+    {
+      "id": "metier_2",
+      "nom": "Marchand",
+      "rang": 1,
+      "sprites": [
+        "metier_2/a.png",
+        "metier_2/b.png"
+      ]
+    },
+    {
+      "id": "branche_2_0",
+      "nom": "Forgeron",
+      "rang": 2,
+      "sprites": [
+        "branche_2_0/a.png",
+        "branche_2_0/b.png"
+      ]
+    },
+    {
+      "id": "branche_2_0_avance",
+      "nom": "Maître forgeron",
+      "rang": 3,
+      "sprites": [
+        "branche_2_0_avance/a.png",
+        "branche_2_0_avance/b.png"
+      ]
+    },
+    {
+      "id": "branche_2_1",
+      "nom": "Alchimiste",
+      "rang": 2,
+      "sprites": [
+        "branche_2_1/a.png",
+        "branche_2_1/b.png"
+      ]
+    },
+    {
+      "id": "branche_2_1_avance",
+      "nom": "Créateur",
+      "rang": 3,
+      "sprites": [
+        "branche_2_1_avance/a.png",
+        "branche_2_1_avance/b.png"
+      ]
+    },
+    {
+      "id": "metier_3",
+      "nom": "Voleur",
+      "rang": 1,
+      "sprites": [
+        "metier_3/a.png",
+        "metier_3/b.png"
+      ]
+    },
+    {
+      "id": "branche_3_0",
+      "nom": "Assassin",
+      "rang": 2,
+      "sprites": [
+        "branche_3_0/a.png",
+        "branche_3_0/b.png"
+      ]
+    },
+    {
+      "id": "branche_3_0_avance",
+      "nom": "Lame fantôme",
+      "rang": 3,
+      "sprites": [
+        "branche_3_0_avance/a.png",
+        "branche_3_0_avance/b.png"
+      ]
+    },
+    {
+      "id": "branche_3_1",
+      "nom": "Roublard",
+      "rang": 2,
+      "sprites": [
+        "branche_3_1/a.png",
+        "branche_3_1/b.png"
+      ]
+    },
+    {
+      "id": "branche_3_1_avance",
+      "nom": "Ombre",
+      "rang": 3,
+      "sprites": [
+        "branche_3_1_avance/a.png",
+        "branche_3_1_avance/b.png"
+      ]
+    },
+    {
+      "id": "metier_4",
+      "nom": "Archer",
+      "rang": 1,
+      "sprites": [
+        "metier_4/a.png",
+        "metier_4/b.png"
+      ]
+    },
+    {
+      "id": "branche_4_0",
+      "nom": "Chasseur",
+      "rang": 2,
+      "sprites": [
+        "branche_4_0/a.png",
+        "branche_4_0/b.png"
+      ]
+    },
+    {
+      "id": "branche_4_0_avance",
+      "nom": "Tireur d’élite",
+      "rang": 3,
+      "sprites": [
+        "branche_4_0_avance/a.png",
+        "branche_4_0_avance/b.png"
+      ]
+    },
+    {
+      "id": "branche_4_1",
+      "nom": "Ménestrel",
+      "rang": 2,
+      "sprites": [
+        "branche_4_1/a.png",
+        "branche_4_1/b.png"
+      ]
+    },
+    {
+      "id": "branche_4_1_avance",
+      "nom": "Virtuose",
+      "rang": 3,
+      "sprites": [
+        "branche_4_1_avance/a.png",
+        "branche_4_1_avance/b.png"
+      ]
+    },
+    {
+      "id": "metier_5",
+      "nom": "Acolyte",
+      "rang": 1,
+      "sprites": [
+        "metier_5/a.png",
+        "metier_5/b.png"
+      ]
+    },
+    {
+      "id": "branche_5_0",
+      "nom": "Prêtre",
+      "rang": 2,
+      "sprites": [
+        "branche_5_0/a.png",
+        "branche_5_0/b.png"
+      ]
+    },
+    {
+      "id": "branche_5_0_avance",
+      "nom": "Grand prêtre",
+      "rang": 3,
+      "sprites": [
+        "branche_5_0_avance/a.png",
+        "branche_5_0_avance/b.png"
+      ]
+    },
+    {
+      "id": "branche_5_1",
+      "nom": "Moine",
+      "rang": 2,
+      "sprites": [
+        "branche_5_1/a.png",
+        "branche_5_1/b.png"
+      ]
+    },
+    {
+      "id": "branche_5_1_avance",
+      "nom": "Champion",
+      "rang": 3,
+      "sprites": [
+        "branche_5_1_avance/a.png",
+        "branche_5_1_avance/b.png"
+      ]
+    }
+  ],
+  "evolutions": [
+    [
+      "novice",
+      "super_novice"
+    ],
+    [
+      "novice",
+      "metier_0"
+    ],
+    [
+      "metier_0",
+      "branche_0_0"
+    ],
+    [
+      "branche_0_0",
+      "branche_0_0_avance"
+    ],
+    [
+      "metier_0",
+      "branche_0_1"
+    ],
+    [
+      "branche_0_1",
+      "branche_0_1_avance"
+    ],
+    [
+      "novice",
+      "metier_1"
+    ],
+    [
+      "metier_1",
+      "branche_1_0"
+    ],
+    [
+      "branche_1_0",
+      "branche_1_0_avance"
+    ],
+    [
+      "metier_1",
+      "branche_1_1"
+    ],
+    [
+      "branche_1_1",
+      "branche_1_1_avance"
+    ],
+    [
+      "novice",
+      "metier_2"
+    ],
+    [
+      "metier_2",
+      "branche_2_0"
+    ],
+    [
+      "branche_2_0",
+      "branche_2_0_avance"
+    ],
+    [
+      "metier_2",
+      "branche_2_1"
+    ],
+    [
+      "branche_2_1",
+      "branche_2_1_avance"
+    ],
+    [
+      "novice",
+      "metier_3"
+    ],
+    [
+      "metier_3",
+      "branche_3_0"
+    ],
+    [
+      "branche_3_0",
+      "branche_3_0_avance"
+    ],
+    [
+      "metier_3",
+      "branche_3_1"
+    ],
+    [
+      "branche_3_1",
+      "branche_3_1_avance"
+    ],
+    [
+      "novice",
+      "metier_4"
+    ],
+    [
+      "metier_4",
+      "branche_4_0"
+    ],
+    [
+      "branche_4_0",
+      "branche_4_0_avance"
+    ],
+    [
+      "metier_4",
+      "branche_4_1"
+    ],
+    [
+      "branche_4_1",
+      "branche_4_1_avance"
+    ],
+    [
+      "novice",
+      "metier_5"
+    ],
+    [
+      "metier_5",
+      "branche_5_0"
+    ],
+    [
+      "branche_5_0",
+      "branche_5_0_avance"
+    ],
+    [
+      "metier_5",
+      "branche_5_1"
+    ],
+    [
+      "branche_5_1",
+      "branche_5_1_avance"
+    ]
+  ]
+}
