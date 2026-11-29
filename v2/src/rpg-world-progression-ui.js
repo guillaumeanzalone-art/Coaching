@@ -1,4 +1,5 @@
 import {ICON_IDS,ICON_COLS,ICON_ROWS,recipeIconId,itemIconId} from './rpg-world-forge-icons.js'
+import {TALENT_ICONS,TALENT_COLS,TALENT_ROWS} from './rpg-world-talent-art.js'
 import {questView} from './rpg-world-quests.js'
 import {ITEMS,MONSTERS,DROP_TABLES,RARITIES,RARITY_COLORS,SLOTS,SLOT_NAMES,dropRate} from './rpg-world-items.js'
 import {CROPS,RECIPES,farmFor,farmerLevel,quantity,canCraft} from './rpg-world-crafting.js'
@@ -8,6 +9,23 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const statNames={damage:'Dégâts',defense:'Défense',hp:'PV max',sp:'PM max',range:'Portée',attackDelay:'Intervalle (ms)',healOnHit:'Soin par impact',regen:'Régénération PM'}
 const statsText=o=>Object.entries(o||{}).map(([k,v])=>esc(statNames[k]||k)+' '+(v>0?'+':'')+v).join(' · ')||'—'
 const rarity=i=>'<span class="vb-rarity" style="color:'+RARITY_COLORS[i.rarity]+'">'+RARITIES[i.rarity]+'</span>'
+const talentUrl=(import.meta.env?.BASE_URL||'/')+'valebrume/talents/icons.png'
+function talentIcon(id){
+ const i=TALENT_ICONS.indexOf(id)
+ return '<span class="vb-pixel-icon" data-talent-icon="'+esc(id)+'" aria-hidden="true" style="background-image:url(\''+esc(talentUrl)+'\');background-size:'+(TALENT_COLS*100)+'% '+(TALENT_ROWS*100)+'%;background-position:'+(i%TALENT_COLS*100/(TALENT_COLS-1))+'% '+(Math.floor(i/TALENT_COLS)*100/(TALENT_ROWS-1))+'%"></span>'
+}
+export function talentState(p,id){
+ const c=CLASSES[p.classId],n=id==='starter'&&c?{id:'starter',name:c.ability.name,cost:0,requires:null,stats:{},ability:c.ability}:nodesFor(p.classId).find(n=>n.id===id)
+ if(!n)return null
+ const acquired=id==='starter'||p.nodes.includes(id),prerequisite=!n.requires||p.nodes.includes(n.requires)
+ return {n,acquired,prerequisite,accessible:!acquired&&p.classConfirmed&&prerequisite&&availablePoints(p)>=n.cost}
+}
+export function talentComparison(p,id){
+ const t=talentState(p,id);if(!t)return []
+ const without={...p,nodes:p.nodes.filter(n=>n!==id)},withNode={...without,nodes:[...without.nodes,id]}
+ const a=statsFor(without),b=statsFor(withNode)
+ return Object.keys(t.n.stats).map(k=>({key:k,before:a[k]||0,after:b[k]||0}))
+}
 const itemIds=new Map(Object.entries(ITEMS).map(([id,i])=>[i,id]))
 const atlasUrl=(import.meta.env?.BASE_URL||'/')+'valebrume/forge/icons.png'
 function pixelIcon(id,fallback='?'){
@@ -39,12 +57,12 @@ export function classChoiceHtml(selected=''){
  return '<div class="vb-class-dialog" role="dialog" aria-modal="true" aria-label="Choisir une classe"><div class="vb-class-inner"><h2>Choisis ta voie</h2><p>Cette décision est définitive pour Valebrume. Ta progression et ton sac sont conservés.</p><div class="vb-class-grid">'+classCards(selected)+'</div><button type="button" data-vb-confirm '+(selected?'':'disabled')+'>Confirmer '+(CLASSES[selected]?.name||'la classe')+'</button><p data-vb-confirm-note>Choisis une classe, puis confirme ton choix.</p></div></div>'
 }
 export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}){
- let tab='',selected='',merchant=false,activeReveal=null,revealController=null,lastCraft=-10000,craftBusy=false,bagSelection=null,forgeSelection=null,forgeResult=false,forgeScroll=0
+ let tab='',selected='',merchant=false,activeReveal=null,revealController=null,lastCraft=-10000,craftBusy=false,bagSelection=null,forgeSelection=null,forgeResult=false,forgeScroll=0,talentSelection=null
  const nav=host.querySelector('[data-vb-nav]'),panel=host.querySelector('[data-vb-panel]'),choice=host.querySelector('[data-vb-choice]')
  function displayChoice(){choice.hidden=p.classConfirmed;choice.innerHTML=p.classConfirmed?'':classChoiceHtml(selected)}
  function stopReveal(){revealController?.cancel();revealController=null;activeReveal=null;craftBusy=false;lastCraft=performance.now()}
- function close(detailFirst=true){if(!tab)return false;if(detailFirst&&tab==='inventory'&&bagSelection){closeItem();return true}if(detailFirst&&tab==='forge'&&!activeReveal&&(forgeSelection||forgeResult)){closeRecipe();return true}if(activeReveal)stopReveal();bagSelection=null;forgeSelection=null;forgeResult=false;forgeScroll=0;tab='';render();host.querySelector('[data-world-canvas]')?.focus({preventScroll:true});return true}
- function open(name){if(tab===name){close(false);return}if(activeReveal)stopReveal();bagSelection=null;forgeSelection=null;forgeResult=false;forgeScroll=0;tab=name;render(true)}
+ function close(detailFirst=true){if(!tab)return false;if(detailFirst&&tab==='inventory'&&bagSelection){closeItem();return true}if(detailFirst&&tab==='skills'&&talentSelection){closeTalent();return true}if(detailFirst&&tab==='forge'&&!activeReveal&&(forgeSelection||forgeResult)){closeRecipe();return true}if(activeReveal)stopReveal();bagSelection=null;forgeSelection=null;forgeResult=false;forgeScroll=0;talentSelection=null;tab='';render();host.querySelector('[data-world-canvas]')?.focus({preventScroll:true});return true}
+ function open(name){if(tab===name){close(false);return}if(activeReveal)stopReveal();bagSelection=null;forgeSelection=null;forgeResult=false;forgeScroll=0;talentSelection=null;tab=name;render(true)}
  function objectCard(e,slot=null){
    const i=ITEMS[e?.id];if(!i)return '<article class="vb-item"><strong>'+esc(e?.name||e?.id||'Objet ancien')+'</strong><small>Objet conservé · données anciennes</small></article>'
    const equipped=!!e.uid&&Object.values(p.equipped).includes(e.uid),can=canEquip(p,i)
@@ -98,11 +116,34 @@ export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}
    const q=questView(player),pinned=p.questPinned!==false
    return '<div class="vb-quest-journal"><h3>Quêtes actives</h3>'+(q.active?'<article class="vb-node"><strong>'+q.title+'</strong><small>Maëlle · Prairie de l’Aube</small><p data-vb-quest-objective>'+q.objective+'</p><progress max="3" value="'+q.count+'"></progress><small>'+q.count+'/3 créatures · Récompenses : '+q.rewards+'</small><button data-vb-pin-quest aria-pressed="'+pinned+'">'+(pinned?'Désépingler':'Épingler')+'</button></article>':'<p>Aucune quête active.</p>')+'<h3>Disponibles</h3>'+(!q.active&&!q.completed?'<article class="vb-node"><strong>! '+q.title+'</strong><p>Parle à Maëlle pour accepter la quête.</p><small>'+q.rewards+'</small><button data-vb-pin-quest aria-pressed="'+pinned+'">'+(pinned?'Désépingler':'Épingler')+'</button></article>':'<p>Aucune nouvelle quête.</p>')+'<h3>Terminées</h3>'+(q.completed?'<article class="vb-node"><strong>✓ '+q.title+'</strong><small>3/3 · Récompenses obtenues : '+q.rewards+'</small></article>':'<p>Aucune quête terminée.</p>')+'</div>'
  }
+ function talentTile(id){
+   const t=talentState(p,id),n=t.n,state=t.acquired?'acquired':t.accessible?'available':'locked'
+   return '<button type="button" class="vb-talent-node" data-vb-talent="'+esc(id)+'" data-kind="'+(n.ability?'active':'passive')+'" data-state="'+state+'" aria-label="'+esc(n.name)+' · '+({acquired:'Acquis',available:'Accessible',locked:'Verrouillé'}[state])+'" aria-pressed="'+(talentSelection===id)+'">'+talentIcon(id==='starter'?p.classId:id)+'<span class="vb-talent-status" aria-hidden="true">'+(t.acquired?'✓':t.accessible?'+':'🔒')+'</span></button>'
+ }
  function skills(){
    if(!p.classConfirmed)return '<p>Choisis ta classe.</p>'
-   const c=CLASSES[p.classId],points=availablePoints(p),nodes=nodesFor(p.classId)
-   return '<h3>'+c.name+' · '+points+' point(s) disponible(s)</h3><article class="vb-node"><strong>'+c.ability.name+' · Gratuit</strong><small>'+c.ability.detail+' · '+c.ability.cost+' PM · portée '+c.ability.range+' · recharge '+c.ability.cooldown/1000+' s</small><button data-vb-assign="starter" '+(p.activeSkill==='starter'?'disabled':'')+'>'+(p.activeSkill==='starter'?'Assignée (1)':'Assigner au raccourci 1')+'</button></article><div class="vb-skill-tree">'+c.branches.map(b=>'<section><h4>'+b.name+'</h4>'+b.nodes.map(n=>{const bought=p.nodes.includes(n.id),req=n.requires?nodes.find(x=>x.id===n.requires)?.name:'Capacité de départ';return '<article class="vb-node"><strong>'+n.name+'</strong><small>'+n.desc+'</small><small>Coût : 1 point · Requis : '+req+'</small>'+(bought?'<span>✓ Débloqué</span>'+(n.ability?'<button data-vb-assign="'+n.id+'" '+(p.activeSkill===n.id?'disabled':'')+'>'+(p.activeSkill===n.id?'Assignée (1)':'Assigner au raccourci 1')+'</button>':''):'<button data-vb-unlock="'+n.id+'" '+(points<1||n.requires&&!p.nodes.includes(n.requires)?'disabled':'')+'>Débloquer</button>')+'</article>'}).join('<div class="vb-tree-link">↓</div>')+'</section>').join('')+'</div>'
+   const c=CLASSES[p.classId],nodes=nodesFor(p.classId),rows=Math.max(...c.branches.map(b=>b.nodes.length))
+   const coords={starter:[160,37]},xs=[78,242]
+   c.branches.forEach((b,j)=>b.nodes.forEach((n,i)=>coords[n.id]=[xs[j],126+i*92]))
+   const height=126+(rows-1)*92+40
+   const links=nodes.map(n=>{const [x,y]=coords[n.id],[a,b]=coords[n.requires||'starter'];return '<path data-from="'+(n.requires||'starter')+'" data-to="'+n.id+'" class="'+(p.nodes.includes(n.id)?'earned':n.requires&&!p.nodes.includes(n.requires)?'locked':'ready')+'" d="M'+a+' '+(b+27)+' V'+((b+y)/2)+' H'+x+' V'+(y-27)+'"/>'}).join('')
+   return '<header class="vb-talent-summary"><strong>'+c.name+'</strong><span><b data-vb-points>'+availablePoints(p)+'</b> point(s) disponible(s)</span></header><div class="vb-talent-map" style="--talent-height:'+height+'px"><svg viewBox="0 0 320 '+height+'" aria-hidden="true" preserveAspectRatio="none">'+links+'</svg>'+Object.entries(coords).map(([id,[x,y]])=>'<div class="vb-talent-position" style="left:'+x/320*100+'%;top:'+y+'px">'+talentTile(id)+'</div>').join('')+c.branches.map((b,j)=>'<span class="vb-talent-branch" style="left:'+xs[j]/320*100+'%">'+esc(b.name)+'</span>').join('')+'</div><div class="vb-talent-legend"><span>◇ Actif</span><span>□ Passif</span><span>✓ Acquis</span><span>+ Accessible</span><span>🔒 Verrouillé</span></div>'
  }
+ function talentDetail(id){
+   const t=talentState(p,id);if(!t)return ''
+   const {n,acquired,prerequisite,accessible}=t,a=n.ability,req=nodesFor(p.classId).find(x=>x.id===n.requires)
+   const statLabel=k=>k==='moveSpeed'?'Vitesse de déplacement':k==='attackDelay'?'Intervalle d’attaque (ms)':statNames[k]||k
+   const value=(k,v)=>statValue(k==='moveSpeed'?(1+v)*100:v)+(k==='moveSpeed'?' %':'')
+   const effects=a?'<p>'+esc(a.detail)+'</p><div class="vb-talent-facts"><span>Dégâts : '+statValue(a.multiplier*100)+' %'+(a.hits>1?' × '+a.hits+' impacts':'')+'</span><span>'+a.cost+' PM</span><span>Recharge : '+statValue(a.cooldown/1000)+' s</span><span>Portée : '+statValue(a.range+statsFor(p).bonusRange)+'</span></div>':talentComparison(p,id).map(({key,before,after})=>'<p data-vb-talent-stat="'+esc(key)+'">'+esc(statLabel(key))+' : '+value(key,before)+' → '+value(key,after)+'</p>').join('')
+   return '<header class="vb-detail-title"><div class="vb-recipe-large">'+talentIcon(id==='starter'?p.classId:id)+'</div><div><strong>'+esc(n.name)+'</strong><small>'+(a?'Sort actif':'Bonus passif')+' · '+(acquired?'Acquis':accessible?'Accessible':'Verrouillé')+'</small></div><button type="button" data-vb-talent-close aria-label="Fermer la compétence">×</button></header><div class="vb-detail-body"><h4>Effet</h4>'+effects+'<p>Coût : '+n.cost+' point(s) · '+availablePoints(p)+' disponible(s)</p><p class="'+(prerequisite?'vb-delta-good':'vb-delta-bad')+'">'+(prerequisite?'✓':'Manquant :')+' '+esc(req?.name||'Capacité de départ')+'</p>'+(!acquired&&availablePoints(p)<n.cost?'<p class="vb-delta-bad">Points insuffisants.</p>':'')+'<small>Rang unique · '+(acquired?'déjà acquis':'1 point pour débloquer')+'</small></div><div class="vb-detail-actions">'+(!acquired?'<button type="button" data-vb-unlock="'+esc(id)+'" '+(accessible?'':'disabled')+'>Débloquer</button>':a?'<button type="button" data-vb-assign="'+esc(id)+'" '+(p.activeSkill===id?'disabled':'')+'>'+(p.activeSkill===id?'Assigné (1)':'Assigner (1)')+'</button>':'<span>✓ Bonus appliqué</span>')+'</div>'
+ }
+ function refreshTalent(){
+   const detail=panel.querySelector('[data-vb-talent-detail]');if(!detail)return
+   panel.classList.toggle('vb-talent-selected',!!talentSelection)
+   detail.hidden=!talentSelection;detail.innerHTML=talentSelection?talentDetail(talentSelection):''
+   panel.querySelectorAll('[data-vb-talent]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.vbTalent===talentSelection)))
+ }
+ function closeTalent(){const id=talentSelection;talentSelection=null;refreshTalent();panel.querySelector('[data-vb-talent="'+id+'"]')?.focus({preventScroll:true})}
  function farm(){
    if(player.region!=='farm')return '<p>Entre dans la ferme par le warp près de ta maison.</p>'
    const f=farmFor(p),level=farmerLevel(f.xp),now=clock()
@@ -138,12 +179,12 @@ export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}
  function render(resetScroll=false){
    if(activeReveal&&tab==='forge'&&panel.querySelector('[data-vb-reveal]'))return
    nav.querySelectorAll('[data-vb-tab]').forEach(b=>{const selected=b.dataset.vbTab===tab;b.setAttribute('aria-selected',String(selected));b.setAttribute('aria-expanded',String(selected))})
-   panel.hidden=!tab;panel.classList.toggle('vb-inventory-panel',tab==='inventory');panel.classList.toggle('vb-forge-panel',tab==='forge');panel.classList.toggle('vb-forge-selected',tab==='forge'&&!activeReveal&&!forgeResult&&!!forgeSelection);panel.classList.toggle('vb-forge-result-mode',tab==='forge'&&(!!activeReveal||forgeResult));if(!tab)return
+   panel.hidden=!tab;panel.classList.toggle('vb-talent-panel',tab==='skills');panel.classList.toggle('vb-talent-selected',tab==='skills'&&!!talentSelection);panel.classList.toggle('vb-inventory-panel',tab==='inventory');panel.classList.toggle('vb-forge-panel',tab==='forge');panel.classList.toggle('vb-forge-selected',tab==='forge'&&!activeReveal&&!forgeResult&&!!forgeSelection);panel.classList.toggle('vb-forge-result-mode',tab==='forge'&&(!!activeReveal||forgeResult));if(!tab)return
    const scroll=resetScroll||activeReveal?0:panel.querySelector('.vb-panel-content')?.scrollTop||0
-   panel.innerHTML='<div class="vb-panel-title"><strong id="vb-panel-heading">'+({inventory:'Inventaire',bestiary:'Bestiaire',skills:'Compétences',quests:'Quêtes',farm:'Ferme',forge:'Forge'}[tab])+'</strong>'+(tab==='forge'&&!activeReveal?(forgeResult?'<button type="button" data-vb-forge-back aria-label="Retour aux recettes">↶</button>':p.lastForge?'<button type="button" data-vb-forge-history aria-label="Dernière fabrication">◷</button>':''):'')+'<button type="button" data-vb-close aria-label="Fermer">×</button></div><div class="vb-panel-content">'+(tab==='inventory'?inventory():tab==='bestiary'?bestiary():tab==='quests'?quests():tab==='farm'?farm():tab==='forge'?(activeReveal?forgeRevealHtml(activeReveal):forgeResult?lastForgeResult():forge()):skills())+'</div>'+(tab==='inventory'?'<section class="vb-item-detail" data-vb-item-detail hidden aria-label="Fiche objet"></section>':'')+(tab==='forge'&&!activeReveal&&!forgeResult?'<section class="vb-recipe-detail" data-vb-recipe-detail hidden aria-label="Fiche de recette"></section>':'')
+   panel.innerHTML='<div class="vb-panel-title"><strong id="vb-panel-heading">'+({inventory:'Inventaire',bestiary:'Bestiaire',skills:'Compétences',quests:'Quêtes',farm:'Ferme',forge:'Forge'}[tab])+'</strong>'+(tab==='forge'&&!activeReveal?(forgeResult?'<button type="button" data-vb-forge-back aria-label="Retour aux recettes">↶</button>':p.lastForge?'<button type="button" data-vb-forge-history aria-label="Dernière fabrication">◷</button>':''):'')+'<button type="button" data-vb-close aria-label="Fermer">×</button></div><div class="vb-panel-content">'+(tab==='inventory'?inventory():tab==='bestiary'?bestiary():tab==='quests'?quests():tab==='farm'?farm():tab==='forge'?(activeReveal?forgeRevealHtml(activeReveal):forgeResult?lastForgeResult():forge()):skills())+'</div>'+(tab==='inventory'?'<section class="vb-item-detail" data-vb-item-detail hidden aria-label="Fiche objet"></section>':'')+(tab==='forge'&&!activeReveal&&!forgeResult?'<section class="vb-recipe-detail" data-vb-recipe-detail hidden aria-label="Fiche de recette"></section>':'')+(tab==='skills'?'<section class="vb-recipe-detail vb-talent-detail" data-vb-talent-detail hidden aria-label="Fiche de compétence"></section>':'')
    panel.setAttribute('role','region');panel.setAttribute('aria-labelledby','vb-panel-heading')
    panel.querySelector('.vb-panel-content').scrollTop=scroll
-   if(tab==='inventory')refreshItem();if(tab==='forge')refreshRecipe()
+   if(tab==='inventory')refreshItem();if(tab==='forge')refreshRecipe();if(tab==='skills')refreshTalent()
  }
 
  function click(e){
@@ -163,8 +204,10 @@ export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}
    else if(b.hasAttribute('data-vb-pin-quest')){actions.pinQuest();render()}
    else if(d.vbEquip){actions.equip(d.vbEquip);render()}
    else if(d.vbUnequip){actions.unequip(d.vbUnequip);render()}
-   else if(d.vbUnlock){actions.unlock(d.vbUnlock);render()}
-   else if(d.vbAssign){actions.assign(d.vbAssign);render()}
+   else if(d.vbTalent&&tab==='skills'){talentSelection=d.vbTalent;refreshTalent();panel.querySelector('[data-vb-talent-close]')?.focus({preventScroll:true})}
+   else if(b.hasAttribute('data-vb-talent-close')){closeTalent()}
+   else if(d.vbUnlock&&!b.disabled&&tab==='skills'&&talentSelection===d.vbUnlock){actions.unlock(d.vbUnlock);render()}
+   else if(d.vbAssign&&!b.disabled&&tab==='skills'&&talentSelection===d.vbAssign){actions.assign(d.vbAssign);render()}
    else if(d.vbSell&&merchant){actions.sell(d.vbSell);render()}
    else if(d.vbPlant){actions.farm('plant',Number(d.plot),d.vbPlant);render()}
    else if(d.vbWater!==undefined){actions.farm('water',Number(d.vbWater));render()}
@@ -180,5 +223,5 @@ export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}
    }
  }
  host.addEventListener('click',click);displayChoice();render()
- return {refresh:()=>render(),close,isOpen:()=>!!tab,show:name=>{if(activeReveal&&name!==tab)stopReveal();const changed=tab!==name;if(changed){bagSelection=null;forgeSelection=null;forgeResult=false;forgeScroll=0}tab=name;render(changed)},tick:()=>{if(tab==='inventory'&&bagSelection==='item:potion'){const b=panel.querySelector('[data-vb-use-potion]');if(b)b.disabled=player.potions<=0||player.hp>=player.maxHp}if(tab==='farm'&&!panel.contains(document.activeElement))render();if(tab==='forge'){for(const b of panel.querySelectorAll('[data-vb-recipe]'))b.dataset.ready=String(forgeReady(RECIPES[b.dataset.vbRecipe]));for(const b of panel.querySelectorAll('[data-vb-craft]'))b.disabled=!forgeReady(RECIPES[b.dataset.vbCraft])}},merchant:yes=>{if(merchant!==yes){merchant=yes;if(tab==='inventory')render()}},dispose:()=>{if(activeReveal)stopReveal();host.removeEventListener('click',click)}}
+ return {refresh:()=>render(),close,isOpen:()=>!!tab,show:name=>{if(activeReveal&&name!==tab)stopReveal();const changed=tab!==name;if(changed){bagSelection=null;forgeSelection=null;forgeResult=false;forgeScroll=0;talentSelection=null}tab=name;render(changed)},tick:()=>{if(tab==='inventory'&&bagSelection==='item:potion'){const b=panel.querySelector('[data-vb-use-potion]');if(b)b.disabled=player.potions<=0||player.hp>=player.maxHp}if(tab==='farm'&&!panel.contains(document.activeElement))render();if(tab==='forge'){for(const b of panel.querySelectorAll('[data-vb-recipe]'))b.dataset.ready=String(forgeReady(RECIPES[b.dataset.vbRecipe]));for(const b of panel.querySelectorAll('[data-vb-craft]'))b.disabled=!forgeReady(RECIPES[b.dataset.vbCraft])}},merchant:yes=>{if(merchant!==yes){merchant=yes;if(tab==='inventory')render()}},dispose:()=>{if(activeReveal)stopReveal();host.removeEventListener('click',click)}}
 }
