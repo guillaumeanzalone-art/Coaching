@@ -1,9 +1,14 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Valebrume browser test</title><style>body{margin:0;background:#101e23;color:#eee;font-family:system-ui}#world{width:min(100%,1000px);margin:auto}</style></head><body><div id="world"></div><script type="module">
 import '../src/rpg-world.css'
 import {mountRpgWorld,worldStorageKey} from '../src/rpg-world.js'
-import {cameraBasis,projectWorld} from '../src/rpg-world-3d.js'
 Math.random=()=>.5
-localStorage.removeItem(worldStorageKey('browser-test'))
-window.worldTest={project:(x,z,y=0)=>{const c=document.querySelector('[data-world-canvas]'),r=c.getBoundingClientRect(),p=JSON.parse(localStorage.getItem(worldStorageKey('browser-test'))||'{"x":11,"y":11}');const a=projectWorld(cameraBasis(p.x,p.y,r.width,r.height),x,y,z);return {x:r.left+a.x,y:r.top+a.y}},save:()=>JSON.parse(localStorage.getItem(worldStorageKey('browser-test'))||'{"x":11,"y":11,"kills":0,"coins":0,"quest":0}')}
-window.disposeWorld=mountRpgWorld(document.querySelector('#world'),{athleteSlug:'browser-test',athleteName:'Anzalone',classKey:'warrior'})
+const slug='browser-test'
+if(!location.search.includes('retain'))localStorage.removeItem(worldStorageKey(slug))
+let live
+window.worldTest={
+  project:(x,z,y=0)=>{const r=document.querySelector('[data-world-canvas]').getBoundingClientRect(),p=live.project(x,z,y);return {x:r.left+p.x,y:r.top+p.y}},
+  save:()=>JSON.parse(localStorage.getItem(worldStorageKey(slug))||'{"x":11,"y":11,"kills":0,"coins":0,"quest":0}'),
+  state:()=>live
+}
+window.disposeWorld=mountRpgWorld(document.querySelector('#world'),{athleteSlug:slug,athleteName:'Anzalone',classKey:'warrior',onFrame:s=>{live=s}})
 </script></body></html>
