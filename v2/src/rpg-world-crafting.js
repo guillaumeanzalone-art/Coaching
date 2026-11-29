@@ -1,3 +1,4 @@
+import {EXPANSION_RECIPES} from './rpg-world-expansion.js'
 // Farming and crafting use the existing Valebrume bag, never official coaching data.
 import {ITEMS,RARITIES} from './rpg-world-items.js'
 import {addItem} from './rpg-world-progression.js'
@@ -25,8 +26,8 @@ export const RECIPES=Object.freeze(Object.fromEntries([
  ['staff','Bâton de la Prairie','mage','✦',{gel:3,flax:2},10],
  ['royal_sword','Épée des Mousses','warrior','⚔',{king_core:1,ancient_core:1,rune_root:1},30],
  ['royal_bow','Arc des Mousses','archer','🏹',{king_core:1,ancient_core:1,rune_root:1},30],
- ['royal_staff','Bâton des Mousses','mage','✦',{king_core:1,ancient_core:1,rune_root:1},30]
-].map(([id,name,role,icon,ingredients,cost],i)=>[id,{id,name,role,icon,ingredients,cost,rates:i<3?STANDARD_RATES:ADVANCED_RATES}])))
+ ['royal_staff','Bâton des Mousses','mage','✦',{king_core:1,ancient_core:1,rune_root:1},30],...EXPANSION_RECIPES
+].map(([id,name,role,icon,ingredients,cost],i)=>[id,{id,name,role,icon,ingredients,cost,rates:id.startsWith('royal_')?ADVANCED_RATES:STANDARD_RATES}])))
 export function craftRarity(recipe,rng=Math.random){let roll=rng()*100;for(let i=0;i<recipe.rates.length;i++){roll-=recipe.rates[i];if(roll<0)return i}return recipe.rates.findLastIndex(x=>x>0)}
 export function canCraft(p,coins,id){const r=RECIPES[id];return !!r&&coins>=r.cost&&Object.entries(r.ingredients).every(([k,n])=>quantity(p,k)>=n)}
 // Synchronous operation; caller persists coins and entire bag in one localStorage write.
