@@ -14,6 +14,7 @@ try{
   assert.ok(await page.locator('[data-world-canvas]').evaluate(c=>!!c.getContext('webgl')))
   await page.screenshot({path:'valebrume-test-results/01-village.png'})
   async function clickGround(x,z,y=0){
+    const close=page.locator('[data-world-dialog].visible [data-world-dialog-close]');if(await close.count())await close.click()
     const p=await page.evaluate(([x,z,y])=>worldTest.project(x,z,y),[x,z,y])
     await page.mouse.click(p.x,p.y)
   }
@@ -158,6 +159,7 @@ try{
   await life.waitForFunction(()=>worldTest.state()?.player)
   await life.locator('[data-vb-class="mage"]').click();await life.locator('[data-vb-confirm]').click()
   const clickLife=async(x,z,y=0)=>{
+    const close=life.locator('[data-world-dialog].visible [data-world-dialog-close]');if(await close.count())await close.click()
     await life.locator('[data-world-canvas]').scrollIntoViewIfNeeded()
     const p=await life.evaluate(([x,z,y])=>worldTest.project(x,z,y),[x,z,y]);await life.mouse.click(p.x,p.y)
   }
