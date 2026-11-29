@@ -1,0 +1,256 @@
+/**
+ * Valebrume 3D — original WebGL renderer. No RO game assets, no dependency, no server.
+ * Coordinates: x,z ground; y altitude. Perspective camera, depth-buffered world and alpha-cutout billboards.
+ */
+const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(x=>x*s)
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0)
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
+const unit=a=>mul(a,1/Math.hypot(...a))
+export function cameraBasis(x,z,w,h){
+  const focus=[x,.45,z],eye=add(focus,[6.3,9.6,6.3]),forward=unit(sub(focus,eye)),right=unit(cross(forward,[0,1,0])),up=cross(right,forward)
+  return {eye,forward,right,up,w,h,tan:Math.tan(34*Math.PI/360),aspect:w/Math.max(h,1)}
+}
+export function projectWorld(camera,x,y,z){
+  const {eye,forward,right,up,tan,aspect,w,h}=camera,d=sub([x,y,z],eye),depth=dot(d,forward)
+  return {x:w*(.5+dot(d,right)/(2*depth*tan*aspect)),y:h*(.5-dot(d,up)/(2*depth*tan)),depth}
+}
+export function pickWorldGround(camera,sx,sy){
+  const {eye,forward,right,up,tan,aspect,w,h}=camera
+  const ray=add(add(forward,mul(right,(sx/w*2-1)*tan*aspect)),mul(up,(1-sy/h*2)*tan))
+  if(ray[1]>=-.00001)return null
+  const p=add(eye,mul(ray,-eye[1]/ray[1]));return {x:p[0],y:p[2]}
+}
+const rng=(seed)=>()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+const rgb=(r,g,b)=>[r/255,g/255,b/255]
+const noise=(x,y)=>Math.sin(x*1.7+y*.57)*.55+Math.sin(x*.41-y*1.3)*.45
+function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function surface(kind){
+  const c=canvas(256,256),g=c.getContext('2d'),r=rng(29+kind.length*71)
+  const colors={grass:['#75965a','#64834e','#93ae6b','#4d733f'],stone:['#9e9b85','#8a8877','#c9c2a5','#727970'],wall:['#d9c7a1','#bbaa89','#ede0c3','#8e806a'],roof:['#985748','#783e35','#c17d61','#6c403b'],wood:['#765338','#543e2b','#96704c','#a47d52'],leaf:['#5c8341','#416833','#7b9c52','#344e2d'],ruins:['#747c85','#5c6672','#959ba1','#454f5b']}
+  const p=colors[kind]||colors.grass;g.fillStyle=p[0];g.fillRect(0,0,256,256)
+  for(let i=0;i<13000;i++){g.fillStyle=p[1+Math.floor(r()*3)];g.globalAlpha=.12+r()*.32;g.fillRect(r()*256,r()*256,1+r()*4,1+r()*3)}
+  g.globalAlpha=1
+  if(kind==='roof'||kind==='stone'||kind==='wall'){
+    const rows=kind==='roof'?13:7,dy=256/rows
+    for(let y=0;y<rows;y++)for(let x=-1;x<8;x++){
+      const xx=x*38+(y%2)*19,yy=y*dy
+      g.strokeStyle=kind==='roof'?'#653d36aa':'#625f5270';g.lineWidth=2;g.strokeRect(xx+1,yy+1,37,dy-1)
+      g.strokeStyle='#fff4d12e';g.lineWidth=1;g.beginPath();g.moveTo(xx+2,yy+2);g.lineTo(xx+36,yy+2);g.stroke()
+    }
+  }else if(kind==='wood'){
+    for(let i=0;i<45;i++){g.strokeStyle=p[1+i%3];g.globalAlpha=.25;g.beginPath();g.moveTo(i*6,0);g.bezierCurveTo(i*6-5,80,i*6+8,160,i*6,256);g.stroke()}g.globalAlpha=1
+  }
+  return c
+}
+// Continuous, original terrain texture: one world-space atlas, not grid tiles.
+function groundAtlas(region){
+  const n=1024,c=canvas(n,n),g=c.getContext('2d'),r=rng(710),isRuin=region==='ruins'
+  const im=g.createImageData(n,n),d=im.data
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+    const x=-12+i/n*48,z=-12+j/n*48
+    const bend=10.4+1.25*Math.sin(x*.28)+.42*Math.sin(x*1.2)
+    const vertical=10.9+.85*Math.sin(z*.43)
+    const path=Math.min(Math.abs(z-bend)-1.18,Math.abs(x-vertical)-1.12,Math.hypot(x-11,z-10.5)-2.6)
+    const blend=isRuin?1:Math.max(0,Math.min(1,.5-path*1.8+noise(x*3,z*3)*.28))
+    const variation=noise(x*.7,z*.7)*11+(r()-.5)*24
+    const grass=region==='forest'?[73,108,65]:[113,145,82],road=isRuin?[115,119,129]:[179,162,123]
+    const k=(j*n+i)*4
+    for(let a=0;a<3;a++)d[k+a]=Math.max(0,Math.min(255,grass[a]*(1-blend)+road[a]*blend+variation))
+    d[k+3]=255
+  }
+  g.putImageData(im,0,0)
+  for(let i=0;i<14000;i++){
+    const x=r()*n,y=r()*n,wx=-12+x/n*48,wz=-12+y/n*48
+    const road=Math.abs(wz-10.4-1.25*Math.sin(wx*.28))<1.2||Math.abs(wx-10.9-.85*Math.sin(wz*.43))<1.15||Math.hypot(wx-11,wz-10.5)<2.5
+    if(road||isRuin){g.fillStyle=r()<.5?'#e2d5af55':'#695f4e44';g.beginPath();g.ellipse(x,y,1+r()*3,.7+r()*1.6,r()*3,0,Math.PI*2);g.fill()}
+    else{g.strokeStyle=r()<.5?'#d2d8a14a':'#345e3a66';g.beginPath();g.moveTo(x,y);g.lineTo(x-1-r()*2,y-2-r()*4);g.stroke();if(i%90===0){g.fillStyle='#e3d7a8';g.fillRect(x,y,2,2)}}
+  }
+  return c
+}
+function shader(gl,type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+const VS='attribute vec3 p;attribute vec2 uv;attribute vec3 col;uniform vec3 eye,forward,right,up;uniform vec2 scale;varying vec2 vUv;varying vec3 vCol;varying float vDepth;void main(){vec3 d=p-eye;float z=dot(d,forward);gl_Position=vec4(dot(d,right)*scale.x,dot(d,up)*scale.y,1.00334*z-.200334,z);vUv=uv;vCol=col;vDepth=z;}'
+const FS='precision mediump float;uniform sampler2D tex;uniform vec3 fog;varying vec2 vUv;varying vec3 vCol;varying float vDepth;void main(){vec4 t=texture2D(tex,vUv);if(t.a<.46)discard;vec3 c=t.rgb*vCol;gl_FragColor=vec4(mix(c,fog,smoothstep(19.0,40.0,vDepth)),1.0);}'
+function texture(gl,img,repeat=false){
+  const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t)
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true)
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img)
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,repeat?gl.LINEAR_MIPMAP_LINEAR:gl.NEAREST)
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,repeat?gl.LINEAR:gl.NEAREST)
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE)
+  if(repeat)gl.generateMipmap(gl.TEXTURE_2D)
+  return t
+}
+const white=[1,1,1]
+function vert(out,p,u,v,c){out.push(...p,u,v,...c)}
+function tri(out,a,b,c,color,uv=[[0,0],[1,0],[1,1]]){[a,b,c].forEach((p,i)=>vert(out,p,...uv[i],color))}
+function quad(out,a,b,c,d,color=white,uv=[[0,0],[1,0],[1,1],[0,1]]){tri(out,a,b,c,color,uv.slice(0,3));tri(out,a,c,d,color,[uv[0],uv[2],uv[3]])}
+function box(out,x,y,z,w,h,d,tint=white){
+  const a=[x-w/2,y,z-d/2],b=[x+w/2,y,z-d/2],c=[x+w/2,y,z+d/2],e=[x-w/2,y,z+d/2],A=add(a,[0,h,0]),B=add(b,[0,h,0]),C=add(c,[0,h,0]),E=add(e,[0,h,0])
+  quad(out,a,b,B,A,mul(tint,.78));quad(out,b,c,C,B,mul(tint,.7));quad(out,c,e,E,C,tint);quad(out,e,a,A,E,mul(tint,.88));quad(out,A,B,C,E,mul(tint,1.03))
+}
+function ellipsoid(out,x,y,z,rx,ry,rz,tint,seed=0){
+  const r=rng(81+seed),rings=8,sides=12
+  function pos(i,j){const a=Math.PI*i/rings,b=2*Math.PI*j/sides;return [x+rx*Math.sin(a)*Math.cos(b),y+ry*Math.cos(a),z+rz*Math.sin(a)*Math.sin(b)]}
+  for(let i=0;i<rings;i++)for(let j=0;j<sides;j++){
+    const light=.76+.23*(1-i/rings)+.13*Math.cos(j/sides*Math.PI*2)+r()*.12
+    quad(out,pos(i,j),pos(i+1,j),pos(i+1,j+1),pos(i,j+1),mul(tint,light))
+  }
+}
+function cylinder(out,x,z,h,r,tint){
+  for(let i=0;i<10;i++){
+    const a=i*Math.PI/5,b=(i+1)*Math.PI/5,p=[x+Math.cos(a)*r,0,z+Math.sin(a)*r],q=[x+Math.cos(b)*r,0,z+Math.sin(b)*r]
+    quad(out,p,q,[x+Math.cos(b)*r*.67,h,z+Math.sin(b)*r*.67],[x+Math.cos(a)*r*.67,h,z+Math.sin(a)*r*.67],mul(tint,.8+.19*Math.sin(a)))
+  }
+}
+function buildScene(region,trees,cottages){
+  const scene={ground:[],grass:[],stone:[],wall:[],roof:[],wood:[],leaf:[],ruins:[],flat:[]}
+  quad(scene.ground,[-12,0,36],[36,0,36],[36,0,-12],[-12,0,-12],white,[[0,0],[1,0],[1,1],[0,1]])
+  const rand=rng(137)
+  const tree=(x,z,seed)=>{
+    if(region==='ruins'){box(scene.ruins,x,0,z,.68,2.6,.68);box(scene.stone,x,2.6,z,.86,.22,.86);return}
+    const height=2.4+rand()*.8
+    cylinder(scene.wood,x,z,height,.22,[.95,.85,.76])
+    const clusters=[[0,height+.45,0,.94,1.03,.91],[-.62,height+.05,.1,.72,.74,.69],[.55,height+.05,.34,.74,.78,.74],[.15,height+.1,-.59,.79,.77,.74]]
+    clusters.forEach(([dx,y,dz,rx,ry,rz],i)=>ellipsoid(scene.leaf,x+dx,y,z+dz,rx,ry,rz,[.84+rand()*.13,.94+rand()*.06,.76+rand()*.12],seed*7+i))
+    // Soft ambient contact shadow is painted into a flat geometric disk.
+    disk(scene.flat,x,z,1.02,.012,[.25,.34,.22],.7)
+  }
+  trees.forEach(([x,z],i)=>tree(x,z,i))
+  if(region!=='ruins')for(let i=0;i<18;i++){const x=i%2?-3-rand()*4:27+rand()*4,z=-3+rand()*29;tree(x,z,90+i)}
+  for(const h of cottages){
+    const x=h.x+(h.w-1)/2,z=h.y+(h.h-1)/2,w=h.w*.97,d=h.h*.98,H=2.15
+    box(scene.stone,x,0,z,w+.16,.29,d+.16)
+    box(scene.wall,x,.29,z,w,H-.29,d)
+    const e=.22,A=[x-w/2-e,H,z-d/2-e],B=[x+w/2+e,H,z-d/2-e],C=[x+w/2+e,H,z+d/2+e],D=[x-w/2-e,H,z+d/2+e],R=[x-w/2-e,H+1.22,z],S=[x+w/2+e,H+1.22,z]
+    quad(scene.roof,A,B,S,R,[.84,.87,.9]);quad(scene.roof,D,R,S,C,[1.05,1,1]);tri(scene.wall,A,R,D,[.85,.83,.78]);tri(scene.wall,B,C,S,[.8,.77,.72])
+    box(scene.stone,x+w*.24,H+.52,z-.15,.38,1.03,.43)
+    box(scene.wood,x,0,z+d/2+.035,.65,1.45,.065,[.74,.74,.72])
+    for(const dx of [-w*.32,w*.32]){box(scene.wood,x+dx,.98,z+d/2+.045,.61,.69,.07);box(scene.flat,x+dx,1.05,z+d/2+.088,.44,.52,.018,[.22,.32,.34]);box(scene.wood,x+dx,1.05,z+d/2+.108,.055,.52,.015);box(scene.wood,x+dx,1.29,z+d/2+.11,.44,.055,.015)}
+    for(const dx of [-w/2+.04,w/2-.04])box(scene.wood,x+dx,.29,z+d/2+.047,.12,1.86,.09)
+    box(scene.wood,x,1.99,z+d/2+.045,w,.13,.1)
+    box(scene.stone,x,0,z+d/2+.28,.92,.13,.52)
+  }
+  if(region==='town'){
+    // Village details: well, low fences, barrels, garden flowers.
+    const x=13.9,z=7.8
+    for(let i=0;i<14;i++){const a=i*Math.PI/7,b=(i+1)*Math.PI/7,p=[x+.68*Math.cos(a),0,z+.68*Math.sin(a)],q=[x+.68*Math.cos(b),0,z+.68*Math.sin(b)];quad(scene.stone,p,q,add(q,[0,.65,0]),add(p,[0,.65,0]),white);quad(scene.stone,add(p,[0,.65,0]),add(q,[0,.65,0]),[x+.45*Math.cos(b),.65,z+.45*Math.sin(b)],[x+.45*Math.cos(a),.65,z+.45*Math.sin(a)],white)}
+    disk(scene.flat,x,z,.48,.2,[.19,.32,.36])
+    for(const dx of [-.6,.6])box(scene.wood,x+dx,0,z,.11,1.7,.11)
+    box(scene.roof,x,1.7,z,1.55,.14,.95)
+    for(const [bx,bz] of [[7.5,7.2],[8.15,7.2],[15.8,8.3]]){cylinder(scene.wood,bx,bz,.58,.24,[1,1,1]);box(scene.wood,bx,.56,bz,.41,.05,.41)}
+    for(let i=0;i<8;i++){const px=6.7+i*.54;box(scene.wood,px,0,8.1,.12,.73,.12);if(i<7){box(scene.wood,px+.27,.24,8.1,.54,.08,.08);box(scene.wood,px+.27,.53,8.1,.54,.08,.08)}}
+  }
+  return scene
+}
+function disk(out,x,z,r,y,color,ratio=1){for(let i=0;i<24;i++){const a=i*Math.PI/12,b=(i+1)*Math.PI/12;tri(out,[x,y,z],[x+r*Math.cos(a),y,z+r*ratio*Math.sin(a)],[x+r*Math.cos(b),y,z+r*ratio*Math.sin(b)],color)}}
+function ring(out,x,z,r,y,color){for(let i=0;i<32;i++){const a=i*Math.PI/16,b=(i+1)*Math.PI/16;quad(out,[x+r*Math.cos(a),y,z+r*Math.sin(a)],[x+r*Math.cos(b),y,z+r*Math.sin(b)],[x+(r-.045)*Math.cos(b),y,z+(r-.045)*Math.sin(b)],[x+(r-.045)*Math.cos(a),y,z+(r-.045)*Math.sin(a)],color)}}
+function actorImage(draw,role,dir,step,action){
+  const c=canvas(96,112),g=c.getContext('2d')
+  draw(g,48,100,{role,dir,step,action,scale:2.2})
+  return c
+}
+function mobImage(kind,step,attack){
+  const c=canvas(96,96),g=c.getContext('2d'),bounce=[0,3,0,-2][step]||0
+  g.translate(48,77+bounce)
+  const ellipse=(x,y,rx,ry,color)=>{g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill()}
+  const poly=(points,color)=>{g.fillStyle=color;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()}
+  if(kind==='slime'){
+    ellipse(0,-14,29,18,'#294f47');ellipse(0,-16,27,17,'#68bb98');ellipse(-5,-20,22,13,'#8ed5a9');ellipse(-10,-26,9,5,'#d1f2c0');ellipse(-9,-13,3,5,'#293f43');ellipse(9,-13,3,5,'#293f43');ellipse(0,-5,5,2,'#488c73')
+  }else if(kind==='wolf'){
+    const stride=step%2?6:-4
+    poly([[-32,-16],[-40,-35],[-27,-28],[-12,-42],[13,-37],[23,-50],[33,-44],[40,-25],[29,-12],[15,-13],[12,1],[4,1],[1,-17],[-13,-12],[-17,1],[-24,1],[-24,-12]],'#323744')
+    ellipse(-8,-24,26,15,'#777b98');ellipse(17,-28,18,15,'#a3a3b7');poly([[9,-35],[12,-52],[23,-38]],'#a7a5bb');poly([[25,-38],[34,-52],[36,-32]],'#777b98');ellipse(32,-23,10,6,'#b8b6c4');ellipse(37,-24,4,3,'#242b36');ellipse(23,-31,3,3,'#edca77');poly([[-25,-18],[-16,-15],[-18+stride,0],[-26+stride,0]],'#686d85')
+  }else{
+    const d=attack?9:0
+    poly([[-20,-58],[17,-58],[24,-38],[30,-30],[34,-11],[24,-4],[19,-23],[13,-7],[16,0],[2,0],[-1,-12],[-8,0],[-23,0],[-18,-25],[-32,-8],[-39,-16],[-31,-38]],'#434549')
+    poly([[-16,-56],[14,-56],[20,-38],[-21,-38]],'#a9a58d');poly([[-21,-35],[19,-35],[15,-13],[-16,-13]],'#888572');poly([[-30,-35],[-21,-28],[-25,-11-d],[-34,-13-d]],'#b9b39a');poly([[24,-33],[31,-25],[30,-10-d],[20,-14-d]],'#a4a18c');g.fillStyle='#edcf88';g.fillRect(-11,-48,7,3);g.fillRect(4,-48,7,3);g.fillStyle='#c5bd9b';g.fillRect(-11,-29,21,4)
+  }
+  return c
+}
+function iconImage(kind){
+  const c=canvas(64,64),g=c.getContext('2d')
+  if(kind==='loot'){g.fillStyle='#573c28';g.beginPath();g.roundRect(17,29,30,25,6);g.fill();g.fillStyle='#d3a24f';g.beginPath();g.roundRect(19,30,26,20,6);g.fill();g.fillStyle='#ffe29a';g.fillRect(21,30,22,4);g.fillStyle='#6b4a30';g.fillRect(28,36,8,8);g.fillStyle='#fff2b8';g.fillRect(31,38,3,4)}
+  else{g.strokeStyle='#dab6ff';g.lineWidth=4;g.beginPath();g.ellipse(32,33,23,29,0,0,Math.PI*2);g.stroke();g.strokeStyle='#8b7de8';g.lineWidth=2;g.beginPath();g.ellipse(32,33,16,22,0,0,Math.PI*2);g.stroke()}
+  return c
+}
+export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
+  const gl=canvasEl.getContext('webgl',{alpha:false,antialias:true,depth:true})
+  if(!gl)throw Error('WebGL indisponible sur cet appareil.')
+  const vs=shader(gl,gl.VERTEX_SHADER,VS),fs=shader(gl,gl.FRAGMENT_SHADER,FS),program=gl.createProgram()
+  gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program)
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE)
+  const attrs=['p','uv','col'].map(k=>gl.getAttribLocation(program,k))
+  const unis=Object.fromEntries(['eye','forward','right','up','scale','fog','tex'].map(k=>[k,gl.getUniformLocation(program,k)]))
+  const material={},spriteTextures=new Map(),staticMeshes=new Map(),groundTextures=new Map(),dynamic=gl.createBuffer()
+  const blank=canvas(1,1);blank.getContext('2d').fillStyle='#fff';blank.getContext('2d').fillRect(0,0,1,1)
+  material.flat=texture(gl,blank)
+  for(const k of ['grass','stone','wall','roof','wood','leaf','ruins'])material[k]=texture(gl,surface(k),true)
+  let camera=null,fx=null,fz=null,lastRegion='',lastTime=0
+  function bind(buffer){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);[3,2,3].forEach((size,i)=>{gl.enableVertexAttribArray(attrs[i]);gl.vertexAttribPointer(attrs[i],size,gl.FLOAT,false,32,[0,12,20][i])})}
+  function draw(buffer,count,tex){bind(buffer);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.drawArrays(gl.TRIANGLES,0,count)}
+  function immediate(vertices,tex){if(!vertices.length)return;gl.bindBuffer(gl.ARRAY_BUFFER,dynamic);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);draw(dynamic,vertices.length/8,tex)}
+  function sceneFor(region){
+    if(staticMeshes.has(region))return staticMeshes.get(region)
+    const s=buildScene(region,region==='town'?trees:regionTrees(region),region==='town'?cottages:[])
+    const m=[]
+    const ground=texture(gl,groundAtlas(region),true);groundTextures.set(region,ground)
+    for(const [kind,vertices] of Object.entries(s)){if(!vertices.length)continue;const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);m.push({b,count:vertices.length/8,tex:kind==='ground'?ground:material[kind]})}
+    staticMeshes.set(region,m);return m
+  }
+  function sprite(key,make){if(!spriteTextures.has(key))spriteTextures.set(key,texture(gl,make()));return spriteTextures.get(key)}
+  function billboard(x,z,w,h,tex,y=0){
+    // Upright camera-facing plane; bottom is anchored at the world ground. Depth is tested against trees and houses.
+    const side=mul(camera.right,w/2),base=[x,y,z],a=sub(base,side),b=add(base,side),v=[]
+    quad(v,a,b,add(b,[0,h,0]),add(a,[0,h,0]),white);immediate(v,tex)
+  }
+  function render({player,region,actors,mobs,loot,portals,destination,now,role,walking}){
+    const rect=canvasEl.getBoundingClientRect(),w=rect.width,h=rect.height;if(!w||!h)return
+    const dpr=Math.min(1.75,window.devicePixelRatio||1)
+    if(canvasEl.width!==Math.round(w*dpr)||canvasEl.height!==Math.round(h*dpr)){canvasEl.width=Math.round(w*dpr);canvasEl.height=Math.round(h*dpr)}
+    const snap=lastRegion!==region||fx===null||Math.hypot(fx-player.drawX,fz-player.drawY)>7
+    const factor=1-Math.exp(-Math.min(100,now-(lastTime||now))/85)
+    fx=snap?player.drawX:fx+(player.drawX-fx)*factor;fz=snap?player.drawY:fz+(player.drawY-fz)*factor
+    lastRegion=region;lastTime=now;camera=cameraBasis(fx,fz,w,h)
+    gl.viewport(0,0,canvasEl.width,canvasEl.height);gl.useProgram(program)
+    const fog=region==='ruins'?[.35,.39,.45]:[.64,.74,.56]
+    gl.clearColor(...fog,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+    for(const k of ['eye','forward','right','up'])gl.uniform3fv(unis[k],camera[k])
+    gl.uniform2f(unis.scale,1/(camera.tan*camera.aspect),1/camera.tan);gl.uniform3fv(unis.fog,fog);gl.uniform1i(unis.tex,0)
+    for(const m of sceneFor(region))draw(m.b,m.count,m.tex)
+    const floor=[]
+    if(destination)ring(floor,destination.x,destination.y,.23,.034,[.91,.87,.52])
+    for(const p of portals)ring(floor,p.x,p.y,.55,.04,[.65,.48,.92])
+    for(const a of [...actors,...mobs,{x:player.drawX,y:player.drawY}])disk(floor,a.x,a.y,.23,.025,[.28,.36,.24],.7)
+    for(const m of mobs)if(m.selected)ring(floor,m.x,m.y,.48,.04,[.96,.73,.31])
+    immediate(floor,material.flat)
+    const step=walking?Math.floor(now/100)%4:0,action=now<player.attackUntil?'attack':'idle',dir=player.face||0
+    const playerTex=sprite('a:'+role+':'+dir+':'+step+':'+action,()=>actorImage(drawActor,role,dir,step,action))
+    billboard(player.drawX,player.drawY,1.18,1.38,playerTex)
+    for(const a of actors){const t=sprite('npc',()=>actorImage(drawActor,'npc',0,0,'idle'));billboard(a.x,a.y,1.18,1.38,t)}
+    for(const m of mobs){const kind=m.kind||m.id,step=Math.floor(now/160)%4,attack=now-m.attackAt<300,t=sprite('m:'+kind+':'+step+':'+attack,()=>mobImage(kind,step,attack));const s=m.boss?1.7:1;billboard(m.x,m.y,1.25*s,1.25*s,t)}
+    for(const l of loot)billboard(l.x,l.y,.6,.6,sprite('loot',()=>iconImage('loot')))
+    for(const p of portals)billboard(p.x,p.y,1.1,1.1,sprite('portal',()=>iconImage('portal')))
+  }
+  function project(x,y,z=0){return camera?projectWorld(camera,x,z,y):{x:0,y:0,depth:0}}
+  function pick(x,y){return camera?pickWorldGround(camera,x,y):null}
+  // Reject labels and clicks on actors whose ground-to-head ray is blocked by scenery.
+  function occluded(x,z,height=1){
+    if(!camera)return false
+    const end=[x,height,z],d=sub(end,camera.eye)
+    const list=lastRegion==='town'?trees:regionTrees(lastRegion)
+    for(const [tx,tz] of list){
+      const denom=d[0]**2+d[2]**2,t=((tx-camera.eye[0])*d[0]+(tz-camera.eye[2])*d[2])/denom
+      if(t<=0||t>=.99)continue
+      const p=add(camera.eye,mul(d,t)),r=Math.hypot(p[0]-tx,p[2]-tz)
+      if(lastRegion==='ruins'?r<.42&&p[1]<2.8:r<(p[1]>1.7?1.02:.23)&&p[1]<4.05)return true
+    }
+    if(lastRegion==='town')for(const h of cottages){
+      for(let t=.12;t<.98;t+=.035){const p=add(camera.eye,mul(d,t));if(p[0]>h.x-.55&&p[0]<h.x+h.w-.45&&p[2]>h.y-.55&&p[2]<h.y+h.h-.45&&p[1]<2.85)return true}
+    }
+    return false
+  }
+  function dispose(){for(const meshes of staticMeshes.values())for(const m of meshes)gl.deleteBuffer(m.b);for(const t of [...Object.values(material),...spriteTextures.values(),...groundTextures.values()])gl.deleteTexture(t);gl.deleteBuffer(dynamic);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs)}
+  return {render,project,pick,occluded,dispose}
+}
