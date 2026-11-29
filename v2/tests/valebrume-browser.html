@@ -33,6 +33,12 @@ if(location.search.includes('inventory-test')&&!location.search.includes('retain
  Object.assign(state.valebrume,{classId:'archer',classConfirmed:true,bag:[{id:'starter_bow',uid:'wood',quantity:1},...Array.from({length:24},(_,i)=>({id:'forge_bow_0',uid:'extra-'+i,quantity:1})),{id:'wolf_bow',uid:'moon',quantity:1},{id:'starter_sword',uid:'sword',quantity:1},{id:'gel',quantity:6},{id:'flax',quantity:8}],equipped:{weapon:'wood'}})
  localStorage.setItem(worldStorageKey(slug),JSON.stringify(state))
 }
+if(location.search.includes('talent-test')&&!location.search.includes('retain')){
+ const state=JSON.parse(localStorage.getItem(worldStorageKey(slug))),role=location.search.includes('warrior')?'warrior':location.search.includes('archer')?'archer':'mage'
+ Object.assign(state,{x:11,y:11,region:'town',fresh:false,xp:0,hp:100,sp:60})
+ Object.assign(state.valebrume,{classId:role,classConfirmed:true,earned:5,nodes:[],activeSkill:'starter',bag:[],equipped:{}})
+ localStorage.setItem(worldStorageKey(slug),JSON.stringify(state))
+}
 let roll=.5
 let live
 window.worldTest={
