@@ -203,3 +203,7 @@
 @keyframes vb-forge-jackpot{0%{box-shadow:inset 0 0 25px 9px color-mix(in srgb,var(--forge-rarity) 55%,transparent)}60%{box-shadow:inset 0 0 12px 3px color-mix(in srgb,var(--forge-rarity) 25%,transparent)}100%{box-shadow:inset 0 0 0 3px #1b2928}}
 @media(max-width:580px){.ga-world .vb-forge-result{grid-template-columns:1fr;gap:5px}.ga-world .vb-forge-reveal,.ga-world .vb-forge-result{padding:9px}.ga-world .vb-forge-result .vb-forge-final{--reel-size:40px}}
 @media(prefers-reduced-motion:reduce){.ga-world .vb-forge-result,.ga-world .vb-forge-result *{animation:none!important;transition:none!important}}
+
+.ga-world .vb-forge-symbol svg{display:block;width:70%;height:70%;overflow:visible;filter:drop-shadow(0 2px 1px #101a18aa)}
+.ga-world .vb-forge-symbol-blue svg,.ga-world .vb-forge-symbol-violet svg,.ga-world .vb-forge-symbol-gold svg{filter:drop-shadow(0 0 5px currentColor)}
+.ga-world .vb-forge-symbol-iris{background:none;-webkit-text-fill-color:currentColor;color:#eac5ff;filter:none}.ga-world .vb-forge-symbol-iris svg{filter:drop-shadow(0 0 6px #e7aff877)}
