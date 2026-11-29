@@ -372,3 +372,55 @@
 .ga-world .vb-world-exits{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:5px;font-size:12px}
 .ga-world .vb-world-exits>div{padding:6px;background:#263d36;border:1px solid #71837655;border-radius:4px}
 @container(max-width:660px){.ga-world .ga-world-hud .vb-world-panel{width:auto;height:min(410px,calc(100% - var(--dock-height) - 10px));max-height:calc(100% - var(--dock-height) - 10px)}.ga-world .ga-world-minimap .vb-world-open{min-height:24px}}
+
+/* Inventory v3: a fixed sheet, two tabs, only the bag scrolls. */
+.ga-world .ga-world-hud .vb-inventory-panel{width:min(398px,calc(100% - 20px));--inventory-width:378px}
+.ga-world .ga-world-hud .vb-inventory-panel.vb-inventory-selected{width:min(706px,calc(100% - 20px))}
+.ga-world .vb-inventory-panel .vb-panel-title{gap:8px;min-height:38px;padding:5px 9px}
+.ga-world .vb-inventory-panel .vb-panel-title strong{flex:1}
+.ga-world .vb-inventory-gold{font-size:12px;font-weight:700;color:#f3d38a;white-space:nowrap}
+.ga-world .vb-inventory-panel .vb-panel-content{display:flex;flex-direction:column;min-height:0;width:var(--inventory-width);max-width:100%;box-sizing:border-box;overflow:hidden;padding:6px;gap:6px}
+.ga-world .vb-inventory-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;flex:none}
+.ga-world .vb-inventory-tabs button{min-height:34px;border:1px solid #778d7a77;background:#233b36;color:#cbd5c2;border-radius:5px;font-size:12px}
+.ga-world .vb-inventory-tabs button[aria-selected="true"]{background:#415344;color:#ffe9b5;border-color:#c6ae77}
+.ga-world .vb-inventory-main{display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden}
+.ga-world .vb-bag-layout{display:grid;grid-template-columns:92px minmax(0,1fr);gap:6px;min-height:0;flex:1;overflow:hidden}
+.ga-world .vb-bag-filters{display:flex;flex-direction:column;gap:4px;align-items:stretch}
+.ga-world .vb-bag-filters button{min-height:34px;padding:4px 3px;font-size:10px;text-align:left;background:#233a35;border:1px solid #748b7966;border-radius:4px;color:#d0d9c9;overflow-wrap:anywhere}
+.ga-world .vb-bag-filters button[aria-pressed="true"],.ga-world .vb-bag-filters .vb-slot-filter{border-color:#d2b77e;color:#f5dba2;background:#405043}
+.ga-world .vb-bag-scroll{overflow:auto;min-width:0;min-height:0;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;padding:1px 3px 3px 1px}
+.ga-world .ga-world-hud .vb-inventory-panel .vb-bag{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-content:start}
+.ga-world .vb-inventory-panel button.vb-bag-cell,.ga-world .vb-bag-placeholder,.ga-world .vb-inventory-panel button.vb-slot-empty{position:relative;display:grid;place-items:center;width:100%;height:auto;min-height:0;min-width:0;aspect-ratio:1;padding:3px;gap:0;border-radius:4px;background:#203632;border:1px solid color-mix(in srgb,var(--item-color,#81928a) 48%,#2a413b);touch-action:pan-y;box-sizing:border-box}
+.ga-world .vb-inventory-panel .vb-bag-cell .vb-item-icon{width:100%;height:100%;min-width:0;max-width:42px;max-height:42px;aspect-ratio:1;border:0;background:none}
+.ga-world .vb-local-item-art{display:block;width:100%;height:100%;image-rendering:pixelated}
+.ga-world .vb-bag-quantity{top:auto;bottom:2px;right:2px;font-size:10px;padding:1px 2px;pointer-events:none}
+.ga-world .vb-bag-placeholder{border-color:#52685b42;background:#1b302c;opacity:.65}
+.ga-world .vb-bag-empty-message{font-size:11px;color:#bdc9b8;padding:5px;margin:4px 0}
+.ga-world .vb-equipment-view{display:flex;flex-direction:column;gap:6px;justify-content:center;min-height:0;flex:1}
+.ga-world .vb-inventory-panel .vb-worn-grid{display:grid;grid-template-columns:65px minmax(0,1fr) 65px;gap:7px;align-items:center;min-height:0;flex:1}
+.ga-world .vb-equipment-column{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.ga-world .vb-equipment-slot{min-width:0;display:flex;flex-direction:column;gap:3px}
+.ga-world .vb-equipment-slot small{font-size:10px;text-align:center;color:#cfbea0}
+.ga-world .vb-inventory-panel .vb-equipment-slot button{max-width:58px;align-self:center}
+.ga-world .vb-inventory-panel button.vb-slot-empty{border:1px dashed #84978e77;background:#1a302c}
+.ga-world .vb-slot-empty .vb-local-item-art{width:80%;height:80%}
+.ga-world .vb-equipment-avatar{height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#68795642,transparent 72%);border:1px solid #6c806644;border-radius:7px}
+.ga-world .vb-equipment-avatar canvas{display:block;min-height:0;max-height:calc(100% - 16px);width:auto;height:auto;max-width:100%;object-fit:contain;image-rendering:pixelated}
+.ga-world .vb-equipment-avatar small{font-size:10px;color:#c8cbb6}
+.ga-world .vb-equipment-stats{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.ga-world .vb-equipment-stats>div{min-width:0;display:grid;justify-items:center;gap:2px;background:#243b35;border:1px solid #748b7955;border-radius:4px;padding:4px 1px}
+.ga-world .vb-equipment-stats small{font-size:9px;color:#bfcdbb;white-space:nowrap}
+.ga-world .vb-equipment-stats b{font-size:13px;color:#ffe5ae;font-variant-numeric:tabular-nums}
+.ga-world .vb-inventory-panel .vb-item-detail{top:43px;bottom:0;left:var(--inventory-width);right:0;max-height:none;border-radius:0;border-top:0;border-left:1px solid #c0a57588;box-shadow:none}
+.ga-world .vb-inventory-panel .vb-detail-title>.vb-item-icon{width:44px;height:44px;min-width:44px;flex:none}
+@container(max-width:660px){
+ .ga-world .ga-world-hud .vb-inventory-panel,.ga-world .ga-world-hud .vb-inventory-panel.vb-inventory-selected{width:auto;--inventory-width:100%;height:min(365px,calc(100% - var(--dock-height) - 10px))}
+ .ga-world .vb-bag-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:5px}
+ .ga-world .vb-bag-filters{flex-direction:row;flex-wrap:wrap;gap:3px}
+ .ga-world .vb-bag-filters button{flex:1;min-height:30px;text-align:center;font-size:10px}
+ .ga-world .ga-world-hud .vb-inventory-panel .vb-bag{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .ga-world .vb-inventory-panel .vb-item-detail{top:auto;left:0;right:0;bottom:0;max-height:calc(100% - 42px);border-radius:9px 9px 0 0;border-left:0;border-top:1px solid #c0a575;box-shadow:0 -6px 20px #101e20bb}
+ .ga-world .vb-inventory-panel .vb-worn-grid{grid-template-columns:56px minmax(0,1fr) 56px;gap:5px}
+ .ga-world .vb-inventory-panel .vb-equipment-slot button{max-width:49px}
+}
+@container(max-width:340px){.ga-world .ga-world-hud .vb-inventory-panel .vb-bag{grid-template-columns:repeat(5,minmax(0,1fr))}.ga-world .vb-equipment-stats small{font-size:8px}}
