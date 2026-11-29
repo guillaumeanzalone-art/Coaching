@@ -96,10 +96,10 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   if (!host || typeof document === 'undefined') return () => {}
   const save = readSave(athleteSlug)
   const player = {x:save.x,y:save.y,drawX:save.x,drawY:save.y,hp:100,maxHp:100,kills:save.kills,face:1}
-  const creatures = WORLD_CREATURES.map(c => ({...c,hp:c.maxHp,downUntil:0,hitAt:0}))
+  const creatures = WORLD_CREATURES.map(c => ({...c,hp:c.maxHp,downUntil:0,hitAt:0,attackAt:0}))
   const initial = WORLD_NPCS[0]
   let route=[], progress=0, from=null, target=null, frame=0, active=true, last=0
-  let noticeTimer=0, attackAt=0, nextSave=0
+  let noticeTimer=0, attackAt=0, nextSave=0, lastRegen=0
   const tW=66,tH=34
   host.innerHTML = '<section class="ga-world" aria-label="Exploration RPG">'
     + '<div class="ga-world-heading"><div><span class="ga-world-kicker">TEAM GA · MONDE OUVERT</span><h2>Les terres de Valebrume</h2><small>Explore · rencontre · combats en temps réel</small></div><span class="ga-world-beta">BÊTA JOUABLE</span></div>'
@@ -107,7 +107,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     + '<div class="ga-world-stage"><canvas data-world-canvas aria-label="Carte isométrique interactive. Touchez une case pour marcher." tabindex="0"></canvas>'
     + '<div class="ga-world-area">VALEBRUME <small>Prairies de l’Aube</small></div>'
     + '<div class="ga-world-bubble" data-world-dialog role="status"></div>'
-    + '<div class="ga-world-controls" aria-label="Déplacements"><button data-move="0,-1" aria-label="Haut">▲</button><div><button data-move="-1,0" aria-label="Gauche">◀</button><button data-world-attack aria-label="Attaquer">⚔</button><button data-move="1,0" aria-label="Droite">▶</button></div><button data-move="0,1" aria-label="Bas">▼</button></div>'
+    + '<div class="ga-world-controls" aria-label="Déplacements"><button data-move="-1,-1" aria-label="Haut">▲</button><div><button data-move="-1,1" aria-label="Gauche">◀</button><button data-world-attack aria-label="Attaquer">⚔</button><button data-move="1,-1" aria-label="Droite">▶</button></div><button data-move="1,1" aria-label="Bas">▼</button></div>'
     + '</div><div class="ga-world-footer"><span data-world-hint>Appuie sur le terrain pour te déplacer. Approche les personnages et les monstres.</span><button type="button" data-world-combats>Combats officiels ↗</button></div>'
     + '<p class="ga-world-disclaimer">Exploration expérimentale sauvegardée sur cet appareil uniquement. Aucun effet sur les XP, coffres, équipements ou programmes sportifs officiels.</p></section>'
   const canvas=host.querySelector('[data-world-canvas]'),ctx=canvas.getContext('2d')
@@ -336,7 +336,23 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       else if(mob&&distance(player,mob)<=1.75&&now-attackAt>900)attack(now)
     }
     for(const mob of creatures) {
-      if(mob.hp===0&&now>=mob.downUntil){mob.hp=mob.maxHp;mob.hitAt=0}
+      if(mob.hp===0&&now>=mob.downUntil){mob.hp=mob.maxHp;mob.hitAt=0;mob.attackAt=now}
+      if(mob.hp>0&&distance(player,mob)<1.65&&now-mob.attackAt>2100){
+        mob.attackAt=now
+        player.hp=Math.max(0,player.hp-(mob.id==='golem'?15:mob.id==='wolf'?12:8))
+        host.querySelector('[data-world-hp]').textContent=player.hp+' / '+player.maxHp
+        if(player.hp===0){
+          player.x=WORLD_SPAWN.x;player.y=WORLD_SPAWN.y;player.drawX=player.x;player.drawY=player.y
+          player.hp=player.maxHp;route=[];from=null;target=null
+          host.querySelector('[data-world-hp]').textContent=player.hp+' / '+player.maxHp
+          writeSave(athleteSlug,player)
+          announce('Tu es revenu au village pour te soigner. Aucun objet perdu.')
+        }
+      }
+    }
+    if(distance(player,WORLD_SPAWN)<3&&now-lastRegen>1400&&player.hp<player.maxHp){
+      lastRegen=now;player.hp=Math.min(player.maxHp,player.hp+6)
+      host.querySelector('[data-world-hp]').textContent=player.hp+' / '+player.maxHp
     }
     if(now>noticeTimer)dialog.classList.remove('visible')
     paint(now)
@@ -344,7 +360,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   }
   function onKey(ev) {
     if(!host.contains(document.activeElement))return
-    const dirs={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}
+    const dirs={ArrowUp:[-1,-1],ArrowDown:[1,1],ArrowLeft:[-1,1],ArrowRight:[1,-1]}
     if(dirs[ev.key]){ev.preventDefault();const [dx,dy]=dirs[ev.key];target=null;routeTo({x:player.x+dx,y:player.y+dy})}
     if(ev.code==='Space'){ev.preventDefault();attack(performance.now())}
   }
