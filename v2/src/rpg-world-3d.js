@@ -1,3 +1,4 @@
+import {MONSTER_SHEETS,monsterSheet,monsterFrame,sheetFrame,preloadMonsterSheets} from './rpg-world-monster-sprites.js'
 /**
  * Valebrume 3D — original WebGL renderer. No RO game assets, no dependency, no server.
  * Coordinates: x,z ground; y altitude. Perspective camera, depth-buffered world and alpha-cutout billboards.
@@ -227,7 +228,7 @@ function mobImage(kind,step,attack){
   return c
 }
 const portraitCache=new Map()
-export function mobPortrait(kind){if(!portraitCache.has(kind))portraitCache.set(kind,mobImage(kind,0,false).toDataURL('image/png'));return portraitCache.get(kind)}
+export function mobPortrait(kind){const frame=sheetFrame(kind);if(frame){const key=kind+':sheet';if(!portraitCache.has(key))portraitCache.set(key,frame.toDataURL('image/png'));return portraitCache.get(key)}if(!portraitCache.has(kind))portraitCache.set(kind,mobImage(kind,0,false).toDataURL('image/png'));return portraitCache.get(kind)}
 function iconImage(kind){
   const c=canvas(64,64),g=c.getContext('2d')
   if(kind==='loot'){g.fillStyle='#573c28';g.beginPath();g.roundRect(17,29,30,25,6);g.fill();g.fillStyle='#d3a24f';g.beginPath();g.roundRect(19,30,26,20,6);g.fill();g.fillStyle='#ffe29a';g.fillRect(21,30,22,4);g.fillStyle='#6b4a30';g.fillRect(28,36,8,8);g.fillStyle='#fff2b8';g.fillRect(31,38,3,4)}
@@ -235,6 +236,7 @@ function iconImage(kind){
   return c
 }
 export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
+  preloadMonsterSheets()
   const gl=canvasEl.getContext('webgl',{alpha:false,antialias:true,depth:true})
   if(!gl)throw Error('WebGL indisponible sur cet appareil.')
   const vs=shader(gl,gl.VERTEX_SHADER,VS),fs=shader(gl,gl.FRAGMENT_SHADER,FS),program=gl.createProgram()
@@ -265,7 +267,7 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     const side=mul(camera.right,w/2),base=[x,y,z],a=sub(base,side),b=add(base,side),v=[]
     quad(v,a,b,add(b,[0,h,0]),add(a,[0,h,0]),tint);immediate(v,tex)
   }
-  function render({player,region,actors,mobs,loot,portals,destination,hazards=[],plots=[],now,role,walking}){
+  function render({player,region,actors,mobs,loot,portals,destination,hazards=[],plots=[],deaths=[],now,role,walking}){
     const rect=canvasEl.getBoundingClientRect(),w=rect.width,h=rect.height;if(!w||!h)return
     const dpr=Math.min(1.75,window.devicePixelRatio||1)
     if(canvasEl.width!==Math.round(w*dpr)||canvasEl.height!==Math.round(h*dpr)){canvasEl.width=Math.round(w*dpr);canvasEl.height=Math.round(h*dpr)}
@@ -293,7 +295,27 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     const playerTex=sprite('a:'+role+':'+dir+':'+step+':'+action,()=>actorImage(drawActor,role,dir,step,action))
     billboard(player.drawX,player.drawY,1.34,1.52,playerTex)
     for(const a of actors){const t=sprite('npc',()=>actorImage(drawActor,'npc',0,0,'idle'));billboard(a.x,a.y,1.34,1.52,t)}
-    for(const m of mobs){const kind=m.species==='king'||m.species==='ancient'?m.species:m.kind||m.species||m.id,step=Math.floor(now/160)%4,attack=now-m.attackAt<300,t=sprite('m:'+kind+':'+step+':'+attack,()=>mobImage(kind,step,attack));const s=m.species==='king'?2.45:m.species==='ancient'?1.65:m.boss?1.7:1,hit=m.hitAt>0&&now-m.hitAt<150,bounce=['slime','king','ancient'].includes(kind)?.13*Math.max(0,Math.sin(now/195)):0;billboard(m.x,m.y,1.25*s,(hit?1.08:1.25)*s,t,bounce+(m.cast?.type==='leap'?Math.sin(Math.PI*Math.max(0,Math.min(1,(now-m.cast.start)/(m.cast.impact-m.cast.start))))*.9:0),hit?[1.3,.75,.72]:white)}
+    for(const m of [...mobs,...deaths]){
+      const kind=['king','ancient','wolf-chief'].includes(m.species)?m.species:m.kind||m.species||m.id
+      const pose=monsterFrame(m,now),sheet=monsterSheet(kind)
+      const flip=!!(m.move&&(m.cellX-m.move.x)-(m.cellY-m.move.y)<0)
+      const frame=sheetFrame(kind,pose.action,pose.frame,flip)
+      if(frame){
+        const t=sprite('sheet:'+sheet+':'+pose.action+':'+pose.frame+':'+flip,()=>frame)
+        const [w,h]=MONSTER_SHEETS[sheet].size,scale=kind==='ancient'?.67:1
+        const leap=m.cast?.type==='leap'?Math.sin(Math.PI*Math.max(0,Math.min(1,(now-m.cast.start)/(m.cast.impact-m.cast.start))))*.9:0
+        billboard(m.x,m.y,w*scale,h*scale,t,leap,kind==='ancient'?[.82,.96,.73]:white)
+      }else if(m.deathAt===undefined){
+        const step=Math.floor(now/160)%4,attack=now-m.attackAt<300,t=sprite('m:'+kind+':'+step+':'+attack,()=>mobImage(kind==='wolf-chief'?'wolf':kind,step,attack))
+        const scale=m.species==='king'?2.45:m.species==='ancient'?1.65:m.boss?1.7:1
+        billboard(m.x,m.y,1.25*scale,1.25*scale,t)
+      }
+    }
+    for(const cast of hazards)if(cast.type==='stone'){
+      const t=Math.max(0,Math.min(1,(now-cast.start)/(cast.impact-cast.start)))
+      const x=cast.fromX+(cast.x-cast.fromX)*t,z=cast.fromY+(cast.y-cast.fromY)*t
+      billboard(x,z,.42,.42,sprite('earth-stone',()=>{const c=canvas(32,32),g=c.getContext('2d');g.fillStyle='#584c40';g.beginPath();g.moveTo(3,18);g.lineTo(10,5);g.lineTo(23,4);g.lineTo(30,17);g.lineTo(23,29);g.lineTo(7,27);g.closePath();g.fill();g.fillStyle='#a79674';g.beginPath();g.moveTo(10,6);g.lineTo(22,5);g.lineTo(26,16);g.lineTo(13,19);g.closePath();g.fill();return c}),.12+Math.sin(t*Math.PI)*2.2)
+    }
     for(const l of loot){const age=Math.max(0,Math.min(1,(now-l.at)/370)),hop=.65*4*age*(1-age);billboard(l.x,l.y,.7,.7,sprite('loot',()=>iconImage('loot')),hop)}
     for(const p of portals)billboard(p.x,p.y,1.1,1.1,sprite('portal',()=>iconImage('portal')))
   }
