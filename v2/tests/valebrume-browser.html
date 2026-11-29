@@ -22,7 +22,7 @@ if(location.search.includes('equipment-test')&&!location.search.includes('retain
 if(location.search.includes('quest-test')&&!location.search.includes('retain')){
  const state=JSON.parse(localStorage.getItem(worldStorageKey(slug))),root={next:1,maps:{}},map=enterMap(root,'town',time,WORLD_CREATURES)
  Object.assign(state,{x:12,y:8,quest:0,kills:0,xp:0,coins:0,potions:0,fresh:false})
- for(const [x,y] of (location.search.includes('warrior')?[[11,8],[6,15],[7,15],[19,14],[20,15]]:[[11,8],[10,8],[11,7],[7,15],[19,14]]))map.actors.push(spawnActor(root,WORLD_CREATURES[0],{x,y}))
+ for(const [x,y] of (location.search.includes('warrior')?[[10,8],[6,15],[7,15],[19,14],[20,15]]:[[10,8],[10,7],[10,9],[7,15],[19,14]]))map.actors.push(spawnActor(root,WORLD_CREATURES[0],{x,y}))
  map.pending={slime:[],wolf:[],golem:[]}
  Object.assign(state.valebrume,{classId:location.search.includes('warrior')?'warrior':'archer',classConfirmed:true,ecology:root,bag:[{id:'starter_bow',uid:'wood',quantity:1},{id:'starter_sword',uid:'sword',quantity:1},{id:'forge_bow_0',uid:'recurve',quantity:1},{id:'wolf_coat',uid:'coat',quantity:1}],equipped:{weapon:location.search.includes('warrior')?'sword':'wood'}})
  localStorage.setItem(worldStorageKey(slug),JSON.stringify(state))
