@@ -1,3 +1,4 @@
+import {monsterRank,healthDisplay,RANK_LABELS} from './rpg-world-monster-hud.js'
 /**
  * GA World: standalone, original isometric exploration prototype.
  * This client-only zone deliberately never mutates Supabase RPG / coaching data.
@@ -384,7 +385,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     const portals=worldRegion(player.region).portals
     scene.render({player,region:player.region,actors:npcs,mobs,loot,deaths,portals,destination:route.length?destination:null,hazards:creatures.filter(c=>c.cast).map(c=>c.cast),plots:player.region==='farm'?PLOTS.map((a,i)=>({...a,...p.farm.plots[i],ready:!!p.farm.plots[i]?.watered&&clock()>=p.farm.plots[i].readyAt})):[],now,role:classKey||'warrior',walking:route.length>0,moveDirection:route.length?{x:route[0].x-(from?.x??player.x),y:route[0].y-(from?.y??player.y)}:null})
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);hitBoxes=[]
-    const labels=[],questMarkers=[]
+    const labels=[],questMarkers=[],monsterLabels=[]
     for(const n of npcs)labels.push({...n,kind:'npc',height:1.45,color:'#fff1ad'})
     for(const m of mobs)labels.push({...m,kind:'mob',height:m.species==='king'?2.5:m.species==='wolf-chief'?2.2:m.boss?1.7:1.2,color:m.color})
     for(const item of loot)labels.push({...item,kind:'loot',item,name:item.items?.length?'Butin · '+item.items.length+' objet(s)':'Butin',height:.53,color:'#ffe2a3'})
@@ -398,14 +399,15 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     for(const l of labels){
       const {foot,head}=l
       if(foot.depth<=0||head.x<-70||head.x>w+70||head.y<-80||foot.y>h+40||scene.occluded(l.x,l.y,l.height*.75))continue
-      tag(l.name,head.x,head.y-5,l.color)
+      const rank=l.kind==='mob'?monsterRank(l):null,health=l.kind==='mob'?healthDisplay(l,now,l.selected):null
+      tag(l.name,head.x,head.y-(health?27:5),l.color)
+      if(rank){const badge=rank==='boss'?'♛ Boss':rank==='mini'?'◆ Mini-boss':'◇ Invocation';tag(badge,head.x,head.y-(health?42:20),rank==='summon'?'#c6d5ee':'#ffda89')}
+      if(l.kind==='mob')monsterLabels.push({id:l.id,rank,health})
       if(l.kind==='npc'&&l.id==='guide'){const mark=questView(player).marker;if(mark&&head.x>=0&&head.x<=w&&head.y>=26&&head.y<=h&&!scene.occluded(l.x,l.y,l.height)){ctx.save();ctx.font='bold 19px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#493821';ctx.strokeText(mark,head.x,head.y-23);ctx.fillStyle='#ffe18b';ctx.fillText(mark,head.x,head.y-23);ctx.restore();questMarkers.push({npc:l.id,mark})}}
-      if(l.kind==='mob'){
-        ctx.fillStyle='#25332c';ctx.fillRect(head.x-20,head.y,40,4);ctx.fillStyle='#de8170';ctx.fillRect(head.x-20,head.y,40*l.hp/l.maxHp,4)
-      }
+      if(health){const bw=rank==='boss'?76:rank==='mini'?62:52,by=head.y-9;ctx.fillStyle='#182829';ctx.fillRect(head.x-bw/2-1,by-1,bw+2,7);ctx.fillStyle='#bd554a';ctx.fillRect(head.x-bw/2,by,bw*health.ratio,5);if(health.numeric)tag(health.hp+' / '+health.max+' PV',head.x,by-5,'#fff2db') }
       if(l.kind!=='player'){const half=Math.max(17,Math.abs(foot.y-head.y)*.40);hitBoxes.push({kind:l.kind,x:l.cellX??l.x,y:l.cellY??l.y,item:l.item,l:foot.x-half,r:foot.x+half,t:head.y-18,b:foot.y+9})}
     }
-    if(typeof onFrame==='function')onFrame({player:{...player},route:route.map(p=>({...p})),destination,loot:loot.map(p=>({...p})),mobs:mobs.map(m=>({...m})),npcs,questMarkers,view:scene.viewState(),project:(x,y,z=0)=>scene.project(x,y,z)})
+    if(typeof onFrame==='function')onFrame({player:{...player},route:route.map(p=>({...p})),destination,loot:loot.map(p=>({...p})),mobs:mobs.map(m=>({...m})),npcs,questMarkers,monsterLabels,view:scene.viewState(),project:(x,y,z=0)=>scene.project(x,y,z)})
     if(player.region==='farm')for(const [i,a] of PLOTS.entries()){const q=scene.project(a.x,a.y,.4);tag('Parcelle '+(i+1),q.x,q.y,'#ffe6a6')}
     for(const e of effects){
       const age=now-e.at;if(age>950||scene.occluded(e.x,e.y,.7))continue
