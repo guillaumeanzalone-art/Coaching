@@ -35,6 +35,28 @@ Un RPG original Team GA, inspiré de la lisibilité et du sentiment de découver
 - Les sauvegardes de personnages sont isolées des données sportives.
 - Pour le multijoueur, prévoir une autorité serveur et des contrôles anti-double récompense ; Supabase Auth peut assurer l'identité, mais l'état de combat ne doit pas reposer sur le client seul.
 
-## Ce qui reste à faire
+## Références techniques consultées (29/11/2026)
 
-La suppression du TCG en façade est la **phase 0**. Les cartes isométriques, les déplacements et les monstres de ce futur RPG n'existent pas encore dans le nouveau moteur. Les fonctionnalités du RPG historique sont conservées uniquement comme base de migration.
+- [MrAntares/roBrowserLegacy](https://github.com/MrAntares/roBrowserLegacy) : client web Vite/WebGL, modèles de déplacement et interfaces classiques de MMORPG.
+- [uaOpenKore/BornRok](https://github.com/uaOpenKore/BornRok) : architecture C++20 multiplateforme, séparation du monde, du pathfinding, des ressources et du moteur graphique.
+- **Les deux projets sont sous GPLv3.** Notre monde et ses mécaniques ci-dessous ont été implémentés indépendamment, sans intégrer leurs fichiers sources ni leurs ressources Ragnarok.
+
+## Phase 1 — Valebrume : exploration jouable
+
+En place dans `v2/src/rpg-world.js`, `v2/src/rpg-world.css` et l'onglet **Explorer** de `v2/src/rpg.js` :
+
+- Rendu original en **tuiles isométriques** sur Canvas, caméra centrée, relief visuel, maisons, forêt et village ; aucun téléchargement d'assets tiers.
+- Déplacements à la souris / au toucher, **A\*** évitant les obstacles, commandes tactiles et clavier.
+- Trois PNJ avec dialogues, trois types de créatures originales, ciblage et auto-attaque, PV, riposte et soins au village.
+- Position et compteur de monstres vaincus sauvegardés **uniquement dans localStorage**, par athlète et par appareil. Aucun accès à Supabase depuis ce prototype.
+- Lien vers les combats **officiels** de l'ancien RPG dans l'onglet Progression, en conservant les récompenses et le profil existants.
+- Contrôles automatisés dans `v2/tests/rpg-world.test.js`.
+
+**Limites explicites de cette bêta :** pas encore de multijoueur, de synchronisation de l'exploration, de véritable sprite-sheet 8 directions, d'attribution de loot ni d'intégration du combat du monde aux RPC officielles. Les ennemis et gains de cette zone sont des simulations locales distinctes des statistiques de coaching et des objets du RPG officiel.
+
+## Prochaines étapes
+
+1. Remplacer les formes dessinées par des **sprites pixel art originaux animés en 8 directions**, atlas optimisés et effets de magie.
+2. Élargir la carte : régions et donjons, transitions entre zones, mini-carte, quêtes PNJ et dialogues contextuels.
+3. Relier les combats du monde au système RPG existant par des **opérations serveur vérifiées**, sans distribuer de doublons XP/loot.
+4. Ajouter équipement visible sur personnage, compétences, boss en instance puis présence multijoueur sécurisée.
