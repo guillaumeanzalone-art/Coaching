@@ -7,8 +7,8 @@ const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0)
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
 const unit=a=>mul(a,1/Math.hypot(...a))
 export function cameraBasis(x,z,w,h){
-  const focus=[x,.45,z],eye=add(focus,[6.3,9.6,6.3]),forward=unit(sub(focus,eye)),right=unit(cross(forward,[0,1,0])),up=cross(right,forward)
-  return {eye,forward,right,up,w,h,tan:Math.tan(34*Math.PI/360),aspect:w/Math.max(h,1)}
+  const focus=[x,.62,z],eye=add(focus,[7.8,7.15,7.8]),forward=unit(sub(focus,eye)),right=unit(cross(forward,[0,1,0])),up=cross(right,forward)
+  return {eye,forward,right,up,w,h,tan:Math.tan((w/h<.85?43:35)*Math.PI/360),aspect:w/Math.max(h,1)}
 }
 export function projectWorld(camera,x,y,z){
   const {eye,forward,right,up,tan,aspect,w,h}=camera,d=sub([x,y,z],eye),depth=dot(d,forward)
@@ -43,8 +43,8 @@ function surface(kind){
   return c
 }
 // Continuous, original terrain texture: one world-space atlas, not grid tiles.
-function groundAtlas(region){
-  const n=1024,c=canvas(n,n),g=c.getContext('2d'),r=rng(710),isRuin=region==='ruins'
+function groundAtlas(region,trees=[]){
+  const n=region==='town'?2048:1024,c=canvas(n,n),g=c.getContext('2d'),r=rng(710),isRuin=region==='ruins'
   const im=g.createImageData(n,n),d=im.data
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){
     const x=-12+i/n*48,z=-12+j/n*48
@@ -52,19 +52,67 @@ function groundAtlas(region){
     const vertical=10.9+.85*Math.sin(z*.43)
     const path=Math.min(Math.abs(z-bend)-1.18,Math.abs(x-vertical)-1.12,Math.hypot(x-11,z-10.5)-2.6)
     const blend=isRuin?1:Math.max(0,Math.min(1,.5-path*1.8+noise(x*3,z*3)*.28))
-    const variation=noise(x*.7,z*.7)*11+(r()-.5)*24
-    const grass=region==='forest'?[73,108,65]:[113,145,82],road=isRuin?[115,119,129]:[179,162,123]
+    const variation=noise(x*.7,z*.7)*14+noise(x*3.8,z*3.8)*6+(r()-.5)*13
+    const grass=region==='forest'?[73,108,65]:[112,140,78],road=isRuin?[115,119,129]:[184,166,128]
     const k=(j*n+i)*4
     for(let a=0;a<3;a++)d[k+a]=Math.max(0,Math.min(255,grass[a]*(1-blend)+road[a]*blend+variation))
     d[k+3]=255
   }
   g.putImageData(im,0,0)
-  for(let i=0;i<14000;i++){
+  for(let i=0;i<(region==='town'?30000:14000);i++){
     const x=r()*n,y=r()*n,wx=-12+x/n*48,wz=-12+y/n*48
     const road=Math.abs(wz-10.4-1.25*Math.sin(wx*.28))<1.2||Math.abs(wx-10.9-.85*Math.sin(wz*.43))<1.15||Math.hypot(wx-11,wz-10.5)<2.5
-    if(road||isRuin){g.fillStyle=r()<.5?'#e2d5af55':'#695f4e44';g.beginPath();g.ellipse(x,y,1+r()*3,.7+r()*1.6,r()*3,0,Math.PI*2);g.fill()}
+    if(road||isRuin){const size=region==='town'?1.7:1;g.fillStyle=r()<.5?'#e8d8b477':'#78684c55';g.beginPath();g.ellipse(x,y,size*(1+r()*3),size*(.7+r()*1.6),r()*3,0,Math.PI*2);g.fill()}
     else{g.strokeStyle=r()<.5?'#d2d8a14a':'#345e3a66';g.beginPath();g.moveTo(x,y);g.lineTo(x-1-r()*2,y-2-r()*4);g.stroke();if(i%90===0){g.fillStyle='#e3d7a8';g.fillRect(x,y,2,2)}}
   }
+  if(region==='town'){
+    const at=(x,z)=>[(x+12)/48*n,(z+12)/48*n]
+    // Paint irregular dappled tree shadows, clumps of grass and stones on the world atlas.
+    for(const [x,z] of trees){
+      const [px,py]=at(x-.26,z-.18),radius=n/48*1.45
+      const shade=g.createRadialGradient(px,py,0,px,py,radius);shade.addColorStop(0,'#39492b42');shade.addColorStop(.48,'#39492b26');shade.addColorStop(1,'#39492b00')
+      g.fillStyle=shade;g.fillRect(px-radius,py-radius,2*radius,2*radius)
+    }
+    const rr=rng(819)
+    for(let i=0;i<620;i++){
+      const x=5+rr()*13,z=5+rr()*12,edge=Math.abs(z-10.4-1.25*Math.sin(x*.28))
+      if(edge<1.25||Math.hypot(x-11,z-10.5)<2.6)continue
+      const [px,py]=at(x,z),scale=.6+rr()*1.4
+      for(let j=0;j<5;j++){const dx=(j-2)*2.2*scale;g.strokeStyle=['#415d34aa','#7b984ed0','#abc170b0'][j%3];g.lineWidth=1.5*scale;g.beginPath();g.moveTo(px,py);g.quadraticCurveTo(px+dx*.5,py-4*scale,px+dx,py-(4+rr()*6)*scale);g.stroke()}
+      if(i%9===0){g.fillStyle='#e4d8a9';g.fillRect(px-2,py-9,3,3)}
+    }
+    for(let i=0;i<72;i++){
+      const x=6+rr()*11,z=7+rr()*8,[px,py]=at(x,z),sz=2+rr()*5
+      g.fillStyle='#716a575b';g.beginPath();g.ellipse(px+1,py+1,sz,sz*.52,.2,0,Math.PI*2);g.fill()
+      g.fillStyle='#c4bda299';g.beginPath();g.ellipse(px,py-1,sz*.83,sz*.39,.2,0,Math.PI*2);g.fill()
+    }
+  }
+  return c
+}
+function foliageImage(){
+  const c=canvas(256,256),g=c.getContext('2d'),r=rng(301)
+  // Irregular painted foliage silhouette with branch-shaped gaps, no faceted balls.
+  const masses=[[116,88,54,54],[71,110,48,46],[179,96,49,45],[91,153,55,40],[158,147,57,47],[132,188,47,36],[130,45,39,33],[202,139,35,33],[46,143,29,28]]
+  for(const [x,y,rx,ry] of masses){
+    const grad=g.createLinearGradient(x-rx,y-ry,x+rx,y+ry);grad.addColorStop(0,'#92ad57');grad.addColorStop(.5,'#527f40');grad.addColorStop(1,'#304f31')
+    g.fillStyle=grad;g.beginPath()
+    for(let i=0;i<36;i++){const a=i*Math.PI/18,k=.86+r()*.24,px=x+rx*Math.cos(a)*k,py=y+ry*Math.sin(a)*k;i?g.lineTo(px,py):g.moveTo(px,py)}
+    g.closePath();g.fill()
+  }
+  const palette=['#304f31','#416638','#527f40','#70964a','#92aa58','#b3bf72']
+  for(let i=0;i<3100;i++){
+    const [x,y,rx,ry]=masses[Math.floor(r()*masses.length)],a=r()*Math.PI*2,k=Math.sqrt(r())*.94
+    const px=x+Math.cos(a)*rx*k,py=y+Math.sin(a)*ry*k
+    const shade=Math.max(0,Math.min(5,Math.floor(4.5-py/66+(r()-.3)*2.5)))
+    g.fillStyle=palette[shade];g.globalAlpha=.35+r()*.55
+    g.beginPath();g.ellipse(px,py,2+r()*5,1.2+r()*2.5,a,0,Math.PI*2);g.fill()
+  }
+  g.globalAlpha=1;return c
+}
+function signImage(){
+  const c=canvas(192,80),g=c.getContext('2d')
+  g.fillStyle='#50382a';g.fillRect(4,7,184,66);g.strokeStyle='#cba36b';g.lineWidth=4;g.strokeRect(8,11,176,58)
+  g.fillStyle='#f8e3b3';g.textAlign='center';g.font='bold 24px Georgia';g.fillText('CHEZ ELYA',96,47);g.fillStyle='#d8b47a';g.font='11px Georgia';g.fillText('MARCHANDE',96,62)
   return c
 }
 function shader(gl,type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
@@ -104,7 +152,7 @@ function cylinder(out,x,z,h,r,tint){
   }
 }
 function buildScene(region,trees,cottages){
-  const scene={ground:[],grass:[],stone:[],wall:[],roof:[],wood:[],leaf:[],ruins:[],flat:[]}
+  const scene={ground:[],grass:[],stone:[],wall:[],roof:[],wood:[],leaf:[],foliage:[],sign:[],ruins:[],flat:[]}
   quad(scene.ground,[-12,0,36],[36,0,36],[36,0,-12],[-12,0,-12],white,[[0,0],[1,0],[1,1],[0,1]])
   const rand=rng(137)
   const tree=(x,z,seed)=>{
@@ -112,9 +160,16 @@ function buildScene(region,trees,cottages){
     const height=2.4+rand()*.8
     cylinder(scene.wood,x,z,height,.22,[.95,.85,.76])
     const clusters=[[0,height+.45,0,.94,1.03,.91],[-.62,height+.05,.1,.72,.74,.69],[.55,height+.05,.34,.74,.78,.74],[.15,height+.1,-.59,.79,.77,.74]]
-    clusters.forEach(([dx,y,dz,rx,ry,rz],i)=>ellipsoid(scene.leaf,x+dx,y,z+dz,rx,ry,rz,[.84+rand()*.13,.94+rand()*.06,.76+rand()*.12],seed*7+i))
-    // Soft ambient contact shadow is painted into a flat geometric disk.
-    disk(scene.flat,x,z,1.02,.012,[.25,.34,.22],.7)
+    if(region==='town'){
+      // Original alpha-cutout foliage cards intersect in 3D, sharing the same depth buffer as the trunk and actors.
+      const low=height*.36,high=height+1.2,wide=1.55+rand()*.19
+      for(const angle of [Math.PI/4,-Math.PI/4]){
+        const dx=Math.cos(angle)*wide,dz=Math.sin(angle)*wide
+        quad(scene.foliage,[x-dx,low,z-dz],[x+dx,low,z+dz],[x+dx,high,z+dz],[x-dx,high,z-dz],[1,1,1])
+      }
+    }else{
+      clusters.forEach(([dx,y,dz,rx,ry,rz],i)=>ellipsoid(scene.leaf,x+dx,y,z+dz,rx,ry,rz,[.84+rand()*.13,.94+rand()*.06,.76+rand()*.12],seed*7+i))
+    }
   }
   trees.forEach(([x,z],i)=>tree(x,z,i))
   if(region!=='ruins')for(let i=0;i<18;i++){const x=i%2?-3-rand()*4:27+rand()*4,z=-3+rand()*29;tree(x,z,90+i)}
@@ -130,6 +185,7 @@ function buildScene(region,trees,cottages){
     for(const dx of [-w/2+.04,w/2-.04])box(scene.wood,x+dx,.29,z+d/2+.047,.12,1.86,.09)
     box(scene.wood,x,1.99,z+d/2+.045,w,.13,.1)
     box(scene.stone,x,0,z+d/2+.28,.92,.13,.52)
+    if(region==='town'&&h.x===7){const q=z+d/2+.13;quad(scene.sign,[x-.64,1.56,q],[x+.64,1.56,q],[x+.64,2.09,q],[x-.64,2.09,q]);box(scene.wood,x+1.05,0,z+d/2+.19,.32,.35,.32,[.8,.95,.8])}
   }
   if(region==='town'){
     // Village details: well, low fences, barrels, garden flowers.
@@ -139,7 +195,7 @@ function buildScene(region,trees,cottages){
     for(const dx of [-.6,.6])box(scene.wood,x+dx,0,z,.11,1.7,.11)
     box(scene.roof,x,1.7,z,1.55,.14,.95)
     for(const [bx,bz] of [[7.5,7.2],[8.15,7.2],[15.8,8.3]]){cylinder(scene.wood,bx,bz,.58,.24,[1,1,1]);box(scene.wood,bx,.56,bz,.41,.05,.41)}
-    for(let i=0;i<8;i++){const px=6.7+i*.54;box(scene.wood,px,0,8.1,.12,.73,.12);if(i<7){box(scene.wood,px+.27,.24,8.1,.54,.08,.08);box(scene.wood,px+.27,.53,8.1,.54,.08,.08)}}
+    for(let i=0;i<5;i++){const px=10.55+i*.48;box(scene.wood,px,0,10,.13,.84,.14);if(i<4){box(scene.wood,px+.24,.26,10,.48,.10,.09);box(scene.wood,px+.24,.57,10,.48,.10,.09)}}
   }
   return scene
 }
@@ -152,7 +208,7 @@ function actorImage(draw,role,dir,step,action){
 }
 function mobImage(kind,step,attack){
   const c=canvas(96,80),g=c.getContext('2d'),bounce=[0,3,0,-2][step]||0
-  g.translate(48,75+bounce)
+  g.translate(48,75+(kind==='slime'?0:bounce))
   const ellipse=(x,y,rx,ry,color)=>{g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill()}
   const poly=(points,color)=>{g.fillStyle=color;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()}
   if(kind==='slime'){
@@ -185,7 +241,7 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
   const unis=Object.fromEntries(['eye','forward','right','up','scale','fog','tex'].map(k=>[k,gl.getUniformLocation(program,k)]))
   const material={},spriteTextures=new Map(),staticMeshes=new Map(),groundTextures=new Map(),dynamic=gl.createBuffer()
   const blank=canvas(1,1);blank.getContext('2d').fillStyle='#fff';blank.getContext('2d').fillRect(0,0,1,1)
-  material.flat=texture(gl,blank)
+  material.flat=texture(gl,blank);material.foliage=texture(gl,foliageImage());material.sign=texture(gl,signImage())
   for(const k of ['grass','stone','wall','roof','wood','leaf','ruins'])material[k]=texture(gl,surface(k),true)
   let camera=null,fx=null,fz=null,lastRegion='',lastTime=0
   function bind(buffer){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);[3,2,3].forEach((size,i)=>{gl.enableVertexAttribArray(attrs[i]);gl.vertexAttribPointer(attrs[i],size,gl.FLOAT,false,32,[0,12,20][i])})}
@@ -195,23 +251,25 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     if(staticMeshes.has(region))return staticMeshes.get(region)
     const s=buildScene(region,region==='town'?trees:regionTrees(region),region==='town'?cottages:[])
     const m=[]
-    const ground=texture(gl,groundAtlas(region),true);groundTextures.set(region,ground)
+    const ground=texture(gl,groundAtlas(region,region==='town'?trees:[]),true);groundTextures.set(region,ground)
     for(const [kind,vertices] of Object.entries(s)){if(!vertices.length)continue;const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);m.push({b,count:vertices.length/8,tex:kind==='ground'?ground:material[kind]})}
     staticMeshes.set(region,m);return m
   }
   function sprite(key,make){if(!spriteTextures.has(key))spriteTextures.set(key,texture(gl,make()));return spriteTextures.get(key)}
-  function billboard(x,z,w,h,tex,y=0){
+  function billboard(x,z,w,h,tex,y=0,tint=white){
     // Upright camera-facing plane; bottom is anchored at the world ground. Depth is tested against trees and houses.
     const side=mul(camera.right,w/2),base=[x,y,z],a=sub(base,side),b=add(base,side),v=[]
-    quad(v,a,b,add(b,[0,h,0]),add(a,[0,h,0]),white);immediate(v,tex)
+    quad(v,a,b,add(b,[0,h,0]),add(a,[0,h,0]),tint);immediate(v,tex)
   }
   function render({player,region,actors,mobs,loot,portals,destination,now,role,walking}){
     const rect=canvasEl.getBoundingClientRect(),w=rect.width,h=rect.height;if(!w||!h)return
     const dpr=Math.min(1.75,window.devicePixelRatio||1)
     if(canvasEl.width!==Math.round(w*dpr)||canvasEl.height!==Math.round(h*dpr)){canvasEl.width=Math.round(w*dpr);canvasEl.height=Math.round(h*dpr)}
     const snap=lastRegion!==region||fx===null||Math.hypot(fx-player.drawX,fz-player.drawY)>7
-    const factor=1-Math.exp(-Math.min(100,now-(lastTime||now))/85)
-    fx=snap?player.drawX:fx+(player.drawX-fx)*factor;fz=snap?player.drawY:fz+(player.drawY-fz)*factor
+    const factor=1-Math.exp(-Math.min(100,now-(lastTime||now))/135)
+    const aim=walking&&destination?destination:player,dx=(aim.x??player.drawX)-player.drawX,dz=(aim.y??player.drawY)-player.drawY,dist=Math.hypot(dx,dz)||1
+    const lead=walking?Math.min(.75,dist*.35):0,tx=player.drawX+dx/dist*lead,tz=player.drawY+dz/dist*lead
+    fx=snap?tx:fx+(tx-fx)*factor;fz=snap?tz:fz+(tz-fz)*factor
     lastRegion=region;lastTime=now;camera=cameraBasis(fx,fz,w,h)
     gl.viewport(0,0,canvasEl.width,canvasEl.height);gl.useProgram(program)
     const fog=region==='ruins'?[.35,.39,.45]:[.64,.74,.56]
@@ -222,15 +280,15 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     const floor=[]
     if(destination)ring(floor,destination.x,destination.y,.23,.034,[.91,.87,.52])
     for(const p of portals)ring(floor,p.x,p.y,.55,.04,[.65,.48,.92])
-    for(const a of [...actors,...mobs,{x:player.drawX,y:player.drawY}])disk(floor,a.x,a.y,.23,.025,[.28,.36,.24],.7)
+    for(const a of [...actors,...mobs,{x:player.drawX,y:player.drawY}])disk(floor,a.x,a.y,.16,.025,[.60,.62,.44],.62)
     for(const m of mobs)if(m.selected)ring(floor,m.x,m.y,.48,.04,[.96,.73,.31])
     immediate(floor,material.flat)
-    const step=walking?Math.floor(now/100)%4:0,action=now<player.attackUntil?'attack':'idle',dir=player.face||0
+    const action=now<player.attackUntil?'attack':walking?'walk':'idle',step=action==='attack'?Math.min(3,Math.floor((now-(player.attackStarted||now))/105)):walking?Math.floor((player.walkDistance||0)*2.8)%4:Math.floor(now/550)%2,dir=player.face||0
     const playerTex=sprite('a:'+role+':'+dir+':'+step+':'+action,()=>actorImage(drawActor,role,dir,step,action))
     billboard(player.drawX,player.drawY,1.34,1.52,playerTex)
     for(const a of actors){const t=sprite('npc',()=>actorImage(drawActor,'npc',0,0,'idle'));billboard(a.x,a.y,1.34,1.52,t)}
-    for(const m of mobs){const kind=m.kind||m.id,step=Math.floor(now/160)%4,attack=now-m.attackAt<300,t=sprite('m:'+kind+':'+step+':'+attack,()=>mobImage(kind,step,attack));const s=m.boss?1.7:1;billboard(m.x,m.y,1.25*s,1.25*s,t)}
-    for(const l of loot)billboard(l.x,l.y,.6,.6,sprite('loot',()=>iconImage('loot')))
+    for(const m of mobs){const kind=m.kind||m.id,step=Math.floor(now/160)%4,attack=now-m.attackAt<300,t=sprite('m:'+kind+':'+step+':'+attack,()=>mobImage(kind,step,attack));const s=m.boss?1.7:1,hit=m.hitAt>0&&now-m.hitAt<150,bounce=kind==='slime'?.13*Math.max(0,Math.sin(now/195)):0;billboard(m.x,m.y,1.25*s,(hit?1.08:1.25)*s,t,bounce,hit?[1.3,.75,.72]:white)}
+    for(const l of loot){const age=Math.max(0,Math.min(1,(now-l.at)/370)),hop=.65*4*age*(1-age);billboard(l.x,l.y,.7,.7,sprite('loot',()=>iconImage('loot')),hop)}
     for(const p of portals)billboard(p.x,p.y,1.1,1.1,sprite('portal',()=>iconImage('portal')))
   }
   function project(x,y,z=0){return camera?projectWorld(camera,x,z,y):{x:0,y:0,depth:0}}
