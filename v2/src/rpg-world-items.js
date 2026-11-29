@@ -1,0 +1,51 @@
+// Original Valebrume catalogue. Rates are probabilities per kill, not weights.
+export const RARITIES=['Normal','Peu commun','Rare','Épique','Légendaire','Mythique','Unique']
+export const RARITY_COLORS=['#b8bfc3','#80d890','#72b8ff','#c59af7','#f2c267','#ff88ba','#ffdb83']
+export const SLOTS=['weapon','armor','accessory']
+export const SLOT_NAMES={weapon:'Arme',armor:'Armure',accessory:'Accessoire'}
+const item=(name,rarity,icon,slot,stats={},classes=[],price=0,effect='')=>({name,rarity,icon,slot,stats,classes,price,effect})
+export const ITEMS=Object.freeze({
+  starter_sword:item('Épée de recrue',0,'⚔','weapon',{damage:3},['warrior'],0),
+  starter_bow:item('Arc de recrue',0,'🏹','weapon',{damage:3},['archer'],0),
+  starter_staff:item('Bâton de recrue',0,'✦','weapon',{damage:3},['mage'],0),
+  potion:item('Potion de soin',0,'✚',null,{},[],5,'Restaure 45 PV'),
+  gel:item('Gel de Mousselet',0,'◈',null,{},[],2),
+  moss_guard:item('Gilet de mousse',1,'⬟','armor',{defense:2,hp:8},[],12),
+  moss_heart:item('Cœur de Mousselet',6,'❋','accessory',{hp:12,healOnHit:2},[],90,'Récupère 2 PV à chaque attaque réussie. Signature de Mousselet.'),
+  fang:item('Croc de Louvebrume',0,'◇',null,{},[],4),
+  wolf_coat:item('Manteau de Louvebrume',2,'⬟','armor',{defense:3,hp:12},[],24),
+  wolf_bow:item('Lune de Louvebrume',6,'🏹','weapon',{damage:7,range:.8},['archer'],110,'Allonge de 0,8 unité la portée des attaques et compétences. Signature de Louvebrume.'),
+  stone:item('Éclat de Roclin',0,'◆',null,{},[],5),
+  roclin_plate:item('Écu de Roclin',3,'⬟','armor',{defense:5,hp:18},['warrior'],40,'Signature de Roclin.'),
+  ancient_gel:item('Gel ancien',1,'◈',null,{},[],6),
+  ancient_seed:item('Graine de mousse ancienne',3,'❋','accessory',{sp:18,regen:1},[],46,'Signature de Mousselet ancien.'),
+  thorn:item('Ronce acérée',1,'◇',null,{},[],7),
+  thorn_ring:item('Anneau des ronces',4,'❋','accessory',{damage:5,range:.5},['archer','mage'],72,'Signature de Louve des ronces.'),
+  bark:item('Écorce sylvestre',1,'◆',null,{},[],8),
+  forest_mail:item('Cuirasse sylvestre',4,'⬟','armor',{defense:6,hp:24},[],85,'Signature du Gardien sylvestre.'),
+  basalt:item('Fragment de basalte',1,'◆',null,{},[],9),
+  basalt_staff:item('Bâton de la Sentinelle',4,'✦','weapon',{damage:10,sp:10},['mage'],95,'Signature de la Sentinelle de basalte.'),
+  ash:item('Cendre spectrale',1,'◈',null,{},[],9),
+  ash_charm:item('Amulette du Spectre',5,'❋','accessory',{damage:8,regen:2},[],125,'Signature du Spectre de cendre.'),
+  arkane_shard:item('Fragment d’Arkane',2,'◆',null,{},[],18),
+  arkane_blade:item('Lame du Colosse',6,'⚔','weapon',{damage:13,defense:3,healOnHit:3},['warrior'],200,'Récupère 3 PV par impact. Signature du Colosse d’Arkane.')
+})
+const drop=(id,quantity,probability,signature=false)=>({id,quantity,probability,signature})
+export const DROP_TABLES=Object.freeze({
+  slime:[drop('gel',1,.65),drop('moss_guard',1,.12),drop('moss_heart',1,.002,true)],
+  wolf:[drop('fang',1,.35),drop('wolf_coat',1,.08),drop('wolf_bow',1,.0015,true)],
+  golem:[drop('stone',1,.55),drop('roclin_plate',1,.035,true)],
+  'forest-slime':[drop('ancient_gel',2,.48),drop('ancient_seed',1,.025,true)],
+  'forest-wolf':[drop('thorn',1,.45),drop('thorn_ring',1,.012,true)],
+  'forest-golem':[drop('bark',2,.45),drop('forest_mail',1,.01,true)],
+  'ruin-golem':[drop('basalt',2,.5),drop('basalt_staff',1,.008,true)],
+  'ruin-wolf':[drop('ash',2,.48),drop('ash_charm',1,.003,true)],
+  'ruin-boss':[drop('arkane_shard',3,.7),drop('arkane_blade',1,.005,true)]
+})
+export function rollDrops(monster,rng=Math.random){return (DROP_TABLES[monster]||[]).filter(d=>rng()<d.probability).map(d=>({id:d.id,quantity:d.quantity}))}
+export function dropRate(d){return new Intl.NumberFormat('fr-FR',{maximumFractionDigits:4}).format(d.probability*100)+' %'}
+export const MONSTERS=Object.freeze({
+ slime:{name:'Mousselet',kind:'slime'},wolf:{name:'Louvebrume',kind:'wolf'},golem:{name:'Roclin',kind:'golem'},
+ 'forest-slime':{name:'Mousselet ancien',kind:'slime'},'forest-wolf':{name:'Louve des ronces',kind:'wolf'},'forest-golem':{name:'Gardien sylvestre',kind:'golem'},
+ 'ruin-golem':{name:'Sentinelle de basalte',kind:'golem'},'ruin-wolf':{name:'Spectre de cendre',kind:'wolf'},'ruin-boss':{name:'Colosse d’Arkane',kind:'golem'}
+})
