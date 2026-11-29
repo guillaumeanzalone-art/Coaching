@@ -76,6 +76,13 @@ if(location.search.includes('aim-test')&&!location.search.includes('retain')){
  map.prairieVersion=1;map.pending={slime:[],wolf:[],golem:[]}
  localStorage.setItem(worldStorageKey(slug),JSON.stringify(state))
 }
+if(location.search.includes('shortcut-test')&&!location.search.includes('retain')){
+ const state=JSON.parse(localStorage.getItem(worldStorageKey(slug))||'{}'),root={next:1,maps:{}},map=enterMap(root,'town',time,WORLD_CREATURES)
+ Object.assign(state,{x:11,y:11,region:'town',fresh:false,xp:0,hp:30,sp:65,potions:2})
+ Object.assign(state.valebrume||={}, {classId:'archer',classConfirmed:true,nodes:['a_range','a_snare','a_speed','a_double'],earned:4,activeSkill:'starter',bag:[{id:'starter_bow',uid:'shortcut-bow',quantity:1},{id:'potion',quantity:1}],equipped:{weapon:'shortcut-bow'},ecology:root,shortcuts:{skills:[null,null,null,null],potions:[null,null]}})
+ for(const [x,y] of [[14,14],[120,23],[122,23],[124,23],[126,23]]){const a=spawnActor(root,WORLD_CREATURES[0],{x,y});a.hp=a.maxHp=500;map.actors.push(a)}
+ map.prairieVersion=1;map.pending={slime:[],wolf:[],golem:[]};localStorage.setItem(worldStorageKey(slug),JSON.stringify(state))
+}
 let roll=.5
 let live
 window.worldTest={
