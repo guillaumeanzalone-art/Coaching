@@ -54,11 +54,24 @@ En place dans `v2/src/rpg-world.js`, `v2/src/rpg-world.css` et l'onglet **Explor
 - Lien vers les combats **officiels** de l'ancien RPG dans l'onglet Progression, en conservant les récompenses et le profil existants.
 - Contrôles automatisés dans `v2/tests/rpg-world.test.js`.
 
-**Limites explicites de cette bêta :** pas encore de multijoueur, de synchronisation de l'exploration, de véritable sprite-sheet 8 directions, d'attribution de loot ni d'intégration du combat du monde aux RPC officielles. Les ennemis et gains de cette zone sont des simulations locales distinctes des statistiques de coaching et des objets du RPG officiel.
+## Phase 2 — Boucle RPG multi-cartes et rendu orienté
+
+- `rpg-world-actors.js` : sprites procéduraux originaux en pixel art, pré-rendus et mis en cache, couches de vêtements et armes, poses animées, huit orientations, compétences propres aux classes.
+- `rpg-world-zones.js` : cartes Valebrume, Brumefeuille et Arkane, portails bidirectionnels, données par région, monstres et Colosse d’Arkane.
+- Navigation A* en huit directions avec coût diagonal et protection contre les passages à travers les coins.
+- HUD PV/PM/EXP, mini-carte, ciblage sur les silhouettes, raccourcis, attaque automatique et compétences à coût/cooldown.
+- Ennemis mobiles, ripostes, critiques, effets visuels, or à ramasser, potions, courbe d’expérience, quête de Maëlle et sauvegarde locale par athlète.
+- Tests de chemins, orientations, connexions des régions, compétences, progression et conservation des écrans historiques.
+
+### Références techniques
+
+Les fichiers `roBrowserLegacy/src/Renderer/Entity/EntityWalk.js`, `src/UI/Components/Navigation/MapPathFinder.js`, `BornRok/src/world/Pathfind.cpp` et `src/world/SpriteComposer.cpp` ont servi à comparer les architectures de déplacement, de transition de carte et de composition des sprites. Aucun code tiers n'a été incorporé dans les modules livrés. La licence GPLv3 permet la réutilisation privée du code ; en cas de redistribution d'un dérivé, ses obligations doivent être respectées. Les ressources commerciales de Ragnarok ont leurs propres droits, distincts de la licence des clients.
+
+**Limites explicites de cette bêta :** aucun serveur de jeu partagé, pas de synchronisation multi-appareil, pas de réutilisation des formats SPR/ACT/GRF ni des ressources officielles. La progression, le loot et les combats d'exploration sont locaux et ne modifient pas les données RPG officielles ni les statistiques de coaching. Les sprites sont des compositions originales procédurales et le rendu est isométrique Canvas, pas le moteur 3D du client Ragnarok.
 
 ## Prochaines étapes
 
-1. Remplacer les formes dessinées par des **sprites pixel art originaux animés en 8 directions**, atlas optimisés et effets de magie.
-2. Élargir la carte : régions et donjons, transitions entre zones, mini-carte, quêtes PNJ et dialogues contextuels.
-3. Relier les combats du monde au système RPG existant par des **opérations serveur vérifiées**, sans distribuer de doublons XP/loot.
-4. Ajouter équipement visible sur personnage, compétences, boss en instance puis présence multijoueur sécurisée.
+1. Atlas de sprites dessinés à la main, tuiles détaillées, animations de magie et équipement visible.
+2. Ajouter davantage de monstres, arbres de compétences, donjons et quêtes.
+3. Relier l'exploration au RPG officiel avec une autorité serveur et validation anti-doublon.
+4. Présence multijoueur et coopération sur les cartes.
