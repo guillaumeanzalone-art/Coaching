@@ -1,3 +1,4 @@
+import {PRAIRIE_WIDTH,PRAIRIE_HEIGHT,PRAIRIE_TREES,PRAIRIE_ROCKS,prairieBlocked,prairieSafe,prairieSurface,PRAIRIE_MARKS} from './rpg-world-prairie.js'
 import {facingVector,meleeTarget,projectileContact,wallDistance,validAttackKey} from './rpg-world-directional-combat.js'
 import {initialCareer,evolveCareer,careerFor} from './rpg-world-careers.js'
 import {worldSafeArrival,featureAt} from './rpg-world-geography.js'
@@ -22,7 +23,7 @@ export const WORLD_WIDTH = 23
 export const WORLD_HEIGHT = 19
 export const WORLD_SPAWN = Object.freeze({ x: 11, y: 11 })
 
-const trees=TOWN_TREES
+const trees=[...TOWN_TREES,...PRAIRIE_TREES]
 const blocked=new Set(['7,5','8,5','9,5','7,6','8,6','9,6','15,6','16,6','15,7','16,7','14,8','11,10','12,10',...trees.map(([x,z])=>x+','+z)])
 const cottages = [{x:7,y:5,w:3,h:2}, {x:15,y:6,w:2,h:2}]
 export const WORLD_NPCS = Object.freeze([
@@ -36,10 +37,14 @@ export const WORLD_CREATURES = Object.freeze([
   { id: 'golem', x: 17, y: 14, name: 'Roclin', color: '#e0af78', maxHp: 74 },
 ])
 const key = (x, y) => x + ',' + y
+export const worldDimensions=region=>({width:worldRegion(region).width||WORLD_WIDTH,height:worldRegion(region).height||WORLD_HEIGHT})
+for(let y=1;y<PRAIRIE_HEIGHT-1;y++)for(let x=275;x<=290;x++)if(prairieBlocked(x,y))blocked.add(key(x,y))
+for(const [x,y] of PRAIRIE_ROCKS)blocked.add(key(x,y))
 const regionCollision = new Map(Object.keys(REGION_MAPS).map(id=>[id,id==='town'?blocked:regionBlocks(id)]))
 export function isWorldWalkable(x, y, region='town') {
+  const {width,height}=worldDimensions(region)
   return Number.isInteger(x) && Number.isInteger(y) &&
-    x > 0 && y > 0 && x < WORLD_WIDTH - 1 && y < WORLD_HEIGHT - 1 &&
+    x > 0 && y > 0 && x < width - 1 && y < height - 1 &&
     !(regionCollision.get(region)||blocked).has(key(x, y))
 }
 export function findWorldPath(from, to, region='town') {
@@ -50,10 +55,12 @@ export function findWorldPath(from, to, region='town') {
   const open = [{ x: from.x, y: from.y, g: 0, f: 0 }]
   const best = new Map([[first, 0]]), parent = new Map()
   const dirs = [[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[-1,-1],[1,-1]]
+  const {width,height}=worldDimensions(region)
+  const push=n=>{let i=open.length;open.push(n);while(i){const p=(i-1)>>1;if(open[p].f<=n.f)break;open[i]=open[p];i=p}open[i]=n}
+  const pop=()=>{const n=open[0],tail=open.pop();if(open.length){let i=0;while(i*2+1<open.length){let j=i*2+1;if(j+1<open.length&&open[j+1].f<open[j].f)j++;if(open[j].f>=tail.f)break;open[i]=open[j];i=j}open[i]=tail}return n}
   let loops = 0
-  while (open.length && loops++ < WORLD_WIDTH * WORLD_HEIGHT * 5) {
-    open.sort((a,b) => a.f-b.f)
-    const node = open.shift(), nodeKey = key(node.x, node.y)
+  while (open.length && loops++ < width * height * 5) {
+    const node = pop(), nodeKey = key(node.x, node.y)
     if (node.g !== best.get(nodeKey)) continue
     if (nodeKey === goal) {
       const path = []
@@ -75,7 +82,7 @@ export function findWorldPath(from, to, region='town') {
       parent.set(id, nodeKey)
       best.set(id,g)
       const ax=Math.abs(to.x-nx),ay=Math.abs(to.y-ny)
-      open.push({x:nx,y:ny,g,f:g+Math.max(ax,ay)+(Math.SQRT2-1)*Math.min(ax,ay)})
+      push({x:nx,y:ny,g,f:g+Math.max(ax,ay)+(Math.SQRT2-1)*Math.min(ax,ay)})
     }
   }
   return []
@@ -369,6 +376,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     }
   }
   function tileColor(x,y) {
+    if(player.region==='town'&&x>23){const surface=prairieSurface(x,y);return {water:'#4f8e9d',bridge:'#d4bc8a',ford:'#a5b8a1',bank:'#879e78',road:'#c7b286',grass:'#71974f'}[surface]}
     const z=worldRegion(player.region),f=featureAt(z,x,y);if(f?.kind==='water')return '#4d858e';if(f?.kind==='bridge')return '#b39b72';if(z.palette)return 'rgb('+z.palette.grass.join(',')+')'
     if(player.region==='forest'){const path=y>=9&&y<=11||x>=17&&y>=9&&y<=15;return path?['#a99b72','#b3aa80'][(x+y)&1]:['#436c4b','#587c52','#65885a'][(x*3+y*5)%3]}
     if(player.region==='ruins'){const path=y>=9&&y<=11||x>=16&&x<=19&&y>=8&&y<=13;return path?['#8a8b95','#93949e'][(x+y)&1]:['#515e6e','#606879','#6b7280'][(x*3+y*5)%3]}
@@ -380,14 +388,13 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     ctx.save();ctx.font='600 12px system-ui';ctx.textAlign='center';ctx.lineWidth=3
     ctx.strokeStyle='#23352f';ctx.strokeText(text,x,y);ctx.fillStyle=color;ctx.fillText(text,x,y);ctx.restore()
   }
+  let miniBackground=null,miniRegion=null
   function drawMinimap(){
     if(!mini)return
-    const tw=5,th=5,ox=12,oy=10
-    mini.fillStyle='#142a28';mini.fillRect(0,0,140,116)
-    for(let y=1;y<WORLD_HEIGHT-1;y++)for(let x=1;x<WORLD_WIDTH-1;x++){
-      mini.fillStyle=!walkable(x,y)?'#29473e':tileColor(x,y)
-      mini.fillRect(ox+x*tw,oy+y*th,tw,th)
-    }
+    const {width,height}=worldDimensions(player.region),tw=Math.min(116/width,96/height),th=tw,ox=(140-width*tw)/2,oy=(116-height*th)/2
+    if(miniRegion!==player.region){miniRegion=player.region;miniBackground=document.createElement('canvas');miniBackground.width=width;miniBackground.height=height;const g=miniBackground.getContext('2d');for(let y=0;y<height;y++)for(let x=0;x<width;x++){g.fillStyle=player.region==='town'&&prairieSurface(x,y)==='water'?'#4f8e9d':!walkable(x,y)?'#29473e':tileColor(x,y);g.fillRect(x,y,1,1)}}
+    mini.fillStyle='#142a28';mini.fillRect(0,0,140,116);mini.drawImage(miniBackground,ox,oy,width*tw,height*th)
+    if(player.region==='town')for(const m of PRAIRIE_MARKS.filter(m=>m.id!=='king')){mini.fillStyle='#e4cf93';mini.fillRect(ox+m.x*tw-1,oy+m.y*th-1,2,2)}
     for(const n of npcs){mini.fillStyle='#ffda84';mini.fillRect(ox+n.x*tw,oy+n.y*th,4,4)}
     for(const portal of worldRegion(player.region).portals){mini.fillStyle='#c5a1ff';mini.fillRect(ox+portal.x*tw-1,oy+portal.y*th-1,6,6)}
     for(const c of creatures)if(c.hp>0&&!c.eventBoss){mini.fillStyle='#ef8585';mini.fillRect(ox+c.x*tw,oy+c.y*th,3,3)}
@@ -476,12 +483,12 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       if(entranceSafe){mob.cast=null}
       if(mob.hp>0){
         if(mob.move){mob.move.t=Math.min(1,(mob.move.t||0)+(now<(mob.rootUntil||0)?0:dt*1000/(now<(mob.slowUntil||0)?880:440)));const t=mob.move.t;mob.drawX=mob.move.x+(mob.x-mob.move.x)*t;mob.drawY=mob.move.y+(mob.y-mob.move.y)*t;if(t===1)mob.move=null}
-        else if(now>(mob.rootUntil||0)&&now-mob.moveAt>1700&&distance(player,mob)>1.7&&!mob.cast&&!(player.region==='town'&&mob.species==='slime'&&!mob.summoned)){
+        else if(now>(mob.rootUntil||0)&&now-mob.moveAt>1700&&distance(player,mob)>1.7&&distance(player,mob)<30&&!mob.cast&&!(player.region==='town'&&mob.species==='slime'&&!mob.summoned)){
           mob.moveAt=now+Math.random()*1300
           let dest=null
           if(!entranceSafe&&((mob.hitAt&&now-mob.hitAt<10000)||((mob.kind||mob.id)==='wolf'&&distance(player,mob)<4)||mob.boss&&distance(player,mob)<5||mob.summoned&&distance(player,mob)<8))dest=pathTo(mob,{x:player.x,y:player.y})[0]
           else {const dx=Math.floor(Math.random()*3)-1,dy=Math.floor(Math.random()*3)-1;const x=mob.x+dx,y=mob.y+dy;if(walkable(x,y)&&(!dx||!dy||walkable(mob.x+dx,mob.y)&&walkable(mob.x,mob.y+dy))&&distance({x,y},{x:mob.homeX,y:mob.homeY})<3)dest={x,y}}
-          if(dest&&distance(dest,worldRegion(player.region).spawn)>3.5&&!(dest.x===player.x&&dest.y===player.y)&&!creatures.some(a=>a!==mob&&a.hp>0&&a.x===dest.x&&a.y===dest.y)&&!npcs.some(a=>a.x===dest.x&&a.y===dest.y)&&!worldSafeArrival(player.region,dest,worldRegion(player.region).portals)&&!worldRegion(player.region).portals.some(a=>distance(a,dest)<=2)){mob.move={x:mob.x,y:mob.y,at:now,t:0};mob.x=dest.x;mob.y=dest.y}
+          if(dest&&(!mob.eventBoss||Math.hypot(dest.x-mob.homeX,dest.y-mob.homeY)<9)&&distance(dest,worldRegion(player.region).spawn)>3.5&&!(dest.x===player.x&&dest.y===player.y)&&!creatures.some(a=>a!==mob&&a.hp>0&&a.x===dest.x&&a.y===dest.y)&&!npcs.some(a=>a.x===dest.x&&a.y===dest.y)&&!worldSafeArrival(player.region,dest,worldRegion(player.region).portals)&&!worldRegion(player.region).portals.some(a=>distance(a,dest)<=2)){mob.move={x:mob.x,y:mob.y,at:now,t:0};mob.x=dest.x;mob.y=dest.y}
         }
       }
       if(!entranceSafe&&mob.hp>0&&mob.cast&&now>=mob.cast.impact){const cast=mob.cast;mob.cast=null;mob.attackAt=now;if(cast.type==='leap'){const candidates=[];for(let y=Math.round(cast.y)-1;y<=Math.round(cast.y)+1;y++)for(let x=Math.round(cast.x)-1;x<=Math.round(cast.x)+1;x++)if(walkable(x,y)&&distance({x,y},player)>.9&&!creatures.some(a=>a!==mob&&a.x===x&&a.y===y)&&!npcs.some(a=>a.x===x&&a.y===y)&&!worldRegion(player.region).portals.some(a=>distance(a,{x,y})<=2))candidates.push({x,y});candidates.sort((a,b)=>distance(a,cast)-distance(b,cast));if(candidates[0]){mob.x=mob.drawX=candidates[0].x;mob.y=mob.drawY=candidates[0].y;mob.move=null}}addEffect('earth',cast.x,cast.y,'','#d8aa71',now);if(distance({x:player.drawX,y:player.drawY},cast)<=cast.radius){const magicDamage=cast.damage??mob.aoeDamage;player.hp=Math.max(0,player.hp-magicDamage);addEffect('damage',player.drawX,player.drawY,'−'+magicDamage+' MAG','#ff987a',now)}}
