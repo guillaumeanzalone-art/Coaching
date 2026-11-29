@@ -26,7 +26,7 @@ export const RECIPES=Object.freeze(Object.fromEntries([
  ['royal_sword','Épée des Mousses','warrior','⚔',{king_core:1,ancient_core:1,rune_root:1},30],
  ['royal_bow','Arc des Mousses','archer','🏹',{king_core:1,ancient_core:1,rune_root:1},30],
  ['royal_staff','Bâton des Mousses','mage','✦',{king_core:1,ancient_core:1,rune_root:1},30]
-].map(([id,name,role,icon,ingredients,cost],i)=>[id,{id,name,role,icon,ingredients,cost,rates:i<3?STANDARD_RATES:ADVANCED_RATES}]))))
+].map(([id,name,role,icon,ingredients,cost],i)=>[id,{id,name,role,icon,ingredients,cost,rates:i<3?STANDARD_RATES:ADVANCED_RATES}])))
 export function craftRarity(recipe,rng=Math.random){let roll=rng()*100;for(let i=0;i<recipe.rates.length;i++){roll-=recipe.rates[i];if(roll<0)return i}return recipe.rates.findLastIndex(x=>x>0)}
 export function canCraft(p,coins,id){const r=RECIPES[id];return !!r&&coins>=r.cost&&Object.entries(r.ingredients).every(([k,n])=>quantity(p,k)>=n)}
 // Synchronous operation; caller persists coins and entire bag in one localStorage write.
