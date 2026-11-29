@@ -1,3 +1,4 @@
+import {careerFor} from './rpg-world-careers.js'
 import {NEW_REGIONS,featureAt} from './rpg-world-geography.js'
 import {marshLand,marshBridge} from './rpg-world-expansion.js'
 import {monsterRank} from './rpg-world-monster-hud.js'
@@ -241,9 +242,9 @@ function buildScene(region,trees,cottages){
 }
 function disk(out,x,z,r,y,color,ratio=1){for(let i=0;i<24;i++){const a=i*Math.PI/12,b=(i+1)*Math.PI/12;tri(out,[x,y,z],[x+r*Math.cos(a),y,z+r*ratio*Math.sin(a)],[x+r*Math.cos(b),y,z+r*ratio*Math.sin(b)],color)}}
 function ring(out,x,z,r,y,color){for(let i=0;i<32;i++){const a=i*Math.PI/16,b=(i+1)*Math.PI/16;quad(out,[x+r*Math.cos(a),y,z+r*Math.sin(a)],[x+r*Math.cos(b),y,z+r*Math.sin(b)],[x+(r-.045)*Math.cos(b),y,z+(r-.045)*Math.sin(b)],[x+(r-.045)*Math.cos(a),y,z+(r-.045)*Math.sin(a)],color)}}
-function actorImage(draw,role,dir,step,action,appearance={}){
+function actorImage(draw,role,dir,step,action,appearance={},careerId=null){
   const c=canvas(96,100),g=c.getContext('2d')
-  draw(g,48,98,{role,dir,step,action,scale:1.8,appearance})
+  draw(g,48,98,{role,dir,step,action,scale:1.8,appearance,careerId})
   return c
 }
 function npcImage(id){
@@ -349,8 +350,8 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     for(const m of mobs)if(m.selected)ring(floor,m.x,m.y,.48,.04,[.96,.73,.31])
     immediate(floor,material.flat)
     const action=now<player.attackUntil?'attack':walking?'walk':'idle',step=action==='attack'?Math.min(3,Math.floor((now-(player.attackStarted||now))/105)):walking?Math.floor((player.walkDistance||0)*2.8)%4:Math.floor(now/550)%2,dir=player.face||0
-    const appearance=equipmentAppearance(player.valebrume,role)
-    const playerTex=sprite('a:'+role+':'+dir+':'+step+':'+action+':'+appearanceKey(appearance),()=>actorImage(drawActor,role,dir,step,action,appearance))
+    const appearance=equipmentAppearance(player.valebrume,role),careerId=careerFor(player.valebrume).id
+    const playerTex=sprite('a:'+role+':'+dir+':'+step+':'+action+':'+appearanceKey(appearance)+':'+careerId,()=>actorImage(drawActor,role,dir,step,action,appearance,careerId))
     billboard(player.drawX,player.drawY,1.34,1.52,playerTex)
     for(const a of actors){const custom=region==='town'&&NPC_IDS.includes(a.id),t=sprite(custom?'npc:'+a.id:'npc',()=>custom?npcImage(a.id):actorImage(drawActor,'npc',0,0,'idle'));billboard(a.x,a.y,1.34,1.52,t)}
     for(const m of [...mobs,...deaths]){
