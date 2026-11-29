@@ -1,11 +1,12 @@
+import {PRAIRIE_WIDTH,PRAIRIE_HEIGHT,PRAIRIE_EXIT,PRAIRIE_LANDING} from './rpg-world-prairie.js'
 import {NEW_REGIONS,attachWorldLinks,featureBlocks} from './rpg-world-geography.js'
 import {EXPANSION_MOBS as M,marshLand,marshBridge,STONE_WALLS} from './rpg-world-expansion.js'
 // Original maps. A shared 23×19 navigation grid with discrete MMORPG map transitions.
 export const REGION_MAPS = Object.freeze(attachWorldLinks({
   ...NEW_REGIONS,
   town: {
-    title:'VALEBRUME', subtitle:'Prairies de l’Aube · zone 1', spawn:{x:11,y:11},
-    portals:[{x:21,y:10,to:'forest',arrival:{x:2,y:10},label:'Forêt de Brumefeuille'},{x:16,y:8,to:'home',arrival:{x:11,y:12},label:'Maison du joueur'},{x:18,y:8,to:'farm',arrival:{x:11,y:13},label:'Ferme'}],
+    title:'VALEBRUME', subtitle:'Prairie de l’Aube · terrain ouvert',width:PRAIRIE_WIDTH,height:PRAIRIE_HEIGHT, spawn:{x:11,y:11},
+    portals:[{...PRAIRIE_EXIT,to:'forest',arrival:{x:2,y:10},label:'Forêt de Brumefeuille'},{x:16,y:8,to:'home',arrival:{x:11,y:12},label:'Maison du joueur'},{x:18,y:8,to:'farm',arrival:{x:11,y:13},label:'Ferme'}],
     theme:'town'
   },
   home:{title:'MA MAISON',subtitle:'Refuge personnel · zone sûre',spawn:{x:11,y:12},theme:'home',trees:[],npcs:[],creatures:[],portals:[{x:11,y:15,to:'town',arrival:{x:16,y:9},label:'Sortie de la maison'},{x:14,y:12,to:'farm',arrival:{x:11,y:13},label:'Ferme'}]},
@@ -13,7 +14,7 @@ export const REGION_MAPS = Object.freeze(attachWorldLinks({
   forest: {
     title:'BRUMEFEUILLE',subtitle:'Forêt des murmures · zone 2',spawn:{x:2,y:10},theme:'forest',
     trees:[[4,3],[5,3],[5,4],[8,4],[9,4],[10,4],[12,3],[14,4],[15,4],[18,3],[19,3],[4,7],[5,7],[7,7],[10,8],[11,8],[13,7],[17,7],[18,7],[20,7],[3,13],[4,13],[7,14],[8,14],[11,13],[12,14],[15,15],[16,14],[19,13],[20,14],[5,16],[10,16]],
-    portals:[{x:1,y:10,to:'town',arrival:{x:20,y:10},label:'Valebrume'},{x:21,y:15,to:'ruins',arrival:{x:2,y:10},label:'Cryptes d’Arkane'},{x:21,y:10,to:'marsh',arrival:{x:2,y:10},label:'Marais des Lanternes'}],
+    portals:[{x:1,y:10,to:'town',arrival:{...PRAIRIE_LANDING},label:'Valebrume'},{x:21,y:15,to:'ruins',arrival:{x:2,y:10},label:'Cryptes d’Arkane'},{x:21,y:10,to:'marsh',arrival:{x:2,y:10},label:'Marais des Lanternes'}],
     npcs:[{id:'ranger',x:5,y:10,name:'Sylvan',job:'Éclaireur',lines:['Les louves chassent les voyageurs. Le chemin est mène aux Lanternes ; le sud-est mène aux cryptes.']}],
     creatures:[{id:'forest-slime',kind:'slime',x:8,y:10,name:'Mousselet ancien',color:'#96b86b',maxHp:66,reward:34,damage:12,coins:10},{id:'forest-wolf',kind:'wolf',x:15,y:9,name:'Louve des ronces',color:'#c2b58d',maxHp:105,reward:65,damage:18,coins:18},{id:'wolf-chief',kind:'wolf-chief',boss:true,x:16,y:12,name:'Chef de meute des Louves',color:'#c3b1fa',maxHp:190,reward:130,damage:26,coins:40},{id:'forest-golem',kind:'golem',x:17,y:12,name:'Gardien sylvestre',color:'#8eb891',maxHp:140,reward:88,damage:20,coins:26},M.scarab,M.fox]
   },
