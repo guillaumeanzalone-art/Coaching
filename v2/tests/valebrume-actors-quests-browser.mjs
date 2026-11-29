@@ -29,6 +29,28 @@ try{
    return out
   })
   assert.equal(pixelChecks.length,80);assert.ok(pixelChecks.every(Boolean))
+  if(width>=500&&role==='archer'){
+   const occlusion=await page.evaluate(async()=>{
+    const {createWorld3D}=await import('/src/rpg-world-3d.js'),{drawWorldActor}=await import('/src/rpg-world-actors.js')
+    function difference(x,z){
+     const c=document.createElement('canvas');c.style.cssText='position:fixed;left:0;top:0;width:400px;height:400px';document.body.append(c)
+     const s=createWorld3D(c,{drawActor:drawWorldActor,trees:[[8,12]],cottages:[],regionTrees:()=>[]}),gl=c.getContext('webgl')
+     const bag=[{id:'starter_bow',uid:'b',quantity:1},{id:'wolf_coat',uid:'c',quantity:1}]
+     function capture(equipped){
+      s.render({player:{drawX:x,drawY:z,face:0,attackUntil:0,valebrume:{classId:'archer',bag,equipped}},region:'town',actors:[],mobs:[],loot:[],portals:[],destination:null,now:100,role:'archer',walking:false})
+      const rgba=new Uint8Array(c.width*c.height*4);gl.readPixels(0,0,c.width,c.height,gl.RGBA,gl.UNSIGNED_BYTE,rgba);return rgba
+     }
+     const bare=capture({}),full=capture({weapon:'b',armor:'c'});let changed=0
+     for(let i=0;i<bare.length;i+=4)if(bare[i]!==full[i]||bare[i+1]!==full[i+1]||bare[i+2]!==full[i+2])changed++
+     s.dispose();c.remove();return changed
+    }
+    return {front:difference(9,13),behind:difference(7,11)}
+   })
+   assert.ok(occlusion.front>0,'equipment changes actual WebGL pixels at game scale')
+   assert.ok(occlusion.behind<occlusion.front,'tree depth masks equipment pixels along with body')
+   console.log('EQUIPMENT DEPTH',JSON.stringify(occlusion))
+  }
+
   await tap(page.locator('[data-vb-tab="quests"]'))
   assert.match(await page.locator('[data-vb-panel]').textContent(),/Parle à Maëlle/)
   assert.deepEqual(await canvas.boundingBox(),rect)
