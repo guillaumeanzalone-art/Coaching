@@ -49,7 +49,7 @@ export function tickPopulation(root,id,map,now,{templates,walkable,portals=[],pl
  let changed=false
  const spawnWalkable=(x,y)=>walkable(x,y)&&!safeArrival(id,{x,y},portals)&&!worldSafeArrival(id,{x,y},portals)
  const occupied=()=>[...map.actors.filter(a=>a.hp>0),...npcs]
- if(id==='town'&&map.prairieVersion!==1){for(const a of map.actors){if(a.hp<=0||!prairieActorNeedsRelocation(a))continue;const zone=a.summoned?PRAIRIE_HUNT.king:PRAIRIE_HUNT[a.species];const pos=chooseSpawn(zone,occupied(),spawnWalkable,portals,player,rng);if(pos){Object.assign(a,pos,{homeX:pos.x,homeY:pos.y,drawX:pos.x,drawY:pos.y,move:null,cast:null});changed=true}}map.prairieVersion=1;changed=true}
+ if(id==='town'&&map.prairieVersion!==1){for(const a of map.actors){if(a.hp<=0||!prairieActorNeedsRelocation(a))continue;const owner=a.summoned&&map.actors.find(m=>m.id===a.owner);const zone=owner?[box(owner.x-3,owner.y-3,owner.x+3,owner.y+3)]:a.summoned?PRAIRIE_HUNT.king:PRAIRIE_HUNT[a.species];const pos=chooseSpawn(zone,occupied(),spawnWalkable,portals,player,rng);if(pos){Object.assign(a,pos,{homeX:pos.x,homeY:pos.y,drawX:pos.x,drawY:pos.y,move:null,cast:null});changed=true}}map.prairieVersion=1;changed=true}
  for(const [species,cfg] of Object.entries(SPAWN_CONFIG[id]||{})){
   const template=templates.find(t=>t.id===species);if(!template)continue
   let count=map.actors.filter(a=>a.hp>0&&a.species===species&&!a.summoned).length
