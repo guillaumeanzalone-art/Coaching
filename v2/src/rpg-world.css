@@ -207,3 +207,45 @@
 .ga-world .vb-forge-symbol svg{display:block;width:70%;height:70%;overflow:visible;filter:drop-shadow(0 2px 1px #101a18aa)}
 .ga-world .vb-forge-symbol-blue svg,.ga-world .vb-forge-symbol-violet svg,.ga-world .vb-forge-symbol-gold svg{filter:drop-shadow(0 0 5px currentColor)}
 .ga-world .vb-forge-symbol-iris{background:none;-webkit-text-fill-color:currentColor;color:#eac5ff;filter:none}.ga-world .vb-forge-symbol-iris svg{filter:drop-shadow(0 0 6px #e7aff877)}
+
+/* Gameplay HUD is contained by the existing stage. Never participates in page layout. */
+.ga-world .ga-world-stage{container-type:inline-size}
+.ga-world .ga-world-hud{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;--dock-height:58px}
+.ga-world .ga-world-dock{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;gap:5px;max-width:calc(100% - 16px);padding:4px;background:#172c30ed;border:1px solid #a58b62;border-radius:6px;z-index:6;pointer-events:auto;touch-action:manipulation}
+.ga-world .ga-world-dock .ga-world-hotbar{position:static;transform:none;padding:0;border:0;background:none;box-shadow:none;flex-shrink:0;gap:3px}
+.ga-world .ga-world-dock .vb-menu{display:flex;flex-wrap:nowrap;align-items:stretch;gap:3px;margin:0;padding:0 0 0 5px;border-left:1px solid #a58b6266}
+.ga-world .ga-world-dock .vb-menu button{min-width:0;padding:4px 7px;white-space:nowrap;font-size:11px;line-height:1.15}
+.ga-world .ga-world-controls{pointer-events:auto;bottom:calc(var(--dock-height) + 10px)}
+.ga-world .ga-world-journal{bottom:calc(var(--dock-height) + 10px)}
+.ga-world .ga-world-journal [data-world-hint]{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:9px;color:#d8c9a2}
+.ga-world .ga-world-target{bottom:calc(var(--dock-height) + 12px)}
+.ga-world .ga-world-hud .vb-panel{position:absolute;z-index:8;top:10px;right:10px;bottom:calc(var(--dock-height) + 10px);left:auto;width:min(440px,calc(100% - 20px));max-height:none;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden;pointer-events:auto;touch-action:pan-y;overscroll-behavior:contain;box-shadow:0 6px 24px #10211dcc}
+.ga-world .ga-world-hud .vb-panel[hidden]{display:none}
+.ga-world .vb-panel-title{position:static;flex:none;padding:8px 10px;min-height:42px;z-index:1}
+.ga-world .vb-panel-content{flex:1;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:10px;overflow-wrap:anywhere;scrollbar-width:thin}
+.ga-world .ga-world-hud .vb-equip-grid{grid-template-columns:1fr}
+.ga-world .ga-world-hud .vb-bag{grid-template-columns:1fr}
+.ga-world .ga-world-hud .vb-forge-result{grid-template-columns:1fr}
+.ga-world .ga-world-hud .ga-world-bubble{visibility:hidden;padding-right:30px;max-width:min(240px,calc(100% - 20px))}
+.ga-world .ga-world-hud .ga-world-bubble.visible{visibility:visible;pointer-events:auto}
+.ga-world [data-world-dialog-close]{position:absolute;right:4px;top:4px;border:0;background:none;color:inherit;font-size:18px;line-height:1;cursor:pointer;padding:3px 5px;touch-action:manipulation}
+.ga-world .ga-world-hud [data-vb-choice]{position:absolute;inset:0;z-index:12;pointer-events:auto}
+.ga-world .ga-world-hud [data-vb-choice][hidden]{display:none}
+.ga-world .ga-world-hud .vb-class-dialog{position:absolute;inset:0;z-index:auto;padding:8px;overflow:hidden;touch-action:pan-y;grid-template-rows:minmax(0,1fr)}
+.ga-world .ga-world-hud .vb-class-inner{max-height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+@container (max-width:660px){
+ .ga-world .ga-world-hud{--dock-height:94px}
+ .ga-world .ga-world-dock{flex-direction:column;align-items:stretch;gap:3px;width:max-content;max-width:calc(100% - 12px);bottom:5px;padding:3px}
+ .ga-world .ga-world-dock .ga-world-hotbar{justify-content:center}
+ .ga-world .ga-world-dock .ga-world-hotbar button{width:45px;min-width:0;height:40px}
+ .ga-world .ga-world-dock .vb-menu{border-left:0;border-top:1px solid #a58b6266;padding:3px 0 0;justify-content:center;gap:2px}
+ .ga-world .ga-world-dock .vb-menu button{padding:6px 5px;font-size:10px}
+ .ga-world .ga-world-hud .vb-panel{top:auto;left:6px;right:6px;bottom:calc(var(--dock-height) + 4px);width:auto;height:min(340px,calc(100% - var(--dock-height) - 10px));max-height:calc(100% - var(--dock-height) - 10px)}
+ .ga-world .ga-world-hud .vb-class-grid{grid-template-columns:1fr}
+ .ga-world .ga-world-hud .vb-class-inner{padding:10px}
+ .ga-world .ga-world-journal{max-width:42%}
+}
+@container (max-width:300px){
+ .ga-world .ga-world-dock .vb-menu button{font-size:9px;padding:5px 3px}
+ .ga-world .ga-world-hud .vb-skill-tree{grid-template-columns:1fr}
+}
