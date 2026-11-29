@@ -17,12 +17,15 @@ if(!location.search.includes('retain')&&!location.search.includes('population'))
  map.pending={slime:[],wolf:[],golem:[]}
  state.valebrume={...state.valebrume,ecology:root};localStorage.setItem(worldStorageKey(slug),JSON.stringify(state))
 }
+if(location.search.includes('forge-test')&&!location.search.includes('retain')){const state=JSON.parse(localStorage.getItem(worldStorageKey(slug)));Object.assign(state,{x:17,y:9,coins:1000,fresh:false});Object.assign(state.valebrume,{classId:'mage',classConfirmed:true,bag:[{id:'starter_staff',uid:'test-staff',quantity:1},{id:'king_core',quantity:14},{id:'ancient_core',quantity:14},{id:'rune_root',quantity:14}],equipped:{weapon:'test-staff'}});localStorage.setItem(worldStorageKey(slug),JSON.stringify(state));sessionStorage.setItem('vb-craft-count','0')}
+let roll=.5
 let live
 window.worldTest={
   project:(x,z,y=0)=>{const r=document.querySelector('[data-world-canvas]').getBoundingClientRect(),p=live.project(x,z,y);return {x:r.left+p.x,y:r.top+p.y}},
   save:()=>JSON.parse(localStorage.getItem(worldStorageKey(slug))||'{"x":11,"y":11,"kills":0,"coins":0,"quest":0}'),
   state:()=>live,
+  forgeRoll:v=>{roll=v},forgeCount:()=>Number(sessionStorage.getItem('vb-craft-count')||0),
   advance:ms=>{time+=ms;sessionStorage.setItem('vb-test-clock',String(time));return time}
 }
-window.disposeWorld=mountRpgWorld(document.querySelector('#world'),{athleteSlug:slug,athleteName:'Anzalone',classKey:'warrior',clock:()=>time,onFrame:s=>{live=s}})
+window.disposeWorld=mountRpgWorld(document.querySelector('#world'),{athleteSlug:slug,athleteName:'Anzalone',classKey:'warrior',clock:()=>time,craftRng:location.search.includes('forge-test')?()=>{sessionStorage.setItem('vb-craft-count',String(worldTest.forgeCount()+1));return roll}:undefined,onFrame:s=>{live=s}})
 </script></body></html>
