@@ -341,3 +341,20 @@ test('forge reveal matches every single committed rarity and never rolls again',
  }
  assert.equal(count,7);assert.equal(FORGE_REVEAL_MS,2550)
 })
+
+
+test('supplied monster atlas layout and animation clocks are valid',async()=>{
+ const {MONSTER_SHEETS,MONSTER_ANIMATIONS,monsterFrame,monsterSheet}=await import('../src/rpg-world-monster-sprites.js')
+ const {readFile}=await import('node:fs/promises')
+ for(const [id,sheet] of Object.entries(MONSTER_SHEETS)){
+  const png=await readFile(new URL('../public/valebrume/monsters/'+id+'.png',import.meta.url))
+  assert.equal(png.readUInt32BE(16),sheet.cell[0]*6)
+  assert.equal(png.readUInt32BE(20),sheet.cell[1]*5)
+ }
+ assert.deepEqual(Object.values(MONSTER_ANIMATIONS).map(a=>a.count),[4,6,4,1,3])
+ assert.equal(monsterSheet('ancient'),'king')
+ assert.deepEqual(monsterFrame({move:{}},475),{action:'move',frame:5})
+ assert.deepEqual(monsterFrame({cast:{start:1000,impact:2000}},1750),{action:'attack',frame:3})
+ assert.deepEqual(monsterFrame({hitAt:1000},1050),{action:'hurt',frame:0})
+ assert.deepEqual(monsterFrame({deathAt:1000},1330),{action:'death',frame:2})
+})
