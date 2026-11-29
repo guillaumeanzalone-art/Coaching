@@ -27,6 +27,8 @@ for(let y=3;y<PRAIRIE_HEIGHT-3;y+=3)for(let x=24;x<PRAIRIE_WIDTH-3;x+=3){
 }
 // A few fruit trees on the edges, with wide clear hunting lanes.
 for(const [x,y] of [[108,19],[114,17],[121,16],[129,16],[138,17],[143,20],[109,30],[119,32],[136,32],[146,29]])if(roadDistance(x,y)>2)PRAIRIE_TREES.push([x,y,'young'])
+export const PRAIRIE_HILLS=[[45,15,3,2],[80,45,4,3],[157,47,3,2],[203,38,3,2],[323,47,4,3],[380,51,3,2],[485,85,4,3]].filter(([x,y,rx,ry])=>roadDistance(x,y)>Math.max(rx,ry)+2)
+export const PRAIRIE_HILL_CELLS=PRAIRIE_HILLS.flatMap(([x,y,rx,ry])=>{const cells=[];for(let j=y-ry;j<=y+ry;j++)for(let i=x-rx;i<=x+rx;i++)if(((i-x)/rx)**2+((j-y)/ry)**2<.78)cells.push([i,j]);return cells})
 const rockCells=new Set(PRAIRIE_ROCKS.map(([x,y])=>x+','+y))
 export function prairieBlocked(x,y){return prairieSurface(x,y)==='water'||rockCells.has(x+','+y)}
 export function prairieSafe(x,y){return roadDistance(x,y)<2.0||Math.hypot(x-PRAIRIE_EXIT.x,y-PRAIRIE_EXIT.y)<6}
