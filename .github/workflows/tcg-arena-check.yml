@@ -20,6 +20,8 @@ on:
       - 'v2/tests/training-ux.test.js'
       - 'v2/src/program-cloud.js'
       - 'v2/src/main.js'
+      - 'v2/tests/rpg-replacement.test.js'
+      - 'v2/RPG_ISOMETRIQUE_REFONTE.md'
       - 'v2/src/coach-hq.js'
       - 'v2/src/coach-hq.css'
       - 'v2/tests/coach-hq.test.js'
@@ -109,6 +111,9 @@ jobs:
       - name: Verify cloud program fallback
         working-directory: v2
         run: npm run test:cloud
+      - name: Verify RPG transition
+        working-directory: v2
+        run: npm run test:rpg-transition
       - name: Verify mobile training UX
         working-directory: v2
         run: npm run test:training-ux
