@@ -424,7 +424,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       if(health){const bw=rank==='boss'?76:rank==='mini'?62:52,by=head.y-9;ctx.fillStyle='#182829';ctx.fillRect(head.x-bw/2-1,by-1,bw+2,7);ctx.fillStyle='#bd554a';ctx.fillRect(head.x-bw/2,by,bw*health.ratio,5);if(health.numeric)tag(health.hp+' / '+health.max+' PV',head.x,by-5,'#fff2db') }
       if(l.kind!=='player'){const half=Math.max(17,Math.abs(foot.y-head.y)*.40);hitBoxes.push({kind:l.kind,x:l.cellX??l.x,y:l.cellY??l.y,item:l.item,l:foot.x-half,r:foot.x+half,t:head.y-18,b:foot.y+9})}
     }
-    if(typeof onFrame==='function')onFrame({player:{...player},route:route.map(p=>({...p})),destination,loot:loot.map(p=>({...p})),mobs:mobs.map(m=>({...m})),npcs,questMarkers,monsterLabels,projectiles:projectiles.map(s=>({...s})),view:scene.viewState(),project:(x,y,z=0)=>scene.project(x,y,z)})
+    if(typeof onFrame==='function')onFrame({player:{...player},route:route.map(p=>({...p})),destination,loot:loot.map(p=>({...p})),mobs:mobs.map(m=>({...m})),npcs,questMarkers,monsterLabels,attackReady:!pendingHit&&now>=player.attackUntil&&now-attackAt>=statsFor(p).attackDelay&&!progressUI?.isOpen(),projectiles:projectiles.map(s=>({...s})),view:scene.viewState(),project:(x,y,z=0)=>scene.project(x,y,z)})
     if(player.region==='farm')for(const [i,a] of PLOTS.entries()){const q=scene.project(a.x,a.y,.4);tag('Parcelle '+(i+1),q.x,q.y,'#ffe6a6')}
     for(const shot of projectiles){
       if(scene.occluded(shot.x,shot.y,.88))continue
