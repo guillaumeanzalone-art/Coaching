@@ -249,3 +249,13 @@
  .ga-world .ga-world-dock .vb-menu button{font-size:9px;padding:5px 3px}
  .ga-world .ga-world-hud .vb-skill-tree{grid-template-columns:1fr}
 }
+
+/* Quest journal: same in-game window, with one optional pinned objective. */
+.ga-world .ga-world-quest[hidden]{display:none}
+.ga-world .ga-world-hud .ga-world-bubble{top:auto;bottom:calc(var(--dock-height) + 12px);left:50%;transform:translate(-50%,8px);width:min(340px,calc(100% - 24px));max-width:none;z-index:7}
+.ga-world .ga-world-hud .ga-world-bubble.visible{transform:translate(-50%,0)}
+.ga-world .vb-quest-journal progress{width:100%;height:8px;accent-color:#c9ad75}
+.ga-world .vb-quest-journal .vb-node{gap:5px}
+.ga-world .ga-world-dock .vb-menu button{padding-inline:5px}
+@container(max-width:660px){.ga-world .ga-world-dock .vb-menu button{padding-inline:4px;font-size:10px}.ga-world .ga-world-hud .ga-world-bubble{bottom:calc(var(--dock-height) + 9px);width:min(260px,calc(100% - 18px));font-size:11px}}
+@container(max-width:340px){.ga-world .ga-world-dock .vb-menu button{font-size:9px;padding-inline:3px}}
