@@ -1,4 +1,4 @@
-import {PRAIRIE_WIDTH,PRAIRIE_HEIGHT,SECTOR_SIZE,PRAIRIE_TREES,PRAIRIE_ROCKS,PRAIRIE_HILLS,PRAIRIE_MARKS,prairieSurface,prairieSectors,roadDistance,riverCenter} from './rpg-world-prairie.js'
+import {PRAIRIE_WIDTH,PRAIRIE_HEIGHT,SECTOR_SIZE,PRAIRIE_TREES,PRAIRIE_ROCKS,PRAIRIE_HILLS,PRAIRIE_MARKS,prairieSurface,prairieSectors,prairieSectorDecor,prairieSectorVisible,roadDistance,riverCenter} from './rpg-world-prairie.js'
 import {careerFor} from './rpg-world-careers.js'
 import {NEW_REGIONS,featureAt} from './rpg-world-geography.js'
 import {marshLand,marshBridge} from './rpg-world-expansion.js'
@@ -252,9 +252,9 @@ function prairieTint(x,z){
 }
 function buildPrairieSector(scene,{sx,sy}){
  const x0=sx*SECTOR_SIZE-.5,z0=sy*SECTOR_SIZE-.5,x1=x0+SECTOR_SIZE,z1=z0+SECTOR_SIZE
- const contains=(x,z)=>x>=x0&&x<x1&&z>=z0&&z<z1
+ const decor=prairieSectorDecor(sx,sy),tints=Array.from({length:SECTOR_SIZE+1},(_,j)=>Array.from({length:SECTOR_SIZE+1},(_,i)=>prairieTint(x0+i,z0+j)))
  for(let z=z0;z<z1;z++)for(let x=x0;x<x1;x++){
-  const points=[[x,0,z],[x+1,0,z],[x+1,0,z+1],[x,0,z+1]],colors=points.map(p=>prairieTint(p[0],p[2]))
+  const points=[[x,0,z],[x+1,0,z],[x+1,0,z+1],[x,0,z+1]],i=x-x0,j=z-z0,colors=[tints[j][i],tints[j][i+1],tints[j+1][i+1],tints[j+1][i]]
   for(const i of [0,1,2,0,2,3])vert(scene.ground,points[i],points[i][0]/3,points[i][2]/3,colors[i])
   const cx=x+.5,cz=z+.5,surface=prairieSurface(cx,cz),n=noise(cx*12.3,cz*9.7)
   if(surface==='water'&&n>.35){const a=[cx-.32,.008,cz+.11],b=[cx+.32,.008,cz+.14];quad(scene.flat,a,b,[b[0],.008,b[2]+.035],[a[0],.008,a[2]+.035],[.37,.62,.66])}
@@ -262,10 +262,10 @@ function buildPrairieSector(scene,{sx,sy}){
   if(surface==='ford'){for(let i=0;i<2;i++)box(scene.stone,cx+(i-.5)*.32,.005,cz,.29,.015,.34,[.75,.89,.83])}
   if(surface==='bridge'){box(scene.wood,cx,.002,cz,.98,.016,.98,[1.12,1.06,.86]);if(Math.abs(cz-54)>.9){const edge=cz+Math.sign(cz-54)*.43;box(scene.wood,cx,0,edge,.14,.5,.14);box(scene.wood,cx,.42,edge,.98,.12,.10)}}
  }
- for(const [x,z,rx,rz] of PRAIRIE_HILLS)if(contains(x,z))ellipsoid(scene.grass,x,-.12,z,rx,.78,rz,[.9,1.02,.82],x+z)
- for(const [x,z,r] of PRAIRIE_ROCKS)if(contains(x,z))ellipsoid(scene.stone,x,.22,z,r,r*.55,r*.75,[.85,.91,.79],x+z)
+ for(const [x,z,rx,rz] of decor.hills)ellipsoid(scene.grass,x,-.12,z,rx,.78,rz,[.9,1.02,.82],x+z)
+ for(const [x,z,r] of decor.rocks)ellipsoid(scene.stone,x,.22,z,r,r*.55,r*.75,[.85,.91,.79],x+z)
  // Local landmarks are original geometry, not invisible collision fences.
- for(const m of PRAIRIE_MARKS){const x=m.x,z=m.y-2.5;if(!contains(x,z))continue
+ for(const m of decor.marks){const x=m.x,z=m.y-2.5;
   if(m.id==='ridge'){for(let j=0;j<3;j++)ellipsoid(scene.stone,x+j*.65,.16,z,.4,.36+j*.13,.48,[.94,.92,.84],j+9)}
   else if(m.id==='king'){for(let j=0;j<5;j++){const a=j*Math.PI*2/5;ellipsoid(scene.stone,x+Math.cos(a)*2,.20,z+Math.sin(a)*2,.45,.36,.48,[.66,.82,.59],j)}}
   else{box(scene.wood,x,0,z,.13,1.55,.13);box(scene.wood,x,1.13,z,1.36,.39,.12,[1.05,.95,.76]);box(scene.wood,x+.49,1.27,z+.075,.26,.12,.04,[1.3,1.22,.86])}
@@ -329,11 +329,11 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
   const blank=canvas(1,1);blank.getContext('2d').fillStyle='#fff';blank.getContext('2d').fillRect(0,0,1,1)
   material.flat=texture(gl,blank);material.prairie=texture(gl,prairieGrain(),true);material.foliage=texture(gl,foliageImage());material.sign=texture(gl,signImage())
   for(const k of ['grass','stone','wall','roof','wood','leaf','ruins'])material[k]=texture(gl,surface(k),true)
-  let camera=null,fx=null,fz=null,lastRegion='',lastTime=0
+  let camera=null,fx=null,fz=null,lastRegion='',lastTime=0,visibleSectors=[],sectorWindow='',cachedSectors=[]
   function bind(buffer){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);[3,2,3].forEach((size,i)=>{gl.enableVertexAttribArray(attrs[i]);gl.vertexAttribPointer(attrs[i],size,gl.FLOAT,false,32,[0,12,20][i])})}
   function draw(buffer,count,tex){bind(buffer);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.drawArrays(gl.TRIANGLES,0,count)}
   function immediate(vertices,tex){if(!vertices.length)return;gl.bindBuffer(gl.ARRAY_BUFFER,dynamic);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);draw(dynamic,vertices.length/8,tex)}
-  function clearPrairie(){for(const meshes of prairieMeshes.values())for(const m of meshes)gl.deleteBuffer(m.b);prairieMeshes.clear()}
+  function clearPrairie(){for(const meshes of prairieMeshes.values())for(const m of meshes)gl.deleteBuffer(m.b);prairieMeshes.clear();sectorWindow='';cachedSectors=[];visibleSectors=[]}
   function sceneFor(region){
     if(staticMeshes.has(region))return staticMeshes.get(region)
     clearPrairie()
@@ -346,13 +346,16 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     staticMeshes.set(region,m);return m
   }
   function prairieNear(x,z){
-    const sectors=prairieSectors(x,z,27),ids=new Set(sectors.map(s=>s.id))
+    const key=[Math.floor((x-27)/SECTOR_SIZE),Math.floor((x+27)/SECTOR_SIZE),Math.floor((z-27)/SECTOR_SIZE),Math.floor((z+27)/SECTOR_SIZE)].join(',')
+    if(key!==sectorWindow){sectorWindow=key;cachedSectors=prairieSectors(x,z,27)}
+    const sectors=cachedSectors,ids=new Set(sectors.map(s=>s.id))
     for(const [id,meshes] of prairieMeshes)if(!ids.has(id)){for(const m of meshes)gl.deleteBuffer(m.b);prairieMeshes.delete(id)}
-    for(const sector of sectors){if(prairieMeshes.has(sector.id))continue;const {sx,sy}=sector,local=PRAIRIE_TREES.filter(([a,b])=>Math.floor((a+.5)/SECTOR_SIZE)===sx&&Math.floor((b+.5)/SECTOR_SIZE)===sy),{scene,canopies}=buildScene('town',local,[],sector),meshes=[]
+    for(const sector of sectors){if(prairieMeshes.has(sector.id))continue;const {sx,sy}=sector,local=prairieSectorDecor(sx,sy).trees,{scene,canopies}=buildScene('town',local,[],sector),meshes=[]
       const addMesh=(vertices,tex,canopy=null)=>{if(!vertices.length)return;const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);meshes.push({b,count:vertices.length/8,tex,canopy})}
       for(const [kind,vertices] of Object.entries(scene))addMesh(vertices,kind==='ground'?material.prairie:material[kind]);for(const c of canopies){addMesh(c.vertices,material.leaf,c);delete c.vertices}prairieMeshes.set(sector.id,meshes)
     }
-    return [...prairieMeshes.values()].flat()
+    visibleSectors=sectors.filter(({sx,sy})=>prairieSectorVisible(camera,sx,sy)).map(s=>s.id)
+    return visibleSectors.flatMap(id=>prairieMeshes.get(id)||[])
   }
   function sprite(key,make){if(!spriteTextures.has(key))spriteTextures.set(key,texture(gl,make()));return spriteTextures.get(key)}
   function billboard(x,z,w,h,tex,y=0,tint=white){
@@ -449,5 +452,5 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     return false
   }
   function dispose(){clearPrairie();for(const meshes of staticMeshes.values())for(const m of meshes)gl.deleteBuffer(m.b);for(const t of [...Object.values(material),...spriteTextures.values(),...groundTextures.values()])gl.deleteTexture(t);gl.deleteBuffer(dynamic);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs)}
-  return {render,project,pick,occluded,dispose,viewState:()=>({camera,loadedMaps:[...staticMeshes.keys()],sectors:[...prairieMeshes.keys()],canopies:[...(staticMeshes.get(lastRegion)||[]),...[...prairieMeshes.values()].flat()].filter(m=>m.canopy).map(m=>({x:m.canopy.x,z:m.canopy.z,type:m.canopy.type,alpha:m.canopy.alpha,fade:m.canopy.fade}))})}
+  return {render,project,pick,occluded,dispose,viewState:()=>({camera,loadedMaps:[...staticMeshes.keys()],sectors:[...prairieMeshes.keys()],visibleSectors:[...visibleSectors],canopies:[...(staticMeshes.get(lastRegion)||[]),...[...prairieMeshes.values()].flat()].filter(m=>m.canopy).map(m=>({x:m.canopy.x,z:m.canopy.z,type:m.canopy.type,alpha:m.canopy.alpha,fade:m.canopy.fade}))})}
 }
