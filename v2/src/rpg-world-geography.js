@@ -25,7 +25,7 @@ function zone(title,subtitle,biome,landmark,map,species,features=[],trees=[],saf
 export const NEW_REGIONS={
  capital:city('Valebrume — cité','Capitale · refuge sûr','Place du marché',[380,290],[rect(5,5,3,3,'house'),rect(15,5,3,3,'house'),rect(5,13,3,2,'stall'),rect(15,13,3,2,'stall'),rect(10,6,2,1,'fountain')],[[3,3],[19,3],[3,15],[19,15]]),
  fields:zone('Champs de Sureau','Centre · route agricole','meadow','Champs cultivés',[395,190],['slime','wolf'],[rect(3,4,5,3,'field'),rect(15,12,5,4,'field'),rect(17,4,3,3,'hay')],[[5,13],[19,7]]),
- bridge:zone('Pont de l’Aube','Centre · passage de rivière','meadow','Pont de pierre',[505,210],['slime','golem'],[water(9,1,4,8),water(9,12,4,6),rect(9,9,4,3,'bridge')],[[4,4],[18,5],[4,15],[19,15]]),
+ bridge:zone('Pont de l’Aube','Centre · passage de rivière','meadow','Pont de pierre',[505,210],['slime','golem'],[water(1,7,9,3),water(13,7,9,3),rect(10,7,3,3,'bridge')],[[4,4],[18,5],[4,15],[19,15]]),
  clearing:zone('Clairière d’Écorce','Ouest · clairière','woodland','Cercle de souches',[245,145],['scarab','slime'],[rect(8,6,1,1,'stump'),rect(14,6,1,1,'stump'),rect(8,13,1,1,'stump'),rect(14,13,1,1,'stump')],wood),
  ronce:city('Bourg de Ronce','Ouest · halte sûre','Maisons de bûcherons',[105,170],[rect(4,4,3,3,'house'),rect(16,4,3,3,'house'),rect(5,13,3,2,'stall'),rect(16,13,2,2,'hay')],[[3,8],[20,14]]),
  watchers:zone('Bois des Veilleurs','Ouest · forêt profonde','woodland','Menhirs des Veilleurs',[140,285],['scarab','fox'],[rect(6,6,1,1,'monolith'),rect(16,6,1,1,'monolith'),rect(6,13,1,1,'monolith'),rect(16,13,1,1,'monolith')],wood),
@@ -72,11 +72,11 @@ export function attachWorldLinks(maps){
  return maps
 }
 export function worldSafeArrival(id,point,portals){
- return id!=='town'&&(!!NEW_REGIONS[id]?.safe||portals.some(p=>Math.hypot(point.x-p.x,point.y-p.y)<=3.2))
+ return !!NEW_REGIONS[id]?.safe||portals.some(p=>Math.hypot(point.x-p.x,point.y-p.y)<=(id==='town'?2.1:3.2))
 }
 export function featureAt(zone,x,y){return zone?.features?.find(f=>x>=f.x&&x<f.x+f.w&&y>=f.y&&y<f.y+f.h)}
 export const SOLID_FEATURES=new Set(['water','house','stall','fountain','hay','stump','monolith','dune','ruin','altar','cliff'])
 export function featureBlocks(zone,x,y){return zone?.features?.some(f=>SOLID_FEATURES.has(f.kind)&&x>=f.x&&x<f.x+f.w&&y>=f.y&&y<f.y+f.h)&&!zone.features.some(f=>f.kind==='bridge'&&x>=f.x&&x<f.x+f.w&&y>=f.y&&y<f.y+f.h)}
 const box=(x1,y1,x2,y2)=>({x1,y1,x2,y2})
-export const WORLD_POP=Object.fromEntries(Object.entries(NEW_REGIONS).map(([id,z])=>[id,Object.fromEntries(z.creatures.map((m,i)=>[m.id,{min:i?2:3,max:i?3:5,zones:[box(5,5,9,8),box(13,5,17,8),box(5,12,9,15),box(13,12,17,15)],respawn:i?[16000,30000]:[10000,22000],extra:[35000,70000]}]))]))
+export const WORLD_POP=Object.fromEntries(Object.entries(NEW_REGIONS).map(([id,z])=>[id,Object.fromEntries(z.creatures.map((m,i)=>[m.id,{min:i?2:3,max:i?3:5,zones:[box(4,4,10,9),box(12,4,18,9),box(4,11,10,15),box(12,11,18,15)],respawn:i?[16000,30000]:[10000,22000],extra:[35000,70000]}]))]))
 export function worldEdges(maps){return Object.entries(maps).filter(([,z])=>z.map).flatMap(([id,z])=>z.portals.filter(p=>maps[p.to]?.map&&id<p.to).map(p=>({a:id,b:p.to})))}
