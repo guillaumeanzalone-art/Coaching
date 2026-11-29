@@ -10,6 +10,7 @@ import { ITEMS, rollDrops } from './rpg-world-items.js'
 import { migrateProgress, chooseClass, syncPoints, statsFor, selectedSkill, damageFor, equip, unequip, unlockNode, assignSkill, victory, collectDrop, sellItem } from './rpg-world-progression.js'
 import { createProgressUI } from './rpg-world-progression-ui.js'
 import { ecologyFor, enterMap, tickPopulation, removeActor, bossWaves, resetBossCombat } from './rpg-world-ecology.js'
+import { PLOTS, farmFor, plant, water, harvest, craft } from './rpg-world-crafting.js'
 
 export const WORLD_WIDTH = 23
 export const WORLD_HEIGHT = 19
@@ -30,7 +31,7 @@ const trees = [
 const cottages = [{x:7,y:5,w:3,h:2}, {x:15,y:6,w:2,h:2}]
 export const WORLD_NPCS = Object.freeze([
   { id: 'guide', x: 12, y: 9, name: 'Maëlle', job: 'Guide du village', lines: ['Bienvenue à Valebrume ! Explore les chemins et découvre les créatures.', 'Tes vraies statistiques restent dans le RPG Team GA. Cette zone est une bêta indépendante.'] },
-  { id: 'forge', x: 17, y: 9, name: 'Borin', job: 'Maître forgeron', lines: ['La forge de Valebrume est encore fermée. Explore les alentours !', 'Reviens après avoir découvert la forêt et les ruines !'] },
+  { id: 'forge', x: 17, y: 9, name: 'Borin', job: 'Maître forgeron', lines: ['Apporte tes matériaux et les récoltes de ta ferme !'] },
   { id: 'merchant', x: 9, y: 12, name: 'Elya', job: 'Marchande', lines: ['Les objets du RPG officiel sont conservés dans ton inventaire.', 'Ici tu peux te promener et tester le combat sans dépenser une pièce.'] },
 ])
 export const WORLD_CREATURES = Object.freeze([
@@ -101,8 +102,8 @@ function readSave(slug) {
 function writeSave(slug, player) {
   try {
     const old=JSON.parse(localStorage.getItem(worldStorageKey(slug))||'{}')
-    localStorage.setItem(worldStorageKey(slug),JSON.stringify({...old,region:player.region,x:player.x,y:player.y,kills:player.kills,xp:player.xp,coins:player.coins,potions:player.potions,quest:player.quest,questStart:player.questStart,hp:player.hp,sp:player.sp,valebrume:player.valebrume}))
-  } catch {}
+    localStorage.setItem(worldStorageKey(slug),JSON.stringify({...old,region:player.region,x:player.x,y:player.y,kills:player.kills,xp:player.xp,coins:player.coins,potions:player.potions,quest:player.quest,questStart:player.questStart,hp:player.hp,sp:player.sp,valebrume:player.valebrume}));return true
+  } catch {return false}
 }
 function clamp(v,min,max) { return Math.max(min,Math.min(max,v)) }
 function distance(a,b) { return Math.hypot(a.x-b.x,a.y-b.y) }
@@ -114,10 +115,12 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   const p=migrateProgress(save),initialStats=statsFor(p)
   classKey=p.classId||'warrior'
   const player = {...save,valebrume:p,drawX:save.x,drawY:save.y,hp:Math.min(p.classConfirmed?initialStats.hp:Math.max(initialStats.hp,Number(save.hp)||0),Math.max(1,Number(save.hp??initialStats.hp))),maxHp:initialStats.hp,sp:Math.min(initialStats.sp,Math.max(0,Number(save.sp??initialStats.sp))),maxSp:initialStats.sp,face:0,attackUntil:0,attackStarted:0,walkDistance:0}
-  let skill=selectedSkill(p),progressUI
+  farmFor(p)
+  let skill=selectedSkill(p),progressUI,lastFarmTick=0
   const effects=[], loot=[]
   const refreshStats=()=>{const stats=statsFor(p);classKey=p.classId||'warrior';skill=selectedSkill(p);player.maxHp=stats.hp;player.maxSp=stats.sp;player.hp=Math.min(player.hp,stats.hp);player.sp=Math.min(player.sp,stats.sp);return stats}
   function saveProgress(){syncPoints(p,player.xp);writeSave(athleteSlug,player);progressUI?.refresh()}
+  function transaction(fn){const snapshot=structuredClone(p),gold=player.coins;const result=fn();if(!result)return false;if(!writeSave(athleteSlug,player)){for(const k of Object.keys(p))delete p[k];Object.assign(p,snapshot);player.coins=gold;announce('Sauvegarde indisponible : opération annulée.');return false}updateHud(performance.now());return result}
   let skillAt=-10000, lastSp=0, lastHud=0, pendingSkill=false, hitBoxes=[], pendingHit=null
   const ecology=ecologyFor(p),templates=id=>id==='town'?WORLD_CREATURES:worldRegion(id).creatures||[]
   let map=enterMap(ecology,player.region,clock(),templates(player.region)),creatures=map.actors
@@ -134,6 +137,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     route=[];from=null;target=null;destination=null;pendingSkill=false;pendingHit=null;player.attackUntil=0;effects.length=0;loot.length=0;hitBoxes=[]
     map=enterMap(ecology,id,clock(),templates(id));creatures=map.actors;npcs=id==='town'?WORLD_NPCS:worldRegion(id).npcs||[]
     population(announce)
+    if(id==='farm')progressUI?.show('farm');else progressUI?.refresh()
     updateArea();updateHud(performance.now());drawMinimap();writeSave(athleteSlug,player)
     announce('Zone découverte : '+worldRegion(id).title+' · '+worldRegion(id).subtitle)
   }
@@ -143,7 +147,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   let destination=null
   host.innerHTML = '<section class="ga-world" aria-label="Exploration RPG">'
     + '<div class="ga-world-heading"><div><span class="ga-world-kicker">TEAM GA · MONDE OUVERT</span><h2>Les terres de Valebrume</h2><small>Explore · rencontre · combats en temps réel</small></div><span class="ga-world-beta">BÊTA JOUABLE</span></div>'
-    + '<nav class="vb-menu" data-vb-nav aria-label="Menus de Valebrume"><button data-vb-tab="inventory" aria-selected="false">Inventaire</button><button data-vb-tab="bestiary" aria-selected="false">Bestiaire</button><button data-vb-tab="skills" aria-selected="false">Compétences</button></nav><section class="vb-panel" data-vb-panel hidden></section><div data-vb-choice hidden></div>'
+    + '<nav class="vb-menu" data-vb-nav aria-label="Menus de Valebrume"><button data-vb-tab="inventory" aria-selected="false">Inventaire</button><button data-vb-tab="bestiary" aria-selected="false">Bestiaire</button><button data-vb-tab="skills" aria-selected="false">Compétences</button><button data-vb-tab="farm" aria-selected="false">Ferme</button><button data-vb-tab="forge" aria-selected="false">Forge</button></nav><section class="vb-panel" data-vb-panel hidden></section><div data-vb-choice hidden></div>'
     + '<div class="ga-world-stage"><canvas data-world-canvas aria-label="Village 3D interactif. Touchez le sol pour marcher." tabindex="0"></canvas><canvas class="ga-world-overlay" data-world-overlay aria-hidden="true"></canvas>'
     + '<div class="ga-world-stats ga-world-character"><div><small>AVENTURIER</small><b data-world-name></b><span data-world-level></span></div><div class="ga-world-vitals"><label>PV <b data-world-hp>100 / 100</b><i><em data-hp-bar></em></i></label><label>PM <b data-world-sp></b><i><em data-sp-bar></em></i></label><label>EXP <b data-world-xp></b><i><em data-xp-bar></em></i></label></div><div class="ga-world-wallet"><small>GOLD</small><b data-world-coins></b><span><b data-world-kills>0</b> monstres</span></div></div>'
     + '<div class="ga-world-area"><span data-world-region></span><small data-world-region-subtitle></small></div><div class="ga-world-minimap"><canvas data-world-minimap width="140" height="116" aria-label="Mini-carte de Valebrume"></canvas><small>CARTE LOCALE</small></div><div class="ga-world-quest" data-world-quest></div>'
@@ -162,7 +166,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   const ui=sel=>host.querySelector(sel)
   const mini=ui('[data-world-minimap]').getContext('2d')
   const commit=()=>{refreshStats();updateHud(performance.now());saveProgress()}
-  progressUI=createProgressUI(host,{p,player,portrait:mobPortrait,actions:{choose:id=>{if(!chooseClass(p,id))return false;refreshStats();if(p.fresh){player.hp=player.maxHp;player.sp=player.maxSp;delete p.fresh}lastRegen=lastSp=performance.now();commit();canvas.focus({preventScroll:true});return true},equip:uid=>{if(equip(p,uid))commit()},unequip:slot=>{if(unequip(p,slot))commit()},unlock:id=>{if(unlockNode(p,id))commit()},assign:id=>{if(assignSkill(p,id))commit()},sell:key=>{const merchant=npcs.find(n=>n.id==='merchant');if(!merchant||distance(player,merchant)>1.5)return;const gold=sellItem(p,key);if(gold){player.coins+=gold;announce('Elya : Objet vendu pour '+gold+' or.');commit()}}}})
+  progressUI=createProgressUI(host,{p,player,portrait:mobPortrait,clock,actions:{nearForge:()=>player.region==='town'&&distance(player,WORLD_NPCS.find(n=>n.id==='forge'))<=1.5,farm:(action,index,crop)=>{if(player.region!=='farm')return false;const result=transaction(()=>action==='plant'?plant(p,index,crop,clock()):action==='water'?water(p,index,clock()):harvest(p,index,clock()));if(result&&action==='harvest')announce('Récolte : +'+result.xp+' XP Paysan · '+ITEMS[result.id].name+' ×'+result.quantity);return result},craft:id=>{if(player.region!=='town'||distance(player,WORLD_NPCS.find(n=>n.id==='forge'))>1.5)return false;const result=transaction(()=>{const r=craft(p,player.coins,id);if(r)player.coins=r.coins;return r});if(result)announce('Borin : '+result.item.name+' forgée !');return result},choose:id=>{if(!chooseClass(p,id))return false;refreshStats();if(p.fresh){player.hp=player.maxHp;player.sp=player.maxSp;delete p.fresh}lastRegen=lastSp=performance.now();commit();canvas.focus({preventScroll:true});return true},equip:uid=>{if(equip(p,uid))commit()},unequip:slot=>{if(unequip(p,slot))commit()},unlock:id=>{if(unlockNode(p,id))commit()},assign:id=>{if(assignSkill(p,id))commit()},sell:key=>{const merchant=npcs.find(n=>n.id==='merchant');if(!merchant||distance(player,merchant)>1.5)return;const gold=sellItem(p,key);if(gold){player.coins+=gold;announce('Elya : Objet vendu pour '+gold+' or.');commit()}}}})
   saveProgress()
   function updateArea(){const zone=worldRegion(player.region);ui('[data-world-region]').textContent=zone.title;ui('[data-world-region-subtitle]').textContent=zone.subtitle}
   updateArea()
@@ -196,7 +200,8 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       else if(player.quest===1&&player.kills-player.questStart>=3){player.quest=2;player.xp+=100;player.coins+=40;player.potions=Math.min(99,player.potions+3);announce('Maëlle : Bravo ! Tu es désormais garde de Valebrume.')}
       else if(player.quest===1)announce('Maëlle : Il reste '+Math.max(0,3-(player.kills-player.questStart))+' créature(s) à vaincre.')
       else announce('Maëlle : Merci, garde de Valebrume !')
-    }else if(npc.id==='merchant'){progressUI?.merchant(true);if(player.coins>=15&&player.potions<99){player.coins-=15;player.potions++;announce('Elya : Une potion achetée pour 15 or.')}else announce('Elya : Ouvre ton inventaire pour vendre des objets.')}
+    }else if(npc.id==='forge'){progressUI?.show('forge');announce('Borin : Choisis une recette et apporte les composants.');}
+    else if(npc.id==='merchant'){progressUI?.merchant(true);if(player.coins>=15&&player.potions<99){player.coins-=15;player.potions++;announce('Elya : Une potion achetée pour 15 or.')}else announce('Elya : Ouvre ton inventaire pour vendre des objets.')}
     else announce(npc.name+' : '+npc.lines[0])
     saveProgress();updateHud(performance.now())
   }
@@ -226,6 +231,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     if (result.length) { route=result;from={x:player.drawX,y:player.drawY};if(from.x!==player.x||from.y!==player.y)route.unshift(current);progress=0;destination=goal;pendingHit=null;player.attackUntil=0 }
   }
   function interact(x,y) {
+    if(player.region==='farm'&&PLOTS.some(a=>a.x===x&&a.y===y)){progressUI?.show('farm');return true}
     const portal=worldPortalAt(player.region,x,y)
     if(portal){target={type:'portal',portal};if(distance(player,portal)<=1.2)changeRegion(portal.to,portal.arrival);else routeTo(portal);return true}
     const npc=npcs.find(n=>n.x===x&&n.y===y)
@@ -381,7 +387,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     if(overlay.width!==Math.round(w*dpr)||overlay.height!==Math.round(h*dpr)){overlay.width=Math.round(w*dpr);overlay.height=Math.round(h*dpr)}
     const mobs=creatures.filter(c=>c.hp>0).map(c=>({...c,x:c.drawX,y:c.drawY,selected:target?.id===c.id,cellX:c.x,cellY:c.y}))
     const portals=worldRegion(player.region).portals
-    scene.render({player,region:player.region,actors:npcs,mobs,loot,portals,destination:route.length?destination:null,hazards:creatures.filter(c=>c.cast).map(c=>c.cast),now,role:classKey||'warrior',walking:route.length>0})
+    scene.render({player,region:player.region,actors:npcs,mobs,loot,portals,destination:route.length?destination:null,hazards:creatures.filter(c=>c.cast).map(c=>c.cast),plots:player.region==='farm'?PLOTS.map((a,i)=>({...a,...p.farm.plots[i],ready:!!p.farm.plots[i]?.watered&&clock()>=p.farm.plots[i].readyAt})):[],now,role:classKey||'warrior',walking:route.length>0})
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);hitBoxes=[]
     const labels=[]
     for(const n of npcs)labels.push({...n,kind:'npc',height:1.45,color:'#fff1ad'})
@@ -404,6 +410,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       if(l.kind!=='player'){const half=Math.max(17,Math.abs(foot.y-head.y)*.40);hitBoxes.push({kind:l.kind,x:l.cellX??l.x,y:l.cellY??l.y,item:l.item,l:foot.x-half,r:foot.x+half,t:head.y-18,b:foot.y+9})}
     }
     if(typeof onFrame==='function')onFrame({player:{...player},route:route.map(p=>({...p})),destination,loot:loot.map(p=>({...p})),mobs:mobs.map(m=>({...m})),npcs,project:(x,y,z=0)=>scene.project(x,y,z)})
+    if(player.region==='farm')for(const [i,a] of PLOTS.entries()){const q=scene.project(a.x,a.y,.4);tag('Parcelle '+(i+1),q.x,q.y,'#ffe6a6')}
     for(const e of effects){
       const age=now-e.at;if(age>950||scene.occluded(e.x,e.y,.7))continue
       const a=scene.project(e.x,e.y,1.1),b=scene.project(e.tx,e.ty,.65)
@@ -473,6 +480,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     if(now-lastSp>1100){lastSp=now;player.sp=Math.min(player.maxSp,player.sp+2+statsFor(p).regen)}
     while(effects.length&&now-effects[0].at>1000)effects.shift()
     for(let i=loot.length-1;i>=0;i--)if(now-loot[i].at>120000)loot.splice(i,1)
+    if(now-lastFarmTick>1000){lastFarmTick=now;if(player.region==='farm')progressUI?.tick()}
     if(now-lastHud>150){lastHud=now;updateHud(now);drawMinimap();const merchant=npcs.find(n=>n.id==='merchant');if(!merchant||distance(player,merchant)>1.5)progressUI?.merchant(false)}
     if(now>noticeTimer)dialog.classList.remove('visible')
     if(now>nextSave){nextSave=now+1800;writeSave(athleteSlug,player)}
@@ -496,6 +504,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   frame=requestAnimationFrame(tick)
   announce(player.region==='town'?initial.name+' : Approche-toi pour recevoir ta première quête.':'Explore '+worldRegion(player.region).title+' !')
   for(const message of announcements)announce(message)
+  if(player.region==='farm')progressUI?.show('farm')
   updateHud(performance.now());drawMinimap()
   function dispose() {
     if(!active)return
