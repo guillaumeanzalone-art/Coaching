@@ -1,0 +1,40 @@
+/* GA World — custom original isometric RPG interface; isolated from coaching UI. */
+.ga-world { --gw-cream:#f3e6be; --gw-gold:#e6bb72; --gw-dark:#111c23; position:relative; color:var(--gw-cream); font-family:inherit; }
+.ga-world * { box-sizing:border-box }
+.ga-world-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 16px; }
+.ga-world-kicker { display:block; font-size:10px; letter-spacing:.17em; font-weight:850; color:var(--gw-gold); }
+.ga-world-heading h2 { margin:4px 0; font-family:Georgia,serif; font-size:clamp(23px,4.5vw,34px); font-weight:700; letter-spacing:.015em; color:#f5e9cf; }
+.ga-world-heading small { color:#aebbc0; font-size:12px; }
+.ga-world-beta { display:inline-flex; padding:8px 11px; border:1px solid #b9955680; border-radius:24px; color:#ffdb91; background:#36271e; font-weight:800; font-size:10px; letter-spacing:.08em; white-space:nowrap; }
+.ga-world-stats { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+.ga-world-stats span { background:#17252b; border:1px solid #52655a72; border-radius:9px; padding:7px 11px; font-size:12px; color:#c7d1d1; }
+.ga-world-stats b { color:#fff1d0; font-variant-numeric:tabular-nums; }
+.ga-world-stage { position:relative; width:100%; height:clamp(330px,58vh,560px); overflow:hidden; isolation:isolate; background:linear-gradient(160deg,#a5d6d3,#d9e6c5); border:3px solid #9f784d; border-radius:16px; box-shadow:inset 0 0 0 1px #eccc8a,0 12px 45px #0007; }
+.ga-world-stage::after { content:""; position:absolute; inset:0; border-radius:13px; pointer-events:none; box-shadow:inset 0 0 50px #1d332f42; z-index:2; }
+.ga-world canvas { width:100%; height:100%; display:block; touch-action:none; cursor:crosshair; outline-offset:-4px; }
+.ga-world-area { position:absolute; top:15px; left:16px; z-index:3; padding:9px 13px; font-size:12px; letter-spacing:.18em; font-weight:900; line-height:1.25; background:#142a2fc9; border:1px solid #e4ba7875; border-radius:9px; color:#f7e1aa; backdrop-filter:blur(6px); pointer-events:none; text-shadow:0 1px #0009; }
+.ga-world-area small { display:block; letter-spacing:.03em; font-size:10px; color:#e0e4d2; font-weight:500; margin-top:4px; }
+.ga-world-bubble { position:absolute; top:79px; left:15px; max-width:min(420px,calc(100% - 30px)); padding:12px 15px; z-index:3; pointer-events:none; opacity:0; transform:translateY(-8px); transition:opacity .2s,transform .2s; background:#172c30ee; border:1px solid #d4b37d; box-shadow:0 8px 25px #0006; border-radius:11px; color:#f4ebd8; font-size:13px; line-height:1.45; }
+.ga-world-bubble.visible { opacity:1; transform:translateY(0); }
+.ga-world-controls { position:absolute; bottom:12px; left:12px; z-index:5; display:flex; align-items:center; flex-direction:column; gap:3px; user-select:none; }
+.ga-world-controls>div { display:flex; align-items:center; gap:4px; }
+.ga-world-controls button { display:grid; place-items:center; border:1px solid #eed6a98c; border-radius:10px; background:#172c34d9; color:#fff2d0; width:42px; height:42px; font-size:17px; box-shadow:0 2px 9px #0006; cursor:pointer; touch-action:manipulation; }
+.ga-world-controls button[data-world-attack] { border-color:#e8a26d; background:#7e3c3bbf; font-size:20px; width:48px; height:48px; }
+.ga-world-controls button:active { transform:scale(.94); background:#536b69; }
+.ga-world-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:10px; font-size:12px; color:#b2c1c3; line-height:1.55; }
+.ga-world-footer button { color:#f5dcaa; background:#273139; border:1px solid #8b775f; border-radius:8px; padding:9px 12px; font-weight:700; cursor:pointer; white-space:nowrap; }
+.ga-world-footer button:hover { background:#443b37; }
+.ga-world-disclaimer { margin:13px 0 5px; color:#9bacb0; font-size:11px; line-height:1.6; }
+@media(max-width:580px) {
+  .ga-world-heading { align-items:flex-start; flex-direction:column; gap:8px; }
+  .ga-world-heading h2 { font-size:25px; }
+  .ga-world-stage { height:clamp(365px,59vh,520px); border-radius:12px; }
+  .ga-world-controls { left:8px; bottom:9px; }
+  .ga-world-controls button { width:40px; height:40px; }
+  .ga-world-bubble { top:84px; font-size:12px; }
+  .ga-world-footer { flex-direction:column; align-items:stretch; }
+  .ga-world-footer button { align-self:flex-start; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .ga-world-bubble,.ga-world-controls button { transition:none; }
+}
