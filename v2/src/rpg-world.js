@@ -8,6 +8,7 @@ import { REGION_MAPS, worldRegion, regionBlocks, worldPortalAt } from './rpg-wor
 import { createWorld3D, mobPortrait } from './rpg-world-3d.js'
 import { ITEMS, rollDrops } from './rpg-world-items.js'
 import { migrateProgress, chooseClass, syncPoints, statsFor, movementSpeed, physicalDefense, selectedSkill, damageFor, equip, unequip, unlockNode, assignSkill, victory, collectDrop, sellItem } from './rpg-world-progression.js'
+import {TOWN_TREES} from './rpg-world-town-art.js'
 import {questView} from './rpg-world-quests.js'
 import { createProgressUI } from './rpg-world-progression-ui.js'
 import { ecologyFor, enterMap, tickPopulation, removeActor, bossWaves, resetBossCombat } from './rpg-world-ecology.js'
@@ -17,18 +18,8 @@ export const WORLD_WIDTH = 23
 export const WORLD_HEIGHT = 19
 export const WORLD_SPAWN = Object.freeze({ x: 11, y: 11 })
 
-const blocked = new Set([
-  '7,5','8,5','9,5','7,6','8,6','9,6',
-  '15,6','16,6','15,7','16,7',
-  '3,4','4,4','5,4','4,5','18,3','19,3','19,4',
-  '4,14','5,14','4,15','6,16','18,16','19,16',
-  '2,9','2,10','20,6','20,7','17,16','13,10','8,12','14,8','11,10','12,10',
-])
-const trees = [
-  [3,4],[4,4],[5,4],[4,5],[18,3],[19,3],[19,4],
-  [4,14],[5,14],[4,15],[6,16],[18,16],[19,16],
-  [2,9],[2,10],[20,6],[20,7],[17,16],[13,10],[8,12],
-]
+const trees=TOWN_TREES
+const blocked=new Set(['7,5','8,5','9,5','7,6','8,6','9,6','15,6','16,6','15,7','16,7','14,8','11,10','12,10',...trees.map(([x,z])=>x+','+z)])
 const cottages = [{x:7,y:5,w:3,h:2}, {x:15,y:6,w:2,h:2}]
 export const WORLD_NPCS = Object.freeze([
   { id: 'guide', x: 12, y: 7, name: 'Maëlle', job: 'Guide du village', lines: ['Bienvenue à Valebrume ! Explore les chemins et découvre les créatures.', 'Tes vraies statistiques restent dans le RPG Team GA. Cette zone est une bêta indépendante.'] },
