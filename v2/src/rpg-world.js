@@ -88,7 +88,7 @@ export function worldStorageKey(slug) {
 function readSave(slug) {
   try {
     const value = JSON.parse(localStorage.getItem(worldStorageKey(slug)) || 'null')
-    const region=REGION_MAPS[value?.region]?value.region:'town'
+    const region=Object.hasOwn(REGION_MAPS,value?.region)?value.region:'town'
     if (value && typeof value==='object') {
       const nonnegative=v=>Math.max(0,Math.min(999999,Number(v)||0))
       const pos=isWorldWalkable(value.x,value.y,region)?value:worldRegion(region).spawn
@@ -112,7 +112,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   const save = readSave(athleteSlug)
   const p=migrateProgress(save),initialStats=statsFor(p)
   classKey=p.classId||'warrior'
-  const player = {...save,valebrume:p,drawX:save.x,drawY:save.y,hp:Math.min(p.classConfirmed?initialStats.hp:Math.max(initialStats.hp,Number(save.hp)||0),Math.max(1,Number(save.hp??100))),maxHp:initialStats.hp,sp:Math.min(initialStats.sp,Math.max(0,Number(save.sp??initialStats.sp))),maxSp:initialStats.sp,face:0,attackUntil:0,attackStarted:0,walkDistance:0}
+  const player = {...save,valebrume:p,drawX:save.x,drawY:save.y,hp:Math.min(p.classConfirmed?initialStats.hp:Math.max(initialStats.hp,Number(save.hp)||0),Math.max(1,Number(save.hp??initialStats.hp))),maxHp:initialStats.hp,sp:Math.min(initialStats.sp,Math.max(0,Number(save.sp??initialStats.sp))),maxSp:initialStats.sp,face:0,attackUntil:0,attackStarted:0,walkDistance:0}
   let skill=selectedSkill(p),progressUI
   const effects=[], loot=[]
   const refreshStats=()=>{const stats=statsFor(p);classKey=p.classId||'warrior';skill=selectedSkill(p);player.maxHp=stats.hp;player.maxSp=stats.sp;player.hp=Math.min(player.hp,stats.hp);player.sp=Math.min(player.sp,stats.sp);return stats}
@@ -302,11 +302,12 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     }else writeSave(athleteSlug,player)
     updateHud(now)
   }
+  function refillPotions(){const e=p.bag.find(x=>x.id==='potion'&&!x.uid);if(!e)return;const moved=Math.min(e.quantity,99-player.potions);player.potions+=moved;e.quantity-=moved;if(e.quantity<=0)p.bag.splice(p.bag.indexOf(e),1)}
   function collect(item){
     if(distance(player,item)>1.6){routeTo(item);return false}
     const i=loot.indexOf(item);if(i<0)return false
     const gold=item.coins||0;player.coins+=gold;item.coins=0
-    const drop=item.items?.shift();if(drop)collectDrop(p,item.monster,drop)
+    const drop=item.items?.shift();if(drop){collectDrop(p,item.monster,drop);if(drop.id==='potion')refillPotions()}
     if(!item.items?.length)loot.splice(i,1)
     announce('Butin récupéré : '+[gold?gold+' or':'',drop?ITEMS[drop.id].name+' ×'+drop.quantity:''].filter(Boolean).join(' · ')+(item.items?.length?' · Clique encore pour les autres objets.':''));saveProgress();updateHud(performance.now());return true
   }
@@ -338,7 +339,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     } else if (button.hasAttribute('data-world-skill')) {
       ev.stopPropagation();attack(performance.now(),true)
     } else if (button.hasAttribute('data-world-potion')) {
-      ev.stopPropagation();if(player.potions>0&&player.hp<player.maxHp){player.potions--;player.hp=Math.min(player.maxHp,player.hp+45);addEffect('damage',player.drawX,player.drawY,'+45 PV','#a0ffad',performance.now());saveProgress();updateHud(performance.now())}
+      ev.stopPropagation();if(player.potions>0&&player.hp<player.maxHp){player.potions--;refillPotions();player.hp=Math.min(player.maxHp,player.hp+45);addEffect('damage',player.drawX,player.drawY,'+45 PV','#a0ffad',performance.now());saveProgress();updateHud(performance.now())}
     } else if (button.hasAttribute('data-world-home')) {
       ev.stopPropagation();target=null;pendingSkill=false;if(player.region!=='town')changeRegion('town',WORLD_SPAWN);else routeTo(WORLD_SPAWN)
     }
@@ -412,6 +413,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     if(!host.isConnected){dispose();return}
     const dt=Math.min(.05,(now-(last||now))/1000);last=now
     const oldX=player.drawX,oldY=player.drawY
+    if(!p.classConfirmed){paint(now);frame=requestAnimationFrame(tick);return}
     if(route.length) {
       if(!from){from={x:player.x,y:player.y};progress=0}
       const to=route[0]
@@ -470,6 +472,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     for(let i=loot.length-1;i>=0;i--)if(now-loot[i].at>120000)loot.splice(i,1)
     if(now-lastHud>150){lastHud=now;updateHud(now);drawMinimap();const merchant=npcs.find(n=>n.id==='merchant');if(!merchant||distance(player,merchant)>1.5)progressUI?.merchant(false)}
     if(now>noticeTimer)dialog.classList.remove('visible')
+    if(now>nextSave){nextSave=now+1800;writeSave(athleteSlug,player)}
     paint(now)
     frame=requestAnimationFrame(tick)
   }
@@ -482,6 +485,8 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     if(ev.key==='2'){ev.preventDefault();ui('[data-world-potion]').click()}
     if(ev.key==='3'){ev.preventDefault();ui('[data-world-home]').click()}
   }
+  const saveOnHide=()=>writeSave(athleteSlug,player)
+  window.addEventListener('pagehide',saveOnHide)
   canvas.addEventListener('pointerdown',onPointer)
   host.addEventListener('click',onControl)
   document.addEventListener('keydown',onKey)
@@ -492,6 +497,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     if(!active)return
     active=false;cancelAnimationFrame(frame);scene.dispose();progressUI?.dispose()
     writeSave(athleteSlug,player)
+    window.removeEventListener('pagehide',saveOnHide)
     canvas.removeEventListener('pointerdown',onPointer)
     host.removeEventListener('click',onControl)
     document.removeEventListener('keydown',onKey)
