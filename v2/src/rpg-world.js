@@ -382,7 +382,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     if(overlay.width!==Math.round(w*dpr)||overlay.height!==Math.round(h*dpr)){overlay.width=Math.round(w*dpr);overlay.height=Math.round(h*dpr)}
     const mobs=creatures.filter(c=>c.hp>0).map(c=>({...c,x:c.drawX,y:c.drawY,selected:target?.id===c.id,cellX:c.x,cellY:c.y}))
     const portals=worldRegion(player.region).portals
-    scene.render({player,region:player.region,actors:npcs,mobs,loot,deaths,portals,destination:route.length?destination:null,hazards:creatures.filter(c=>c.cast).map(c=>c.cast),plots:player.region==='farm'?PLOTS.map((a,i)=>({...a,...p.farm.plots[i],ready:!!p.farm.plots[i]?.watered&&clock()>=p.farm.plots[i].readyAt})):[],now,role:classKey||'warrior',walking:route.length>0})
+    scene.render({player,region:player.region,actors:npcs,mobs,loot,deaths,portals,destination:route.length?destination:null,hazards:creatures.filter(c=>c.cast).map(c=>c.cast),plots:player.region==='farm'?PLOTS.map((a,i)=>({...a,...p.farm.plots[i],ready:!!p.farm.plots[i]?.watered&&clock()>=p.farm.plots[i].readyAt})):[],now,role:classKey||'warrior',walking:route.length>0,moveDirection:route.length?{x:route[0].x-(from?.x??player.x),y:route[0].y-(from?.y??player.y)}:null})
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);hitBoxes=[]
     const labels=[],questMarkers=[]
     for(const n of npcs)labels.push({...n,kind:'npc',height:1.45,color:'#fff1ad'})
@@ -405,7 +405,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       }
       if(l.kind!=='player'){const half=Math.max(17,Math.abs(foot.y-head.y)*.40);hitBoxes.push({kind:l.kind,x:l.cellX??l.x,y:l.cellY??l.y,item:l.item,l:foot.x-half,r:foot.x+half,t:head.y-18,b:foot.y+9})}
     }
-    if(typeof onFrame==='function')onFrame({player:{...player},route:route.map(p=>({...p})),destination,loot:loot.map(p=>({...p})),mobs:mobs.map(m=>({...m})),npcs,questMarkers,project:(x,y,z=0)=>scene.project(x,y,z)})
+    if(typeof onFrame==='function')onFrame({player:{...player},route:route.map(p=>({...p})),destination,loot:loot.map(p=>({...p})),mobs:mobs.map(m=>({...m})),npcs,questMarkers,view:scene.viewState(),project:(x,y,z=0)=>scene.project(x,y,z)})
     if(player.region==='farm')for(const [i,a] of PLOTS.entries()){const q=scene.project(a.x,a.y,.4);tag('Parcelle '+(i+1),q.x,q.y,'#ffe6a6')}
     for(const e of effects){
       const age=now-e.at;if(age>950||scene.occluded(e.x,e.y,.7))continue
