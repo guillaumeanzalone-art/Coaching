@@ -52,5 +52,5 @@ export function createProgressUI(host,{p,player,portrait,actions}){
    else if(d.vbSell&&merchant){actions.sell(d.vbSell);render()}
  }
  host.addEventListener('click',click);displayChoice();render()
- return {refresh:render,merchant:yes=>{merchant=yes;if(yes){tab='inventory';render()}},dispose:()=>host.removeEventListener('click',click)}
+ return {refresh:render,merchant:yes=>{if(merchant!==yes){merchant=yes;if(tab==='inventory')render()}},dispose:()=>host.removeEventListener('click',click)}
 }
