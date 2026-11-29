@@ -197,6 +197,8 @@ function buildScene(region,trees,cottages){
     for(const [bx,bz] of [[7.5,7.2],[8.15,7.2],[15.8,8.3]]){cylinder(scene.wood,bx,bz,.58,.24,[1,1,1]);box(scene.wood,bx,.56,bz,.41,.05,.41)}
     for(let i=0;i<5;i++){const px=10.55+i*.48;box(scene.wood,px,0,10,.13,.84,.14);if(i<4){box(scene.wood,px+.24,.26,10,.48,.10,.09);box(scene.wood,px+.24,.57,10,.48,.10,.09)}}
   }
+  if(region==='home'){box(scene.wood,11,0,10,8,.07,8,[1,1,1]);box(scene.wall,11,0,6,8,2.7,.25);box(scene.wall,7,0,10,.25,2.7,8);box(scene.wood,9,0,8,1.5,.5,.8);box(scene.wood,13,0,8,1.4,.65,1.0);box(scene.roof,9,.5,8,1.35,.16,.75);box(scene.wood,11,0,10,1,.55,.7)}
+  if(region==='farm'){for(const x of [8,11,14]){box(scene.wood,x,0,10,1.5,.13,1.5,[.8,.8,.8]);box(scene.stone,x,0,9.15,1.65,.12,.15)}}
   return scene
 }
 function disk(out,x,z,r,y,color,ratio=1){for(let i=0;i<24;i++){const a=i*Math.PI/12,b=(i+1)*Math.PI/12;tri(out,[x,y,z],[x+r*Math.cos(a),y,z+r*ratio*Math.sin(a)],[x+r*Math.cos(b),y,z+r*ratio*Math.sin(b)],color)}}
@@ -211,8 +213,8 @@ function mobImage(kind,step,attack){
   g.translate(48,75+(kind==='slime'?0:bounce))
   const ellipse=(x,y,rx,ry,color)=>{g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill()}
   const poly=(points,color)=>{g.fillStyle=color;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()}
-  if(kind==='slime'){
-    ellipse(0,-14,29,18,'#294f47');ellipse(0,-16,27,17,'#68bb98');ellipse(-5,-20,22,13,'#8ed5a9');ellipse(-10,-26,9,5,'#d1f2c0');ellipse(-9,-13,3,5,'#293f43');ellipse(9,-13,3,5,'#293f43');ellipse(0,-5,5,2,'#488c73')
+  if(['slime','king','ancient'].includes(kind)){
+    ellipse(0,-14,29,18,'#294f47');ellipse(0,-16,27,17,'#68bb98');ellipse(-5,-20,22,13,'#8ed5a9');ellipse(-10,-26,9,5,'#d1f2c0');ellipse(-9,-13,3,5,'#293f43');ellipse(9,-13,3,5,'#293f43');ellipse(0,-5,5,2,'#488c73');if(kind!=='slime'){poly([[-17,-29],[-23,-43],[-8,-37],[0,-51],[9,-37],[22,-43],[17,-29]],kind==='king'?'#cbb268':'#648345');ellipse(0,-36,4,5,'#e7d390')}
   }else if(kind==='wolf'){
     const stride=step%2?6:-4
     poly([[-32,-16],[-40,-35],[-27,-28],[-12,-42],[13,-37],[23,-50],[33,-44],[40,-25],[29,-12],[15,-13],[12,1],[4,1],[1,-17],[-13,-12],[-17,1],[-24,1],[-24,-12]],'#323744')
@@ -263,7 +265,7 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     const side=mul(camera.right,w/2),base=[x,y,z],a=sub(base,side),b=add(base,side),v=[]
     quad(v,a,b,add(b,[0,h,0]),add(a,[0,h,0]),tint);immediate(v,tex)
   }
-  function render({player,region,actors,mobs,loot,portals,destination,now,role,walking}){
+  function render({player,region,actors,mobs,loot,portals,destination,hazards=[],plots=[],now,role,walking}){
     const rect=canvasEl.getBoundingClientRect(),w=rect.width,h=rect.height;if(!w||!h)return
     const dpr=Math.min(1.75,window.devicePixelRatio||1)
     if(canvasEl.width!==Math.round(w*dpr)||canvasEl.height!==Math.round(h*dpr)){canvasEl.width=Math.round(w*dpr);canvasEl.height=Math.round(h*dpr)}
@@ -280,6 +282,8 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     gl.uniform2f(unis.scale,1/(camera.tan*camera.aspect),1/camera.tan);gl.uniform3fv(unis.fog,fog);gl.uniform1i(unis.tex,0)
     for(const m of sceneFor(region))draw(m.b,m.count,m.tex)
     const floor=[]
+    for(const a of hazards){ring(floor,a.x,a.y,a.radius,.04,[1,.16,.14]);ring(floor,a.x,a.y,a.radius-.07,.045,[.96,.35,.20])}
+    for(const p of plots){disk(floor,p.x,p.y,.68,.035,[.47,.29,.16],.7);ring(floor,p.x,p.y,.69,.04,[.77,.58,.30]);if(p.crop){const green=p.ready?[.92,.85,.31]:p.watered?[.33,.78,.33]:[.54,.62,.24];disk(floor,p.x,p.y,.35,.06,green,.7)}}
     if(destination)ring(floor,destination.x,destination.y,.23,.034,[.91,.87,.52])
     for(const p of portals)ring(floor,p.x,p.y,.55,.04,[.65,.48,.92])
     for(const a of [...actors,...mobs,{x:player.drawX,y:player.drawY}])disk(floor,a.x,a.y,.16,.025,[.60,.62,.44],.62)
@@ -289,7 +293,7 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     const playerTex=sprite('a:'+role+':'+dir+':'+step+':'+action,()=>actorImage(drawActor,role,dir,step,action))
     billboard(player.drawX,player.drawY,1.34,1.52,playerTex)
     for(const a of actors){const t=sprite('npc',()=>actorImage(drawActor,'npc',0,0,'idle'));billboard(a.x,a.y,1.34,1.52,t)}
-    for(const m of mobs){const kind=m.kind||m.id,step=Math.floor(now/160)%4,attack=now-m.attackAt<300,t=sprite('m:'+kind+':'+step+':'+attack,()=>mobImage(kind,step,attack));const s=m.boss?1.7:1,hit=m.hitAt>0&&now-m.hitAt<150,bounce=kind==='slime'?.13*Math.max(0,Math.sin(now/195)):0;billboard(m.x,m.y,1.25*s,(hit?1.08:1.25)*s,t,bounce,hit?[1.3,.75,.72]:white)}
+    for(const m of mobs){const kind=m.species==='king'||m.species==='ancient'?m.species:m.kind||m.species||m.id,step=Math.floor(now/160)%4,attack=now-m.attackAt<300,t=sprite('m:'+kind+':'+step+':'+attack,()=>mobImage(kind,step,attack));const s=m.species==='king'?2.45:m.species==='ancient'?1.65:m.boss?1.7:1,hit=m.hitAt>0&&now-m.hitAt<150,bounce=['slime','king','ancient'].includes(kind)?.13*Math.max(0,Math.sin(now/195)):0;billboard(m.x,m.y,1.25*s,(hit?1.08:1.25)*s,t,bounce,hit?[1.3,.75,.72]:white)}
     for(const l of loot){const age=Math.max(0,Math.min(1,(now-l.at)/370)),hop=.65*4*age*(1-age);billboard(l.x,l.y,.7,.7,sprite('loot',()=>iconImage('loot')),hop)}
     for(const p of portals)billboard(p.x,p.y,1.1,1.1,sprite('portal',()=>iconImage('portal')))
   }
