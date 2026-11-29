@@ -117,7 +117,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   const player = {...save,valebrume:p,drawX:save.x,drawY:save.y,hp:Math.min(p.classConfirmed?initialStats.hp:Math.max(initialStats.hp,Number(save.hp)||0),Math.max(1,Number(save.hp??initialStats.hp))),maxHp:initialStats.hp,sp:Math.min(initialStats.sp,Math.max(0,Number(save.sp??initialStats.sp))),maxSp:initialStats.sp,face:0,attackUntil:0,attackStarted:0,walkDistance:0}
   farmFor(p)
   let skill=selectedSkill(p),progressUI,lastFarmTick=0
-  const effects=[], loot=[]
+  const effects=[], loot=[], deaths=[]
   const refreshStats=()=>{const stats=statsFor(p);classKey=p.classId||'warrior';skill=selectedSkill(p);player.maxHp=stats.hp;player.maxSp=stats.sp;player.hp=Math.min(player.hp,stats.hp);player.sp=Math.min(player.sp,stats.sp);return stats}
   function saveProgress(){syncPoints(p,player.xp);writeSave(athleteSlug,player);progressUI?.refresh()}
   function transaction(fn){const snapshot=structuredClone({farm:p.farm,bag:p.bag,nextId:p.nextId,lastForge:p.lastForge}),gold=player.coins;const result=fn();if(!result)return false;if(!writeSave(athleteSlug,player)){Object.assign(p,snapshot);player.coins=gold;announce('Sauvegarde indisponible : opération annulée.');return false}updateHud(performance.now());return result}
@@ -134,7 +134,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   function changeRegion(id,arrival){
     if(!REGION_MAPS[id])return
     player.region=id;player.x=arrival.x;player.y=arrival.y;player.drawX=arrival.x;player.drawY=arrival.y
-    route=[];from=null;target=null;destination=null;pendingSkill=false;pendingHit=null;player.attackUntil=0;effects.length=0;loot.length=0;hitBoxes=[]
+    route=[];from=null;target=null;destination=null;pendingSkill=false;pendingHit=null;player.attackUntil=0;effects.length=0;loot.length=0;deaths.length=0;hitBoxes=[]
     map=enterMap(ecology,id,clock(),templates(id));creatures=map.actors;npcs=id==='town'?WORLD_NPCS:worldRegion(id).npcs||[]
     population(announce)
     if(id==='farm')progressUI?.show('farm');else progressUI?.refresh()
@@ -303,7 +303,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     announce(mob.name+' · '+dmg+' dégâts'+(critical?' critiques':'')+'.')
     if(mob.hp>0&&mob.species==='king'){const summons=bossWaves(ecology,map,mob,WORLD_CREATURES[0],{walkable,portals:worldRegion(player.region).portals,player,npcs,rng:spawnRng});if(summons.length)announce('Le Roi appelle '+summons.length+' Mousselets en renfort !')}
     if(!mob.hp){
-      removeActor(map,player.region,mob,clock(),spawnRng)
+      deaths.push({...mob,x:mob.drawX,y:mob.drawY,deathAt:now,cast:null,move:null});removeActor(map,player.region,mob,clock(),spawnRng)
       if(!mob.summoned){player.kills++;player.xp+=mob.reward??(mob.species==='golem'?45:mob.species==='wolf'?30:20)
       const coins=mob.coins??(mob.species==='golem'?14:mob.species==='wolf'?9:5)
       victory(p,mob.species);syncPoints(p,player.xp)
@@ -387,11 +387,11 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     if(overlay.width!==Math.round(w*dpr)||overlay.height!==Math.round(h*dpr)){overlay.width=Math.round(w*dpr);overlay.height=Math.round(h*dpr)}
     const mobs=creatures.filter(c=>c.hp>0).map(c=>({...c,x:c.drawX,y:c.drawY,selected:target?.id===c.id,cellX:c.x,cellY:c.y}))
     const portals=worldRegion(player.region).portals
-    scene.render({player,region:player.region,actors:npcs,mobs,loot,portals,destination:route.length?destination:null,hazards:creatures.filter(c=>c.cast).map(c=>c.cast),plots:player.region==='farm'?PLOTS.map((a,i)=>({...a,...p.farm.plots[i],ready:!!p.farm.plots[i]?.watered&&clock()>=p.farm.plots[i].readyAt})):[],now,role:classKey||'warrior',walking:route.length>0})
+    scene.render({player,region:player.region,actors:npcs,mobs,loot,deaths,portals,destination:route.length?destination:null,hazards:creatures.filter(c=>c.cast).map(c=>c.cast),plots:player.region==='farm'?PLOTS.map((a,i)=>({...a,...p.farm.plots[i],ready:!!p.farm.plots[i]?.watered&&clock()>=p.farm.plots[i].readyAt})):[],now,role:classKey||'warrior',walking:route.length>0})
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);hitBoxes=[]
     const labels=[]
     for(const n of npcs)labels.push({...n,kind:'npc',height:1.45,color:'#fff1ad'})
-    for(const m of mobs)labels.push({...m,kind:'mob',height:m.boss?2.2:1.3,color:m.color})
+    for(const m of mobs)labels.push({...m,kind:'mob',height:m.species==='king'?2.5:m.species==='wolf-chief'?2.2:m.boss?1.7:1.2,color:m.color})
     for(const item of loot)labels.push({...item,kind:'loot',item,name:item.items?.length?'Butin · '+item.items.length+' objet(s)':'Butin',height:.53,color:'#ffe2a3'})
     for(const p of portals)labels.push({...p,kind:'portal',name:'→ '+p.label,height:1.2,color:'#e9c9ff'})
     labels.push({kind:'player',x:player.drawX,y:player.drawY,name:athleteName||'Toi',height:1.45,color:'#fff'})
@@ -462,7 +462,8 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
           if(dest&&distance(dest,worldRegion(player.region).spawn)>3.5&&!(dest.x===player.x&&dest.y===player.y)&&!creatures.some(a=>a!==mob&&a.hp>0&&a.x===dest.x&&a.y===dest.y)&&!npcs.some(a=>a.x===dest.x&&a.y===dest.y)&&!worldRegion(player.region).portals.some(a=>distance(a,dest)<=2)){mob.move={x:mob.x,y:mob.y,at:now,t:0};mob.x=dest.x;mob.y=dest.y}
         }
       }
-      if(mob.hp>0&&mob.eventBoss&&mob.cast&&now>=mob.cast.impact){const cast=mob.cast;mob.cast=null;mob.attackAt=now;if(cast.type==='leap'){const candidates=[];for(let y=Math.round(cast.y)-1;y<=Math.round(cast.y)+1;y++)for(let x=Math.round(cast.x)-1;x<=Math.round(cast.x)+1;x++)if(walkable(x,y)&&distance({x,y},player)>.9&&!creatures.some(a=>a!==mob&&a.x===x&&a.y===y)&&!npcs.some(a=>a.x===x&&a.y===y)&&!worldRegion(player.region).portals.some(a=>distance(a,{x,y})<=2))candidates.push({x,y});candidates.sort((a,b)=>distance(a,cast)-distance(b,cast));if(candidates[0]){mob.x=mob.drawX=candidates[0].x;mob.y=mob.drawY=candidates[0].y;mob.move=null}}addEffect('earth',cast.x,cast.y,'','#d8aa71',now);if(distance({x:player.drawX,y:player.drawY},cast)<=cast.radius){player.hp=Math.max(0,player.hp-mob.aoeDamage);addEffect('damage',player.drawX,player.drawY,'−'+mob.aoeDamage+' MAG','#ff987a',now)}}
+      if(mob.hp>0&&mob.cast&&now>=mob.cast.impact){const cast=mob.cast;mob.cast=null;mob.attackAt=now;if(cast.type==='leap'){const candidates=[];for(let y=Math.round(cast.y)-1;y<=Math.round(cast.y)+1;y++)for(let x=Math.round(cast.x)-1;x<=Math.round(cast.x)+1;x++)if(walkable(x,y)&&distance({x,y},player)>.9&&!creatures.some(a=>a!==mob&&a.x===x&&a.y===y)&&!npcs.some(a=>a.x===x&&a.y===y)&&!worldRegion(player.region).portals.some(a=>distance(a,{x,y})<=2))candidates.push({x,y});candidates.sort((a,b)=>distance(a,cast)-distance(b,cast));if(candidates[0]){mob.x=mob.drawX=candidates[0].x;mob.y=mob.drawY=candidates[0].y;mob.move=null}}addEffect('earth',cast.x,cast.y,'','#d8aa71',now);if(distance({x:player.drawX,y:player.drawY},cast)<=cast.radius){const magicDamage=cast.damage??mob.aoeDamage;player.hp=Math.max(0,player.hp-magicDamage);addEffect('damage',player.drawX,player.drawY,'−'+magicDamage+' MAG','#ff987a',now)}}
+      else if(mob.hp>0&&mob.species==='slime'&&!mob.cast&&distance(player,mob)<4&&(mob.hitAt||distance(player,mob)<2)&&now-(mob.aoeAt||0)>4200){mob.aoeAt=now;mob.attackAt=now;mob.cast={x:player.drawX,y:player.drawY,fromX:mob.drawX,fromY:mob.drawY,radius:1.05,start:now,impact:now+1000,type:'stone',damage:10}}
       else if(mob.hp>0&&mob.eventBoss&&!mob.cast&&distance(player,mob)<5&&(mob.hitAt||distance(player,mob)<3)&&now-(mob.aoeAt||0)>mob.aoeCooldown){mob.aoeAt=now;mob.attackAt=now;mob.move=null;mob.cast={x:player.drawX,y:player.drawY,radius:mob.aoeRadius,start:now,impact:now+mob.aoeDelay,type:mob.species==='ancient'?'leap':'earth'};announce(mob.name+(mob.species==='ancient'?' prépare un bond !':' prépare une onde de terre !'))}
       if(p.classConfirmed&&mob.hp>0&&!mob.cast&&distance(player,mob)<1.65&&now-mob.attackAt>2100){
         mob.attackAt=now
@@ -479,6 +480,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     }
     if(now-lastSp>1100){lastSp=now;player.sp=Math.min(player.maxSp,player.sp+2+statsFor(p).regen)}
     while(effects.length&&now-effects[0].at>1000)effects.shift()
+    while(deaths.length&&now-deaths[0].deathAt>=480)deaths.shift()
     for(let i=loot.length-1;i>=0;i--)if(now-loot[i].at>120000)loot.splice(i,1)
     if(now-lastFarmTick>1000){lastFarmTick=now;progressUI?.tick()}
     if(now-lastHud>150){lastHud=now;updateHud(now);drawMinimap();const merchant=npcs.find(n=>n.id==='merchant');if(!merchant||distance(player,merchant)>1.5)progressUI?.merchant(false)}
