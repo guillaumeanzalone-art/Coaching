@@ -17,12 +17,14 @@ const palettes={
   npc:{metal:'#dbc797',dark:'#775878',cloth:'#9a6d85',trim:'#f9df96',hair:'#584034'},
 }
 // Original pixel-grid layers, with the same 64×80 footprint as the previous actor.
+const bodyLayers=new Map()
 function pixelLayer(role,dir,step,action,layer){
+ const key=[role,dir,step,action,layer].join(':');if(bodyLayers.has(key))return bodyLayers.get(key)
  const c=document.createElement('canvas');[c.width,c.height]=ACTOR_CELL
  const g=c.getContext('2d'),image=g.createImageData(c.width,c.height),data=actorPixels(role,dir,step,action,layer)
  const rgb=ACTOR_PALETTE.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)))
  for(let i=0;i<data.length;i++)if(data[i])image.data.set([...rgb[data[i]],255],i*4)
- g.putImageData(image,0,0);return c
+ g.putImageData(image,0,0);bodyLayers.set(key,c);return c
 }
 function newFrame(role,dir,step,action,a){
  const canvas=document.createElement('canvas');canvas.width=64;canvas.height=80
@@ -35,17 +37,16 @@ function newFrame(role,dir,step,action,a){
   const bow=a.weapon.startsWith('bow-'),sword=a.weapon==='sword'
   const angle=action==='attack'?(bow?[.22,0,0,.18]:sword?[.36,.72,-1.40,-.55]:[0,.4,-.8,0])[step]:sword?-.55:p.stride*.012
   const grip=bow?(a.weapon==='bow-wood'?24:27):24
-  drawEquipmentPiece(c,a.weapon,p.handX,p.handY,{angle,sx:bow?-.78:.86,sy:bow?.77:.86,anchorX:grip,anchorY:bow?24:sword?31:30})
+  drawEquipmentPiece(c,a.weapon,p.handX,p.handY,{angle,sx:bow?-.78:.86,sy:bow?.77:.86,anchorX:grip,anchorY:bow?24:sword?31:30,tension:bow&&action==='attack'&&step===1?{x:p.drawX,y:p.drawY}:null})
   if(bow&&action==='attack'&&step<2){
    // The second pose visibly draws the string to the far hand; release at frame 2 (210 ms).
-   if(step===1){c.strokeStyle='#f4dba4';c.lineWidth=1;c.beginPath();c.moveTo(p.handX+9,p.handY-14);c.lineTo(p.drawX,p.drawY);c.lineTo(p.handX+9,p.handY+14);c.stroke()}
    drawEquipmentPiece(c,'arrow',p.handX+4,p.handY,{sx:-.58,sy:.54})
   }
  }
  inPose(()=>{if(a.armor==='travel-coat')coat(true)})
  c.drawImage(pixelLayer(role,dir,step,action,'body'),0,0)
  inPose(()=>{
-  if(a.armor==='travel-coat'&&!p.rear)coat(false)
+  if(a.armor==='travel-coat')coat(p.rear)
   if(a.armor==='vest')drawEquipmentPiece(c,'vest',p.cx,p.shoulderY+13,{sx:p.archer?.75:1,sy:.8})
   if(a.accessory==='charm'&&!p.rear)drawEquipmentPiece(c,'charm',p.cx,p.shoulderY+5,{sx:.48,sy:.48})
   weapon()
