@@ -343,13 +343,16 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       else {target=null;routeTo(selected)}
     }
   }
+  const pressedControls=new WeakSet()
   function onControl(ev) {
     const button=ev.target.closest('button')
     if (!button || !host.contains(button)||!p.classConfirmed) return
     if(button.hasAttribute('data-world-dialog-close')){dialog.classList.remove('visible');canvas.focus({preventScroll:true});return}
     if(button.closest('[data-vb-panel],[data-vb-nav],[data-vb-choice]'))return
     if(progressUI?.isOpen()&&button.matches('[data-world-attack],[data-world-skill],[data-move]'))return
-    if(ev.type==='click'&&ev.detail>0&&button.matches('[data-world-attack],[data-move]'))return
+    if(ev.type==='click'&&button.matches('[data-world-attack],[data-move]')&&pressedControls.has(button)){
+      pressedControls.delete(button);if(ev.detail>0||ev.pointerType)return
+    }
     if (button.hasAttribute('data-move')) {
       ev.stopPropagation()
       const [dx,dy]=button.dataset.move.split(',').map(Number)
@@ -526,7 +529,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     if(ev.key==='2'){ev.preventDefault();ui('[data-world-potion]').click()}
     if(ev.key==='3'){ev.preventDefault();ui('[data-world-home]').click()}
   }
-  const controlPress=ev=>{if(ev.button!==0||!ev.target.closest('button[data-world-attack],button[data-move]'))return;ev.preventDefault();onControl(ev)}
+  const controlPress=ev=>{const button=ev.target.closest('button[data-world-attack],button[data-move]');if(!button||(ev.pointerType!=='touch'&&ev.button!==0))return;pressedControls.add(button);ev.preventDefault();onControl(ev)}
   const saveOnHide=()=>writeSave(athleteSlug,player)
   window.addEventListener('pagehide',saveOnHide)
   canvas.addEventListener('pointerdown',onPointer)
