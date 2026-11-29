@@ -1,3 +1,4 @@
+import {PRAIRIE_WIDTH,PRAIRIE_HEIGHT,SECTOR_SIZE,PRAIRIE_TREES,PRAIRIE_ROCKS,PRAIRIE_MARKS,prairieSurface,prairieSectors,roadDistance,riverCenter} from './rpg-world-prairie.js'
 import {careerFor} from './rpg-world-careers.js'
 import {NEW_REGIONS,featureAt} from './rpg-world-geography.js'
 import {marshLand,marshBridge} from './rpg-world-expansion.js'
@@ -168,9 +169,9 @@ function branchTube(out,path){
   for(let j=0;j<10;j++){const t=j*Math.PI/5,q=(j+1)*Math.PI/5;quad(out,point(a,path[k-1][3],t),point(a,path[k-1][3],q),point(b,path[k][3],q),point(b,path[k][3],t),mul([.95,.86,.76],.82+.18*Math.sin(t)))}
  }
 }
-function buildScene(region,trees,cottages){
+function buildScene(region,trees,cottages,sector=null){
   const scene={ground:[],grass:[],stone:[],wall:[],roof:[],wood:[],leaf:[],foliage:[],sign:[],ruins:[],flat:[]}
-  quad(scene.ground,[-12,0,36],[36,0,36],[36,0,-12],[-12,0,-12],white,[[0,0],[1,0],[1,1],[0,1]])
+  if(!sector)quad(scene.ground,[-12,0,36],[36,0,36],[36,0,-12],[-12,0,-12],white,[[0,0],[1,0],[1,1],[0,1]])
   const rand=rng(137),canopies=[]
   const tree=(x,z,seed,type)=>{
     if(region==='town'){
@@ -211,7 +212,7 @@ function buildScene(region,trees,cottages){
   }
   if(region==='marsh')for(let y=1;y<18;y++)for(let x=1;x<22;x++)if(marshBridge(x,y)&&!marshLand(x,y))for(let k=0;k<3;k++)box(scene.wood,x,.012,y-.5+(k+.5)/3,.98,.025,.31)
 
-  if(!zone&&region!=='ruins'&&region!=='stonewatch'&&region!=='marsh')for(let i=0;i<18;i++){const x=i%2?-3-rand()*4:27+rand()*4,z=-3+rand()*29;tree(x,z,90+i)}
+  if(!sector&&!zone&&region!=='ruins'&&region!=='stonewatch'&&region!=='marsh')for(let i=0;i<18;i++){const x=i%2?-3-rand()*4:27+rand()*4,z=-3+rand()*29;tree(x,z,90+i)}
   for(const h of cottages){
     const x=h.x+(h.w-1)/2,z=h.y+(h.h-1)/2,w=h.w*.97,d=h.h*.98,H=2.15
     box(scene.stone,x,0,z,w+.16,.29,d+.16)
@@ -226,7 +227,7 @@ function buildScene(region,trees,cottages){
     box(scene.stone,x,0,z+d/2+.28,.92,.13,.52)
     if(region==='town'&&h.x===7){const q=z+d/2+.13;quad(scene.sign,[x-.64,1.56,q],[x+.64,1.56,q],[x+.64,2.09,q],[x-.64,2.09,q]);box(scene.wood,x+1.05,0,z+d/2+.19,.32,.35,.32,[.8,.95,.8])}
   }
-  if(region==='town'){
+  if(region==='town'&&!sector){
     // Village details: well, low fences, barrels, garden flowers.
     const x=13.9,z=7.8
     for(let i=0;i<14;i++){const a=i*Math.PI/7,b=(i+1)*Math.PI/7,p=[x+.68*Math.cos(a),0,z+.68*Math.sin(a)],q=[x+.68*Math.cos(b),0,z+.68*Math.sin(b)];quad(scene.stone,p,q,add(q,[0,.65,0]),add(p,[0,.65,0]),white);quad(scene.stone,add(p,[0,.65,0]),add(q,[0,.65,0]),[x+.45*Math.cos(b),.65,z+.45*Math.sin(b)],[x+.45*Math.cos(a),.65,z+.45*Math.sin(a)],white)}
@@ -238,7 +239,40 @@ function buildScene(region,trees,cottages){
   }
   if(region==='home'){box(scene.wood,11,0,10,8,.07,8,[1,1,1]);box(scene.wall,11,0,6,8,2.7,.25);box(scene.wall,7,0,10,.25,2.7,8);box(scene.wood,9,0,8,1.5,.5,.8);box(scene.wood,13,0,8,1.4,.65,1.0);box(scene.roof,9,.5,8,1.35,.16,.75);box(scene.wood,11,0,10,1,.55,.7)}
   if(region==='farm'){for(const x of [8,11,14]){box(scene.wood,x,0,10,1.5,.13,1.5,[.8,.8,.8]);box(scene.stone,x,0,9.15,1.65,.12,.15)}}
+  if(sector)buildPrairieSector(scene,sector)
   return {scene,canopies}
+}
+// Ground sampled continuously in world coordinates: no UV reset, visible tile edges or enlarged textures.
+function prairieTint(x,z){
+ const surface=prairieSurface(x,z),n=noise(x*.36,z*.36)*.07+noise(x*2.7,z*2.7)*.035
+ const palettes={grass:[.43,.58,.29],road:[.72,.62,.43],bank:[.48,.56,.37],water:[.22,.45,.52],bridge:[.66,.57,.40],ford:[.43,.56,.51]}
+ let c=palettes[surface]
+ if(surface==='grass'){const t=Math.max(0,Math.min(1,(2.0-roadDistance(x,z))/.65));c=c.map((v,i)=>v*(1-t)+palettes.road[i]*t)}
+ return c.map(v=>Math.max(0,Math.min(1,v+n)))
+}
+function buildPrairieSector(scene,{sx,sy}){
+ const x0=sx*SECTOR_SIZE-.5,z0=sy*SECTOR_SIZE-.5,x1=x0+SECTOR_SIZE,z1=z0+SECTOR_SIZE
+ const contains=(x,z)=>x>=x0&&x<x1&&z>=z0&&z<z1
+ for(let z=z0;z<z1;z++)for(let x=x0;x<x1;x++){
+  const points=[[x,0,z],[x+1,0,z],[x+1,0,z+1],[x,0,z+1]],colors=points.map(p=>prairieTint(p[0],p[2]))
+  for(const i of [0,1,2,0,2,3])vert(scene.ground,points[i],points[i][0]/3,points[i][2]/3,colors[i])
+  const cx=x+.5,cz=z+.5,surface=prairieSurface(cx,cz),n=noise(cx*12.3,cz*9.7)
+  if(surface==='water'&&n>.35){const a=[cx-.32,.008,cz+.11],b=[cx+.32,.008,cz+.14];quad(scene.flat,a,b,[b[0],.008,b[2]+.035],[a[0],.008,a[2]+.035],[.37,.62,.66])}
+  if(surface==='grass'&&n>.48){for(let k=0;k<3;k++){const dx=(k-1)*.09;tri(scene.flat,[cx+dx-.027,.01,cz],[cx+dx+.027,.01,cz],[cx+dx+.035,.12+Math.abs(n)*.13,cz-.07],[.36+k*.07,.53+k*.07,.24])}}
+  if(surface==='ford'){for(let i=0;i<2;i++)box(scene.stone,cx+(i-.5)*.32,.005,cz,.29,.015,.34,[.75,.89,.83])}
+  if(surface==='bridge'){box(scene.wood,cx,.002,cz,.98,.016,.98,[1.12,1.06,.86]);if(Math.abs(cz-54)>1.1){box(scene.wood,cx,0,cz,.14,.5,.14);box(scene.wood,cx,.42,cz,.98,.12,.10)}}
+ }
+ for(const [x,z,r] of PRAIRIE_ROCKS)if(contains(x,z))ellipsoid(scene.stone,x,.22,z,r,r*.55,r*.75,[.85,.91,.79],x+z)
+ // Local landmarks are original geometry, not invisible collision fences.
+ for(const m of PRAIRIE_MARKS){const x=m.x,z=m.y-2.5;if(!contains(x,z))continue
+  if(m.id==='ridge'){for(let j=0;j<3;j++)ellipsoid(scene.stone,x+j*.65,.16,z,.4,.36+j*.13,.48,[.94,.92,.84],j+9)}
+  else if(m.id==='king'){for(let j=0;j<5;j++){const a=j*Math.PI*2/5;ellipsoid(scene.stone,x+Math.cos(a)*2,.20,z+Math.sin(a)*2,.45,.36,.48,[.66,.82,.59],j)}}
+  else{box(scene.wood,x,0,z,.13,1.55,.13);box(scene.wood,x,1.13,z,1.36,.39,.12,[1.05,.95,.76]);box(scene.wood,x+.49,1.27,z+.075,.26,.12,.04,[1.3,1.22,.86])}
+ }
+}
+function prairieGrain(){
+ const c=canvas(128,128),g=c.getContext('2d'),im=g.createImageData(128,128),r=rng(538)
+ for(let i=0;i<128*128;i++){const n=214+Math.floor(r()*41);im.data.set([n,n,n,255],i*4)}g.putImageData(im,0,0);return c
 }
 function disk(out,x,z,r,y,color,ratio=1){for(let i=0;i<24;i++){const a=i*Math.PI/12,b=(i+1)*Math.PI/12;tri(out,[x,y,z],[x+r*Math.cos(a),y,z+r*ratio*Math.sin(a)],[x+r*Math.cos(b),y,z+r*ratio*Math.sin(b)],color)}}
 function ring(out,x,z,r,y,color){for(let i=0;i<32;i++){const a=i*Math.PI/16,b=(i+1)*Math.PI/16;quad(out,[x+r*Math.cos(a),y,z+r*Math.sin(a)],[x+r*Math.cos(b),y,z+r*Math.sin(b)],[x+(r-.045)*Math.cos(b),y,z+(r-.045)*Math.sin(b)],[x+(r-.045)*Math.cos(a),y,z+(r-.045)*Math.sin(a)],color)}}
@@ -290,23 +324,34 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
   gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE)
   const attrs=['p','uv','col'].map(k=>gl.getAttribLocation(program,k))
   const unis=Object.fromEntries(['eye','forward','right','up','scale','fog','tex','opacity'].map(k=>[k,gl.getUniformLocation(program,k)]))
-  const material={},spriteTextures=new Map(),staticMeshes=new Map(),groundTextures=new Map(),dynamic=gl.createBuffer()
+  const material={},spriteTextures=new Map(),staticMeshes=new Map(),groundTextures=new Map(),prairieMeshes=new Map(),dynamic=gl.createBuffer()
   const blank=canvas(1,1);blank.getContext('2d').fillStyle='#fff';blank.getContext('2d').fillRect(0,0,1,1)
-  material.flat=texture(gl,blank);material.foliage=texture(gl,foliageImage());material.sign=texture(gl,signImage())
+  material.flat=texture(gl,blank);material.prairie=texture(gl,prairieGrain(),true);material.foliage=texture(gl,foliageImage());material.sign=texture(gl,signImage())
   for(const k of ['grass','stone','wall','roof','wood','leaf','ruins'])material[k]=texture(gl,surface(k),true)
   let camera=null,fx=null,fz=null,lastRegion='',lastTime=0
   function bind(buffer){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);[3,2,3].forEach((size,i)=>{gl.enableVertexAttribArray(attrs[i]);gl.vertexAttribPointer(attrs[i],size,gl.FLOAT,false,32,[0,12,20][i])})}
   function draw(buffer,count,tex){bind(buffer);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.drawArrays(gl.TRIANGLES,0,count)}
   function immediate(vertices,tex){if(!vertices.length)return;gl.bindBuffer(gl.ARRAY_BUFFER,dynamic);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);draw(dynamic,vertices.length/8,tex)}
+  function clearPrairie(){for(const meshes of prairieMeshes.values())for(const m of meshes)gl.deleteBuffer(m.b);prairieMeshes.clear()}
   function sceneFor(region){
     if(staticMeshes.has(region))return staticMeshes.get(region)
+    clearPrairie()
     for(const [id,meshes] of staticMeshes){for(const m of meshes)gl.deleteBuffer(m.b);staticMeshes.delete(id);const t=groundTextures.get(id);if(t)gl.deleteTexture(t);groundTextures.delete(id)}
-    const {scene:s,canopies}=buildScene(region,region==='town'?trees:regionTrees(region),region==='town'?cottages:[])
+    const {scene:s,canopies}=buildScene(region,region==='town'?trees.filter(([x,z])=>x<24&&z<19):regionTrees(region),region==='town'?cottages:[])
     const m=[]
-    const ground=texture(gl,groundAtlas(region,region==='town'?trees:[]),true);groundTextures.set(region,ground)
-    for(const [kind,vertices] of Object.entries(s)){if(!vertices.length)continue;const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);m.push({b,count:vertices.length/8,tex:kind==='ground'?ground:material[kind]})}
+    const ground=region==='town'?material.prairie:texture(gl,groundAtlas(region),true);if(region!=='town')groundTextures.set(region,ground)
+    for(const [kind,vertices] of Object.entries(s)){if(!vertices.length||(region==='town'&&kind==='ground'))continue;const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);m.push({b,count:vertices.length/8,tex:kind==='ground'?ground:material[kind]})}
     for(const c of canopies){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(c.vertices),gl.STATIC_DRAW);m.push({b,count:c.vertices.length/8,tex:material.leaf,canopy:c});delete c.vertices}
     staticMeshes.set(region,m);return m
+  }
+  function prairieNear(x,z){
+    const sectors=prairieSectors(x,z,27),ids=new Set(sectors.map(s=>s.id))
+    for(const [id,meshes] of prairieMeshes)if(!ids.has(id)){for(const m of meshes)gl.deleteBuffer(m.b);prairieMeshes.delete(id)}
+    for(const sector of sectors){if(prairieMeshes.has(sector.id))continue;const {sx,sy}=sector,local=PRAIRIE_TREES.filter(([a,b])=>Math.floor((a+.5)/SECTOR_SIZE)===sx&&Math.floor((b+.5)/SECTOR_SIZE)===sy),{scene,canopies}=buildScene('town',local,[],sector),meshes=[]
+      const addMesh=(vertices,tex,canopy=null)=>{if(!vertices.length)return;const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);meshes.push({b,count:vertices.length/8,tex,canopy})}
+      for(const [kind,vertices] of Object.entries(scene))addMesh(vertices,kind==='ground'?material.prairie:material[kind]);for(const c of canopies){addMesh(c.vertices,material.leaf,c);delete c.vertices}prairieMeshes.set(sector.id,meshes)
+    }
+    return [...prairieMeshes.values()].flat()
   }
   function sprite(key,make){if(!spriteTextures.has(key))spriteTextures.set(key,texture(gl,make()));return spriteTextures.get(key)}
   function billboard(x,z,w,h,tex,y=0,tint=white){
@@ -331,7 +376,7 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     for(const k of ['eye','forward','right','up'])gl.uniform3fv(unis[k],camera[k])
     gl.uniform2f(unis.scale,1/(camera.tan*camera.aspect),1/camera.tan);gl.uniform3fv(unis.fog,fog);gl.uniform1i(unis.tex,0)
     gl.uniform1f(unis.opacity,1)
-    const meshes=sceneFor(region),protectedPoints=[[player.drawX,.08,player.drawY],[player.drawX,.9,player.drawY],[player.drawX,1.45,player.drawY]]
+    const baseMeshes=sceneFor(region),meshes=region==='town'?[...((fx<50&&fz<45)?baseMeshes:[]),...prairieNear(fx,fz)]:baseMeshes,protectedPoints=[[player.drawX,.08,player.drawY],[player.drawX,.9,player.drawY],[player.drawX,1.45,player.drawY]]
     if(destination)protectedPoints.push([destination.x,.04,destination.y])
     const selected=mobs.filter(m=>m.selected),near=(list,limit)=>list.filter(a=>Math.hypot(a.x-player.drawX,a.y-player.drawY)<limit).sort((a,b)=>Math.hypot(a.x-player.drawX,a.y-player.drawY)-Math.hypot(b.x-player.drawX,b.y-player.drawY))[0]
     const focusActors=[...selected];if(region==='town'){const candidate=!selected.length&&near(mobs,4.2),npc=near(actors,3.1);if(candidate)focusActors.push(candidate);if(npc)focusActors.push(npc)}
@@ -389,7 +434,7 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     const end=[x,height,z],d=sub(end,camera.eye)
     const list=lastRegion==='town'?trees:regionTrees(lastRegion)
     if(lastRegion==='town'){
-      for(const m of staticMeshes.get('town')||[]){const c=m.canopy;if(!c)continue;const den=d[0]**2+d[2]**2,t0=((c.x-camera.eye[0])*d[0]+(c.z-camera.eye[2])*d[2])/den;if(t0<-.2||t0>1.2||Math.hypot(camera.eye[0]+d[0]*t0-c.x,camera.eye[2]+d[2]*t0-c.z)>2.5)continue;if(!c.fade&&c.alpha>=.985&&c.crowns.some(v=>crownBlocks(camera.eye,end,v)))return true;for(const path of c.paths)for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i];for(let t=0;t<=1;t+=.2){const q=a.map((v,j)=>v+(b[j]-v)*t);if(crownBlocks(camera.eye,end,{center:q.slice(0,3),radii:[q[3],q[3],q[3]]}))return true}}}
+      for(const m of [...(staticMeshes.get('town')||[]),...[...prairieMeshes.values()].flat()]){const c=m.canopy;if(!c)continue;const den=d[0]**2+d[2]**2,t0=((c.x-camera.eye[0])*d[0]+(c.z-camera.eye[2])*d[2])/den;if(t0<-.2||t0>1.2||Math.hypot(camera.eye[0]+d[0]*t0-c.x,camera.eye[2]+d[2]*t0-c.z)>2.5)continue;if(!c.fade&&c.alpha>=.985&&c.crowns.some(v=>crownBlocks(camera.eye,end,v)))return true;for(const path of c.paths)for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i];for(let t=0;t<=1;t+=.2){const q=a.map((v,j)=>v+(b[j]-v)*t);if(crownBlocks(camera.eye,end,{center:q.slice(0,3),radii:[q[3],q[3],q[3]]}))return true}}}
     }else for(const [tx,tz] of list){
       const denom=d[0]**2+d[2]**2,t=((tx-camera.eye[0])*d[0]+(tz-camera.eye[2])*d[2])/denom
       if(t<=0||t>=.99)continue
@@ -402,6 +447,6 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     }
     return false
   }
-  function dispose(){for(const meshes of staticMeshes.values())for(const m of meshes)gl.deleteBuffer(m.b);for(const t of [...Object.values(material),...spriteTextures.values(),...groundTextures.values()])gl.deleteTexture(t);gl.deleteBuffer(dynamic);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs)}
-  return {render,project,pick,occluded,dispose,viewState:()=>({camera,loadedMaps:[...staticMeshes.keys()],canopies:(staticMeshes.get(lastRegion)||[]).filter(m=>m.canopy).map(m=>({x:m.canopy.x,z:m.canopy.z,type:m.canopy.type,alpha:m.canopy.alpha,fade:m.canopy.fade}))})}
+  function dispose(){clearPrairie();for(const meshes of staticMeshes.values())for(const m of meshes)gl.deleteBuffer(m.b);for(const t of [...Object.values(material),...spriteTextures.values(),...groundTextures.values()])gl.deleteTexture(t);gl.deleteBuffer(dynamic);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs)}
+  return {render,project,pick,occluded,dispose,viewState:()=>({camera,loadedMaps:[...staticMeshes.keys()],sectors:[...prairieMeshes.keys()],canopies:[...(staticMeshes.get(lastRegion)||[]),...[...prairieMeshes.values()].flat()].filter(m=>m.canopy).map(m=>({x:m.canopy.x,z:m.canopy.z,type:m.canopy.type,alpha:m.canopy.alpha,fade:m.canopy.fade}))})}
 }
