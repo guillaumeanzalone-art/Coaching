@@ -166,7 +166,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   const ui=sel=>host.querySelector(sel)
   const mini=ui('[data-world-minimap]').getContext('2d')
   const commit=()=>{refreshStats();updateHud(performance.now());saveProgress()}
-  progressUI=createProgressUI(host,{p,player,portrait:mobPortrait,clock,actions:{pinQuest:()=>{p.questPinned=p.questPinned===false;commit()},nearForge:()=>player.region==='town'&&distance(player,WORLD_NPCS.find(n=>n.id==='forge'))<=1.5,farm:(action,index,crop)=>{if(player.region!=='farm')return false;const result=transaction(()=>action==='plant'?plant(p,index,crop,clock()):action==='water'?water(p,index,clock()):harvest(p,index,clock()));if(result&&action==='harvest')announce('Récolte : +'+result.xp+' XP Paysan · '+ITEMS[result.id].name+' ×'+result.quantity);return result},craft:id=>{if(player.region!=='town'||distance(player,WORLD_NPCS.find(n=>n.id==='forge'))>1.5)return false;const result=transaction(()=>{const r=craft(p,player.coins,id,craftRng);if(r)player.coins=r.coins;return r});if(result)announce('Borin : Fabrication enregistrée dans ton sac.');return result},choose:id=>{if(!chooseClass(p,id))return false;refreshStats();if(p.fresh){player.hp=player.maxHp;player.sp=player.maxSp;delete p.fresh}lastRegen=lastSp=performance.now();commit();canvas.focus({preventScroll:true});return true},equip:uid=>{if(equip(p,uid))commit()},unequip:slot=>{if(unequip(p,slot))commit()},unlock:id=>{if(unlockNode(p,id))commit()},assign:id=>{if(assignSkill(p,id))commit()},sell:key=>{const merchant=npcs.find(n=>n.id==='merchant');if(!merchant||distance(player,merchant)>1.5)return;const gold=sellItem(p,key);if(gold){player.coins+=gold;announce('Elya : Objet vendu pour '+gold+' or.');commit()}}}})
+  progressUI=createProgressUI(host,{p,player,portrait:mobPortrait,clock,actions:{usePotion:()=>usePotion(),pinQuest:()=>{p.questPinned=p.questPinned===false;commit()},nearForge:()=>player.region==='town'&&distance(player,WORLD_NPCS.find(n=>n.id==='forge'))<=1.5,farm:(action,index,crop)=>{if(player.region!=='farm')return false;const result=transaction(()=>action==='plant'?plant(p,index,crop,clock()):action==='water'?water(p,index,clock()):harvest(p,index,clock()));if(result&&action==='harvest')announce('Récolte : +'+result.xp+' XP Paysan · '+ITEMS[result.id].name+' ×'+result.quantity);return result},craft:id=>{if(player.region!=='town'||distance(player,WORLD_NPCS.find(n=>n.id==='forge'))>1.5)return false;const result=transaction(()=>{const r=craft(p,player.coins,id,craftRng);if(r)player.coins=r.coins;return r});if(result)announce('Borin : Fabrication enregistrée dans ton sac.');return result},choose:id=>{if(!chooseClass(p,id))return false;refreshStats();if(p.fresh){player.hp=player.maxHp;player.sp=player.maxSp;delete p.fresh}lastRegen=lastSp=performance.now();commit();canvas.focus({preventScroll:true});return true},equip:uid=>{if(equip(p,uid))commit()},unequip:slot=>{if(unequip(p,slot))commit()},unlock:id=>{if(unlockNode(p,id))commit()},assign:id=>{if(assignSkill(p,id))commit()},sell:key=>{const merchant=npcs.find(n=>n.id==='merchant');if(!merchant||distance(player,merchant)>1.5)return;const gold=sellItem(p,key);if(gold){player.coins+=gold;announce('Elya : Objet vendu pour '+gold+' or.');commit()}}}})
   saveProgress()
   function updateArea(){const zone=worldRegion(player.region);ui('[data-world-region]').textContent=zone.title;ui('[data-world-region-subtitle]').textContent=zone.subtitle}
   updateArea()
@@ -314,6 +314,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     }else writeSave(athleteSlug,player)
     updateHud(now)
   }
+  function usePotion(){if(player.potions>0&&player.hp<player.maxHp){player.potions--;refillPotions();player.hp=Math.min(player.maxHp,player.hp+45);addEffect('damage',player.drawX,player.drawY,'+45 PV','#a0ffad',performance.now());saveProgress();updateHud(performance.now())}}
   function refillPotions(){const e=p.bag.find(x=>x.id==='potion'&&!x.uid);if(!e)return;const moved=Math.min(e.quantity,99-player.potions);player.potions+=moved;e.quantity-=moved;if(e.quantity<=0)p.bag.splice(p.bag.indexOf(e),1)}
   function collect(item){
     if(distance(player,item)>1.6){routeTo(item);return false}
@@ -353,7 +354,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     } else if (button.hasAttribute('data-world-skill')) {
       ev.stopPropagation();attack(performance.now(),true)
     } else if (button.hasAttribute('data-world-potion')) {
-      ev.stopPropagation();if(player.potions>0&&player.hp<player.maxHp){player.potions--;refillPotions();player.hp=Math.min(player.maxHp,player.hp+45);addEffect('damage',player.drawX,player.drawY,'+45 PV','#a0ffad',performance.now());saveProgress();updateHud(performance.now())}
+      ev.stopPropagation();usePotion()
     } else if (button.hasAttribute('data-world-home')) {
       ev.stopPropagation();target=null;pendingSkill=false;if(player.region!=='town')changeRegion('town',WORLD_SPAWN);else routeTo(WORLD_SPAWN)
     }
