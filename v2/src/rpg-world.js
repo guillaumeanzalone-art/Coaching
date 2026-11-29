@@ -1,4 +1,4 @@
-import {PRAIRIE_WIDTH,PRAIRIE_HEIGHT,PRAIRIE_TREES,PRAIRIE_ROCKS,prairieBlocked,prairieSafe,prairieSurface,PRAIRIE_MARKS} from './rpg-world-prairie.js'
+import {PRAIRIE_WIDTH,PRAIRIE_HEIGHT,PRAIRIE_TREES,PRAIRIE_ROCKS,PRAIRIE_HILL_CELLS,MAIN_ROAD,SIDE_ROADS,prairieBlocked,prairieSafe,prairieSurface,PRAIRIE_MARKS} from './rpg-world-prairie.js'
 import {facingVector,meleeTarget,projectileContact,wallDistance,validAttackKey} from './rpg-world-directional-combat.js'
 import {initialCareer,evolveCareer,careerFor} from './rpg-world-careers.js'
 import {worldSafeArrival,featureAt} from './rpg-world-geography.js'
@@ -39,7 +39,7 @@ export const WORLD_CREATURES = Object.freeze([
 const key = (x, y) => x + ',' + y
 export const worldDimensions=region=>({width:worldRegion(region).width||WORLD_WIDTH,height:worldRegion(region).height||WORLD_HEIGHT})
 for(let y=1;y<PRAIRIE_HEIGHT-1;y++)for(let x=275;x<=290;x++)if(prairieBlocked(x,y))blocked.add(key(x,y))
-for(const [x,y] of PRAIRIE_ROCKS)blocked.add(key(x,y))
+for(const [x,y] of [...PRAIRIE_ROCKS,...PRAIRIE_HILL_CELLS])blocked.add(key(x,y))
 const regionCollision = new Map(Object.keys(REGION_MAPS).map(id=>[id,id==='town'?blocked:regionBlocks(id)]))
 export function isWorldWalkable(x, y, region='town') {
   const {width,height}=worldDimensions(region)
@@ -391,14 +391,16 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   let miniBackground=null,miniRegion=null
   function drawMinimap(){
     if(!mini)return
-    const {width,height}=worldDimensions(player.region),tw=Math.min(116/width,96/height),th=tw,ox=(140-width*tw)/2,oy=(116-height*th)/2
+    const {width,height}=worldDimensions(player.region),tw=Math.min(116/width,96/height),th=tw,ox=(140-width*tw)/2,oy=player.region==='town'?7:(116-height*th)/2
     if(miniRegion!==player.region){miniRegion=player.region;miniBackground=document.createElement('canvas');miniBackground.width=width;miniBackground.height=height;const g=miniBackground.getContext('2d');for(let y=0;y<height;y++)for(let x=0;x<width;x++){g.fillStyle=player.region==='town'&&prairieSurface(x,y)==='water'?'#4f8e9d':!walkable(x,y)?'#29473e':tileColor(x,y);g.fillRect(x,y,1,1)}}
     mini.fillStyle='#142a28';mini.fillRect(0,0,140,116);mini.drawImage(miniBackground,ox,oy,width*tw,height*th)
+    if(player.region==='town'){mini.strokeStyle='#d7c49b';mini.lineWidth=1;for(const line of [MAIN_ROAD,...SIDE_ROADS]){mini.beginPath();line.forEach(([x,y],i)=>i?mini.lineTo(ox+x*tw,oy+y*th):mini.moveTo(ox+x*tw,oy+y*th));mini.stroke()}}
     if(player.region==='town')for(const m of PRAIRIE_MARKS.filter(m=>m.id!=='king')){mini.fillStyle='#e4cf93';mini.fillRect(ox+m.x*tw-1,oy+m.y*th-1,2,2)}
     for(const n of npcs){mini.fillStyle='#ffda84';mini.fillRect(ox+n.x*tw,oy+n.y*th,4,4)}
     for(const portal of worldRegion(player.region).portals){mini.fillStyle='#c5a1ff';mini.fillRect(ox+portal.x*tw-1,oy+portal.y*th-1,6,6)}
     for(const c of creatures)if(c.hp>0&&!c.eventBoss){mini.fillStyle='#ef8585';mini.fillRect(ox+c.x*tw,oy+c.y*th,3,3)}
-    mini.fillStyle='#f2faff';mini.beginPath();mini.arc(ox+player.drawX*tw+2,oy+player.drawY*th+2,3,0,Math.PI*2);mini.fill()
+    mini.fillStyle='#f2faff';mini.beginPath();mini.arc(ox+player.drawX*tw,oy+player.drawY*th,player.region==='town'?2:3,0,Math.PI*2);mini.fill()
+    if(player.region==='town'){const spanX=35,spanY=16,cx=Math.round(player.drawX),cy=Math.round(player.drawY);mini.save();mini.beginPath();mini.rect(2,47,136,66);mini.clip();mini.fillStyle='#233a30';mini.fillRect(2,47,136,66);mini.imageSmoothingEnabled=false;mini.drawImage(miniBackground,70-(cx/spanX)*136,80-(cy/spanY)*66,width/spanX*136,height/spanY*66);for(const p of worldRegion('town').portals){mini.fillStyle='#c5a1ff';mini.fillRect(70+(p.x-cx)*136/spanX-2,80+(p.y-cy)*66/spanY-2,4,4)}mini.fillStyle='#fff';mini.beginPath();mini.arc(70+(player.drawX-cx)*136/spanX,80+(player.drawY-cy)*66/spanY,2.5,0,Math.PI*2);mini.fill();mini.restore();mini.strokeStyle='#b3a77c';mini.strokeRect(2,47,136,66)}
   }
   function paint(now){
     const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height
