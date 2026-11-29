@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { WORLD_SPAWN, WORLD_NPCS, WORLD_CREATURES, isWorldWalkable, findWorldPath, worldStorageKey } from '../src/rpg-world.js'
 import { worldHeading, WORLD_HEADINGS, worldSkill, worldLevel, worldLevelThreshold } from '../src/rpg-world-actors.js'
 import { REGION_MAPS, worldPortalAt } from '../src/rpg-world-zones.js'
+import { decodeRoSpr, decodeRoAct } from '../src/rpg-world-ro-assets.js'
 const source = path => readFile(new URL(path, import.meta.url),'utf8')
 
 test('Valebrume has a safe spawn, reachable NPCs and distinct creatures', () => {
@@ -73,4 +74,38 @@ test('class skill costs, cooldowns and progression are distinct and deterministi
     assert.ok(worldSkill(c).cooldown>=2000)
   }
   for(let level=1;level<=20;level++)assert.equal(worldLevel(worldLevelThreshold(level)),level)
+})
+
+test('historical clicker and raid fights are not accessible from the RPG', async () => {
+  const [main,rpg,world]=await Promise.all([source('../src/main.js'),source('../src/rpg.js'),source('../src/rpg-world.js')])
+  assert.doesNotMatch(main,/mountIdleGame|renderIdleGameScreen/)
+  assert.doesNotMatch(rpg,/renderRpgCombatLauncher|startRpgCombat|renderRpgRaid|startRpgRaidFight|onOpenCombats/)
+  assert.doesNotMatch(world,/data-world-combats|onOpenCombats/)
+  assert.match(rpg,/function savedTab\(\) \{ return 'world' \}/)
+  assert.match(world,/drawRoActor/)
+  assert.match(world,/drawRoTexture/)
+})
+test('decode indexed RO SPR 2.1 with RLE, transparent palette index, and strict bounds',()=>{
+  const a=new Uint8Array(8+6+4+1024)
+  a.set([83,80,1,2,1,0,0,0,2,0,2,0,4,0,0,2,1,2])
+  a[a.length-1024+4]=255
+  const spr=decodeRoSpr(a.buffer)
+  assert.equal(spr.indexed,1)
+  assert.deepEqual([...spr.frames[0].data],[0,0,1,2])
+  assert.equal(spr.palette[4],255)
+  assert.throws(()=>decodeRoSpr(a.buffer.slice(0,20)))
+})
+test('decode layered ACT 2.5 with frame timing, scale and coordinates',()=>{
+  const a=new ArrayBuffer(16+4+32+4+44+4+4+4+4),v=new DataView(a);let p=0
+  const u8=n=>{v.setUint8(p,n);p++},u16=n=>{v.setUint16(p,n,true);p+=2},u32=n=>{v.setUint32(p,n,true);p+=4},i32=n=>{v.setInt32(p,n,true);p+=4},f32=n=>{v.setFloat32(p,n,true);p+=4}
+  u8(65);u8(67);u8(5);u8(2);u16(1);p+=10
+  u32(1);p+=32;u32(1);i32(5);i32(-7);i32(0);i32(1)
+  u8(255);u8(255);u8(255);u8(200);f32(1);f32(1.5);i32(0);i32(0);i32(10);i32(20)
+  i32(-1);i32(0);i32(0);f32(4)
+  const actions=decodeRoAct(a)
+  assert.equal(actions[0].delay,100)
+  assert.equal(actions[0].frames[0][0].y,-7)
+  assert.equal(actions[0].frames[0][0].sy,1.5)
+  assert.equal(actions[0].frames[0][0].mirror,true)
+  assert.throws(()=>decodeRoAct(a.slice(0,20)))
 })
