@@ -224,6 +224,8 @@ function mobImage(kind,step,attack){
   }
   return c
 }
+const portraitCache=new Map()
+export function mobPortrait(kind){if(!portraitCache.has(kind))portraitCache.set(kind,mobImage(kind,0,false).toDataURL('image/png'));return portraitCache.get(kind)}
 function iconImage(kind){
   const c=canvas(64,64),g=c.getContext('2d')
   if(kind==='loot'){g.fillStyle='#573c28';g.beginPath();g.roundRect(17,29,30,25,6);g.fill();g.fillStyle='#d3a24f';g.beginPath();g.roundRect(19,30,26,20,6);g.fill();g.fillStyle='#ffe29a';g.fillRect(21,30,22,4);g.fillStyle='#6b4a30';g.fillRect(28,36,8,8);g.fillStyle='#fff2b8';g.fillRect(31,38,3,4)}
