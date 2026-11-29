@@ -1,7 +1,6 @@
 import { mountProgramEditor } from './program-editor.js'
 import { mountRpg } from './rpg.js'
 import { mountIdleGame } from './idle-game.js'
-import { mountTcgGame } from './tcg-game.js'
 import { mountCut } from './cut.js'
 import { COURSES, mountCourses } from './courses.js'
 import './courses.css'
@@ -1027,11 +1026,11 @@ function renderHome() {
 
           <div>
             <strong>
-              Jeu
+              RPG Team GA
             </strong>
 
             <span>
-              RPG · TCG · Boosters · Collection · Duels
+              Personnages · classes · équipement · bestiaire · raids
             </span>
           </div>
 
@@ -1209,18 +1208,10 @@ function renderHome() {
     }
 
     if (
-      action.dataset.action === 'game'
-    ) {
-      renderGameHubScreen()
-      return
-    }
-
-    if (
+      action.dataset.action === 'game' ||
       action.dataset.action === 'rpg'
     ) {
-      await renderRpgScreen(
-        renderGameHubScreen
-      )
+      await renderRpgScreen(renderHome)
       return
     }
 
@@ -1748,186 +1739,7 @@ async function renderCutScreen() {
 }
 
 
-function renderGameHubScreen() {
-  clearAppHandlers()
-
-  app.innerHTML = `
-    <main class="app-shell">
-      <header class="topbar">
-        <div>
-          <span class="version">
-            GA COACHING · JEU
-          </span>
-
-          <h1>
-            Salle d'arcade
-          </h1>
-        </div>
-
-        <button
-          class="status status-button"
-          data-action="game-back-home"
-          type="button"
-        >
-          ← Accueil
-        </button>
-      </header>
-
-      <section class="cards">
-        <button
-          class="card"
-          data-action="game-rpg"
-          type="button"
-        >
-          <span class="card-icon card-icon--spider card-icon--rpg">
-            ${spiderMenuIcon('rpg')}
-          </span>
-
-          <div>
-            <strong>
-              RPG
-            </strong>
-
-            <span>
-              Classes · équipement · coffres · bestiaire · raids
-            </span>
-          </div>
-
-          <span class="arrow">
-            ›
-          </span>
-        </button>
-
-        <button
-          class="card"
-          data-action="game-tcg"
-          type="button"
-        >
-          <span class="card-icon">
-            🎴
-          </span>
-
-          <div>
-            <strong>
-              GA TCG
-            </strong>
-
-            <span>
-              Boosters · cartes athlètes · collection · deck · duel
-            </span>
-          </div>
-
-          <span class="arrow">
-            ›
-          </span>
-        </button>
-      </section>
-
-      <section class="home-live-dashboard home-live-dashboard--bottom">
-        <div class="home-live-loading">
-          RPG pour la progression classique · GA TCG transforme les athlètes
-          en cartes à collectionner. Termine tes séances pour gagner des boosters
-          puis construis ton deck et affronte le rival GA.
-        </div>
-      </section>
-    </main>
-  `
-
-  app.onclick =
-    async event => {
-      const action =
-        event.target.closest(
-          '[data-action]'
-        )
-
-      if (!action) {
-        return
-      }
-
-      if (
-        action.dataset.action ===
-          'game-back-home'
-      ) {
-        renderHome()
-        return
-      }
-
-      if (
-        action.dataset.action ===
-          'game-rpg'
-      ) {
-        await renderRpgScreen(
-          renderGameHubScreen
-        )
-        return
-      }
-
-      if (
-        action.dataset.action ===
-          'game-tcg'
-      ) {
-        await renderTcgGameScreen()
-      }
-    }
-}
-
-
-async function renderTcgGameScreen() {
-  clearAppHandlers()
-
-  const list =
-    visibleAthletes()
-
-  const ownId =
-    resolveAthleteIdFromMember()
-
-  const ownAthlete =
-    list.find(
-      athlete =>
-        athlete.id === ownId
-    )
-
-  const ownSlug =
-    String(
-      ownAthlete?.cloudSlug ||
-      ownAthlete?.slug ||
-      ownAthlete?.id ||
-      currentMember?.athlete_slug ||
-      ''
-    )
-
-  const isCoach =
-    currentMember?.role === 'coach'
-
-  await mountTcgGame(
-    app,
-    {
-      athletes: list,
-
-      initialSlug:
-        isCoach
-          ? (
-              ownSlug ||
-              list[0]?.cloudSlug ||
-              list[0]?.id ||
-              ''
-            )
-          : ownSlug,
-
-      preferredSlug:
-        ownSlug,
-
-      allowAthleteSelection:
-        isCoach,
-
-      isCoach,
-
-      onBack:
-        renderGameHubScreen,
-    }
-  )
-}
-
+// L'ancien hub TCG est archivé. Le jeu ouvre directement le RPG.
 
 async function renderIdleGameScreen() {
   clearAppHandlers()
@@ -1982,7 +1794,7 @@ async function renderIdleGameScreen() {
         },
 
       onBack:
-        renderGameHubScreen,
+        renderHome,
     }
   )
 }
