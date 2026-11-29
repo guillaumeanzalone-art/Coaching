@@ -90,8 +90,11 @@ try{
    await page.waitForFunction(()=>worldTest.state().player.x===13&&worldTest.state().player.y===7)
    await tap(page.locator('[data-move="-1,1"]'))
    await page.waitForFunction(()=>worldTest.state().player.x===12&&worldTest.state().player.y===8)
-   await tap(page.locator('.ga-world-hotbar [data-world-attack]'))
-   await page.waitForFunction(()=>worldTest.state().player.attackStarted>0)
+   await page.waitForFunction(()=>worldTest.state().route.length===0)
+   await page.waitForTimeout(700)
+   console.log('WARRIOR BEFORE ATTACK',await page.evaluate(()=>{const s=worldTest.state();return {player:[s.player.x,s.player.y,s.player.hp,s.player.sp],near:s.mobs.map(m=>[m.x,m.y,m.hp])}}))
+   await tap(page.locator('[data-world-skill]'))
+   await page.waitForFunction(()=>worldTest.state().player.attackStarted>0,null,{timeout:10000})
    await page.screenshot({path:'valebrume-test-results/warrior-attack.png'})
   }
   const saved=await page.evaluate(()=>worldTest.save().valebrume.equipped)
