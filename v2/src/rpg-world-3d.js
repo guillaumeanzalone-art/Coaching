@@ -1,3 +1,4 @@
+import {townTree,canopyObstructs,crownBlocks,TOWN_CAMERA} from './rpg-world-town-art.js'
 import {equipmentAppearance,appearanceKey} from './rpg-world-equipment.js'
 import {MONSTER_SHEETS,monsterSheet,monsterFrame,sheetFrame,preloadMonsterSheets} from './rpg-world-monster-sprites.js'
 /**
@@ -8,9 +9,10 @@ const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0)
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
 const unit=a=>mul(a,1/Math.hypot(...a))
-export function cameraBasis(x,z,w,h){
-  const focus=[x,.62,z],eye=add(focus,[7.8,7.15,7.8]),forward=unit(sub(focus,eye)),right=unit(cross(forward,[0,1,0])),up=cross(right,forward)
-  return {eye,forward,right,up,w,h,tan:Math.tan((w/h<.85?43:35)*Math.PI/360),aspect:w/Math.max(h,1)}
+export function cameraBasis(x,z,w,h,region='town'){
+  const cfg=region==='town'?TOWN_CAMERA:{offset:[7.8,7.15,7.8],fov:35,mobileFov:43}
+  const focus=[x,.62,z],eye=add(focus,cfg.offset),forward=unit(sub(focus,eye)),right=unit(cross(forward,[0,1,0])),up=cross(right,forward)
+  return {eye,forward,right,up,w,h,tan:Math.tan((w/h<.85?cfg.mobileFov:cfg.fov)*Math.PI/360),aspect:w/Math.max(h,1)}
 }
 export function projectWorld(camera,x,y,z){
   const {eye,forward,right,up,tan,aspect,w,h}=camera,d=sub([x,y,z],eye),depth=dot(d,forward)
@@ -119,7 +121,7 @@ function signImage(){
 }
 function shader(gl,type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
 const VS='attribute vec3 p;attribute vec2 uv;attribute vec3 col;uniform vec3 eye,forward,right,up;uniform vec2 scale;varying vec2 vUv;varying vec3 vCol;varying float vDepth;void main(){vec3 d=p-eye;float z=dot(d,forward);gl_Position=vec4(dot(d,right)*scale.x,dot(d,up)*scale.y,1.00334*z-.200334,z);vUv=uv;vCol=col;vDepth=z;}'
-const FS='precision mediump float;uniform sampler2D tex;uniform vec3 fog;varying vec2 vUv;varying vec3 vCol;varying float vDepth;void main(){vec4 t=texture2D(tex,vUv);if(t.a<.46)discard;vec3 c=t.rgb*vCol;gl_FragColor=vec4(mix(c,fog,smoothstep(19.0,40.0,vDepth)),1.0);}'
+const FS='precision mediump float;uniform sampler2D tex;uniform vec3 fog;uniform float opacity;varying vec2 vUv;varying vec3 vCol;varying float vDepth;void main(){vec4 t=texture2D(tex,vUv);if(t.a<.46)discard;vec3 c=t.rgb*vCol;gl_FragColor=vec4(mix(c,fog,smoothstep(19.0,40.0,vDepth)),opacity);}'
 function texture(gl,img,repeat=false){
   const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t)
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true)
@@ -153,11 +155,25 @@ function cylinder(out,x,z,h,r,tint){
     quad(out,p,q,[x+Math.cos(b)*r*.67,h,z+Math.sin(b)*r*.67],[x+Math.cos(a)*r*.67,h,z+Math.sin(a)*r*.67],mul(tint,.8+.19*Math.sin(a)))
   }
 }
+// Tapered tubes between shared branch joints, not vertical cylinders.
+function branchTube(out,path){
+ for(let k=1;k<path.length;k++){
+  const a=path[k-1].slice(0,3),b=path[k].slice(0,3),axis=unit(sub(b,a)),u=unit(cross(axis,Math.abs(axis[1])>.9?[1,0,0]:[0,1,0])),v=cross(axis,u)
+  const point=(p,r,t)=>add(p,add(mul(u,Math.cos(t)*r),mul(v,Math.sin(t)*r)))
+  for(let j=0;j<10;j++){const t=j*Math.PI/5,q=(j+1)*Math.PI/5;quad(out,point(a,path[k-1][3],t),point(a,path[k-1][3],q),point(b,path[k][3],q),point(b,path[k][3],t),mul([.95,.86,.76],.82+.18*Math.sin(t)))}
+ }
+}
 function buildScene(region,trees,cottages){
   const scene={ground:[],grass:[],stone:[],wall:[],roof:[],wood:[],leaf:[],foliage:[],sign:[],ruins:[],flat:[]}
   quad(scene.ground,[-12,0,36],[36,0,36],[36,0,-12],[-12,0,-12],white,[[0,0],[1,0],[1,1],[0,1]])
-  const rand=rng(137)
-  const tree=(x,z,seed)=>{
+  const rand=rng(137),canopies=[]
+  const tree=(x,z,seed,type)=>{
+    if(region==='town'){
+      const model=townTree(x,z,type||['oak','tall','young'][seed%3],seed),vertices=[]
+      for(const p of model.paths)branchTube(scene.wood,p)
+      model.crowns.forEach(({center,radii},i)=>ellipsoid(vertices,...center,...radii,[.92+(i%3)*.035,.98,.76+(i%2)*.11],seed*11+i))
+      canopies.push({...model,vertices,alpha:1,fade:false});return
+    }
     if(region==='ruins'){box(scene.ruins,x,0,z,.68,2.6,.68);box(scene.stone,x,2.6,z,.86,.22,.86);return}
     const height=2.4+rand()*.8
     cylinder(scene.wood,x,z,height,.22,[.95,.85,.76])
@@ -173,7 +189,7 @@ function buildScene(region,trees,cottages){
       clusters.forEach(([dx,y,dz,rx,ry,rz],i)=>ellipsoid(scene.leaf,x+dx,y,z+dz,rx,ry,rz,[.84+rand()*.13,.94+rand()*.06,.76+rand()*.12],seed*7+i))
     }
   }
-  trees.forEach(([x,z],i)=>tree(x,z,i))
+  trees.forEach(([x,z,type],i)=>tree(x,z,i,type))
   if(region!=='ruins')for(let i=0;i<18;i++){const x=i%2?-3-rand()*4:27+rand()*4,z=-3+rand()*29;tree(x,z,90+i)}
   for(const h of cottages){
     const x=h.x+(h.w-1)/2,z=h.y+(h.h-1)/2,w=h.w*.97,d=h.h*.98,H=2.15
@@ -201,7 +217,7 @@ function buildScene(region,trees,cottages){
   }
   if(region==='home'){box(scene.wood,11,0,10,8,.07,8,[1,1,1]);box(scene.wall,11,0,6,8,2.7,.25);box(scene.wall,7,0,10,.25,2.7,8);box(scene.wood,9,0,8,1.5,.5,.8);box(scene.wood,13,0,8,1.4,.65,1.0);box(scene.roof,9,.5,8,1.35,.16,.75);box(scene.wood,11,0,10,1,.55,.7)}
   if(region==='farm'){for(const x of [8,11,14]){box(scene.wood,x,0,10,1.5,.13,1.5,[.8,.8,.8]);box(scene.stone,x,0,9.15,1.65,.12,.15)}}
-  return scene
+  return {scene,canopies}
 }
 function disk(out,x,z,r,y,color,ratio=1){for(let i=0;i<24;i++){const a=i*Math.PI/12,b=(i+1)*Math.PI/12;tri(out,[x,y,z],[x+r*Math.cos(a),y,z+r*ratio*Math.sin(a)],[x+r*Math.cos(b),y,z+r*ratio*Math.sin(b)],color)}}
 function ring(out,x,z,r,y,color){for(let i=0;i<32;i++){const a=i*Math.PI/16,b=(i+1)*Math.PI/16;quad(out,[x+r*Math.cos(a),y,z+r*Math.sin(a)],[x+r*Math.cos(b),y,z+r*Math.sin(b)],[x+(r-.045)*Math.cos(b),y,z+(r-.045)*Math.sin(b)],[x+(r-.045)*Math.cos(a),y,z+(r-.045)*Math.sin(a)],color)}}
@@ -245,7 +261,7 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
   gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE)
   const attrs=['p','uv','col'].map(k=>gl.getAttribLocation(program,k))
-  const unis=Object.fromEntries(['eye','forward','right','up','scale','fog','tex'].map(k=>[k,gl.getUniformLocation(program,k)]))
+  const unis=Object.fromEntries(['eye','forward','right','up','scale','fog','tex','opacity'].map(k=>[k,gl.getUniformLocation(program,k)]))
   const material={},spriteTextures=new Map(),staticMeshes=new Map(),groundTextures=new Map(),dynamic=gl.createBuffer()
   const blank=canvas(1,1);blank.getContext('2d').fillStyle='#fff';blank.getContext('2d').fillRect(0,0,1,1)
   material.flat=texture(gl,blank);material.foliage=texture(gl,foliageImage());material.sign=texture(gl,signImage())
@@ -256,10 +272,11 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
   function immediate(vertices,tex){if(!vertices.length)return;gl.bindBuffer(gl.ARRAY_BUFFER,dynamic);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);draw(dynamic,vertices.length/8,tex)}
   function sceneFor(region){
     if(staticMeshes.has(region))return staticMeshes.get(region)
-    const s=buildScene(region,region==='town'?trees:regionTrees(region),region==='town'?cottages:[])
+    const {scene:s,canopies}=buildScene(region,region==='town'?trees:regionTrees(region),region==='town'?cottages:[])
     const m=[]
     const ground=texture(gl,groundAtlas(region,region==='town'?trees:[]),true);groundTextures.set(region,ground)
     for(const [kind,vertices] of Object.entries(s)){if(!vertices.length)continue;const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);m.push({b,count:vertices.length/8,tex:kind==='ground'?ground:material[kind]})}
+    for(const c of canopies){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(c.vertices),gl.STATIC_DRAW);m.push({b,count:c.vertices.length/8,tex:material.leaf,canopy:c});delete c.vertices}
     staticMeshes.set(region,m);return m
   }
   function sprite(key,make){if(!spriteTextures.has(key))spriteTextures.set(key,texture(gl,make()));return spriteTextures.get(key)}
@@ -273,21 +290,28 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     const dpr=Math.min(1.75,window.devicePixelRatio||1)
     if(canvasEl.width!==Math.round(w*dpr)||canvasEl.height!==Math.round(h*dpr)){canvasEl.width=Math.round(w*dpr);canvasEl.height=Math.round(h*dpr)}
     const snap=lastRegion!==region||fx===null||Math.hypot(fx-player.drawX,fz-player.drawY)>7
-    const factor=1-Math.exp(-Math.min(100,now-(lastTime||now))/135)
+    const dt=Math.max(0,Math.min(100,now-(lastTime||now))),factor=1-Math.exp(-dt/(region==='town'?TOWN_CAMERA.smoothing:135))
     const aim=walking&&destination?destination:player,dx=(aim.x??player.drawX)-player.drawX,dz=(aim.y??player.drawY)-player.drawY,dist=Math.hypot(dx,dz)||1
-    const lead=walking?Math.min(.75,dist*.35):0,tx=player.drawX+dx/dist*lead,tz=player.drawY+dz/dist*lead
+    const lead=walking?Math.min(region==='town'?TOWN_CAMERA.lead:.75,dist*.35):0,tx=player.drawX+dx/dist*lead,tz=player.drawY+dz/dist*lead
     fx=snap?tx:fx+(tx-fx)*factor;fz=snap?tz:fz+(tz-fz)*factor
-    lastRegion=region;lastTime=now;camera=cameraBasis(fx,fz,w,h)
+    lastRegion=region;lastTime=now;camera=cameraBasis(fx,fz,w,h,region)
     gl.viewport(0,0,canvasEl.width,canvasEl.height);gl.useProgram(program)
     const fog=region==='ruins'?[.35,.39,.45]:[.64,.74,.56]
     gl.clearColor(...fog,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
     for(const k of ['eye','forward','right','up'])gl.uniform3fv(unis[k],camera[k])
     gl.uniform2f(unis.scale,1/(camera.tan*camera.aspect),1/camera.tan);gl.uniform3fv(unis.fog,fog);gl.uniform1i(unis.tex,0)
-    for(const m of sceneFor(region))draw(m.b,m.count,m.tex)
+    gl.uniform1f(unis.opacity,1)
+    const meshes=sceneFor(region),protectedPoints=[[player.drawX,.08,player.drawY],[player.drawX,.9,player.drawY],[player.drawX,1.45,player.drawY]]
+    if(destination)protectedPoints.push([destination.x,.04,destination.y])
+    for(const mob of mobs)if(mob.selected)protectedPoints.push([mob.x,.15,mob.y],[mob.x,.8,mob.y],[mob.x,1.35,mob.y])
+    for(const m of meshes){
+      if(m.canopy){const c=m.canopy;c.fade=canopyObstructs(camera.eye,protectedPoints,c.crowns);const a=c.fade?.13:1;c.alpha=snap?a:c.alpha+(a-c.alpha)*(1-Math.exp(-dt/90));if(c.alpha<.985)continue}
+      draw(m.b,m.count,m.tex)
+    }
     const floor=[]
     for(const a of hazards){ring(floor,a.x,a.y,a.radius,.04,[1,.16,.14]);ring(floor,a.x,a.y,a.radius-.07,.045,[.96,.35,.20])}
     for(const p of plots){disk(floor,p.x,p.y,.68,.145,[.47,.29,.16],.7);ring(floor,p.x,p.y,.69,.15,[.77,.58,.30]);if(p.crop){const green=p.ready?[.92,.85,.31]:p.watered?[.33,.78,.33]:[.54,.62,.24];disk(floor,p.x,p.y,.35,.17,green,.7)}}
-    if(destination)ring(floor,destination.x,destination.y,.23,.034,[.91,.87,.52])
+    if(destination){ring(floor,destination.x,destination.y,.32,.055,[.99,.92,.53]);ring(floor,destination.x,destination.y,.24,.06,[.99,.92,.53])}
     for(const p of portals)ring(floor,p.x,p.y,.55,.04,[.65,.48,.92])
     for(const a of [...actors,...mobs,{x:player.drawX,y:player.drawY}])disk(floor,a.x,a.y,.16,.025,[.60,.62,.44],.62)
     for(const m of mobs)if(m.selected)ring(floor,m.x,m.y,.48,.04,[.96,.73,.31])
@@ -320,6 +344,9 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     }
     for(const l of loot){const age=Math.max(0,Math.min(1,(now-l.at)/370)),hop=.65*4*age*(1-age);billboard(l.x,l.y,.7,.7,sprite('loot',()=>iconImage('loot')),hop)}
     for(const p of portals)billboard(p.x,p.y,1.1,1.1,sprite('portal',()=>iconImage('portal')))
+    // Draw only obstructing crowns translucently, after all opaque geometry and sprites.
+    const faded=meshes.filter(m=>m.canopy&&m.canopy.alpha<.985).sort((a,b)=>dot(sub([b.canopy.x,3,b.canopy.z],camera.eye),camera.forward)-dot(sub([a.canopy.x,3,a.canopy.z],camera.eye),camera.forward))
+    if(faded.length){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);for(const m of faded){gl.uniform1f(unis.opacity,m.canopy.alpha);draw(m.b,m.count,m.tex)}gl.depthMask(true);gl.disable(gl.BLEND);gl.uniform1f(unis.opacity,1)}
   }
   function project(x,y,z=0){return camera?projectWorld(camera,x,z,y):{x:0,y:0,depth:0}}
   function pick(x,y){return camera?pickWorldGround(camera,x,y):null}
@@ -328,7 +355,9 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     if(!camera)return false
     const end=[x,height,z],d=sub(end,camera.eye)
     const list=lastRegion==='town'?trees:regionTrees(lastRegion)
-    for(const [tx,tz] of list){
+    if(lastRegion==='town'){
+      for(const m of staticMeshes.get('town')||[]){const c=m.canopy;if(!c)continue;if(!c.fade&&c.alpha>=.985&&c.crowns.some(v=>crownBlocks(camera.eye,end,v)))return true;for(const path of c.paths)for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i];for(let t=0;t<=1;t+=.2){const q=a.map((v,j)=>v+(b[j]-v)*t);if(crownBlocks(camera.eye,end,{center:q.slice(0,3),radii:[q[3],q[3],q[3]]}))return true}}}
+    }else for(const [tx,tz] of list){
       const denom=d[0]**2+d[2]**2,t=((tx-camera.eye[0])*d[0]+(tz-camera.eye[2])*d[2])/denom
       if(t<=0||t>=.99)continue
       const p=add(camera.eye,mul(d,t)),r=Math.hypot(p[0]-tx,p[2]-tz)
@@ -340,5 +369,5 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     return false
   }
   function dispose(){for(const meshes of staticMeshes.values())for(const m of meshes)gl.deleteBuffer(m.b);for(const t of [...Object.values(material),...spriteTextures.values(),...groundTextures.values()])gl.deleteTexture(t);gl.deleteBuffer(dynamic);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs)}
-  return {render,project,pick,occluded,dispose}
+  return {render,project,pick,occluded,dispose,viewState:()=>({camera,canopies:(staticMeshes.get(lastRegion)||[]).filter(m=>m.canopy).map(m=>({x:m.canopy.x,z:m.canopy.z,type:m.canopy.type,alpha:m.canopy.alpha,fade:m.canopy.fade}))})}
 }
