@@ -29,6 +29,11 @@ on:
       - 'v2/src/rpg-world-forge-reveal.js'
       - 'v2/src/rpg-world-progression.js'
       - 'v2/src/rpg-world-progression-ui.js'
+      - 'v2/src/rpg-world-talent-art.js'
+      - 'v2/public/valebrume/talents/**'
+      - 'v2/scripts/export-valebrume-talents.mjs'
+      - 'v2/tests/valebrume-talents.test.mjs'
+      - 'v2/tests/valebrume-talents-browser.mjs'
       - 'v2/src/rpg-world-forge-icons.js'
       - 'v2/public/valebrume/forge/**'
       - 'v2/scripts/export-valebrume-forge-icons.mjs'
@@ -204,6 +209,8 @@ jobs:
           npm run dev -- --host 127.0.0.1 --port 4173 > /tmp/valebrume-vite.log 2>&1 &
           trap 'kill $! 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/tests/valebrume-browser.html >/dev/null && break; sleep 1; done
+          node --test tests/valebrume-talents.test.mjs
+          node tests/valebrume-talents-browser.mjs
           node --test tests/valebrume-forge-icons.test.mjs
           node tests/valebrume-forge-browser.mjs
           node tests/valebrume-inventory-browser.mjs
