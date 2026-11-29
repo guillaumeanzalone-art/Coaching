@@ -17,7 +17,7 @@ try{
   })
   const baseline=await read()
   const click=async loc=>mobile?loc.tap():loc.click()
-  for(const tab of ['inventory','bestiary','forge','skills','farm']){
+  for(const tab of ['inventory','bestiary','forge','skills','farm','quests']){
    await click(page.locator('[data-vb-tab="'+tab+'"]'))
    const panel=page.locator('[data-vb-panel]')
    await panel.waitFor({state:'visible'})
