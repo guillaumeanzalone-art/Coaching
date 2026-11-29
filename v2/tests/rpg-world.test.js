@@ -10,6 +10,7 @@ import {SPAWN_CONFIG,BOSS_CONFIG,enterMap,tickPopulation,removeActor,bossWaves,r
 import {CROPS,RECIPES,PLOTS,farmFor,farmerLevel,plant,water,harvest,craft,craftRarity,quantity} from '../src/rpg-world-crafting.js'
 import {ITEMS,DROP_TABLES,MONSTERS,RARITIES,rollDrops,dropRate} from '../src/rpg-world-items.js'
 import {CLASSES,nodesFor,migrateProgress,chooseClass,statsFor,damageFor,availablePoints,syncPoints,addItem,equip,unequip,unlockNode,assignSkill,selectedSkill,victory,collectDrop,revealed,sellItem} from '../src/rpg-world-progression.js'
+import {revealPlan,forgeRevealHtml,finalReelsHtml,FORGE_REVEAL_MS} from '../src/rpg-world-forge-reveal.js'
 const source = path => readFile(new URL(path, import.meta.url),'utf8')
 
 test('Valebrume has a safe spawn, reachable NPCs and distinct creatures', () => {
@@ -315,4 +316,28 @@ test('forge weights total 100, resources consumed once, real equipped damage and
  assert.equal(craftRarity(RECIPES.sword,()=>.995),4)
  addItem(r,'king_core');addItem(r,'ancient_core');addItem(r,'rune_root')
  const unique=craft(r,50,'royal_sword',()=>.999);assert.equal(unique.rarity,6);assert.ok(equip(r,unique.entry.uid));assert.equal(statsFor(r).healOnHit,5)
+})
+
+
+test('forge reveal matches every single committed rarity and never rolls again',()=>{
+ const expected=[['ore','anvil','flame'],['ore','anvil','green'],['ore','anvil','blue'],['anvil','violet','violet'],['gold','gold','gold'],['iris','iris','iris'],['king','king','king']]
+ const jackpots=['','','','','PETIT JACKPOT','GROS JACKPOT','JACKPOT UNIQUE']
+ let count=0
+ for(const [rarity,roll] of [.2,.55,.8,.92,.97,.995,.999].entries()){
+  const p=migrateProgress({});chooseClass(p,'warrior')
+  addItem(p,'king_core');addItem(p,'ancient_core');addItem(p,'rune_root')
+  const result=craft(p,30,'royal_sword',()=>{count++;return roll})
+  assert.equal(result.rarity,rarity)
+  const saved=JSON.parse(JSON.stringify(p)),plan=revealPlan(saved.lastForge)
+  assert.equal(plan.rarity,rarity);assert.deepEqual(plan.symbols,expected[rarity]);assert.equal(plan.jackpot,jackpots[rarity])
+  assert.equal(plan.item,ITEMS[result.entry.id])
+  assert.equal(saved.bag.filter(e=>e.uid===plan.uid).length,1)
+  assert.equal(result.coins,0);assert.equal(quantity(saved,'king_core'),0)
+  assert.equal((forgeRevealHtml(saved.lastForge).match(/data-reel=/g)||[]).length,3)
+  assert.match(forgeRevealHtml(saved.lastForge),/data-vb-skip/)
+  assert.equal((finalReelsHtml(saved.lastForge).match(/data-stop=/g)||[]).length,3)
+  assert.equal(craft(saved,0,'royal_sword',()=>{throw Error('unexpected reroll')}),null)
+  assert.deepEqual(revealPlan(saved.lastForge).symbols,plan.symbols)
+ }
+ assert.equal(count,7);assert.equal(FORGE_REVEAL_MS,2550)
 })
