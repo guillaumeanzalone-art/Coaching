@@ -325,3 +325,38 @@
  .ga-world .vb-recipe-detail .vb-detail-title .vb-recipe-large{width:48px;height:48px;flex-basis:48px}
 }
 @container(max-width:340px){.ga-world .vb-forge-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Talent tree: fixed geometry within the game, accessible locked nodes, distinct frame shapes. */
+.ga-world .ga-world-hud .vb-talent-panel{width:min(350px,calc(100% - 20px));--talent-width:330px;--forge-grid-width:var(--talent-width)}
+.ga-world .ga-world-hud .vb-talent-panel.vb-talent-selected{width:min(650px,calc(100% - 20px))}
+.ga-world .vb-talent-panel .vb-panel-content{width:var(--talent-width);max-width:100%;box-sizing:border-box;padding:8px;overscroll-behavior:contain;touch-action:pan-y}
+.ga-world .vb-talent-summary{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:7px;border:1px solid #807c635c;background:#172b29;border-radius:5px;font-size:11px;color:#e1c99a}
+.ga-world .vb-talent-summary strong{font-size:14px}.ga-world .vb-talent-summary b{color:#ffdf8d;font-size:16px}
+.ga-world .vb-talent-map{position:relative;height:var(--talent-height);margin:8px 0;background:radial-gradient(ellipse at 50% 0,#667d4b25,transparent 70%),#172825;border:1px solid #88947845;border-radius:8px;overflow:hidden}
+.ga-world .vb-talent-map>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.ga-world .vb-talent-map path{fill:none;stroke:#65736a;stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.ga-world .vb-talent-map path.locked{stroke-dasharray:4 5;opacity:.52}
+.ga-world .vb-talent-map path.ready{stroke:#c5b17c}
+.ga-world .vb-talent-map path.earned{stroke:#e3c472;stroke-width:3}
+.ga-world .vb-talent-position{position:absolute;transform:translate(-50%,-50%);width:58px;height:58px}
+.ga-world .vb-talent-map button.vb-talent-node{position:relative;display:grid;place-items:center;width:58px;height:58px;padding:6px;background:#263b36;border:2px solid #929e8c;border-radius:7px;touch-action:pan-y;cursor:pointer;overflow:visible}
+.ga-world .vb-talent-map button[data-kind="active"]{border-radius:50%;outline:1px solid #879387;outline-offset:3px}
+.ga-world .vb-talent-node .vb-pixel-icon{width:40px;height:40px;image-rendering:pixelated}
+.ga-world .vb-talent-map button[data-state="locked"]{border-style:dashed;border-color:#687b71;background:#24312e}
+.ga-world .vb-talent-node[data-state="locked"] .vb-pixel-icon{opacity:.42;filter:saturate(.5)}
+.ga-world .vb-talent-map button[data-state="available"]{border-color:#a9bd8e}
+.ga-world .vb-talent-map button[data-state="acquired"]{border-color:#dfc17a;background:#404b37;box-shadow:0 0 8px #d6b96836}
+.ga-world .vb-talent-map button[aria-pressed="true"]{outline:2px solid #f2e4bf;outline-offset:3px}
+.ga-world .vb-talent-status{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#172725;border:1px solid #8f9b7e;font-size:11px;line-height:1;color:#e7d8b4;pointer-events:none}
+.ga-world .vb-talent-node[data-state="acquired"] .vb-talent-status{color:#ffe09b;border-color:#c2a65e}
+.ga-world .vb-talent-node[data-state="available"] .vb-talent-status{color:#a8ed9e}
+.ga-world .vb-talent-branch{position:absolute;top:76px;transform:translateX(-50%);padding:2px 7px;background:#172825;color:#c6ba98;font-size:10px;letter-spacing:.04em;white-space:nowrap;pointer-events:none}
+.ga-world .vb-talent-legend{display:flex;flex-wrap:wrap;gap:5px 10px;font-size:10px;color:#bfc9b8}
+.ga-world .vb-talent-detail .vb-detail-body h4{font-size:12px;color:#e3d0a7;margin:5px 0}
+.ga-world .vb-talent-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:6px 0;font-size:11px}
+.ga-world .vb-talent-facts span{background:#263c35;border-radius:4px;padding:5px}
+@container(max-width:660px){
+ .ga-world .ga-world-hud .vb-talent-panel,.ga-world .ga-world-hud .vb-talent-panel.vb-talent-selected{width:auto;--talent-width:100%}
+ .ga-world .vb-talent-panel .vb-panel-content{width:100%}
+ .ga-world .vb-talent-detail{height:min(270px,calc(100% - 53px))}
+}
