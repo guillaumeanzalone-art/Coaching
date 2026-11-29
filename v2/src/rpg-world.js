@@ -1,3 +1,4 @@
+import {worldSafeArrival,featureAt} from './rpg-world-geography.js'
 import {monsterRank,healthDisplay,RANK_LABELS} from './rpg-world-monster-hud.js'
 /**
  * GA World: standalone, original isometric exploration prototype.
@@ -353,6 +354,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     }
   }
   function tileColor(x,y) {
+    const z=worldRegion(player.region),f=featureAt(z,x,y);if(f?.kind==='water')return '#4d858e';if(f?.kind==='bridge')return '#b39b72';if(z.palette)return 'rgb('+z.palette.grass.join(',')+')'
     if(player.region==='forest'){const path=y>=9&&y<=11||x>=17&&y>=9&&y<=15;return path?['#a99b72','#b3aa80'][(x+y)&1]:['#436c4b','#587c52','#65885a'][(x*3+y*5)%3]}
     if(player.region==='ruins'){const path=y>=9&&y<=11||x>=16&&x<=19&&y>=8&&y<=13;return path?['#8a8b95','#93949e'][(x+y)&1]:['#515e6e','#606879','#6b7280'][(x*3+y*5)%3]}
     if ((x>=9&&x<=14&&y>=8&&y<=13)||(x===11&&y>4&&y<17)||(y===10&&x>4&&x<20)) return ((x+y)&1)?'#b4aa83':'#bdb58d'
@@ -450,21 +452,23 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       else if(npc&&distance(player,npc)<=1.5){speak(npc);target=null}
       else if(mob){if(distance(player,mob)>(pendingSkill?skillRange():attackRange()))approach(mob,pendingSkill?skillRange():attackRange());else if(pendingSkill||now-attackAt>statsFor(p).attackDelay)attack(now,pendingSkill)}
     }
+    const entranceSafe=worldSafeArrival(player.region,{x:player.drawX,y:player.drawY},worldRegion(player.region).portals)
     for(const mob of creatures) {
+      if(entranceSafe){mob.cast=null}
       if(mob.hp>0){
         if(mob.move){mob.move.t=Math.min(1,(mob.move.t||0)+(now<(mob.rootUntil||0)?0:dt*1000/(now<(mob.slowUntil||0)?880:440)));const t=mob.move.t;mob.drawX=mob.move.x+(mob.x-mob.move.x)*t;mob.drawY=mob.move.y+(mob.y-mob.move.y)*t;if(t===1)mob.move=null}
         else if(now>(mob.rootUntil||0)&&now-mob.moveAt>1700&&distance(player,mob)>1.7&&!mob.cast&&!(player.region==='town'&&mob.species==='slime'&&!mob.summoned)){
           mob.moveAt=now+Math.random()*1300
           let dest=null
-          if((mob.hitAt&&now-mob.hitAt<10000)||((mob.kind||mob.id)==='wolf'&&distance(player,mob)<4)||mob.boss&&distance(player,mob)<5||mob.summoned&&distance(player,mob)<8)dest=pathTo(mob,{x:player.x,y:player.y})[0]
+          if(!entranceSafe&&((mob.hitAt&&now-mob.hitAt<10000)||((mob.kind||mob.id)==='wolf'&&distance(player,mob)<4)||mob.boss&&distance(player,mob)<5||mob.summoned&&distance(player,mob)<8))dest=pathTo(mob,{x:player.x,y:player.y})[0]
           else {const dx=Math.floor(Math.random()*3)-1,dy=Math.floor(Math.random()*3)-1;const x=mob.x+dx,y=mob.y+dy;if(walkable(x,y)&&(!dx||!dy||walkable(mob.x+dx,mob.y)&&walkable(mob.x,mob.y+dy))&&distance({x,y},{x:mob.homeX,y:mob.homeY})<3)dest={x,y}}
-          if(dest&&distance(dest,worldRegion(player.region).spawn)>3.5&&!(dest.x===player.x&&dest.y===player.y)&&!creatures.some(a=>a!==mob&&a.hp>0&&a.x===dest.x&&a.y===dest.y)&&!npcs.some(a=>a.x===dest.x&&a.y===dest.y)&&!worldRegion(player.region).portals.some(a=>distance(a,dest)<=2)){mob.move={x:mob.x,y:mob.y,at:now,t:0};mob.x=dest.x;mob.y=dest.y}
+          if(dest&&distance(dest,worldRegion(player.region).spawn)>3.5&&!(dest.x===player.x&&dest.y===player.y)&&!creatures.some(a=>a!==mob&&a.hp>0&&a.x===dest.x&&a.y===dest.y)&&!npcs.some(a=>a.x===dest.x&&a.y===dest.y)&&!worldSafeArrival(player.region,dest,worldRegion(player.region).portals)&&!worldRegion(player.region).portals.some(a=>distance(a,dest)<=2)){mob.move={x:mob.x,y:mob.y,at:now,t:0};mob.x=dest.x;mob.y=dest.y}
         }
       }
-      if(mob.hp>0&&mob.cast&&now>=mob.cast.impact){const cast=mob.cast;mob.cast=null;mob.attackAt=now;if(cast.type==='leap'){const candidates=[];for(let y=Math.round(cast.y)-1;y<=Math.round(cast.y)+1;y++)for(let x=Math.round(cast.x)-1;x<=Math.round(cast.x)+1;x++)if(walkable(x,y)&&distance({x,y},player)>.9&&!creatures.some(a=>a!==mob&&a.x===x&&a.y===y)&&!npcs.some(a=>a.x===x&&a.y===y)&&!worldRegion(player.region).portals.some(a=>distance(a,{x,y})<=2))candidates.push({x,y});candidates.sort((a,b)=>distance(a,cast)-distance(b,cast));if(candidates[0]){mob.x=mob.drawX=candidates[0].x;mob.y=mob.drawY=candidates[0].y;mob.move=null}}addEffect('earth',cast.x,cast.y,'','#d8aa71',now);if(distance({x:player.drawX,y:player.drawY},cast)<=cast.radius){const magicDamage=cast.damage??mob.aoeDamage;player.hp=Math.max(0,player.hp-magicDamage);addEffect('damage',player.drawX,player.drawY,'−'+magicDamage+' MAG','#ff987a',now)}}
-      else if(mob.hp>0&&mob.species==='slime'&&!mob.cast&&distance(player,mob)<4&&(mob.hitAt||distance(player,mob)<2)&&now-(mob.aoeAt||0)>4200){mob.aoeAt=now;mob.attackAt=now;mob.cast={x:player.drawX,y:player.drawY,fromX:mob.drawX,fromY:mob.drawY,radius:1.05,start:now,impact:now+1000,type:'stone',damage:10}}
-      else if(mob.hp>0&&mob.eventBoss&&!mob.cast&&distance(player,mob)<5&&(mob.hitAt||distance(player,mob)<3)&&now-(mob.aoeAt||0)>mob.aoeCooldown){mob.aoeAt=now;mob.attackAt=now;mob.move=null;mob.cast={x:player.drawX,y:player.drawY,radius:mob.aoeRadius,start:now,impact:now+mob.aoeDelay,type:mob.species==='ancient'?'leap':'earth'};announce(mob.name+(mob.species==='ancient'?' prépare un bond !':' prépare une onde de terre !'))}
-      if(p.classConfirmed&&mob.hp>0&&!mob.cast&&distance(player,mob)<1.65&&now-mob.attackAt>2100){
+      if(!entranceSafe&&mob.hp>0&&mob.cast&&now>=mob.cast.impact){const cast=mob.cast;mob.cast=null;mob.attackAt=now;if(cast.type==='leap'){const candidates=[];for(let y=Math.round(cast.y)-1;y<=Math.round(cast.y)+1;y++)for(let x=Math.round(cast.x)-1;x<=Math.round(cast.x)+1;x++)if(walkable(x,y)&&distance({x,y},player)>.9&&!creatures.some(a=>a!==mob&&a.x===x&&a.y===y)&&!npcs.some(a=>a.x===x&&a.y===y)&&!worldRegion(player.region).portals.some(a=>distance(a,{x,y})<=2))candidates.push({x,y});candidates.sort((a,b)=>distance(a,cast)-distance(b,cast));if(candidates[0]){mob.x=mob.drawX=candidates[0].x;mob.y=mob.drawY=candidates[0].y;mob.move=null}}addEffect('earth',cast.x,cast.y,'','#d8aa71',now);if(distance({x:player.drawX,y:player.drawY},cast)<=cast.radius){const magicDamage=cast.damage??mob.aoeDamage;player.hp=Math.max(0,player.hp-magicDamage);addEffect('damage',player.drawX,player.drawY,'−'+magicDamage+' MAG','#ff987a',now)}}
+      else if(!entranceSafe&&mob.hp>0&&mob.species==='slime'&&!mob.cast&&distance(player,mob)<4&&(mob.hitAt||distance(player,mob)<2)&&now-(mob.aoeAt||0)>4200){mob.aoeAt=now;mob.attackAt=now;mob.cast={x:player.drawX,y:player.drawY,fromX:mob.drawX,fromY:mob.drawY,radius:1.05,start:now,impact:now+1000,type:'stone',damage:10}}
+      else if(!entranceSafe&&mob.hp>0&&mob.eventBoss&&!mob.cast&&distance(player,mob)<5&&(mob.hitAt||distance(player,mob)<3)&&now-(mob.aoeAt||0)>mob.aoeCooldown){mob.aoeAt=now;mob.attackAt=now;mob.move=null;mob.cast={x:player.drawX,y:player.drawY,radius:mob.aoeRadius,start:now,impact:now+mob.aoeDelay,type:mob.species==='ancient'?'leap':'earth'};announce(mob.name+(mob.species==='ancient'?' prépare un bond !':' prépare une onde de terre !'))}
+      if(!entranceSafe&&p.classConfirmed&&mob.hp>0&&!mob.cast&&distance(player,mob)<1.65&&now-mob.attackAt>2100){
         mob.attackAt=now
         const damage=Math.max(1,(mob.damage??(mob.species==='golem'?15:mob.species==='wolf'?12:8))-physicalDefense(p,guard,now))
         player.hp=Math.max(0,player.hp-damage)
