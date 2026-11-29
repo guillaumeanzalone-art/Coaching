@@ -1,0 +1,364 @@
+/**
+ * GA World: standalone, original isometric exploration prototype.
+ * This client-only zone deliberately never mutates Supabase RPG / coaching data.
+ * Inspired by the readability of classic 2D MMORPGs, not by proprietary game assets.
+ */
+export const WORLD_WIDTH = 23
+export const WORLD_HEIGHT = 19
+export const WORLD_SPAWN = Object.freeze({ x: 11, y: 11 })
+
+const blocked = new Set([
+  '7,5','8,5','9,5','7,6','8,6','9,6',
+  '15,6','16,6','15,7','16,7',
+  '3,4','4,4','5,4','4,5','18,3','19,3','19,4',
+  '4,14','5,14','4,15','6,16','18,16','19,16',
+  '2,9','2,10','20,6','20,7','17,16',
+])
+const trees = [
+  [3,4],[4,4],[5,4],[4,5],[18,3],[19,3],[19,4],
+  [4,14],[5,14],[4,15],[6,16],[18,16],[19,16],
+  [2,9],[2,10],[20,6],[20,7],[17,16],
+]
+const cottages = [{x:7,y:5,w:3,h:2}, {x:15,y:6,w:2,h:2}]
+export const WORLD_NPCS = Object.freeze([
+  { id: 'guide', x: 12, y: 9, name: 'Maëlle', job: 'Guide du village', lines: ['Bienvenue à Valebrume ! Explore les chemins et découvre les créatures.', 'Tes vraies statistiques restent dans le RPG Team GA. Cette zone est une bêta indépendante.'] },
+  { id: 'forge', x: 15, y: 10, name: 'Borin', job: 'Maître forgeron', lines: ['La forge officielle est accessible via l’onglet Équipement.', 'Reviens après avoir découvert la forêt et les ruines !'] },
+  { id: 'merchant', x: 9, y: 12, name: 'Elya', job: 'Marchande', lines: ['Les objets du RPG officiel sont conservés dans ton inventaire.', 'Ici tu peux te promener et tester le combat sans dépenser une pièce.'] },
+])
+export const WORLD_CREATURES = Object.freeze([
+  { id: 'slime', x: 5, y: 10, name: 'Mousselet', color: '#69d7a8', maxHp: 42 },
+  { id: 'wolf', x: 17, y: 5, name: 'Louvebrume', color: '#adabf2', maxHp: 58 },
+  { id: 'golem', x: 17, y: 14, name: 'Roclin', color: '#e0af78', maxHp: 74 },
+])
+const key = (x, y) => x + ',' + y
+export function isWorldWalkable(x, y) {
+  return Number.isInteger(x) && Number.isInteger(y) &&
+    x > 0 && y > 0 && x < WORLD_WIDTH - 1 && y < WORLD_HEIGHT - 1 &&
+    !blocked.has(key(x, y))
+}
+export function findWorldPath(from, to) {
+  if (!isWorldWalkable(from.x, from.y) || !isWorldWalkable(to.x, to.y)) return []
+  const first = key(from.x, from.y), goal = key(to.x, to.y)
+  if (first === goal) return []
+  const open = [{ x: from.x, y: from.y, g: 0, f: 0 }]
+  const best = new Map([[first, 0]]), parent = new Map()
+  const dirs = [[1,0],[0,1],[-1,0],[0,-1]]
+  let loops = 0
+  while (open.length && loops++ < WORLD_WIDTH * WORLD_HEIGHT * 5) {
+    open.sort((a,b) => a.f-b.f)
+    const node = open.shift(), nodeKey = key(node.x, node.y)
+    if (node.g !== best.get(nodeKey)) continue
+    if (nodeKey === goal) {
+      const path = []
+      let cursor = goal
+      while (cursor !== first) {
+        const parts = cursor.split(',').map(Number)
+        path.unshift({ x: parts[0], y: parts[1] })
+        cursor = parent.get(cursor)
+        if (!cursor) return []
+      }
+      return path
+    }
+    for (const [dx,dy] of dirs) {
+      const nx = node.x + dx, ny = node.y + dy
+      if (!isWorldWalkable(nx, ny)) continue
+      const id = key(nx,ny), g = node.g + 1
+      if (g >= (best.get(id) ?? Infinity)) continue
+      parent.set(id, nodeKey)
+      best.set(id,g)
+      open.push({x:nx,y:ny,g,f:g+Math.abs(to.x-nx)+Math.abs(to.y-ny)})
+    }
+  }
+  return []
+}
+export function worldStorageKey(slug) {
+  return 'ga-world-beta-v1:' + encodeURIComponent(String(slug || 'visiteur'))
+}
+function readSave(slug) {
+  try {
+    const value = JSON.parse(localStorage.getItem(worldStorageKey(slug)) || 'null')
+    if (value && isWorldWalkable(value.x,value.y)) {
+      return {x:value.x,y:value.y,kills:Math.max(0,Math.min(99999,Number(value.kills)||0))}
+    }
+  } catch {}
+  return { ...WORLD_SPAWN, kills:0 }
+}
+function writeSave(slug, player) {
+  try {
+    localStorage.setItem(worldStorageKey(slug),JSON.stringify({x:player.x,y:player.y,kills:player.kills}))
+  } catch {}
+}
+function clamp(v,min,max) { return Math.max(min,Math.min(max,v)) }
+function distance(a,b) { return Math.hypot(a.x-b.x,a.y-b.y) }
+
+/** Mount the live world into a dedicated tab; return a full event/RAF cleanup. */
+export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey='', onOpenCombats}={}) {
+  if (!host || typeof document === 'undefined') return () => {}
+  const save = readSave(athleteSlug)
+  const player = {x:save.x,y:save.y,drawX:save.x,drawY:save.y,hp:100,maxHp:100,kills:save.kills,face:1}
+  const creatures = WORLD_CREATURES.map(c => ({...c,hp:c.maxHp,downUntil:0,hitAt:0}))
+  const initial = WORLD_NPCS[0]
+  let route=[], progress=0, from=null, target=null, frame=0, active=true, last=0
+  let noticeTimer=0, attackAt=0, nextSave=0
+  const tW=66,tH=34
+  host.innerHTML = '<section class="ga-world" aria-label="Exploration RPG">'
+    + '<div class="ga-world-heading"><div><span class="ga-world-kicker">TEAM GA · MONDE OUVERT</span><h2>Les terres de Valebrume</h2><small>Explore · rencontre · combats en temps réel</small></div><span class="ga-world-beta">BÊTA JOUABLE</span></div>'
+    + '<div class="ga-world-stats"><span>✦ <b data-world-name></b></span><span>♡ <b data-world-hp>100 / 100</b></span><span>⚔ <b data-world-kills>0</b> vaincus</span></div>'
+    + '<div class="ga-world-stage"><canvas data-world-canvas aria-label="Carte isométrique interactive. Touchez une case pour marcher." tabindex="0"></canvas>'
+    + '<div class="ga-world-area">VALEBRUME <small>Prairies de l’Aube</small></div>'
+    + '<div class="ga-world-bubble" data-world-dialog role="status"></div>'
+    + '<div class="ga-world-controls" aria-label="Déplacements"><button data-move="0,-1" aria-label="Haut">▲</button><div><button data-move="-1,0" aria-label="Gauche">◀</button><button data-world-attack aria-label="Attaquer">⚔</button><button data-move="1,0" aria-label="Droite">▶</button></div><button data-move="0,1" aria-label="Bas">▼</button></div>'
+    + '</div><div class="ga-world-footer"><span data-world-hint>Appuie sur le terrain pour te déplacer. Approche les personnages et les monstres.</span><button type="button" data-world-combats>Combats officiels ↗</button></div>'
+    + '<p class="ga-world-disclaimer">Exploration expérimentale sauvegardée sur cet appareil uniquement. Aucun effet sur les XP, coffres, équipements ou programmes sportifs officiels.</p></section>'
+  const canvas=host.querySelector('[data-world-canvas]'),ctx=canvas.getContext('2d')
+  if (!ctx) return () => { host.replaceChildren() }
+  const dialog=host.querySelector('[data-world-dialog]')
+  const hint=host.querySelector('[data-world-hint]')
+  host.querySelector('[data-world-name]').textContent=athleteName || 'Explorateur'
+  host.querySelector('[data-world-kills]').textContent=String(player.kills)
+  function announce(message) {
+    hint.textContent=message
+    dialog.textContent=message
+    dialog.classList.add('visible')
+    noticeTimer=performance.now()+4400
+  }
+  function displayPosition(x,y,cx,cy) { return {x:(x-y)*tW/2+cx,y:(x+y)*tH/2+cy} }
+  function pickCell(clientX,clientY) {
+    const box=canvas.getBoundingClientRect()
+    const px=clientX-box.left,py=clientY-box.top
+    const cx=box.width/2-(player.drawX-player.drawY)*tW/2
+    const cy=box.height*0.51-(player.drawX+player.drawY)*tH/2
+    const u=(px-cx)/(tW/2),v=(py-cy)/(tH/2)
+    return {x:Math.round((u+v)/2),y:Math.round((v-u)/2)}
+  }
+  function routeTo(destination) {
+    const current={x:player.x,y:player.y}
+    let goal=destination
+    if (!isWorldWalkable(goal.x,goal.y)) {
+      const around=[[1,0],[0,1],[-1,0],[0,-1]]
+        .map(([dx,dy])=>({x:goal.x+dx,y:goal.y+dy}))
+        .filter(p=>isWorldWalkable(p.x,p.y))
+        .sort((a,b)=>distance(a,current)-distance(b,current))
+      goal=around[0]
+    }
+    if (!goal) return
+    const result=findWorldPath(current,goal)
+    if (result.length) { route=result;from=null;progress=0 }
+  }
+  function interact(x,y) {
+    const npc=WORLD_NPCS.find(n=>n.x===x&&n.y===y)
+    if (npc) {
+      target={type:'npc',id:npc.id}
+      if (distance(player,npc)>1.4) routeTo(npc)
+      else announce(npc.name+' : '+npc.lines[Math.floor(Math.random()*npc.lines.length)])
+      return true
+    }
+    const mob=creatures.find(c=>c.x===x&&c.y===y&&c.hp>0)
+    if (mob) {
+      target={type:'creature',id:mob.id}
+      if (distance(player,mob)>1.6) routeTo(mob)
+      else announce('Cible : '+mob.name+'. Appuie sur ⚔ pour attaquer.')
+      return true
+    }
+    return false
+  }
+  function attack(now) {
+    const mob=creatures.find(c=>c.id===target?.id&&c.hp>0)
+    if (!mob) {
+      const close=creatures.filter(c=>c.hp>0&&distance(player,c)<2).sort((a,b)=>distance(player,a)-distance(player,b))
+      if (!close.length) { announce('Approche-toi d’une créature pour l’attaquer.');return }
+      target={type:'creature',id:close[0].id}
+      return attack(now)
+    }
+    if (distance(player,mob)>1.75) { routeTo(mob);return }
+    if (now-attackAt<610) return
+    attackAt=now;mob.hitAt=now
+    const dmg=classKey==='mage'?19:classKey==='archer'?16:14
+    mob.hp=Math.max(0,mob.hp-dmg)
+    announce(mob.name+' · '+dmg+' dégâts'+(mob.hp?' · '+mob.hp+' PV restants':' · vaincu !'))
+    if (!mob.hp) {
+      mob.downUntil=now+9000
+      player.kills++;host.querySelector('[data-world-kills]').textContent=String(player.kills)
+      writeSave(athleteSlug,player)
+      target=null
+    }
+  }
+  function onPointer(ev) {
+    ev.preventDefault()
+    const selected=pickCell(ev.clientX,ev.clientY)
+    if (!interact(selected.x,selected.y)) {target=null;routeTo(selected)}
+  }
+  function onControl(ev) {
+    const button=ev.target.closest('button')
+    if (!button || !host.contains(button)) return
+    if (button.hasAttribute('data-move')) {
+      ev.stopPropagation()
+      const [dx,dy]=button.dataset.move.split(',').map(Number)
+      target=null;routeTo({x:player.x+dx,y:player.y+dy})
+    } else if (button.hasAttribute('data-world-attack')) {
+      ev.stopPropagation();attack(performance.now())
+    } else if (button.hasAttribute('data-world-combats')) {
+      ev.stopPropagation();onOpenCombats?.()
+    }
+  }
+  function tileColor(x,y) {
+    if ((x>=9&&x<=14&&y>=8&&y<=13)||(x===11&&y>4&&y<17)||(y===10&&x>4&&x<20)) return ((x+y)&1)?'#b4aa83':'#bdb58d'
+    const a=(x*23+y*17)%9
+    return a<2?'#638f65':a<5?'#739a6c':'#82a56f'
+  }
+  function diamond(x,y,cx,cy,color) {
+    const p=displayPosition(x,y,cx,cy)
+    ctx.beginPath()
+    ctx.moveTo(p.x,p.y-tH/2);ctx.lineTo(p.x+tW/2,p.y)
+    ctx.lineTo(p.x,p.y+tH/2);ctx.lineTo(p.x-tW/2,p.y)
+    ctx.closePath();ctx.fillStyle=color;ctx.fill()
+    ctx.strokeStyle='rgba(18,49,39,.15)';ctx.lineWidth=.8;ctx.stroke()
+  }
+  function shadow(x,y,rx=15) {
+    ctx.fillStyle='rgba(13,29,30,.28)'
+    ctx.beginPath();ctx.ellipse(x,y+3,rx,6,0,0,Math.PI*2);ctx.fill()
+  }
+  function tag(text,x,y,color='#fff') {
+    ctx.save();ctx.font='bold 11px system-ui';ctx.textAlign='center'
+    const width=ctx.measureText(text).width+14
+    ctx.fillStyle='rgba(13,24,35,.8)';ctx.beginPath();ctx.roundRect(x-width/2,y-13,width,18,8);ctx.fill()
+    ctx.fillStyle=color;ctx.fillText(text,x,y);ctx.restore()
+  }
+  function tree(x,y) {
+    shadow(x,y,20)
+    ctx.fillStyle='#704e39';ctx.fillRect(x-5,y-22,10,21)
+    for(const [dx,dy,r] of [[0,-42,20],[-13,-28,15],[13,-29,17]]) {
+      ctx.fillStyle='#244f41';ctx.beginPath();ctx.arc(x+dx+1,y+dy+3,r,0,Math.PI*2);ctx.fill()
+      ctx.fillStyle='#447963';ctx.beginPath();ctx.arc(x+dx-3,y+dy-3,r*.76,0,Math.PI*2);ctx.fill()
+    }
+  }
+  function house(x,y,w) {
+    shadow(x,y,32+w*5)
+    ctx.fillStyle='#d7c0a0';ctx.fillRect(x-32,y-30,64,32)
+    ctx.fillStyle='#825a4e';ctx.beginPath();ctx.moveTo(x-40,y-29);ctx.lineTo(x,y-62);ctx.lineTo(x+40,y-29);ctx.closePath();ctx.fill()
+    ctx.fillStyle='#eacaa8';ctx.fillRect(x-6,y-18,13,20)
+    ctx.fillStyle='#534f5b';ctx.fillRect(x-23,y-19,11,11)
+    ctx.fillStyle='#9e7554';ctx.fillRect(x+16,y-20,11,9)
+  }
+  function creature(c,p,now) {
+    if(c.hp<=0)return
+    const bounce=Math.sin(now/270+c.x)*2
+    shadow(p.x,p.y,14)
+    ctx.save();ctx.translate(p.x,p.y-15+bounce)
+    ctx.fillStyle=c.color;ctx.strokeStyle='rgba(30,48,53,.65)';ctx.lineWidth=3
+    if(c.id==='slime'){
+      ctx.beginPath();ctx.ellipse(0,0,19,16,0,Math.PI,0);ctx.lineTo(18,5);ctx.quadraticCurveTo(0,16,-18,5);ctx.closePath();ctx.fill();ctx.stroke()
+    }else if(c.id==='wolf'){
+      ctx.beginPath();ctx.moveTo(-15,-4);ctx.lineTo(-12,-27);ctx.lineTo(-3,-16);ctx.lineTo(6,-16);ctx.lineTo(15,-27);ctx.lineTo(16,-4);ctx.lineTo(6,12);ctx.lineTo(-7,12);ctx.closePath();ctx.fill();ctx.stroke()
+    }else{
+      ctx.fillRect(-17,-16,34,30);ctx.strokeRect(-17,-16,34,30);ctx.fillRect(-9,-27,18,15)
+    }
+    ctx.fillStyle='#152332';ctx.fillRect(-9,-5,5,5);ctx.fillRect(5,-5,5,5)
+    ctx.restore()
+    ctx.fillStyle='#132e32';ctx.fillRect(p.x-20,p.y-52,40,5)
+    ctx.fillStyle=now-c.hitAt<220?'#ffe4b6':'#ea7676';ctx.fillRect(p.x-20,p.y-52,40*(c.hp/c.maxHp),5)
+    tag(c.name,p.x,p.y-57,c.color)
+  }
+  function person(p,opts={}) {
+    const x=p.x,y=p.y
+    shadow(x,y,13)
+    ctx.save();ctx.translate(x,y-13+Math.sin(performance.now()/220)*.5)
+    ctx.fillStyle=opts.cloak||'#e6bd67'
+    ctx.beginPath();ctx.moveTo(-13,7);ctx.lineTo(-8,-21);ctx.lineTo(8,-21);ctx.lineTo(13,7);ctx.closePath();ctx.fill()
+    ctx.fillStyle=opts.tunic||'#314a69';ctx.fillRect(-9,-20,18,20)
+    ctx.fillStyle='#f1ca9d';ctx.fillRect(-7,-35,14,14)
+    ctx.fillStyle=opts.hair||'#503a3f';ctx.fillRect(-8,-39,16,8)
+    ctx.fillStyle='#283245';ctx.fillRect(-4,-27,3,3);ctx.fillRect(3,-27,3,3)
+    ctx.fillStyle='#e8ad72';ctx.fillRect(-8,7,6,5);ctx.fillRect(2,7,6,5)
+    ctx.restore()
+    if(opts.name)tag(opts.name,x,y-60,opts.color||'#faf3dc')
+  }
+  function paint(now) {
+    const rect=canvas.getBoundingClientRect()
+    if(!rect.width||!rect.height)return
+    const dpr=Math.min(2,window.devicePixelRatio||1)
+    const w=rect.width,h=rect.height
+    if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+      canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)
+    }
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h)
+    const background=ctx.createLinearGradient(0,0,0,h)
+    background.addColorStop(0,'#a5d3d4');background.addColorStop(1,'#d5dfbc')
+    ctx.fillStyle=background;ctx.fillRect(0,0,w,h)
+    const cx=w/2-(player.drawX-player.drawY)*tW/2
+    const cy=h*.51-(player.drawX+player.drawY)*tH/2
+    const render=[]
+    for(let y=0;y<WORLD_HEIGHT;y++)for(let x=0;x<WORLD_WIDTH;x++) {
+      const p=displayPosition(x,y,cx,cy)
+      if(p.x < -110||p.x>w+110||p.y < -130||p.y>h+90)continue
+      diamond(x,y,cx,cy,tileColor(x,y))
+      if((x*7+y*13)%17===2&&!blocked.has(key(x,y))){
+        ctx.fillStyle='#d6e4a3';ctx.fillRect(p.x-4,p.y-3,2,4);ctx.fillRect(p.x+2,p.y,2,3)
+      }
+    }
+    for(const [x,y] of trees)render.push({depth:x+y+.05,kind:'tree',x,y})
+    for(const c of cottages)render.push({depth:c.x+c.y+c.h,kind:'house',...c})
+    for(const npc of WORLD_NPCS)render.push({depth:npc.x+npc.y+.1,kind:'npc',...npc})
+    for(const mob of creatures)if(mob.hp>0)render.push({depth:mob.x+mob.y+.1,kind:'mob',mob})
+    render.push({depth:player.drawX+player.drawY+.15,kind:'player',x:player.drawX,y:player.drawY})
+    render.sort((a,b)=>a.depth-b.depth)
+    for(const a of render) {
+      const p=displayPosition(a.x??a.mob.x,a.y??a.mob.y,cx,cy)
+      if(p.x < -100||p.x>w+100||p.y < -120||p.y>h+70)continue
+      if(a.kind==='tree')tree(p.x,p.y)
+      else if(a.kind==='house')house(p.x,p.y,a.w)
+      else if(a.kind==='mob')creature(a.mob,p,now)
+      else if(a.kind==='npc')person(p,{name:a.name,cloak:'#e8c46a',tunic:'#704e73',color:'#fff2ab'})
+      else person(p,{name:athleteName||'Toi',cloak:'#c35d57',tunic:'#314d71',hair:'#2c3449'})
+    }
+    const fog=ctx.createLinearGradient(0,h*.62,0,h)
+    fog.addColorStop(0,'rgba(15,31,31,0)');fog.addColorStop(1,'rgba(15,31,31,.18)')
+    ctx.fillStyle=fog;ctx.fillRect(0,h*.62,w,h*.38)
+  }
+  function tick(now) {
+    if(!active)return
+    const dt=Math.min(.05,(now-(last||now))/1000);last=now
+    if(route.length) {
+      if(!from){from={x:player.x,y:player.y};progress=0}
+      progress+=dt*4.3
+      const to=route[0],t=Math.min(1,progress)
+      player.drawX=from.x+(to.x-from.x)*t;player.drawY=from.y+(to.y-from.y)*t
+      if(t>=1){
+        player.x=to.x;player.y=to.y;player.drawX=to.x;player.drawY=to.y
+        route.shift();from=null
+        if(now>nextSave){nextSave=now+1800;writeSave(athleteSlug,player)}
+      }
+    } else { player.drawX=player.x;player.drawY=player.y }
+    if(target && !route.length) {
+      const npc=WORLD_NPCS.find(n=>n.id===target.id)
+      const mob=creatures.find(c=>c.id===target.id&&c.hp>0)
+      if(npc&&distance(player,npc)<=1.5){announce(npc.name+' : '+npc.lines[0]);target=null}
+      else if(mob&&distance(player,mob)<=1.75&&now-attackAt>900)attack(now)
+    }
+    for(const mob of creatures) {
+      if(mob.hp===0&&now>=mob.downUntil){mob.hp=mob.maxHp;mob.hitAt=0}
+    }
+    if(now>noticeTimer)dialog.classList.remove('visible')
+    paint(now)
+    frame=requestAnimationFrame(tick)
+  }
+  function onKey(ev) {
+    if(!host.contains(document.activeElement))return
+    const dirs={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}
+    if(dirs[ev.key]){ev.preventDefault();const [dx,dy]=dirs[ev.key];target=null;routeTo({x:player.x+dx,y:player.y+dy})}
+    if(ev.code==='Space'){ev.preventDefault();attack(performance.now())}
+  }
+  canvas.addEventListener('pointerdown',onPointer)
+  host.addEventListener('click',onControl)
+  document.addEventListener('keydown',onKey)
+  frame=requestAnimationFrame(tick)
+  announce(initial.name+' : '+initial.lines[0])
+  return function dispose() {
+    if(!active)return
+    active=false;cancelAnimationFrame(frame)
+    writeSave(athleteSlug,player)
+    canvas.removeEventListener('pointerdown',onPointer)
+    host.removeEventListener('click',onControl)
+    document.removeEventListener('keydown',onKey)
+  }
+}
