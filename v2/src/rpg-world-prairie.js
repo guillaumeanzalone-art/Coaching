@@ -36,3 +36,24 @@ export function prairieSafe(x,y){return roadDistance(x,y)<2.0||Math.hypot(x-PRAI
 export function prairieActorNeedsRelocation(a){const b=PRAIRIE_HUNT[a.species];return !!b&&!b.some(z=>inBox(a.homeX??a.x,a.homeY??a.y,z,3))}
 export function prairieRoadLength(line=MAIN_ROAD){return line.slice(1).reduce((s,p,i)=>s+Math.hypot(p[0]-line[i][0],p[1]-line[i][1]),0)}
 export function prairieSectors(x,y,radius=25){const out=[];for(let sy=Math.max(-1,Math.floor((y-radius)/SECTOR_SIZE));sy<=Math.min(Math.ceil(PRAIRIE_HEIGHT/SECTOR_SIZE),Math.floor((y+radius)/SECTOR_SIZE));sy++)for(let sx=Math.max(-1,Math.floor((x-radius)/SECTOR_SIZE));sx<=Math.min(Math.ceil(PRAIRIE_WIDTH/SECTOR_SIZE),Math.floor((x+radius)/SECTOR_SIZE));sx++)out.push({sx,sy,id:sx+','+sy});return out}
+
+// Spatial index built once; generating a sector never scans the entire prairie.
+export function prairieSectorKey(x,y){return Math.floor((x+.5)/SECTOR_SIZE)+','+Math.floor((y+.5)/SECTOR_SIZE)}
+const sectorDecor=new Map()
+function indexDecor(kind,items,coords=a=>a){for(const item of items){const [x,y]=coords(item),key=prairieSectorKey(x,y);if(!sectorDecor.has(key))sectorDecor.set(key,{trees:[],rocks:[],hills:[],marks:[]});sectorDecor.get(key)[kind].push(item)}}
+indexDecor('trees',PRAIRIE_TREES);indexDecor('rocks',PRAIRIE_ROCKS);indexDecor('hills',PRAIRIE_HILLS);indexDecor('marks',PRAIRIE_MARKS,m=>[m.x,m.y-2.5])
+const emptyDecor=Object.freeze({trees:Object.freeze([]),rocks:Object.freeze([]),hills:Object.freeze([]),marks:Object.freeze([])})
+export function prairieSectorDecor(sx,sy){return sectorDecor.get(sx+','+sy)||emptyDecor}
+// Conservative frustum test on an expanded sector AABB, including tall crowns.
+// A sector is rejected only when ALL corners lie outside the SAME camera plane.
+export function prairieSectorVisible(camera,sx,sy){
+ const x0=sx*SECTOR_SIZE-.5-5,z0=sy*SECTOR_SIZE-.5-5,x1=x0+SECTOR_SIZE+10,z1=z0+SECTOR_SIZE+10
+ let outside=63
+ for(const x of [x0,x1])for(const y of [-.4,7])for(const z of [z0,z1]){
+  const d=[x-camera.eye[0],y-camera.eye[1],z-camera.eye[2]]
+  const dot=v=>d[0]*v[0]+d[1]*v[1]+d[2]*v[2],depth=dot(camera.forward),h=dot(camera.right),v=dot(camera.up),w=depth*camera.tan*camera.aspect,t=depth*camera.tan
+  outside&=(depth<.1?1:0)|(depth>60?2:0)|(h<-w?4:0)|(h>w?8:0)|(v<-t?16:0)|(v>t?32:0)
+  if(!outside)return true
+ }
+ return !outside
+}
