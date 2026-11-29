@@ -1,5 +1,5 @@
 import {ITEMS,MONSTERS,DROP_TABLES,RARITIES,RARITY_COLORS,SLOTS,SLOT_NAMES,dropRate} from './rpg-world-items.js'
-import {CLASSES,nodesFor,availablePoints,selectedSkill,statsFor,canEquip,revealed} from './rpg-world-progression.js'
+import {CLASSES,nodesFor,availablePoints,selectedSkill,statsFor,damageFor,canEquip,revealed} from './rpg-world-progression.js'
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const statNames={damage:'Dégâts',defense:'Défense',hp:'PV max',sp:'PM max',range:'Portée',attackDelay:'Intervalle (ms)',healOnHit:'Soin par impact',regen:'Régénération PM'}
 const statsText=o=>Object.entries(o||{}).map(([k,v])=>esc(statNames[k]||k)+' '+(v>0?'+':'')+v).join(' · ')||'—'
@@ -25,7 +25,7 @@ export function createProgressUI(host,{p,player,portrait,actions}){
  }
  function inventory(){
    const s=statsFor(p)
-   return '<h3>Équipement porté</h3><p class="vb-stats">'+statsText({damage:s.damage,defense:s.defense,hp:s.hp,sp:s.sp,range:s.range})+'</p><div class="vb-equip-grid">'+SLOTS.map(slot=>'<section><small>'+SLOT_NAMES[slot]+'</small>'+(p.bag.find(e=>e.uid===p.equipped[slot])?objectCard(p.bag.find(e=>e.uid===p.equipped[slot]),slot):'<p>Emplacement vide</p>')+'</section>').join('')+'</div><h3>Sac · '+player.coins+' or</h3><p>Potions de soin ×'+player.potions+' · '+(merchant?'Elya achète tes objets non équipés.':'Parle à Elya pour vendre.')+'</p><div class="vb-bag">'+(p.bag.filter(e=>!e.uid||!Object.values(p.equipped).includes(e.uid)).map(e=>objectCard(e)).join('')||'<p>Sac vide.</p>')+'</div>'
+   return '<h3>Équipement porté</h3><p class="vb-stats">'+statsText({damage:damageFor(p,player.xp),defense:s.defense,hp:s.hp,sp:s.sp,range:s.range})+'</p><div class="vb-equip-grid">'+SLOTS.map(slot=>'<section><small>'+SLOT_NAMES[slot]+'</small>'+(p.bag.find(e=>e.uid===p.equipped[slot])?objectCard(p.bag.find(e=>e.uid===p.equipped[slot]),slot):'<p>Emplacement vide</p>')+'</section>').join('')+'</div><h3>Sac · '+player.coins+' or</h3><p>Potions de soin ×'+player.potions+' · '+(merchant?'Elya achète tes objets non équipés.':'Parle à Elya pour vendre.')+'</p><div class="vb-bag">'+(p.bag.filter(e=>!e.uid||!Object.values(p.equipped).includes(e.uid)).map(e=>objectCard(e)).join('')||'<p>Sac vide.</p>')+'</div>'
  }
  function bestiary(){
    const ids=Object.keys(MONSTERS).filter(id=>p.victories[id]>0)
