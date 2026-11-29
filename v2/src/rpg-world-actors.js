@@ -37,7 +37,7 @@ function newFrame(role,dir,step,action,a){
   const bow=a.weapon.startsWith('bow-'),sword=a.weapon==='sword'
   const angle=action==='attack'?(bow?[.22,0,0,.18]:sword?[.36,.72,-1.40,-.55]:[0,.4,-.8,0])[step]:sword?-.55:p.stride*.012
   const grip=bow?(a.weapon==='bow-wood'?24:27):24
-  drawEquipmentPiece(c,a.weapon,p.handX,p.handY,{angle,sx:bow?-.78:.86,sy:bow?.77:.86,anchorX:grip,anchorY:bow?24:sword?31:30,tension:bow&&action==='attack'&&step===1?{x:p.drawX,y:p.drawY}:null})
+  drawEquipmentPiece(c,a.weapon,p.handX,p.handY,{angle,sx:bow?-.78:sword?.70:.86,sy:bow?.77:sword?.70:.86,anchorX:grip,anchorY:bow?24:sword?31:30,tension:bow&&action==='attack'&&step===1?{x:p.drawX,y:p.drawY}:null})
   if(bow&&action==='attack'&&step<2){
    // The second pose visibly draws the string to the far hand; release at frame 2 (210 ms).
    drawEquipmentPiece(c,'arrow',p.handX+4,p.handY,{sx:-.58,sy:.54})
