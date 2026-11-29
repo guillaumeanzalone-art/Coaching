@@ -66,5 +66,5 @@ export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}
    else if(d.vbCraft&&e.detail<=1&&performance.now()-lastCraft>650){lastCraft=performance.now();const result=actions.craft(d.vbCraft);if(result)craftResult=result;render()}
  }
  host.addEventListener('click',click);displayChoice();render()
- return {refresh:render,show:name=>{tab=name;render()},tick:()=>{if(tab==='farm')render()},merchant:yes=>{if(merchant!==yes){merchant=yes;if(tab==='inventory')render()}},dispose:()=>host.removeEventListener('click',click)}
+ return {refresh:render,show:name=>{tab=name;render()},tick:()=>{if(tab==='farm'&&!panel.contains(document.activeElement))render();if(tab==='forge'){for(const b of panel.querySelectorAll('[data-vb-craft]'))b.disabled=!actions.nearForge()||!canCraft(p,player.coins,b.dataset.vbCraft)}},merchant:yes=>{if(merchant!==yes){merchant=yes;if(tab==='inventory')render()}},dispose:()=>host.removeEventListener('click',click)}
 }
