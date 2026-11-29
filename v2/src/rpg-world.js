@@ -391,7 +391,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     const portals=worldRegion(player.region).portals
     scene.render({player,region:player.region,actors:npcs,mobs,loot,deaths,portals,destination:route.length?destination:null,hazards:creatures.filter(c=>c.cast).map(c=>c.cast),plots:player.region==='farm'?PLOTS.map((a,i)=>({...a,...p.farm.plots[i],ready:!!p.farm.plots[i]?.watered&&clock()>=p.farm.plots[i].readyAt})):[],now,role:classKey||'warrior',walking:route.length>0})
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);hitBoxes=[]
-    const labels=[]
+    const labels=[],questMarkers=[]
     for(const n of npcs)labels.push({...n,kind:'npc',height:1.45,color:'#fff1ad'})
     for(const m of mobs)labels.push({...m,kind:'mob',height:m.species==='king'?2.5:m.species==='wolf-chief'?2.2:m.boss?1.7:1.2,color:m.color})
     for(const item of loot)labels.push({...item,kind:'loot',item,name:item.items?.length?'Butin · '+item.items.length+' objet(s)':'Butin',height:.53,color:'#ffe2a3'})
@@ -406,13 +406,13 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       const {foot,head}=l
       if(foot.depth<=0||head.x<-70||head.x>w+70||head.y<-80||foot.y>h+40||scene.occluded(l.x,l.y,l.height*.75))continue
       tag(l.name,head.x,head.y-5,l.color)
-      if(l.kind==='npc'&&l.id==='guide'){const mark=questView(player).marker;if(mark&&head.x>=0&&head.x<=w&&head.y>=26&&head.y<=h&&!scene.occluded(l.x,l.y,l.height)){ctx.save();ctx.font='bold 19px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#493821';ctx.strokeText(mark,head.x,head.y-23);ctx.fillStyle='#ffe18b';ctx.fillText(mark,head.x,head.y-23);ctx.restore()}}
+      if(l.kind==='npc'&&l.id==='guide'){const mark=questView(player).marker;if(mark&&head.x>=0&&head.x<=w&&head.y>=26&&head.y<=h&&!scene.occluded(l.x,l.y,l.height)){ctx.save();ctx.font='bold 19px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#493821';ctx.strokeText(mark,head.x,head.y-23);ctx.fillStyle='#ffe18b';ctx.fillText(mark,head.x,head.y-23);ctx.restore();questMarkers.push({npc:l.id,mark})}}
       if(l.kind==='mob'){
         ctx.fillStyle='#25332c';ctx.fillRect(head.x-20,head.y,40,4);ctx.fillStyle='#de8170';ctx.fillRect(head.x-20,head.y,40*l.hp/l.maxHp,4)
       }
       if(l.kind!=='player'){const half=Math.max(17,Math.abs(foot.y-head.y)*.40);hitBoxes.push({kind:l.kind,x:l.cellX??l.x,y:l.cellY??l.y,item:l.item,l:foot.x-half,r:foot.x+half,t:head.y-18,b:foot.y+9})}
     }
-    if(typeof onFrame==='function')onFrame({player:{...player},route:route.map(p=>({...p})),destination,loot:loot.map(p=>({...p})),mobs:mobs.map(m=>({...m})),npcs,project:(x,y,z=0)=>scene.project(x,y,z)})
+    if(typeof onFrame==='function')onFrame({player:{...player},route:route.map(p=>({...p})),destination,loot:loot.map(p=>({...p})),mobs:mobs.map(m=>({...m})),npcs,questMarkers,project:(x,y,z=0)=>scene.project(x,y,z)})
     if(player.region==='farm')for(const [i,a] of PLOTS.entries()){const q=scene.project(a.x,a.y,.4);tag('Parcelle '+(i+1),q.x,q.y,'#ffe6a6')}
     for(const e of effects){
       const age=now-e.at;if(age>950||scene.occluded(e.x,e.y,.7))continue
