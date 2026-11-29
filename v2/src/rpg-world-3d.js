@@ -178,6 +178,13 @@ function buildScene(region,trees,cottages,sector=null){
       const model=townTree(x,z,type||['oak','tall','young'][seed%3],seed),vertices=[]
       for(const p of model.paths)branchTube(scene.wood,p)
       model.crowns.forEach(({center,radii},i)=>ellipsoid(vertices,...center,...radii,[.92+(i%3)*.035,.98,.76+(i%2)*.11],seed*11+i))
+      // Small golden fruit makes the orchard visually distinct without extra colliders.
+      if(sector&&x>=106&&x<=147&&z>=15&&z<=33){
+        for(const [i,crown] of model.crowns.entries()){
+          const [cx,cy,cz]=crown.center,[rx,ry,rz]=crown.radii
+          for(let j=0;j<3;j++){const angle=(i*1.71+j*2.1);const a=cx+Math.cos(angle)*rx*.86,b=cy-ry*.30,d=cz+Math.sin(angle)*rz*.86;box(vertices,a,b,d,.10,.12,.10,[1.6,1.28,.48])}
+        }
+      }
       canopies.push({...model,vertices,alpha:1,fade:false});return
     }
     if(region==='ruins'||region==='stonewatch'){box(scene.ruins,x,0,z,.68,2.6,.68);box(scene.stone,x,2.6,z,.86,.22,.86);return}
@@ -259,6 +266,7 @@ function buildPrairieSector(scene,{sx,sy}){
   const cx=x+.5,cz=z+.5,surface=prairieSurface(cx,cz),n=noise(cx*12.3,cz*9.7)
   if(surface==='water'&&n>.35){const a=[cx-.32,.008,cz+.11],b=[cx+.32,.008,cz+.14];quad(scene.flat,a,b,[b[0],.008,b[2]+.035],[a[0],.008,a[2]+.035],[.37,.62,.66])}
   if(surface==='grass'&&n>.48){for(let k=0;k<3;k++){const dx=(k-1)*.09;tri(scene.flat,[cx+dx-.027,.01,cz],[cx+dx+.027,.01,cz],[cx+dx+.035,.12+Math.abs(n)*.13,cz-.07],[.36+k*.07,.53+k*.07,.24])}}
+  if(surface==='bank'&&n>.22&&Math.abs(cz-54)>3&&Math.abs(cz-92)>3){for(let j=0;j<3;j++){const x=cx+(j-1)*.11,z=cz+.14,ht=.28+.09*j;tri(scene.flat,[x-.023,.01,z],[x+.023,.01,z],[x+.08,ht,z],[.37,.49,.21]);quad(scene.flat,[x+.04,ht-.065,z],[x+.10,ht-.065,z],[x+.10,ht+.018,z],[x+.04,ht+.018,z],[.57,.42,.22])}}
   if(surface==='ford'){for(let i=0;i<2;i++)box(scene.stone,cx+(i-.5)*.32,.005,cz,.29,.015,.34,[.75,.89,.83])}
   if(surface==='bridge'){box(scene.wood,cx,.002,cz,.98,.016,.98,[1.12,1.06,.86]);if(Math.abs(cz-54)>.9){const edge=cz+Math.sign(cz-54)*.43;box(scene.wood,cx,0,edge,.14,.5,.14);box(scene.wood,cx,.42,edge,.98,.12,.10)}}
  }
