@@ -302,7 +302,7 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
       const denom=d[0]**2+d[2]**2,t=((tx-camera.eye[0])*d[0]+(tz-camera.eye[2])*d[2])/denom
       if(t<=0||t>=.99)continue
       const p=add(camera.eye,mul(d,t)),r=Math.hypot(p[0]-tx,p[2]-tz)
-      if(lastRegion==='ruins'?r<.42&&p[1]<2.8:r<(p[1]>1.7?1.02:.23)&&p[1]<4.05)return true
+      if(lastRegion==='ruins'?r<.42&&p[1]<2.8:r<(p[1]>1.15?1.12:.23)&&p[1]<4.05)return true
     }
     if(lastRegion==='town')for(const h of cottages){
       for(let t=.12;t<.98;t+=.035){const p=add(camera.eye,mul(d,t));if(p[0]>h.x-.55&&p[0]<h.x+h.w-.45&&p[2]>h.y-.55&&p[2]<h.y+h.h-.45&&p[1]<2.85)return true}
