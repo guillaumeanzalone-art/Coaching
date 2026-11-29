@@ -1,7 +1,7 @@
 // Supplied Mousselet/Louvebrume sheets and original generated boss variants.
 export const MONSTER_SHEETS=Object.freeze({
  slime:{cell:[44,49],anchor:49,size:[1.06,1.18]},
- wolf:{cell:[64,64],anchor:58,size:[1.55,1.55]},
+ wolf:{cell:[64,64],anchor:60,size:[1.55,1.55]},
  king:{cell:[96,96],anchor:90,size:[3.25,3.25]},
  'wolf-chief':{cell:[96,96],anchor:90,size:[2.65,2.65]}
 })
