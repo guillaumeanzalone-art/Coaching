@@ -26,6 +26,7 @@ on:
       - 'v2/src/rpg-world-items.js'
       - 'v2/src/rpg-world-ecology.js'
       - 'v2/src/rpg-world-crafting.js'
+      - 'v2/src/rpg-world-forge-reveal.js'
       - 'v2/src/rpg-world-progression.js'
       - 'v2/src/rpg-world-progression-ui.js'
       - 'v2/src/rpg-world-3d.js'
