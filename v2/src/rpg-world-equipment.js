@@ -21,10 +21,24 @@ export function equipmentAtlas(){
  if(!loading&&typeof Image!=='undefined'){loading=true;const img=new Image();img.onload=()=>{if(img.naturalWidth===width&&img.naturalHeight===height)atlas=img};img.src=(import.meta.env?.BASE_URL||'/')+'valebrume/equipment/atlas.png'}
  return atlas
 }
-export function drawEquipmentPiece(c,name,x,y,{angle=0,sx=1,sy=1,anchorX=24,anchorY=24}={}){
+const tensionPieces=new Map()
+export function drawEquipmentPiece(c,name,x,y,{angle=0,sx=1,sy=1,anchorX=24,anchorY=24,tension=null}={}){
  const i=PIECES.indexOf(name);if(i<0)return
  c.save();c.imageSmoothingEnabled=false;c.translate(Math.round(x),Math.round(y));if(angle)c.rotate(angle);c.scale(sx,sy)
- c.drawImage(equipmentAtlas(),i%4*CELL,Math.floor(i/4)*CELL,CELL,CELL,-anchorX,-anchorY,CELL,CELL);c.restore()
+ if(tension&&name.startsWith('bow-')){
+  const [stringX,top,bottom,col]=name==='bow-wood'?[12,5,43,5]:name==='bow-recurve'?[19,3,45,5]:[22,3,45,6]
+  if(!tensionPieces.has(name)){
+   const piece=document.createElement('canvas');piece.width=piece.height=CELL
+   const g=piece.getContext('2d');g.drawImage(equipmentAtlas(),i%4*CELL,Math.floor(i/4)*CELL,CELL,CELL,0,0,CELL,CELL)
+   const {width,data}=pixelAtlas(),ox=i%4*CELL,oy=Math.floor(i/4)*CELL
+   for(let y=top+1;y<bottom;y++)if(data[(oy+y)*width+ox+stringX]===col)g.clearRect(stringX,y,1,1)
+   tensionPieces.set(name,piece)
+  }
+  c.drawImage(tensionPieces.get(name),-anchorX,-anchorY)
+  const dx=tension.x-Math.round(x),dy=tension.y-Math.round(y),tx=(dx*Math.cos(angle)+dy*Math.sin(angle))/sx,ty=(-dx*Math.sin(angle)+dy*Math.cos(angle))/sy
+  c.strokeStyle='#f4dba4';c.lineWidth=1.2;c.beginPath();c.moveTo(stringX-anchorX,top-anchorY);c.lineTo(tx,ty);c.lineTo(stringX-anchorX,bottom-anchorY);c.stroke()
+ }else c.drawImage(equipmentAtlas(),i%4*CELL,Math.floor(i/4)*CELL,CELL,CELL,-anchorX,-anchorY,CELL,CELL)
+ c.restore()
 }
 export function actorPose(dir,step,action){
  const rear=dir>=3&&dir<=5,side=dir===2||dir===6,flip=dir>=5
