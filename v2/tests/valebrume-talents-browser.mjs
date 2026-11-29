@@ -50,7 +50,7 @@ try{
   await tap(panel.locator('[data-vb-close]'))
   assert.deepEqual(await scene(),baseline)
   await page.goto('http://127.0.0.1:4173/tests/valebrume-browser.html?retain')
-  await page.waitForFunction(()=>worldTest.state()?.player.valebrume.activeSkill===active)
+  await page.waitForFunction(id=>worldTest.state()?.player.valebrume.activeSkill===id,active)
   assert.deepEqual(await stats(),newStats)
   await tap(page.locator('[data-vb-tab="skills"]'))
   assert.equal(await panel.locator('[data-vb-points]').textContent(),'3')
