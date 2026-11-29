@@ -9,10 +9,10 @@ export function createShortcutUI(host,{p,player,blocked,onUse,onSave,focus,skill
  let editing=false,selected=null,messageUntil=0
  const slots=[...root.querySelectorAll('[data-shortcut-kind]')]
  function say(s){msg.textContent=s;messageUntil=performance.now()+2200}
- function close(){if(!selected&&!editing)return false;selected=null;editing=false;picker.hidden=true;edit.setAttribute('aria-pressed','false');root.classList.remove('is-editing');focus();return true}
+ function close(restoreFocus=true){if(!selected&&!editing)return false;selected=null;editing=false;picker.hidden=true;edit.setAttribute('aria-pressed','false');root.classList.remove('is-editing');if(restoreFocus)focus();return true}
  function update(now){
   if(p.classConfirmed&&!p.shortcuts)normalizeShortcuts(p)
-  if(blocked()){if(selected||editing)close()}
+  if(blocked()){if(selected||editing)close(false)}
   if(now>messageUntil)msg.textContent=''
   for(const b of slots){
    const {shortcutKind:kind,shortcutIndex:i}=b.dataset,id=p.shortcuts?.[kind]?.[i],ability=kind==='skills'?shortcutAbility(p,id):null,exists=kind==='skills'?!!ability:!!ITEMS[id],name=ability?.name||ITEMS[id]?.name||'Case vide',count=kind==='potions'&&exists?potionCount(p,player):null,remain=shortcutRemaining(ability,now,skillAt())
