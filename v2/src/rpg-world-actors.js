@@ -1,3 +1,4 @@
+import {actorPixels,newActorPose,ACTOR_PALETTE,ACTOR_CELL} from './rpg-world-actor-art.js'
 import {actorPose,drawEquipmentPiece,drawWeapon,appearanceKey} from './rpg-world-equipment.js'
 // Original Team GA sprite composer: pre-rendered pixel layers and eight screen headings.
 // Design references: roBrowserLegacy EntityWalk / EntityComposer and BornRok SpriteComposer.
@@ -15,7 +16,46 @@ const palettes={
   mage:{metal:'#b9a1e7',dark:'#433d74',cloth:'#7568b8',trim:'#eac27f',hair:'#ddd4c0'},
   npc:{metal:'#dbc797',dark:'#775878',cloth:'#9a6d85',trim:'#f9df96',hair:'#584034'},
 }
+// Original pixel-grid layers, with the same 64×80 footprint as the previous actor.
+function pixelLayer(role,dir,step,action,layer){
+ const c=document.createElement('canvas');[c.width,c.height]=ACTOR_CELL
+ const g=c.getContext('2d'),image=g.createImageData(c.width,c.height),data=actorPixels(role,dir,step,action,layer)
+ const rgb=ACTOR_PALETTE.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)))
+ for(let i=0;i<data.length;i++)if(data[i])image.data.set([...rgb[data[i]],255],i*4)
+ g.putImageData(image,0,0);return c
+}
+function newFrame(role,dir,step,action,a){
+ const canvas=document.createElement('canvas');canvas.width=64;canvas.height=80
+ const c=canvas.getContext('2d'),p=newActorPose(role,dir,step,action)
+ c.imageSmoothingEnabled=false
+ function inPose(fn){c.save();if(p.flip){c.translate(64,0);c.scale(-1,1)}fn();c.restore()}
+ function coat(back){drawEquipmentPiece(c,back?'coat-back':'coat-front',p.cx,p.shoulderY+15,{sx:p.side?.68:p.archer?.82:1,sy:.91,angle:p.stride*.008})}
+ function weapon(){
+  if(!a.weapon)return
+  const bow=a.weapon.startsWith('bow-'),sword=a.weapon==='sword'
+  const angle=action==='attack'?(bow?[.22,0,0,.18]:sword?[.36,.72,-1.40,-.55]:[0,.4,-.8,0])[step]:sword?-.55:p.stride*.012
+  const grip=bow?(a.weapon==='bow-wood'?24:27):24
+  drawEquipmentPiece(c,a.weapon,p.handX,p.handY,{angle,sx:bow?-.78:.86,sy:bow?.77:.86,anchorX:grip,anchorY:bow?24:sword?31:30})
+  if(bow&&action==='attack'&&step<2){
+   // The second pose visibly draws the string to the far hand; release at frame 2 (210 ms).
+   if(step===1){c.strokeStyle='#f4dba4';c.lineWidth=1;c.beginPath();c.moveTo(p.handX+9,p.handY-14);c.lineTo(p.drawX,p.drawY);c.lineTo(p.handX+9,p.handY+14);c.stroke()}
+   drawEquipmentPiece(c,'arrow',p.handX+4,p.handY,{sx:-.58,sy:.54})
+  }
+ }
+ inPose(()=>{if(a.armor==='travel-coat')coat(true)})
+ c.drawImage(pixelLayer(role,dir,step,action,'body'),0,0)
+ inPose(()=>{
+  if(a.armor==='travel-coat'&&!p.rear)coat(false)
+  if(a.armor==='vest')drawEquipmentPiece(c,'vest',p.cx,p.shoulderY+13,{sx:p.archer?.75:1,sy:.8})
+  if(a.accessory==='charm'&&!p.rear)drawEquipmentPiece(c,'charm',p.cx,p.shoulderY+5,{sx:.48,sy:.48})
+  weapon()
+ })
+ c.drawImage(pixelLayer(role,dir,step,action,'near'),0,0)
+ inPose(()=>{if(a.accessory==='crown')drawEquipmentPiece(c,'crown',p.cx,12+p.bob,{sx:.83,sy:.83,anchorY:15})})
+ return canvas
+}
 export function makeActorFrame(role,dir,step,action,appearance={}){
+  if(role==='archer'||role==='warrior')return newFrame(role,dir,step,action,appearance)
   const canvas=document.createElement('canvas');canvas.width=64;canvas.height=80
   const composite=canvas.getContext('2d'),pal=palettes[role]||palettes.warrior,pose=actorPose(dir,step,action)
   const {rear,side,flip,stride,bob,swing}=pose
@@ -81,7 +121,7 @@ export function makeActorFrame(role,dir,step,action,appearance={}){
 export function drawWorldActor(ctx,x,y,{role='warrior',dir=0,step=0,action='idle',scale=1.5,appearance={}}={}){
   const key=[role,dir,step,action,appearanceKey(appearance)].join(':')
   let img=cache.get(key)
-  if(!img){img=makeActorFrame(role,dir,step,action);cache.set(key,img)}
+  if(!img){img=makeActorFrame(role,dir,step,action,appearance);cache.set(key,img)}
   const factor=scale*.64
   ctx.save();ctx.imageSmoothingEnabled=false
   ctx.drawImage(img,Math.round(x-32*factor),Math.round(y-77*factor),64*factor,80*factor)
