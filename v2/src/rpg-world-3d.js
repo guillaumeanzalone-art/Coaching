@@ -393,8 +393,9 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
       const denom=d[0]**2+d[2]**2,t=((tx-camera.eye[0])*d[0]+(tz-camera.eye[2])*d[2])/denom
       if(t<=0||t>=.99)continue
       const p=add(camera.eye,mul(d,t)),r=Math.hypot(p[0]-tx,p[2]-tz)
-      if(lastRegion==='ruins'?r<.42&&p[1]<2.8:r<(p[1]>1.15?1.12:.23)&&p[1]<4.05)return true
+      if((lastRegion==='ruins'||lastRegion==='stonewatch')?r<.42&&p[1]<2.8:r<(p[1]>1.15?1.12:.23)&&p[1]<4.05)return true
     }
+    const zone=NEW_REGIONS[lastRegion];if(zone)for(const f of zone.features){const height={house:3.1,stall:1.8,cliff:3.1,dune:1.65,ruin:1.85,monolith:2.3,altar:1.03,hay:1.25,stump:.50,fountain:.95}[f.kind];if(!height)continue;for(let t=.04;t<.99;t+=.025){const p=add(camera.eye,mul(d,t));if(p[0]>f.x-.49&&p[0]<f.x+f.w-.51&&p[2]>f.y-.49&&p[2]<f.y+f.h-.51&&p[1]<height&&p[1]>0)return true}}
     if(lastRegion==='town')for(const h of cottages){
       for(let t=.12;t<.98;t+=.035){const p=add(camera.eye,mul(d,t));if(p[0]>h.x-.55&&p[0]<h.x+h.w-.45&&p[2]>h.y-.55&&p[2]<h.y+h.h-.45&&p[1]<2.85)return true}
     }
