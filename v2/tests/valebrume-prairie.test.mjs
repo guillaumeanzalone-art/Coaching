@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {PRAIRIE_WIDTH,PRAIRIE_HEIGHT,PRAIRIE_EXIT,PRAIRIE_LANDING,MAIN_ROAD,FORD_ROAD,ORCHARD_ROAD,PRAIRIE_HUNT,PRAIRIE_TREES,PRAIRIE_HILL_CELLS,prairieSurface,prairieRoadLength,prairieSectors,prairieSafe} from '../src/rpg-world-prairie.js'
+import {PRAIRIE_WIDTH,PRAIRIE_HEIGHT,PRAIRIE_EXIT,PRAIRIE_LANDING,MAIN_ROAD,FORD_ROAD,ORCHARD_ROAD,PRAIRIE_HUNT,PRAIRIE_TREES,PRAIRIE_HILL_CELLS,prairieSurface,prairieRoadLength,prairieSectors,prairieSafe,prairieSectorKey,prairieSectorDecor,prairieSectorVisible} from '../src/rpg-world-prairie.js'
 import {worldDimensions,findWorldPath,isWorldWalkable,WORLD_CREATURES,WORLD_NPCS} from '../src/rpg-world.js'
 import {REGION_MAPS} from '../src/rpg-world-zones.js'
 import {SPAWN_CONFIG,BOSS_CONFIG,enterMap,tickPopulation,spawnActor} from '../src/rpg-world-ecology.js'
@@ -48,4 +48,14 @@ test('original population bounds, migration retains IDs HP and timers, bosses re
  for(const a of map.actors){const zones=PRAIRIE_HUNT[a.species];assert.ok(zones?.some(z=>a.x>=z.x1&&a.x<=z.x2&&a.y>=z.y1&&a.y<=z.y2),a.species);assert.ok(!prairieSafe(a.x,a.y),a.species)}
  const ids=map.actors.map(a=>a.id),saved=JSON.parse(JSON.stringify(root)),again=enterMap(saved,'town',now+7200000,WORLD_CREATURES)
  tickPopulation(saved,'town',again,now+7200000,opt);assert.deepEqual(again.actors.map(a=>a.id),ids)
+})
+
+test('sector index contains every tree exactly once and culling retains camera-visible ground',()=>{
+ for(const [x,y] of PRAIRIE_TREES){const [sx,sy]=prairieSectorKey(x,y).split(',').map(Number);assert.equal(prairieSectorDecor(sx,sy).trees.filter(a=>a[0]===x&&a[1]===y).length,1)}
+ for(const [w,h] of [[1000,650],[390,550]])for(const [x,z] of [[11,11],[282,54],[543,70]]){
+  const c=cameraBasis(x,z,w,h,'town'),sectors=prairieSectors(x,z,27),visible=sectors.filter(s=>prairieSectorVisible(c,s.sx,s.sy))
+  assert.ok(visible.length>0&&visible.length<sectors.length)
+  for(let a=x-20;a<=x+20;a++)for(let b=z-20;b<=z+20;b++){const q=projectWorld(c,a,0,b);if(q.depth>.1&&q.depth<60&&q.x>=0&&q.x<=w&&q.y>=0&&q.y<=h){const [sx,sy]=prairieSectorKey(a,b).split(',').map(Number);assert.ok(prairieSectorVisible(c,sx,sy),'visible tile rejected')}}
+  console.log('PRAIRIE visible sectors',w,x,z,visible.length,'/',sectors.length)
+ }
 })
