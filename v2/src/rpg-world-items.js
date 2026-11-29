@@ -18,6 +18,8 @@ for(const [id,name,role,icon,advanced] of [
 }
 export const ITEMS=Object.freeze({
   ...forged,
+  alpha_fang:item('Croc du chef de meute',2,'◇',null,{},[],30),
+  alpha_charm:item('Serment de la meute',6,'❋','accessory',{damage:5,range:.5},[],155,'Signature du Chef de meute : +5 dégâts et +0,5 portée.'),
   ancient_core:item('Noyau de mousse ancienne',2,'◆',null,{},[],35),
   king_core:item('Cœur royal des Mousses',4,'◆',null,{},[],100),
   ancient_mantle:item('Cape du bond ancien',3,'⬟','armor',{defense:5,hp:20},[],65),
@@ -53,6 +55,7 @@ export const ITEMS=Object.freeze({
 })
 const drop=(id,quantity,probability,signature=false)=>({id,quantity,probability,signature})
 export const DROP_TABLES=Object.freeze({
+  'wolf-chief':[drop('alpha_fang',1,.85),drop('fang',2,.50),drop('alpha_charm',1,.015,true)],
   ancient:[drop('ancient_core',1,.85),drop('ancient_mantle',1,.08,true),drop('potion',2,.30)],
   king:[drop('king_core',1,1),drop('king_crown',1,.015,true),drop('ancient_core',2,.60)],
   slime:[drop('gel',1,.65),drop('moss_guard',1,.12),drop('moss_heart',1,.002,true),drop('potion',1,.20)],
@@ -68,8 +71,7 @@ export const DROP_TABLES=Object.freeze({
 export function rollDrops(monster,rng=Math.random){return (DROP_TABLES[monster]||[]).filter(d=>rng()<d.probability).map(d=>({id:d.id,quantity:d.quantity}))}
 export function dropRate(d){return new Intl.NumberFormat('fr-FR',{maximumFractionDigits:4}).format(d.probability*100)+' %'}
 export const MONSTERS=Object.freeze({
- ancient:{name:'Mousselet Ancien',kind:'ancient'},king:{name:'Roi des Mousses',kind:'king'},
- slime:{name:'Mousselet',kind:'slime'},wolf:{name:'Louvebrume',kind:'wolf'},golem:{name:'Roclin',kind:'golem'},
+ slime:{name:'Mousselet',kind:'slime'},wolf:{name:'Louvebrume',kind:'wolf'},ancient:{name:'Mousselet Ancien',kind:'ancient'},king:{name:'Roi des Mousses',kind:'king'},'wolf-chief':{name:'Chef de meute des Louves',kind:'wolf-chief'},golem:{name:'Roclin',kind:'golem'},
  'forest-slime':{name:'Mousselet ancien',kind:'slime'},'forest-wolf':{name:'Louve des ronces',kind:'wolf'},'forest-golem':{name:'Gardien sylvestre',kind:'golem'},
  'ruin-golem':{name:'Sentinelle de basalte',kind:'golem'},'ruin-wolf':{name:'Spectre de cendre',kind:'wolf'},'ruin-boss':{name:'Colosse d’Arkane',kind:'golem'}
 })
