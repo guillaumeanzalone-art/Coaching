@@ -38,10 +38,11 @@ try{
   await tap(page.locator('[data-vb-close]'))
   // NPC click at the projected head; if outside the viewport, approach via normal ground clicks.
   async function guide(){
-   const q=await page.evaluate(()=>worldTest.project(12,9,.75))
+   const q=await page.evaluate(()=>worldTest.project(12,7,.75))
    await page.mouse.click(q.x,q.y)
   }
   if(width>=500&&role==='archer'){
+   await page.waitForFunction(()=>worldTest.state().questMarkers.some(m=>m.npc==='guide'&&m.mark==='!'))
    await guide()
    await page.waitForFunction(()=>worldTest.save().quest===1,null,{timeout:10000})
    await tap(page.locator('[data-vb-tab="quests"]'))
@@ -51,6 +52,7 @@ try{
     await tap(page.locator('.ga-world-hotbar [data-world-attack]'))
     await page.waitForFunction(n=>worldTest.save().kills>=n,n,{timeout:12000})
    }
+   await page.waitForFunction(()=>worldTest.state().questMarkers.some(m=>m.npc==='guide'&&m.mark==='?'))
    await tap(page.locator('[data-vb-tab="quests"]'))
    assert.match(await page.locator('[data-vb-quest-objective]').textContent(),/Retourner voir Maëlle/)
    await tap(page.locator('[data-vb-close]'))
@@ -60,6 +62,15 @@ try{
    assert.match(await page.locator('[data-vb-panel]').textContent(),/Récompenses obtenues : 100 XP · 40 or · 3 potions/)
    await page.screenshot({path:'valebrume-test-results/quest-completed.png'})
    await tap(page.locator('[data-vb-close]'))
+  }
+  if(width>=500&&role==='warrior'){
+   await tap(page.locator('[data-move="1,-1"]'))
+   await page.waitForFunction(()=>worldTest.state().player.x===13&&worldTest.state().player.y===7)
+   await tap(page.locator('[data-move="-1,1"]'))
+   await page.waitForFunction(()=>worldTest.state().player.x===12&&worldTest.state().player.y===8)
+   await tap(page.locator('.ga-world-hotbar [data-world-attack]'))
+   await page.waitForFunction(()=>worldTest.state().player.attackStarted>0)
+   await page.screenshot({path:'valebrume-test-results/warrior-attack.png'})
   }
   const saved=await page.evaluate(()=>worldTest.save().valebrume.equipped)
   await page.goto('http://127.0.0.1:4173/tests/valebrume-browser.html?retain')
