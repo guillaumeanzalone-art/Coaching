@@ -6,6 +6,8 @@ import { worldHeading, WORLD_HEADINGS, worldSkill, worldLevel, worldLevelThresho
 import { REGION_MAPS, worldPortalAt } from '../src/rpg-world-zones.js'
 import { decodeRoSpr, decodeRoAct } from '../src/rpg-world-ro-assets.js'
 import { cameraBasis, projectWorld, pickWorldGround } from '../src/rpg-world-3d.js'
+import {SPAWN_CONFIG,BOSS_CONFIG,enterMap,tickPopulation,removeActor,bossWaves,resetBossCombat,chooseSpawn} from '../src/rpg-world-ecology.js'
+import {CROPS,RECIPES,PLOTS,farmFor,farmerLevel,plant,water,harvest,craft,craftRarity,quantity} from '../src/rpg-world-crafting.js'
 import {ITEMS,DROP_TABLES,MONSTERS,RARITIES,rollDrops,dropRate} from '../src/rpg-world-items.js'
 import {CLASSES,nodesFor,migrateProgress,chooseClass,statsFor,damageFor,availablePoints,syncPoints,addItem,equip,unequip,unlockNode,assignSkill,selectedSkill,victory,collectDrop,revealed,sellItem} from '../src/rpg-world-progression.js'
 const source = path => readFile(new URL(path, import.meta.url),'utf8')
@@ -198,14 +200,14 @@ test('legacy warrior choice preserves inventory and credits existing levels exac
  syncPoints(restored,450);assert.equal(availablePoints(restored),1)
  syncPoints(restored,800);assert.equal(availablePoints(restored),2)
 })
-test('all nine monsters have independent exact rates and a distinct signature',()=>{
+test('all monsters have independent exact rates and a distinct signature',()=>{
  assert.deepEqual(Object.keys(DROP_TABLES).sort(),Object.keys(MONSTERS).sort())
  assert.equal(RARITIES.length,7)
  const signatures=new Set()
  for(const [id,table] of Object.entries(DROP_TABLES)){
-  for(const d of table){assert.ok(ITEMS[d.id]);assert.ok(d.probability>0&&d.probability<1);assert.ok(Number.isInteger(d.quantity))}
+  for(const d of table){assert.ok(ITEMS[d.id]);assert.ok(d.probability>0&&d.probability<=1);assert.ok(Number.isInteger(d.quantity))}
   const signature=table.find(d=>d.signature);assert.ok(signature,id);assert.ok(!signatures.has(signature.id));signatures.add(signature.id)
-  assert.deepEqual(rollDrops(id,()=>.99999),[])
+  assert.deepEqual(rollDrops(id,()=>.99999),table.filter(d=>d.probability===1).map(d=>({id:d.id,quantity:d.quantity})))
   assert.equal(rollDrops(id,()=>0).length,table.length)
  }
  assert.equal(dropRate(DROP_TABLES.wolf[0]),'35 %')
@@ -252,4 +254,65 @@ test('all trees have two branches of two nodes with live passives and assignable
   }
   assert.equal(availablePoints(p),0)
  }
+})
+
+test('population starts at five and schedules independent random replacement positions and deadlines',()=>{
+ const now=100000,root={next:1,maps:{}},map=enterMap(root,'town',now,WORLD_CREATURES)
+ const rng=(()=>{let seed=43;return ()=>((seed=seed*16807%2147483647)/2147483647)})()
+ const opt={templates:WORLD_CREATURES,walkable:(x,y)=>isWorldWalkable(x,y,'town'),portals:REGION_MAPS.town.portals,player:WORLD_SPAWN,npcs:WORLD_NPCS,rng}
+ const wild=()=>map.actors.filter(a=>a.species==='slime'&&!a.summoned)
+ tickPopulation(root,'town',map,now,opt);assert.equal(wild().length,5)
+ const dead=wild().slice(0,2);for(const a of dead)removeActor(map,'town',a,now,rng)
+ assert.equal(wild().length,3);assert.equal(map.pending.slime.length,2)
+ const deadlines=map.pending.slime.map(a=>a.due).sort((a,b)=>a-b)
+ assert.notEqual(...deadlines);assert.ok(deadlines.every(t=>t>=now+8000&&t<=now+20000))
+ tickPopulation(root,'town',map,deadlines[0]-1,opt);assert.equal(wild().length,3)
+ tickPopulation(root,'town',map,deadlines[0],opt);assert.equal(wild().length,4)
+ const restored=JSON.parse(JSON.stringify(root)),ret=enterMap(restored,'town',deadlines[0],WORLD_CREATURES)
+ assert.equal(ret.pending.slime.length,1);assert.equal(ret.actors.filter(a=>a.species==='slime').length,4)
+ tickPopulation(restored,'town',ret,deadlines[1],opt);assert.equal(ret.actors.filter(a=>a.species==='slime').length,5)
+ for(let t=now+70000;t<now+900000;t+=70000)tickPopulation(restored,'town',ret,t,opt)
+ assert.ok(ret.actors.filter(a=>a.species==='slime').length<=8)
+ assert.equal(new Set(ret.actors.map(a=>a.x+','+a.y)).size,ret.actors.length)
+ assert.ok(ret.actors.every(a=>opt.walkable(a.x,a.y)&&Math.hypot(a.x-opt.player.x,a.y-opt.player.y)>1&&!opt.portals.some(p=>Math.hypot(a.x-p.x,a.y-p.y)<=2)))
+ assert.equal(chooseSpawn([{x1:1,y1:1,x2:1,y2:1}],[],()=>false,[],opt.player,rng),null)
+})
+test('independent boss timers survive portal/reload and skip missed appearances; waves are one-shot',()=>{
+ const root={next:1,maps:{}},now=5000,map=enterMap(root,'town',now,WORLD_CREATURES)
+ const opt={templates:WORLD_CREATURES,walkable:(x,y)=>isWorldWalkable(x,y,'town'),portals:REGION_MAPS.town.portals,player:WORLD_SPAWN,npcs:WORLD_NPCS,rng:()=>.37}
+ tickPopulation(root,'town',map,now,opt)
+ tickPopulation(root,'town',map,now+1800000-1,opt);assert.equal(map.actors.filter(a=>a.eventBoss).length,0)
+ tickPopulation(root,'town',map,now+1800000,opt);assert.equal(map.actors.filter(a=>a.species==='ancient').length,1)
+ tickPopulation(root,'town',map,now+7200000,opt);assert.equal(map.actors.filter(a=>a.species==='king').length,1)
+ const r=JSON.parse(JSON.stringify(root)),m=enterMap(r,'town',now+20000000,WORLD_CREATURES)
+ tickPopulation(r,'town',m,now+20000000,opt);assert.equal(m.actors.filter(a=>a.eventBoss).length,2)
+ const king=m.actors.find(a=>a.species==='king');king.hp=king.maxHp*.69
+ const first=bossWaves(r,m,king,WORLD_CREATURES[0],opt);assert.equal(first.length,3)
+ assert.equal(bossWaves(r,m,king,WORLD_CREATURES[0],opt).length,0)
+ king.hp=king.maxHp*.34;assert.equal(bossWaves(r,m,king,WORLD_CREATURES[0],opt).length,4)
+ assert.ok(m.actors.filter(a=>a.summoned).every(a=>a.reward===0&&a.coins===0))
+ assert.equal(king.waves.length,2)
+ const n=m.actors.filter(a=>a.species==='slime'&&!a.summoned).length
+ removeActor(m,'town',king,now+20000000,opt.rng);assert.equal(m.actors.filter(a=>a.summoned).length,0);assert.equal(m.actors.filter(a=>a.species==='slime').length,n)
+ tickPopulation(r,'town',m,now+20000001,opt);assert.equal(m.actors.filter(a=>a.species==='king').length,0)
+})
+test('farm maturity and level are saved without combat XP; harvesting is single use',()=>{
+ const p=migrateProgress({xp:200});chooseClass(p,'mage');const f=farmFor(p);assert.equal(f.plots.length,3);assert.equal(quantity(p,'flax_seed'),3)
+ assert.equal(plant(p,0,'root',0),false)
+ for(let i=0;i<3;i++){assert.ok(plant(p,i,'flax',0));assert.equal(harvest(p,i,100000),false);assert.ok(water(p,i,1000));assert.equal(water(p,i,2000),false);assert.equal(harvest(p,i,60999),false)}
+ const restored=migrateProgress({xp:200,valebrume:JSON.parse(JSON.stringify(p))})
+ for(let i=0;i<3;i++){assert.ok(harvest(restored,i,61000));assert.equal(harvest(restored,i,61000),false)}
+ assert.equal(restored.farm.xp,30);assert.equal(farmerLevel(restored.farm.xp),2);assert.equal(quantity(restored,'flax'),6);assert.equal(quantity(restored,'root_seed'),3);assert.equal(restored.earned,2)
+ assert.ok(plant(restored,0,'root',62000));assert.ok(water(restored,0,62000));assert.ok(harvest(restored,0,362000));assert.equal(quantity(restored,'rune_root'),1)
+})
+test('forge weights total 100, resources consumed once, real equipped damage and rare results',()=>{
+ const p=migrateProgress({xp:0});chooseClass(p,'warrior');farmFor(p)
+ addItem(p,'gel',3);addItem(p,'flax',2)
+ for(const r of Object.values(RECIPES))assert.ok(Math.abs(r.rates.reduce((a,b)=>a+b,0)-100)<1e-9)
+ const prior=damageFor(p,0),result=craft(p,20,'sword',()=>.97);assert.equal(result.rarity,3);assert.equal(result.coins,10);assert.equal(quantity(p,'gel'),0);assert.equal(quantity(p,'flax'),0)
+ assert.equal(craft(p,10,'sword',()=>0),null);assert.ok(equip(p,result.entry.uid));assert.ok(damageFor(p,0)>prior)
+ const r=migrateProgress({valebrume:JSON.parse(JSON.stringify(p))});assert.equal(damageFor(r,0),damageFor(p,0));assert.equal(craft(r,10,'sword',()=>.999),null)
+ assert.equal(craftRarity(RECIPES.sword,()=>.995),4)
+ addItem(r,'king_core');addItem(r,'ancient_core');addItem(r,'rune_root')
+ const unique=craft(r,50,'royal_sword',()=>.999);assert.equal(unique.rarity,6);assert.ok(equip(r,unique.entry.uid));assert.equal(statsFor(r).healOnHit,5)
 })
