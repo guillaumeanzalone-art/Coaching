@@ -9,7 +9,8 @@ try{
   const mobile=width<500,page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,isMobile:mobile,hasTouch:mobile}),errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   const tap=async loc=>mobile?loc.tap():loc.click()
-  const attack=async()=>{if(mobile)await tap(page.locator('.ga-world-manual-attack'));else {await page.locator('[data-world-canvas]').focus();await page.keyboard.press('a')}}
+  const ready=()=>page.waitForFunction(()=>worldTest.state()?.attackReady===true)
+  const attack=async()=>{await ready();if(mobile)await tap(page.locator('.ga-world-manual-attack'));else {await page.locator('[data-world-canvas]').focus();await page.keyboard.press('a')}}
   const state=()=>page.evaluate(()=>{const s=worldTest.state(),p=s.player;return {x:p.drawX,y:p.drawY,face:p.face,started:p.attackStarted,route:s.route.length,hp:s.mobs.find(m=>m.name==='Mousselet cible')?.hp,other:s.mobs.find(m=>m.name==='Mousselet arrière')?.hp,shots:s.projectiles.length}})
   const ground=async(x,y,z=0)=>{const q=await page.evaluate(([x,y,z])=>worldTest.project(x,y,z),[x,y,z]);if(mobile)await page.touchscreen.tap(q.x,q.y);else await page.mouse.click(q.x,q.y)}
   await page.goto(url+'&'+role)
@@ -19,7 +20,7 @@ try{
   await page.waitForTimeout(800)
   assert.deepEqual(await state(),start,'monster click neither moves nor attacks')
   await attack()
-  await page.waitForFunction(()=>worldTest.state().player.attackStarted>0)
+  await page.waitForFunction(()=>worldTest.state().player.attackStarted>0,null,{timeout:8000})
   const first=await state()
   assert.equal(first.face,start.face)
   if(!mobile){await page.keyboard.press('a');await page.keyboard.press('a')}
@@ -39,7 +40,7 @@ try{
   const miss=await state();assert.equal(miss.hp,hit.hp);assert.equal(miss.other,500);assert.equal(miss.face,2)
   // Hold keyboard key past cooldown; repeated keydown must never queue another strike.
   if(!mobile){
-   await page.keyboard.down('a');await page.waitForFunction(t=>worldTest.state().player.attackStarted>t,miss.started)
+   await ready();await page.keyboard.down('a');await page.waitForFunction(t=>worldTest.state().player.attackStarted>t,miss.started)
    const held=await state();await page.waitForTimeout(800);await page.keyboard.down('a');await page.waitForTimeout(800);await page.keyboard.up('a')
    assert.equal((await state()).started,held.started)
   }
@@ -50,10 +51,11 @@ try{
   await page.keyboard.press('a');assert.equal(await page.locator('#typing-test').inputValue(),'a');assert.equal((await state()).started,opened.started)
   await page.evaluate(()=>{document.querySelector('#typing-test').remove();document.querySelector('[data-world-canvas]').focus()})
   // A distant terrain command is interrupted immediately, without snapping the rendered position.
+  await ready()
   await ground(11,16)
   await page.waitForFunction(()=>worldTest.state().route.length>0)
   await attack()
-  await page.waitForFunction(t=>worldTest.state().player.attackStarted>t,opened.started)
+  await page.waitForFunction(t=>worldTest.state().player.attackStarted>t,opened.started,{timeout:8000})
   const stopped=await state();assert.equal(stopped.route,0)
   await page.waitForTimeout(900);const still=await state();assert.equal(still.route,0);assert.equal(still.x,stopped.x);assert.equal(still.y,stopped.y)
   console.log('MOVEMENT AND MISS PASS',role,width)
