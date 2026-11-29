@@ -88,3 +88,15 @@
  .ga-world .ga-world-controls button[data-world-attack]{width:36px;height:36px}
  .ga-world .ga-world-target{bottom:73px;left:auto;right:8px;transform:none;font-size:10px}
 }
+
+/* Imported local SPR/ACT resources panel. */
+.ga-world .ga-ro-assets{margin:14px 0;padding:16px;border:1px solid #a18f6a;border-radius:12px;background:#182b31;color:#f6e8c4}
+.ga-world .ga-ro-assets[hidden]{display:none}
+.ga-world .ga-ro-assets h3{margin:0 0 6px;font-size:16px}
+.ga-world .ga-ro-assets p{font-size:12px;line-height:1.5;color:#c2d1ca;margin:8px 0}
+.ga-world .ga-ro-import-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ga-world .ga-ro-import-grid label{min-width:0;display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700}
+.ga-world .ga-ro-import-grid input,.ga-world .ga-ro-import-grid select,.ga-world .ga-ro-import-grid button{min-width:0;max-width:100%;font:inherit;font-size:12px;border:1px solid #95876d;border-radius:6px;background:#283b40;color:#fff0cf;padding:8px}
+.ga-world .ga-ro-import-grid button{cursor:pointer;font-weight:700}
+.ga-world .ga-ro-import-grid button:disabled{opacity:.45}
+@media(max-width:580px){.ga-world .ga-ro-import-grid{grid-template-columns:1fr}}
