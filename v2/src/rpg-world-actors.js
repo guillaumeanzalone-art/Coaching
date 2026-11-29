@@ -34,12 +34,24 @@ function careerColors(role,career){
 }
 // Tailoring is part of the costume, never a second weapon or a fake equipped item.
 function careerTrim(c,career,pose){
- if(!career||career.rank<2)return
- const {cx,shoulderY,flip,side,archer}=pose
+ if(!career)return
+ const {cx,shoulderY,flip,side,archer,rear,bob}=pose
+ const family=Number(/(?:metier|branche)_(\d+)/.exec(career.id)?.[1]),color=career.color,dark=tint(color,.62),light=tint(color,1.24),gold='#edbd79'
  c.save();if(flip){c.translate(64,0);c.scale(-1,1)}
- c.fillStyle='#302331';c.fillRect(cx+(archer?5:8),shoulderY-4,side?5:8,5)
- c.fillStyle='#edbd79';c.fillRect(cx+(archer?6:9),shoulderY-3,side?3:6,2)
- if(career.rank===3){c.fillStyle='#ffdf96';c.fillRect(cx-2,shoulderY+8,3,3);c.fillRect(cx-1,shoulderY+11,1,3)}
+ const poly=(pts,fill)=>{c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(Math.round(x),Math.round(y)):c.moveTo(Math.round(x),Math.round(y)));c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle='#302331';c.lineWidth=1;c.stroke()}
+ const y=shoulderY
+ if(family===2&&!rear){ // merchant's apron, pockets and working belt
+  poly([[cx-7,y+7],[cx+7,y+7],[cx+9,y+21],[cx-8,y+21]],dark)
+  c.fillStyle=light;c.fillRect(cx-6,y+14,5,5);c.fillRect(cx+2,y+14,5,5);c.fillStyle=gold;c.fillRect(cx-2,y+9,4,2)
+ }else if(family===3){ // thief's narrow scarf and hood edge
+  poly([[cx-10,y-4],[cx+9,y-4],[cx+7,y+1],[cx-5,y+4],[cx-10,y+1]],dark)
+  c.fillStyle=light;c.fillRect(cx-5,y,8,1)
+  if(career.rank>=2){c.fillStyle=dark;c.fillRect(cx-10,10+bob,3,12);c.fillRect(cx+7,10+bob,3,10)}
+ }else if(career.rank===0&&!rear){ // simple novice tunic
+  poly([[cx-8,y+2],[cx+8,y+2],[cx+6,y+15],[cx-6,y+15]],color);c.fillStyle=light;c.fillRect(cx-1,y+4,2,11)
+ }
+ if(career.rank>=2){c.fillStyle='#302331';c.fillRect(cx+(archer?5:8),y-4,side?5:8,5);c.fillStyle=gold;c.fillRect(cx+(archer?6:9),y-3,side?3:6,2)}
+ if(career.rank===3){c.fillStyle='#ffdf96';c.fillRect(cx-2,y+8,3,3);c.fillRect(cx-1,y+11,1,3)}
  c.restore()
 }
 function pixelLayer(role,dir,step,action,layer,career){
@@ -113,6 +125,7 @@ export function makeActorFrame(role,dir,step,action,appearance={},careerId=null)
     line([[31,33],[32,55]],pal.trim,2)
     line([[20,33],[18,52]],'#ffffff25',1.5)
   }
+  if(career?.id.startsWith('metier_5')||career?.id.startsWith('branche_5_')){poly([[26,31],[38,31],[37,53],[32,58],[27,53]],pal.cloth);line([[32,33],[32,51]],pal.trim,2);line([[28,38],[36,38]],pal.trim,2)}
   if(career?.rank>=2){line([[23,32],[30,34],[39,32]],'#edbd79',2);if(career.rank===3)poly([[30,38],[34,38],[34,42],[30,42]],'#ffdf96')}
   nextLayer()
   if(appearance.armor==='travel-coat')drawEquipmentPiece(c,rear?'coat-back':'coat-front',32+stride*.10,47,{sx:side?.77:1,sy:.91})
