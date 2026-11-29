@@ -63,12 +63,6 @@ import {
 } from './pr-stats.js'
 
 import {
-  claimTcgWorkoutPack,
-  flushTcgWorkoutPackOutbox,
-  explainTcgAward,
-} from './tcg-rewards.js'
-
-import {
   createRpgHealthState,
   handleRpgHealthAction,
   loadRpgHealth,
@@ -816,8 +810,6 @@ export function mountTraining(
   let sessionTimerInterval = null
   let sessionNoteFlushTimer = null
   let showBlockReport = false
-
-  let tcgPackNotice = ''
 
   let syncStatus = {
     kind: 'local',
@@ -7694,14 +7686,7 @@ export function mountTraining(
     )
 
     void flushTrainingSessionOutbox(setSyncStatus)
-      .then(() => flushTcgWorkoutPackOutbox())
-      .then(result => {
-        if (result?.awarded > 0) {
-          tcgPackNotice='🎁 Booster gagné ! Disponible dans le TCG.';
-          render();
-        }
-      })
-      .catch(error => console.error('TCG sync reward error',error))
+      .catch(error => console.error('Session sync error', error))
   }
 
   function scheduleSessionFlush(
@@ -9046,40 +9031,6 @@ export function mountTraining(
 
     persist()
 
-    if (
-      found &&
-      !sessionWasCompleted &&
-      sessionIsCompleted
-    ) {
-      void claimTcgWorkoutPack({
-        athleteSlug:
-          cloudAthleteSlug,
-        programKey:
-          programKey(),
-        weekIndex:
-          found.weekIndex,
-        dayIndex:
-          found.dayIndex,
-      })
-        .then(result => {
-          tcgPackNotice=explainTcgAward(result);
-          render();
-          if (
-            result?.awarded
-          ) {
-            console.log(
-              'TCG BOOSTER EARNED',
-              result
-            )
-          }
-        })
-        .catch(error => {
-          console.error(
-            'TCG BOOSTER CLAIM ERROR',
-            error
-          )
-        })
-    }
 
     if (found) {
       queueFoundSet(
@@ -10487,7 +10438,6 @@ export function mountTraining(
         >
           ${escapeHtml(syncStatus.label)}
         </div>
-        ${tcgPackNotice ? `<div class="training-sync training-sync--synced" role="status">${escapeHtml(tcgPackNotice)}</div>` : ''}
 
         ${focusMode ? '' : renderV3BlockHistory()}
 
@@ -11867,14 +11817,6 @@ if (
         setSyncStatus
       )
 
-      void flushTcgWorkoutPackOutbox()
-        .catch(error => {
-          console.error(
-            'TCG BOOSTER OUTBOX ERROR',
-            error
-          )
-        })
-
       void flushSbdPrOutbox()
         .then(
           (result) => {
@@ -11977,7 +11919,6 @@ if (
     void hydratePrStats()
   }
 
-  void flushTcgWorkoutPackOutbox()
   void flushSbdPrOutbox().then(result => {
     if (result?.flushed > 0) {
       void hydrateSbdPrs()
