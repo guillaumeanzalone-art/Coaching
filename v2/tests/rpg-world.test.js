@@ -137,3 +137,29 @@ test('decode layered ACT 2.5 with frame timing, scale and coordinates',()=>{
   assert.equal(actions[0].frames[0][0].mirror,true)
   assert.throws(()=>decodeRoAct(a.slice(0,20)))
 })
+
+
+test('new plaza fence matches collision grid and the well has a reachable approach',()=>{
+  for(const x of [11,12,13])assert.equal(isWorldWalkable(x,10),false)
+  const path=findWorldPath(WORLD_SPAWN,{x:14,y:9})
+  assert.ok(path.length>=3)
+  assert.deepEqual(path.at(-1),{x:14,y:9})
+  assert.ok(path.every(p=>isWorldWalkable(p.x,p.y)))
+  assert.ok(path.some(p=>p.x>=14||p.x<=10))
+})
+test('three-quarter camera tilt is reduced, destination projects into the desktop view',()=>{
+  const c=cameraBasis(11,11,1000,630)
+  const angle=Math.atan2(Math.abs(c.forward[1]),Math.hypot(c.forward[0],c.forward[2]))*180/Math.PI
+  assert.ok(angle>25&&angle<38)
+  const p=projectWorld(c,14,0,9)
+  assert.ok(p.x>0&&p.x<1000&&p.y>0&&p.y<630)
+})
+test('impact clock and movement marker are present, and old saves preserve extra fields',async()=>{
+  const world=await source('../src/rpg-world.js')
+  assert.match(world,/function routeTo\(point\)/)
+  assert.match(world,/destination=goal/)
+  assert.match(world,/pendingHit=\{mobId:mob\.id,special,at:now\+210,range\}/)
+  assert.match(world,/resolveHit\(now\)/)
+  assert.match(world,/\{\.\.\.old,region:player\.region/)
+  assert.match(world,/data-world-journal/)
+})
