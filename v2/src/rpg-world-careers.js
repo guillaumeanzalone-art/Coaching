@@ -294,7 +294,8 @@ export const CAREER_BY_ID=Object.fromEntries(CAREERS.map((c,i)=>[c.id,{...c,inde
 const defaultCareer={warrior:'metier_0',mage:'metier_1',archer:'metier_4'}
 export function careerFor(p){return CAREER_BY_ID[p?.careerId]||CAREER_BY_ID[p?.classConfirmed?defaultCareer[p.classId]:'novice']||CAREER_BY_ID.novice}
 export function careerOptions(p){return CAREERS.filter(c=>c.parent===careerFor(p).id)}
-export function careerAvailable(p,id,level){const c=CAREER_BY_ID[id];return !!p.classConfirmed&&!!c&&c.parent===careerFor(p).id&&level>=c.level&&(careerFor(p).id==='novice'||c.role===p.classId)}
-export function initialCareer(p,id,choose){const c=CAREER_BY_ID[id];if(!c||c.rank>1||c.id==='super_novice'||!choose(p,c.role))return false;p.careerId=id;return true}
-export function evolveCareer(p,id,level){if(!careerAvailable(p,id,level))return false;const c=CAREER_BY_ID[id];if(c.role!==p.classId)return false;p.careerId=id;return true}
+export const isNovice=p=>careerFor(p).id==='novice'
+export function careerAvailable(p,id,level){const c=CAREER_BY_ID[id];return !!p.classConfirmed&&!!c&&c.parent===careerFor(p).id&&level>=c.level&&(isNovice(p)?(!p.nodes?.length||c.role===p.classId):c.role===p.classId)}
+export function initialCareer(p,id,choose){id=defaultCareer[id]||id;const c=CAREER_BY_ID[id];if(!c||c.rank>1||c.id==='super_novice'||!choose(p,c.role))return false;p.careerId=id;return true}
+export function evolveCareer(p,id,level,choose){if(!careerAvailable(p,id,level))return false;const c=CAREER_BY_ID[id];if(c.role!==p.classId){const previous={...p,equipped:{...p.equipped},bag:p.bag.map(e=>({...e})),nodes:[...p.nodes]};p.classConfirmed=false;if(!choose(p,c.role)){Object.assign(p,previous);return false}}p.careerId=id;return true}
 export const careerAsset=(id,variant='a')=>(import.meta.env?.BASE_URL||'/')+'valebrume/classes/'+id+'/'+variant+'.png'
