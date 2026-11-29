@@ -6,6 +6,7 @@ on:
       - 'v2/src/rpg-world*.js'
       - 'v2/src/rpg-world.css'
       - 'v2/tests/valebrume-world-network*'
+      - 'v2/tests/valebrume-town-art.test.mjs'
       - 'v2/tests/valebrume-browser.html'
       - '.github/workflows/valebrume-world-network.yml'
   workflow_dispatch:
