@@ -1,5 +1,6 @@
 import {ITEMS,MONSTERS,DROP_TABLES,RARITIES,RARITY_COLORS,SLOTS,SLOT_NAMES,dropRate} from './rpg-world-items.js'
 import {CROPS,RECIPES,farmFor,farmerLevel,quantity,canCraft} from './rpg-world-crafting.js'
+import {revealPlan,forgeRevealHtml,finalReelsHtml,animateForgeReveal,prepareForgeSound} from './rpg-world-forge-reveal.js'
 import {CLASSES,nodesFor,availablePoints,selectedSkill,statsFor,damageFor,canEquip,revealed} from './rpg-world-progression.js'
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const statNames={damage:'Dégâts',defense:'Défense',hp:'PV max',sp:'PM max',range:'Portée',attackDelay:'Intervalle (ms)',healOnHit:'Soin par impact',regen:'Régénération PM'}
@@ -13,10 +14,11 @@ export function classChoiceHtml(selected=''){
  return '<div class="vb-class-dialog" role="dialog" aria-modal="true" aria-label="Choisir une classe"><div class="vb-class-inner"><h2>Choisis ta voie</h2><p>Cette décision est définitive pour Valebrume. Ta progression et ton sac sont conservés.</p><div class="vb-class-grid">'+classCards(selected)+'</div><button type="button" data-vb-confirm '+(selected?'':'disabled')+'>Confirmer '+(CLASSES[selected]?.name||'la classe')+'</button><p data-vb-confirm-note>Choisis une classe, puis confirme ton choix.</p></div></div>'
 }
 export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}){
- let tab='',selected='',merchant=false,craftResult=null,plotIndex=0,lastCraft=-10000
+ let tab='',selected='',merchant=false,activeReveal=null,revealController=null,lastCraft=-10000,craftBusy=false
  const nav=host.querySelector('[data-vb-nav]'),panel=host.querySelector('[data-vb-panel]'),choice=host.querySelector('[data-vb-choice]')
  function displayChoice(){choice.hidden=p.classConfirmed;choice.innerHTML=p.classConfirmed?'':classChoiceHtml(selected)}
- function open(name){tab=tab===name?'':name;render()}
+ function stopReveal(){revealController?.cancel();revealController=null;activeReveal=null;craftBusy=false;lastCraft=performance.now()}
+ function open(name){if(activeReveal)stopReveal();tab=tab===name?'':name;render()}
  function objectCard(e,slot=null){
    const i=ITEMS[e?.id];if(!i)return '<article class="vb-item"><strong>'+esc(e?.name||e?.id||'Objet ancien')+'</strong><small>Objet conservé · données anciennes</small></article>'
    const equipped=!!e.uid&&Object.values(p.equipped).includes(e.uid),can=canEquip(p,i)
@@ -44,17 +46,19 @@ export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}
    return '<h3>Paysan · niveau '+level+' · '+f.xp+' XP</h3><p>Lin : 1 min après arrosage · Racine runique : 5 min, niveau 2.</p><div class="vb-equip-grid">'+f.plots.map((a,i)=>'<section class="vb-farm-plot"><strong>Parcelle '+(i+1)+'</strong>'+(a?'<p>'+CROPS[a.crop].name+' · '+(!a.watered?'À arroser':now>=a.readyAt?'Mûre':'Maturité dans '+Math.ceil((a.readyAt-now)/1000)+' s')+'</p>'+(a.watered?'<button data-vb-harvest="'+i+'" '+(now<a.readyAt?'disabled':'')+'>Récolter</button>':'<button data-vb-water="'+i+'">Arroser</button>'):'<p>Terre libre</p>'+Object.entries(CROPS).map(([id,c])=>'<button data-vb-plant="'+id+'" data-plot="'+i+'" '+(level<c.level||!quantity(p,c.seed)?'disabled':'')+'>Planter '+c.name+' ('+quantity(p,c.seed)+')'+(level<c.level?' · niv. '+c.level:'')+'</button>').join(''))+'</section>').join('')+'</div>'
  }
  function forge(){
-   const result=craftResult?'<article class="vb-item"><div><strong>Fabrication réussie</strong><p>'+esc(craftResult.item.name)+' · '+rarity(craftResult.item)+'</p><small>'+statsText(craftResult.item.stats)+'</small>'+objectCard(craftResult.entry)+'</div></article>':''
+   const receipt=p.lastForge,plan=revealPlan(receipt),entry=plan&&p.bag.find(e=>e.uid===receipt.uid&&e.id===receipt.id)
+   const result=plan?'<article class="vb-forge-result" data-vb-result data-rarity="'+plan.rarity+'" data-item-id="'+esc(receipt.id)+'" style="--forge-rarity:'+plan.color+'">'+finalReelsHtml(receipt)+'<div><strong>Dernière fabrication : '+esc(plan.item.name)+'</strong><small>'+statsText(plan.item.stats)+'</small>'+(plan.item.effect?'<p>'+esc(plan.item.effect)+'</p>':'')+(entry?objectCard(entry):'<p>Cette arme ne se trouve plus dans ton sac.</p>')+'</div></article>':''
    return '<h3>Forge de Borin · '+player.coins+' or</h3>'+result+Object.values(RECIPES).map(r=>'<article class="vb-node"><strong>'+r.name+' · '+CLASSES[r.role].name+'</strong><small>'+Object.entries(r.ingredients).map(([id,n])=>ITEMS[id].name+' '+quantity(p,id)+'/'+n).join(' · ')+' · '+r.cost+' or</small><small>'+r.rates.map((v,i)=>RARITIES[i]+' '+v.toLocaleString('fr-FR')+' %').join(' · ')+'</small><button data-vb-craft="'+r.id+'" '+(!actions.nearForge()||!canCraft(p,player.coins,r.id)?'disabled':'')+'>Fabriquer</button></article>').join('')
  }
- function render(){nav.querySelectorAll('[data-vb-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.vbTab===tab)));panel.hidden=!tab;if(!tab)return;panel.innerHTML='<div class="vb-panel-title"><strong>'+({inventory:'Inventaire',bestiary:'Bestiaire',skills:'Compétences',farm:'Ferme',forge:'Forge'}[tab])+'</strong><button type="button" data-vb-close aria-label="Fermer">×</button></div>'+(tab==='inventory'?inventory():tab==='bestiary'?bestiary():tab==='farm'?farm():tab==='forge'?forge():skills())}
+ function render(){if(activeReveal&&tab==='forge'&&panel.querySelector('[data-vb-reveal]'))return;nav.querySelectorAll('[data-vb-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.vbTab===tab)));panel.hidden=!tab;if(!tab)return;panel.innerHTML='<div class="vb-panel-title"><strong>'+({inventory:'Inventaire',bestiary:'Bestiaire',skills:'Compétences',farm:'Ferme',forge:'Forge'}[tab])+'</strong><button type="button" data-vb-close aria-label="Fermer">×</button></div>'+(tab==='inventory'?inventory():tab==='bestiary'?bestiary():tab==='farm'?farm():tab==='forge'?(activeReveal?forgeRevealHtml(activeReveal):forge()):skills())}
  function click(e){
    const b=e.target.closest('button');if(!b||!host.contains(b))return
    const d=b.dataset
    if(d.vbClass){selected=d.vbClass;displayChoice()}
    else if(b.hasAttribute('data-vb-confirm')&&selected){if(actions.choose(selected)){displayChoice();render()}}
    else if(d.vbTab){open(d.vbTab)}
-   else if(b.hasAttribute('data-vb-close')){tab='';render()}
+   else if(b.hasAttribute('data-vb-close')){if(activeReveal)stopReveal();tab='';render()}
+   else if(b.hasAttribute('data-vb-skip')){revealController?.finish(false)}
    else if(d.vbEquip){actions.equip(d.vbEquip);render()}
    else if(d.vbUnequip){actions.unequip(d.vbUnequip);render()}
    else if(d.vbUnlock){actions.unlock(d.vbUnlock);render()}
@@ -63,8 +67,15 @@ export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}
    else if(d.vbPlant){actions.farm('plant',Number(d.plot),d.vbPlant);render()}
    else if(d.vbWater!==undefined){actions.farm('water',Number(d.vbWater));render()}
    else if(d.vbHarvest!==undefined){actions.farm('harvest',Number(d.vbHarvest));render()}
-   else if(d.vbCraft&&e.detail<=1&&performance.now()-lastCraft>650){lastCraft=performance.now();const result=actions.craft(d.vbCraft);if(result)craftResult=result;render()}
+   else if(d.vbCraft&&!craftBusy&&!activeReveal&&e.detail<=1&&performance.now()-lastCraft>650){
+     craftBusy=true;lastCraft=performance.now();const result=actions.craft(d.vbCraft)
+     if(!result){craftBusy=false;render();return}
+     const receipt=result.receipt||p.lastForge
+     if(!revealPlan(receipt)||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){craftBusy=false;render();return}
+     activeReveal=receipt;render();const sound=prepareForgeSound()
+     revealController=animateForgeReveal(panel.querySelector('[data-vb-reveal]'),receipt,{sound,onFinish:()=>{activeReveal=null;revealController=null;craftBusy=false;lastCraft=performance.now();render();const result=panel.querySelector('[data-vb-result]');if(result){result.classList.add('is-new');result.setAttribute('tabindex','-1');result.focus({preventScroll:true})}}})
+   }
  }
  host.addEventListener('click',click);displayChoice();render()
- return {refresh:render,show:name=>{tab=name;render()},tick:()=>{if(tab==='farm'&&!panel.contains(document.activeElement))render();if(tab==='forge'){for(const b of panel.querySelectorAll('[data-vb-craft]'))b.disabled=!actions.nearForge()||!canCraft(p,player.coins,b.dataset.vbCraft)}},merchant:yes=>{if(merchant!==yes){merchant=yes;if(tab==='inventory')render()}},dispose:()=>host.removeEventListener('click',click)}
+ return {refresh:render,show:name=>{if(activeReveal&&name!==tab)stopReveal();tab=name;render()},tick:()=>{if(tab==='farm'&&!panel.contains(document.activeElement))render();if(tab==='forge'){for(const b of panel.querySelectorAll('[data-vb-craft]'))b.disabled=!actions.nearForge()||!canCraft(p,player.coins,b.dataset.vbCraft)}},merchant:yes=>{if(merchant!==yes){merchant=yes;if(tab==='inventory')render()}},dispose:()=>{if(activeReveal)stopReveal();host.removeEventListener('click',click)}}
 }
