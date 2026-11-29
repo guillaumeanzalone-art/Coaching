@@ -5,6 +5,14 @@ export const SLOTS=['weapon','armor','accessory']
 export const SLOT_NAMES={weapon:'Arme',armor:'Armure',accessory:'Accessoire'}
 const item=(name,rarity,icon,slot,stats={},classes=[],price=0,effect='')=>({name,rarity,icon,slot,stats,classes,price,effect})
 export const ITEMS=Object.freeze({
+  ancient_core:item('Noyau de mousse ancienne',2,'◆',null,{},[],35),
+  king_core:item('Cœur royal des Mousses',4,'◆',null,{},[],100),
+  ancient_mantle:item('Cape du bond ancien',3,'⬟','armor',{defense:5,hp:20},[],65),
+  king_crown:item('Couronne des Mousses',6,'❋','accessory',{hp:30,healOnHit:4},[],200,'Soigne 4 PV à chaque impact réussi. Signature du Roi.'),
+  flax_seed:item('Graine de lin',0,'•',null,{},[],0),
+  root_seed:item('Graine de racine runique',1,'•',null,{},[],0),
+  flax:item('Fibre de lin',0,'≋',null,{},[],2),
+  rune_root:item('Racine runique',2,'✧',null,{},[],9),
   starter_sword:item('Épée de recrue',0,'⚔','weapon',{damage:3},['warrior'],0),
   starter_bow:item('Arc de recrue',0,'🏹','weapon',{damage:3},['archer'],0),
   starter_staff:item('Bâton de recrue',0,'✦','weapon',{damage:3},['mage'],0),
@@ -32,6 +40,8 @@ export const ITEMS=Object.freeze({
 })
 const drop=(id,quantity,probability,signature=false)=>({id,quantity,probability,signature})
 export const DROP_TABLES=Object.freeze({
+  ancient:[drop('ancient_core',1,.85),drop('ancient_mantle',1,.08,true),drop('potion',2,.30)],
+  king:[drop('king_core',1,1),drop('king_crown',1,.015,true),drop('ancient_core',2,.60)],
   slime:[drop('gel',1,.65),drop('moss_guard',1,.12),drop('moss_heart',1,.002,true),drop('potion',1,.20)],
   wolf:[drop('fang',1,.35),drop('wolf_coat',1,.08),drop('wolf_bow',1,.0015,true),drop('potion',1,.20)],
   golem:[drop('stone',1,.55),drop('roclin_plate',1,.035,true),drop('potion',1,.20)],
@@ -45,6 +55,7 @@ export const DROP_TABLES=Object.freeze({
 export function rollDrops(monster,rng=Math.random){return (DROP_TABLES[monster]||[]).filter(d=>rng()<d.probability).map(d=>({id:d.id,quantity:d.quantity}))}
 export function dropRate(d){return new Intl.NumberFormat('fr-FR',{maximumFractionDigits:4}).format(d.probability*100)+' %'}
 export const MONSTERS=Object.freeze({
+ ancient:{name:'Mousselet Ancien',kind:'ancient'},king:{name:'Roi des Mousses',kind:'king'},
  slime:{name:'Mousselet',kind:'slime'},wolf:{name:'Louvebrume',kind:'wolf'},golem:{name:'Roclin',kind:'golem'},
  'forest-slime':{name:'Mousselet ancien',kind:'slime'},'forest-wolf':{name:'Louve des ronces',kind:'wolf'},'forest-golem':{name:'Gardien sylvestre',kind:'golem'},
  'ruin-golem':{name:'Sentinelle de basalte',kind:'golem'},'ruin-wolf':{name:'Spectre de cendre',kind:'wolf'},'ruin-boss':{name:'Colosse d’Arkane',kind:'golem'}
