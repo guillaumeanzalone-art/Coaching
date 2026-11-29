@@ -1,3 +1,4 @@
+import {EXPANSION_MOBS as M,marshLand,marshBridge,STONE_WALLS} from './rpg-world-expansion.js'
 // Original maps. A shared 23×19 navigation grid with discrete MMORPG map transitions.
 export const REGION_MAPS = Object.freeze({
   town: {
@@ -10,10 +11,12 @@ export const REGION_MAPS = Object.freeze({
   forest: {
     title:'BRUMEFEUILLE',subtitle:'Forêt des murmures · zone 2',spawn:{x:2,y:10},theme:'forest',
     trees:[[4,3],[5,3],[5,4],[8,4],[9,4],[10,4],[12,3],[14,4],[15,4],[18,3],[19,3],[4,7],[5,7],[7,7],[10,8],[11,8],[13,7],[17,7],[18,7],[20,7],[3,13],[4,13],[7,14],[8,14],[11,13],[12,14],[15,15],[16,14],[19,13],[20,14],[5,16],[10,16]],
-    portals:[{x:1,y:10,to:'town',arrival:{x:20,y:10},label:'Valebrume'},{x:21,y:15,to:'ruins',arrival:{x:2,y:10},label:'Cryptes d’Arkane'}],
-    npcs:[{id:'ranger',x:5,y:10,name:'Sylvan',job:'Éclaireur',lines:['Les louves chassent les voyageurs. Poursuis au sud-est pour atteindre les cryptes.']}],
-    creatures:[{id:'forest-slime',kind:'slime',x:8,y:10,name:'Mousselet ancien',color:'#96b86b',maxHp:66,reward:34,damage:12,coins:10},{id:'forest-wolf',kind:'wolf',x:15,y:9,name:'Louve des ronces',color:'#c2b58d',maxHp:105,reward:65,damage:18,coins:18},{id:'wolf-chief',kind:'wolf-chief',boss:true,x:16,y:12,name:'Chef de meute des Louves',color:'#c3b1fa',maxHp:190,reward:130,damage:26,coins:40},{id:'forest-golem',kind:'golem',x:17,y:12,name:'Gardien sylvestre',color:'#8eb891',maxHp:140,reward:88,damage:20,coins:26}]
+    portals:[{x:1,y:10,to:'town',arrival:{x:20,y:10},label:'Valebrume'},{x:21,y:15,to:'ruins',arrival:{x:2,y:10},label:'Cryptes d’Arkane'},{x:21,y:10,to:'marsh',arrival:{x:2,y:10},label:'Marais des Lanternes'}],
+    npcs:[{id:'ranger',x:5,y:10,name:'Sylvan',job:'Éclaireur',lines:['Les louves chassent les voyageurs. Le chemin est mène aux Lanternes ; le sud-est mène aux cryptes.']}],
+    creatures:[{id:'forest-slime',kind:'slime',x:8,y:10,name:'Mousselet ancien',color:'#96b86b',maxHp:66,reward:34,damage:12,coins:10},{id:'forest-wolf',kind:'wolf',x:15,y:9,name:'Louve des ronces',color:'#c2b58d',maxHp:105,reward:65,damage:18,coins:18},{id:'wolf-chief',kind:'wolf-chief',boss:true,x:16,y:12,name:'Chef de meute des Louves',color:'#c3b1fa',maxHp:190,reward:130,damage:26,coins:40},{id:'forest-golem',kind:'golem',x:17,y:12,name:'Gardien sylvestre',color:'#8eb891',maxHp:140,reward:88,damage:20,coins:26},M.scarab,M.fox]
   },
+  marsh:{title:'MARAIS DES LANTERNES',subtitle:'Passerelles et îlots · zone 3',spawn:{x:2,y:10},theme:'marsh',trees:[[7,5],[9,7],[15,5],[16,8],[12,12],[17,15],[20,16]],npcs:[],creatures:[M.frog,M.mire],portals:[{x:1,y:10,to:'forest',arrival:{x:20,y:10},label:'Brumefeuille'},{x:21,y:14,to:'stonewatch',arrival:{x:2,y:10},label:'Ruines de Pierreveille'}]},
+  stonewatch:{title:'PIERREVEILLE',subtitle:'Ruines de Pierreveille · zone 4',spawn:{x:2,y:10},theme:'ruins',trees:STONE_WALLS,npcs:[],creatures:[M.sentinel,M.wisp],portals:[{x:1,y:10,to:'marsh',arrival:{x:20,y:14},label:'Marais des Lanternes'}]},
   ruins: {
     title:'ARKANE',subtitle:'Cryptes oubliées · zone 3',spawn:{x:2,y:10},theme:'ruins',
     trees:[[5,3],[6,3],[9,4],[14,4],[18,3],[19,3],[4,7],[9,7],[13,7],[17,7],[20,7],[5,13],[8,13],[12,13],[16,13],[19,14],[20,14],[9,16],[14,16]],
@@ -24,6 +27,6 @@ export const REGION_MAPS = Object.freeze({
 })
 export const worldRegion=id=>REGION_MAPS[id]||REGION_MAPS.town
 export function regionBlocks(id){
-  const blocks=new Set((worldRegion(id).trees||[]).map(([x,y])=>x+','+y));if(id==='home'){for(let y=1;y<18;y++)for(let x=1;x<22;x++)if(x<8||x>14||y<7||y>15||y===8&&(x===9||x===13)||x===11&&y===10)blocks.add(x+','+y)}return blocks
+  const blocks=new Set((worldRegion(id).trees||[]).map(([x,y])=>x+','+y));if(id==='home'){for(let y=1;y<18;y++)for(let x=1;x<22;x++)if(x<8||x>14||y<7||y>15||y===8&&(x===9||x===13)||x===11&&y===10)blocks.add(x+','+y)}if(id==='marsh')for(let y=1;y<18;y++)for(let x=1;x<22;x++)if(!marshLand(x,y)&&!marshBridge(x,y))blocks.add(x+','+y);return blocks
 }
 export function worldPortalAt(id,x,y){return worldRegion(id).portals.find(p=>p.x===x&&p.y===y)}
