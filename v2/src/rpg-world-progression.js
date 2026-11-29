@@ -9,7 +9,7 @@ export const CLASSES={
  archer:{name:'Archer',style:'Distance · mobilité',range:4,hp:100,sp:65,base:15,defense:0,starter:'starter_bow',ability:active('Tir précis','230 % des dégâts · portée 5',12,2400,5,2.3,'#b1ed89'),branches:[
  {name:'Contrôle',nodes:[node('a_range','Œil de faucon','+1 unité de portée',null,{range:1}),node('a_snare','Flèche entravante','160 % des dégâts · immobilise 2 s · 14 PM · recharge 3 s','a_range',{},active('Flèche entravante','Immobilise 2 s',14,3000,5,1.6,'#96d7ac',{root:2000}))]},
  {name:'Rafale',nodes:[node('a_speed','Tir rapide','−150 ms entre attaques normales',null,{attackDelay:-150}),node('a_double','Double tir','Deux impacts de 150 % (300 % total) · 16 PM · recharge 3 s','a_speed',{},active('Double tir','2 impacts de 150 %',16,3000,5,1.5,'#f5d489',{hits:2}))]}]},
- mage:{name:'Mage',style:'Sorts · puissance magique',range:3.5,hp:90,sp:90,base:18,defense:0,starter:'starter_staff',ability:active('Éclair arcanique','280 % des dégâts',16,2900,5.5,2.8,'#b5a6ff'),branches:[
+ mage:{name:'Mage',style:'Sorts · puissance magique',range:3.5,hp:100,sp:90,base:18,defense:0,starter:'starter_staff',ability:active('Éclair arcanique','280 % des dégâts',16,2900,5.5,2.8,'#b5a6ff'),branches:[
  {name:'Givre',nodes:[node('m_mana','Réserve arcanique','+20 PM max',null,{sp:20}),node('m_frost','Éclat de givre','180 % des dégâts · ralentit 50 % pendant 3 s · 18 PM · recharge 3 s','m_mana',{},active('Éclat de givre','Ralentit 50 % pendant 3 s',18,3000,5.5,1.8,'#99ddff',{slow:3000}))]},
  {name:'Destruction',nodes:[node('m_power','Concentration','+5 dégâts',null,{damage:5}),node('m_burst','Nova arcanique','380 % des dégâts · 24 PM · recharge 4 s','m_power',{},active('Nova arcanique','380 % des dégâts',24,4000,5.5,3.8,'#e5a5ff'))]}]}
 }
@@ -21,6 +21,7 @@ export function availablePoints(p){return Math.max(0,p.earned-nodesFor(p.classId
 export function migrateProgress(save={}){
  const old=object(save.valebrume),classId=validClass(old.classId)?old.classId:null
  const p={...old,version:2,classId,classConfirmed:!!old.classConfirmed&&!!classId,nodes:Array.isArray(old.nodes)?[...new Set(old.nodes)]:[],earned:Math.max(0,Number(old.earned)||0),bag:Array.isArray(old.bag)?old.bag.map(x=>({...x})):Array.isArray(save.bag)?save.bag.map(x=>({...x})):Array.isArray(save.inventory)?save.inventory.map(x=>({...x})):[],equipped:{...object(old.equipped||save.equipped)},victories:{...object(old.victories)},discoveries:structuredClone(object(old.discoveries)),nextId:Math.max(1,Number(old.nextId)||1),activeSkill:old.activeSkill||'starter'}
+ for(const e of p.bag){if(ITEMS[e.id]?.slot&&!e.uid){let uid;do{uid='v-'+p.nextId++}while(p.bag.some(x=>x.uid===uid));e.uid=uid;e.quantity=1}}
  return syncPoints(p,save.xp||0)
 }
 export function addItem(p,id,quantity=1){
