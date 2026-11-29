@@ -196,6 +196,65 @@ try{
   await life.waitForFunction(()=>worldTest.state()?.player.valebrume.equipped.weapon===worldTest.save().valebrume.equipped.weapon)
   assert.equal((await life.evaluate(()=>worldTest.save())).valebrume.bag.filter(e=>e.id==='forge_staff_3').length,1)
   await life.close()
+  // Real forge: test-only forced outcomes, one RNG call per validation, no fake jackpot.
+  const forgePage=await browser.newPage({viewport:{width:1200,height:900},reducedMotion:'no-preference'})
+  forgePage.on('pageerror',e=>errors.push(e.message))
+  await forgePage.goto('http://127.0.0.1:4173/tests/valebrume-browser.html?forge-test')
+  await forgePage.waitForFunction(()=>worldTest.state()?.player.valebrume.classConfirmed)
+  await forgePage.locator('[data-vb-tab="forge"]').click()
+  const finalSymbols=[['ore','anvil','flame'],['ore','anvil','green'],['ore','anvil','blue'],['anvil','violet','violet'],['gold','gold','gold'],['iris','iris','iris'],['king','king','king']]
+  const jackpotNames=['','','','','PETIT JACKPOT','GROS JACKPOT','JACKPOT UNIQUE']
+  const craftButton=forgePage.locator('[data-vb-craft="royal_staff"]')
+  async function validateCraft(roll,rarity,n){
+    await forgePage.waitForTimeout(700)
+    await forgePage.evaluate(v=>worldTest.forgeRoll(v),roll)
+    await craftButton.evaluate(b=>{b.click();b.click()}) // same original button, double validation attempt
+    const save=await forgePage.evaluate(()=>worldTest.save())
+    assert.equal(save.valebrume.lastForge.id,'forge_royal_staff_'+rarity)
+    assert.equal(save.valebrume.bag.filter(e=>e.uid===save.valebrume.lastForge.uid).length,1)
+    assert.equal(save.valebrume.bag.filter(e=>e.id.startsWith('forge_')).length,n)
+    assert.equal(save.coins,1000-n*30)
+    assert.equal(await forgePage.evaluate(()=>worldTest.forgeCount()),n)
+    return save.valebrume.lastForge
+  }
+  async function checkResult(rarity,n){
+    const result=forgePage.locator('[data-vb-result]')
+    await result.waitFor()
+    assert.equal(await result.getAttribute('data-rarity'),String(rarity))
+    assert.deepEqual(await result.locator('[data-stop]').evaluateAll(a=>a.map(e=>e.dataset.stop)),finalSymbols[rarity])
+    assert.equal(await result.locator('.vb-forge-jackpot').count(),rarity>=4?1:0)
+    if(rarity>=4)assert.equal(await result.locator('.vb-forge-jackpot').textContent(),jackpotNames[rarity])
+    assert.match(await result.textContent(),/Comparaison/)
+    if(rarity===6)assert.match(await result.textContent(),/Régénération supplémentaire de 4 PM/)
+    assert.equal(await forgePage.evaluate(()=>worldTest.forgeCount()),n)
+  }
+  for(const [rarity,roll] of [.2,.55,.8,.92,.97,.995,.999].entries()){
+    await validateCraft(roll,rarity,rarity+1)
+    await forgePage.locator('[data-vb-skip]').waitFor()
+    // First reel stops before the last one; screenshot captures actual intermediate state.
+    await forgePage.waitForFunction(()=>document.querySelector('[data-vb-reveal] [data-reel="0"]')?.classList.contains('is-stopped'))
+    assert.equal(await forgePage.locator('[data-vb-reveal] [data-reel="2"].is-stopped').count(),0)
+    await checkResult(rarity,rarity+1)
+    await forgePage.screenshot({path:'valebrume-test-results/forge-rarity-'+rarity+'.png'})
+  }
+  await validateCraft(.999,6,8)
+  await forgePage.locator('[data-vb-skip]').click()
+  await checkResult(6,8)
+  await validateCraft(.97,4,9)
+  await forgePage.locator('[data-vb-close]').click()
+  await forgePage.locator('[data-vb-tab="forge"]').click()
+  await checkResult(4,9)
+  const pending=await validateCraft(.995,5,10)
+  await forgePage.goto('http://127.0.0.1:4173/tests/valebrume-browser.html?forge-test&retain')
+  await forgePage.waitForFunction(()=>worldTest.state()?.player.valebrume.classConfirmed)
+  await forgePage.locator('[data-vb-tab="forge"]').click()
+  await checkResult(5,10)
+  assert.equal((await forgePage.evaluate(()=>worldTest.save())).valebrume.lastForge.uid,pending.uid)
+  await forgePage.emulateMedia({reducedMotion:'reduce'})
+  await validateCraft(.999,6,11)
+  assert.equal(await forgePage.locator('[data-vb-reveal]').count(),0)
+  await checkResult(6,11)
+  await forgePage.close()
   // Compare actual WebGL pixels for two colored test sprites in front of / behind an opaque tree.
   const depth=await page.evaluate(async()=>{
     const {createWorld3D,projectWorld,cameraBasis}=await import('/src/rpg-world-3d.js')
