@@ -34,6 +34,7 @@ on:
       - 'v2/public/valebrume/monsters/**'
       - 'v2/tests/valebrume-browser.html'
       - 'v2/tests/valebrume-browser.mjs'
+      - 'v2/tests/valebrume-hud-browser.mjs'
       - 'v2/src/rpg-world-actors.js'
       - 'v2/src/rpg-world-equipment.js'
       - 'v2/src/rpg-world-equipment-art.js'
@@ -192,6 +193,7 @@ jobs:
           npm run dev -- --host 127.0.0.1 --port 4173 > /tmp/valebrume-vite.log 2>&1 &
           trap 'kill $! 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/tests/valebrume-browser.html >/dev/null && break; sleep 1; done
+          node tests/valebrume-hud-browser.mjs
           node tests/valebrume-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
