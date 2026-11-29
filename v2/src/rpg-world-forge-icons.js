@@ -41,6 +41,5 @@ export function itemIconId(id){
  if(recipe)return recipeIconId(recipe)
  if(id==='starter_sword')return 'sword'
  if(id==='starter_staff')return 'staff'
- if(id==='wolf_bow')return 'royal_bow'
  return ICON_IDS.includes(id)?id:null
 }
