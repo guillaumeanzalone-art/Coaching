@@ -210,7 +210,7 @@ test('all nine monsters have independent exact rates and a distinct signature',(
  }
  assert.equal(dropRate(DROP_TABLES.wolf[0]),'35 %')
  assert.equal(dropRate(DROP_TABLES.slime[2]),'0,2 %')
- const rolls=[.5,.99,.001];assert.deepEqual(rollDrops('slime',()=>rolls.shift()),[{id:'gel',quantity:1},{id:'moss_heart',quantity:1}])
+ const rolls=[.5,.99,.001,.99];assert.deepEqual(rollDrops('slime',()=>rolls.shift()),[{id:'gel',quantity:1},{id:'moss_heart',quantity:1}])
 })
 test('bestiary unlock on kill, individual monster/item reveal only on pickup, survives sale and reload',()=>{
  const p=migrateProgress();chooseClass(p,'warrior')
