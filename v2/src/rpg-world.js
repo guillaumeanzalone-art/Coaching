@@ -9,6 +9,7 @@ import { createWorld3D, mobPortrait } from './rpg-world-3d.js'
 import { ITEMS, rollDrops } from './rpg-world-items.js'
 import { migrateProgress, chooseClass, syncPoints, statsFor, selectedSkill, damageFor, equip, unequip, unlockNode, assignSkill, victory, collectDrop, sellItem } from './rpg-world-progression.js'
 import { createProgressUI } from './rpg-world-progression-ui.js'
+import { ecologyFor, enterMap, tickPopulation, removeActor, bossWaves, resetBossCombat } from './rpg-world-ecology.js'
 
 export const WORLD_WIDTH = 23
 export const WORLD_HEIGHT = 19
@@ -107,7 +108,7 @@ function clamp(v,min,max) { return Math.max(min,Math.min(max,v)) }
 function distance(a,b) { return Math.hypot(a.x-b.x,a.y-b.y) }
 
 /** Mount the live world into a dedicated tab; return a full event/RAF cleanup. */
-export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey='',onFrame}={}) {
+export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey='',onFrame,clock=Date.now,spawnRng=Math.random}={}) {
   if (!host || typeof document === 'undefined') return () => {}
   const save = readSave(athleteSlug)
   const p=migrateProgress(save),initialStats=statsFor(p)
@@ -118,16 +119,21 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   const refreshStats=()=>{const stats=statsFor(p);classKey=p.classId||'warrior';skill=selectedSkill(p);player.maxHp=stats.hp;player.maxSp=stats.sp;player.hp=Math.min(player.hp,stats.hp);player.sp=Math.min(player.sp,stats.sp);return stats}
   function saveProgress(){syncPoints(p,player.xp);writeSave(athleteSlug,player);progressUI?.refresh()}
   let skillAt=-10000, lastSp=0, lastHud=0, pendingSkill=false, hitBoxes=[], pendingHit=null
-  const spawnCreatures=id=>(id==='town'?WORLD_CREATURES:worldRegion(id).creatures).map(c=>({...c,homeX:c.x,homeY:c.y,drawX:c.x,drawY:c.y,hp:c.maxHp,downUntil:0,hitAt:0,attackAt:0,moveAt:0,move:null}))
-  let creatures=spawnCreatures(player.region)
-  let npcs=player.region==='town'?WORLD_NPCS:worldRegion(player.region).npcs
+  const ecology=ecologyFor(p),templates=id=>id==='town'?WORLD_CREATURES:worldRegion(id).creatures||[]
+  let map=enterMap(ecology,player.region,clock(),templates(player.region)),creatures=map.actors
+  let npcs=player.region==='town'?WORLD_NPCS:worldRegion(player.region).npcs||[]
+  const announcements=[]
+  let lastPopulation=-1000
+  function population(emit){return tickPopulation(ecology,player.region,map,clock(),{templates:templates(player.region),walkable:(x,y)=>isWorldWalkable(x,y,player.region),portals:worldRegion(player.region).portals,player,npcs,rng:spawnRng,announce:emit})}
+  population(message=>announcements.push(message))
   const walkable=(x,y)=>isWorldWalkable(x,y,player.region)
   const pathTo=(a,b)=>findWorldPath(a,b,player.region)
   function changeRegion(id,arrival){
     if(!REGION_MAPS[id])return
     player.region=id;player.x=arrival.x;player.y=arrival.y;player.drawX=arrival.x;player.drawY=arrival.y
     route=[];from=null;target=null;destination=null;pendingSkill=false;pendingHit=null;player.attackUntil=0;effects.length=0;loot.length=0;hitBoxes=[]
-    creatures=spawnCreatures(id);npcs=id==='town'?WORLD_NPCS:worldRegion(id).npcs
+    map=enterMap(ecology,id,clock(),templates(id));creatures=map.actors;npcs=id==='town'?WORLD_NPCS:worldRegion(id).npcs||[]
+    population(announce)
     updateArea();updateHud(performance.now());drawMinimap();writeSave(athleteSlug,player)
     announce('Zone découverte : '+worldRegion(id).title+' · '+worldRegion(id).subtitle)
   }
@@ -289,16 +295,16 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     addEffect('damage',mob.drawX,mob.drawY,critical?'CRIT '+dmg:String(dmg),critical?'#ffdd70':special?ability.color:'#fff4de',now)
     addEffect(special?'spell':'slash',player.drawX,player.drawY,'',special?ability.color:'#fff2bf',now,mob.drawX,mob.drawY)
     announce(mob.name+' · '+dmg+' dégâts'+(critical?' critiques':'')+'.')
+    if(mob.hp>0&&mob.species==='king'){const summons=bossWaves(ecology,map,mob,WORLD_CREATURES[0],{walkable,portals:worldRegion(player.region).portals,player,npcs,rng:spawnRng});if(summons.length)announce('Le Roi appelle '+summons.length+' Mousselets en renfort !')}
     if(!mob.hp){
-      mob.downUntil=now+9000
-      player.kills++;player.xp+=mob.reward??(mob.id==='golem'?45:mob.id==='wolf'?30:20)
-      const coins=mob.coins??(mob.id==='golem'?14:mob.id==='wolf'?9:5)
-      victory(p,mob.id);syncPoints(p,player.xp)
-      loot.push({x:mob.x,y:mob.y,coins,items:rollDrops(mob.id),monster:mob.id,at:now})
+      removeActor(map,player.region,mob,clock(),spawnRng)
+      if(!mob.summoned){player.kills++;player.xp+=mob.reward??(mob.species==='golem'?45:mob.species==='wolf'?30:20)
+      const coins=mob.coins??(mob.species==='golem'?14:mob.species==='wolf'?9:5)
+      victory(p,mob.species);syncPoints(p,player.xp)
+      loot.push({x:mob.x,y:mob.y,coins,items:rollDrops(mob.species),monster:mob.species,at:now})
       addEffect('damage',mob.x,mob.y,'+ EXP','#a8eb8d',now)
-      announce(mob.name+' vaincu ! Clique sur le butin doré.')
-      target=null;pendingSkill=false
-      saveProgress()
+      announce(mob.name+' vaincu ! Clique sur le butin doré.')}else announce('Invocation dissipée · aucune récompense.')
+      target=null;pendingSkill=false;saveProgress()
     }else writeSave(athleteSlug,player)
     updateHud(now)
   }
@@ -365,7 +371,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     }
     for(const n of npcs){mini.fillStyle='#ffda84';mini.fillRect(ox+n.x*tw,oy+n.y*th,4,4)}
     for(const portal of worldRegion(player.region).portals){mini.fillStyle='#c5a1ff';mini.fillRect(ox+portal.x*tw-1,oy+portal.y*th-1,6,6)}
-    for(const c of creatures)if(c.hp>0){mini.fillStyle='#ef8585';mini.fillRect(ox+c.x*tw,oy+c.y*th,3,3)}
+    for(const c of creatures)if(c.hp>0&&!c.eventBoss){mini.fillStyle='#ef8585';mini.fillRect(ox+c.x*tw,oy+c.y*th,3,3)}
     mini.fillStyle='#f2faff';mini.beginPath();mini.arc(ox+player.drawX*tw+2,oy+player.drawY*th+2,3,0,Math.PI*2);mini.fill()
   }
   function paint(now){
@@ -375,7 +381,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     if(overlay.width!==Math.round(w*dpr)||overlay.height!==Math.round(h*dpr)){overlay.width=Math.round(w*dpr);overlay.height=Math.round(h*dpr)}
     const mobs=creatures.filter(c=>c.hp>0).map(c=>({...c,x:c.drawX,y:c.drawY,selected:target?.id===c.id,cellX:c.x,cellY:c.y}))
     const portals=worldRegion(player.region).portals
-    scene.render({player,region:player.region,actors:npcs,mobs,loot,portals,destination:route.length?destination:null,now,role:classKey||'warrior',walking:route.length>0})
+    scene.render({player,region:player.region,actors:npcs,mobs,loot,portals,destination:route.length?destination:null,hazards:creatures.filter(c=>c.cast).map(c=>c.cast),now,role:classKey||'warrior',walking:route.length>0})
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);hitBoxes=[]
     const labels=[]
     for(const n of npcs)labels.push({...n,kind:'npc',height:1.45,color:'#fff1ad'})
@@ -413,6 +419,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     if(!host.isConnected){dispose();return}
     const dt=Math.min(.05,(now-(last||now))/1000);last=now
     const oldX=player.drawX,oldY=player.drawY
+    if(now-lastPopulation>500){lastPopulation=now;if(population(announce))writeSave(athleteSlug,player)}
     if(!p.classConfirmed){paint(now);frame=requestAnimationFrame(tick);return}
     if(route.length) {
       if(!from){from={x:player.x,y:player.y};progress=0}
@@ -438,30 +445,26 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       else if(mob){if(distance(player,mob)>(pendingSkill?skillRange():attackRange()))approach(mob,pendingSkill?skillRange():attackRange());else if(pendingSkill||now-attackAt>statsFor(p).attackDelay)attack(now,pendingSkill)}
     }
     for(const mob of creatures) {
-      if(mob.hp===0&&now>=mob.downUntil){mob.hp=mob.maxHp;mob.hitAt=0;mob.attackAt=now;mob.x=mob.homeX;mob.y=mob.homeY;mob.drawX=mob.x;mob.drawY=mob.y;mob.move=null}
       if(mob.hp>0){
         if(mob.move){mob.move.t=Math.min(1,(mob.move.t||0)+(now<(mob.rootUntil||0)?0:dt*1000/(now<(mob.slowUntil||0)?880:440)));const t=mob.move.t;mob.drawX=mob.move.x+(mob.x-mob.move.x)*t;mob.drawY=mob.move.y+(mob.y-mob.move.y)*t;if(t===1)mob.move=null}
-        else if(now>(mob.rootUntil||0)&&now-mob.moveAt>1700&&distance(player,mob)>1.7&&!(player.region==='town'&&mob.id==='slime')){
+        else if(now>(mob.rootUntil||0)&&now-mob.moveAt>1700&&distance(player,mob)>1.7&&!mob.cast&&!(player.region==='town'&&mob.species==='slime'&&!mob.summoned)){
           mob.moveAt=now+Math.random()*1300
           let dest=null
           if((mob.hitAt&&now-mob.hitAt<10000)||((mob.kind||mob.id)==='wolf'&&distance(player,mob)<4)||mob.boss&&distance(player,mob)<5)dest=pathTo(mob,{x:player.x,y:player.y})[0]
           else {const dx=Math.floor(Math.random()*3)-1,dy=Math.floor(Math.random()*3)-1;const x=mob.x+dx,y=mob.y+dy;if(walkable(x,y)&&(!dx||!dy||walkable(mob.x+dx,mob.y)&&walkable(mob.x,mob.y+dy))&&distance({x,y},{x:mob.homeX,y:mob.homeY})<3)dest={x,y}}
-          if(dest&&distance(dest,worldRegion(player.region).spawn)>3.5&&!(dest.x===player.x&&dest.y===player.y)){mob.move={x:mob.x,y:mob.y,at:now,t:0};mob.x=dest.x;mob.y=dest.y}
+          if(dest&&distance(dest,worldRegion(player.region).spawn)>3.5&&!(dest.x===player.x&&dest.y===player.y)&&!creatures.some(a=>a!==mob&&a.hp>0&&a.x===dest.x&&a.y===dest.y)&&!npcs.some(a=>a.x===dest.x&&a.y===dest.y)&&!worldRegion(player.region).portals.some(a=>distance(a,dest)<=2)){mob.move={x:mob.x,y:mob.y,at:now,t:0};mob.x=dest.x;mob.y=dest.y}
         }
       }
-      if(p.classConfirmed&&mob.hp>0&&distance(player,mob)<1.65&&now-mob.attackAt>2100){
+      if(mob.hp>0&&mob.eventBoss&&mob.cast&&now>=mob.cast.impact){const cast=mob.cast;mob.cast=null;mob.attackAt=now;addEffect('earth',cast.x,cast.y,'','#d8aa71',now);if(distance({x:player.drawX,y:player.drawY},cast)<=cast.radius){player.hp=Math.max(0,player.hp-mob.aoeDamage);addEffect('damage',player.drawX,player.drawY,'−'+mob.aoeDamage+' MAG','#ff987a',now)}}
+      else if(mob.hp>0&&mob.eventBoss&&!mob.cast&&distance(player,mob)<5&&(mob.hitAt||distance(player,mob)<3)&&now-(mob.aoeAt||0)>mob.aoeCooldown){mob.aoeAt=now;mob.attackAt=now;mob.move=null;mob.cast={x:player.drawX,y:player.drawY,radius:mob.aoeRadius,start:now,impact:now+mob.aoeDelay};announce(mob.name+(mob.species==='ancient'?' prépare un bond !':' prépare une onde de terre !'))}
+      if(p.classConfirmed&&mob.hp>0&&!mob.cast&&distance(player,mob)<1.65&&now-mob.attackAt>2100){
         mob.attackAt=now
-        const damage=Math.max(1,(mob.damage??(mob.id==='golem'?15:mob.id==='wolf'?12:8))-statsFor(p).defense)
+        const damage=Math.max(1,(mob.damage??(mob.species==='golem'?15:mob.species==='wolf'?12:8))-statsFor(p).defense)
         player.hp=Math.max(0,player.hp-damage)
         addEffect('damage',player.drawX,player.drawY,'−'+damage,'#ff9a91',now)
         host.querySelector('[data-world-hp]').textContent=player.hp+' / '+player.maxHp
-        if(player.hp===0){
-          player.hp=player.maxHp;player.sp=player.maxSp;changeRegion('town',WORLD_SPAWN)
-          host.querySelector('[data-world-hp]').textContent=player.hp+' / '+player.maxHp
-          writeSave(athleteSlug,player)
-          announce('Tu es revenu au village pour te soigner. Aucun objet perdu.');break
-        }
       }
+      if(player.hp===0){resetBossCombat(map);player.hp=player.maxHp;player.sp=player.maxSp;changeRegion('town',WORLD_SPAWN);announce('Tu es revenu au village pour te soigner. Aucun objet perdu.');break}
     }
     if(player.region==='town'&&distance(player,WORLD_SPAWN)<3&&now-lastRegen>1400&&player.hp<player.maxHp){
       lastRegen=now;player.hp=Math.min(player.maxHp,player.hp+6)
@@ -492,6 +495,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   document.addEventListener('keydown',onKey)
   frame=requestAnimationFrame(tick)
   announce(player.region==='town'?initial.name+' : Approche-toi pour recevoir ta première quête.':'Explore '+worldRegion(player.region).title+' !')
+  for(const message of announcements)announce(message)
   updateHud(performance.now());drawMinimap()
   function dispose() {
     if(!active)return
