@@ -75,3 +75,11 @@ Les fichiers `roBrowserLegacy/src/Renderer/Entity/EntityWalk.js`, `src/UI/Compon
 2. Ajouter davantage de monstres, arbres de compétences, donjons et quêtes.
 3. Relier l'exploration au RPG officiel avec une autorité serveur et validation anti-doublon.
 4. Présence multijoueur et coopération sur les cartes.
+
+## Phase 3 — RPG exploratoire uniquement et graphismes RO locaux
+
+- L'ancien lanceur clicker (combats, boss et raids historiques) et la route idle ont été retirés de la navigation et du module actif. Le monde s'ouvre par défaut ; les écrans de profil, équipement, coffres, collection et classement existants restent disponibles sans lancer de combat clicker. Les données et fichiers historiques sont conservés.
+- Les dépôts roBrowserLegacy et BornRok n'incluent pas les packs complets de graphismes du jeu : voir [roBrowserLegacy — Game Files](https://github.com/MrAntares/roBrowserLegacy/blob/master/docs/README.md#33-setup-game-files) et [BornRok — content](https://github.com/uaOpenKore/BornRok/blob/main/content/README.md). Les fichiers du jeu doivent être fournis séparément avec les droits nécessaires.
+- Le panneau **Graphismes RO** de l'exploration charge de vrais fichiers `.spr` (1.1 à 2.1, palette/RLE/RGBA) et `.act` (2.0 à 2.5, couches, directions, délai, miroir, échelle, rotation, alpha), ainsi que des textures PNG/WebP/BMP compatibles avec le navigateur. Sélectionner le rôle, puis les deux fichiers correspondants. Les ressources importées remplacent réellement le dessin de secours du personnage, des créatures et des décors assignés.
+- Les fichiers sont conservés dans IndexedDB, sur l'appareil uniquement, sans téléchargement vers le serveur. Aucun asset de jeu propriétaire n'est incorporé au dépôt. Les décors restent des cartes Team GA ; il n'y a pas encore de décodeur GRF/GND/RSW complet ni d'import de modèles 3D. Les animations d'attaque utilisent les groupes d'action courants, qui peuvent varier selon le sprite.
+- Tests automatisés de la suppression des anciennes routes et du décodage binaire sur fixtures synthétiques. L'intégration avec un pack RO réel reste à vérifier lorsque les fichiers sont disponibles.
