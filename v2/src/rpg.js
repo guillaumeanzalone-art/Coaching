@@ -5,14 +5,6 @@ import {
   handleRpgLeaderboardAction,
 } from './rpg-leaderboard.js'
 
-import {
-  createRpgRaidState,
-  loadRpgRaidState,
-  renderRpgRaid,
-  handleRpgRaidAction,
-  startRpgRaidFight,
-} from './rpg-raid.js'
-
 ﻿import { supabase } from './supabase.js'
 import { xpProgressFromTotal } from './xp.js'
 import { mountRpgWorld } from './rpg-world.js'
@@ -21,12 +13,6 @@ import { loadRpgInventory, renderRpgEquipment, handleRpgEquipmentAction, updateR
 import { createRpgCaseState, setRpgCaseLevel, loadRpgCasePrices, renderRpgCases, handleRpgCaseAction } from './rpg-cases.js'
 import { createRpgCollectionState, loadRpgCollections, renderRpgCollection, updateRpgCollectionFilter, handleRpgCollectionAction } from './rpg-collection.js'
 import { installRpgAudioControls, playRpgMenuMusic } from './rpg-audio.js'
-import {
-  createRpgCombatState,
-  renderRpgCombatLauncher,
-  setRpgCombatDifficulty,
-  startRpgCombat
-} from './rpg-combat.js'
 import {
   createRpgForgeState,
   loadRpgCasinoState,
@@ -1088,9 +1074,6 @@ export async function mountRpg(
 ) {
   installRpgAudioControls()
   installRpgBestiarySpriteEnhancer(root)
-  const combatState =
-    createRpgCombatState()
-
   const forgeState =
     createRpgForgeState()
 
@@ -1171,20 +1154,7 @@ export async function mountRpg(
     return `ga-rpg-active-tab-v2:${String(slug || 'global')}`
   }
 
-  function savedTab(slug = selectedSlug) {
-    try {
-      const value =
-        localStorage.getItem(
-          tabStorageKey(slug)
-        )
-
-      return RPG_TABS.has(value)
-        ? value
-        : 'world'
-    } catch {
-      return 'world'
-    }
-  }
+  function savedTab() { return 'world' }
 
   function saveTab(value) {
     if (!RPG_TABS.has(value)) {
@@ -1245,10 +1215,6 @@ export async function mountRpg(
 
   const caseState = createRpgCaseState()
   const collectionState = createRpgCollectionState()
-
-  /* RPG 6F RAID + LEADERBOARD V2 */
-  const raidState =
-    createRpgRaidState()
 
   const leaderboardState =
     createRpgLeaderboardState()
@@ -1389,28 +1355,6 @@ export async function mountRpg(
             canEdit(),
         })}
 
-        ${renderRpgCombatLauncher({
-          athleteSlug:
-            selectedSlug,
-
-          progress,
-
-          inventory,
-
-          canEdit:
-            canEdit(),
-
-          state:
-            combatState,
-        })}
-
-        ${renderRpgRaid({
-          progress,
-          canEdit:
-            canEdit(),
-          state:
-            raidState,
-        })}
       `
     }
 
@@ -1646,11 +1590,6 @@ export async function mountRpg(
         athleteSlug: selectedSlug,
         athleteName: name,
         classKey: progress?.rpg_class,
-        onOpenCombats: () => {
-          activeTab = 'progression'
-          saveTab(activeTab)
-          renderProfile()
-        },
       })
     }
     revealActiveRpgTab()
@@ -1721,13 +1660,6 @@ export async function mountRpg(
           inventory
         ),
 
-        loadRpgRaidState({
-          athleteSlug:
-            selectedSlug,
-          state:
-            raidState,
-        }),
-
         loadRpgHealth({
           athleteSlug:
             selectedSlug,
@@ -1794,29 +1726,6 @@ export async function mountRpg(
         return
       }
 
-
-      /* COMBAT DIFFICULTY HANDLER V2 */
-
-      const combatDifficulty =
-        event.target.closest(
-          '[data-rpg-combat-difficulty-v2]'
-        )
-
-      if (
-        combatDifficulty &&
-        selectedSlug &&
-        progress
-      ) {
-        setRpgCombatDifficulty(
-          combatState,
-          selectedSlug,
-          combatDifficulty.value,
-          progress
-        )
-
-        renderProfile()
-        return
-      }
 
       const equipmentUiControl = event.target.closest('[data-rpg-equipment-sort], [data-rpg-equipment-rarity], [data-rpg-equipment-sort-value], [data-rpg-equipment-rarity-value]')
 
@@ -1986,117 +1895,6 @@ export async function mountRpg(
         return
       }
 
-      const raidActionV2 =
-        event.target.closest(
-          '[data-rpg-raid-refresh-v2], [data-rpg-raid-join-v2], [data-rpg-raid-start-v2]'
-        )
-
-      if (
-        raidActionV2 &&
-        selectedSlug &&
-        progress
-      ) {
-        try {
-          const result =
-            await handleRpgRaidAction({
-              element:
-                raidActionV2,
-              athleteSlug:
-                selectedSlug,
-              state:
-                raidState,
-              canEdit:
-                canEdit(),
-            })
-
-          if (
-            result?.startFight
-          ) {
-            const athlete =
-              selectedAthlete()
-
-            await startRpgRaidFight({
-              athleteSlug:
-                selectedSlug,
-              athleteName:
-                athlete?.name ||
-                selectedSlug,
-              athleteEmoji:
-                athlete?.emoji ||
-                '🏋️',
-              state:
-                raidState,
-              onFinished:
-                async () => {
-                  const [
-                    nextProgress,
-                    nextInventory,
-                  ] =
-                    await Promise.all([
-                      fetchProgress(
-                        selectedSlug
-                      ),
-                      loadRpgInventory(
-                        selectedSlug
-                      ),
-                    ])
-
-                  progress =
-                    nextProgress
-
-                  inventory =
-                    nextInventory
-
-                  await Promise.all([
-                    loadRpgRaidState({
-                      athleteSlug:
-                        selectedSlug,
-                      state:
-                        raidState,
-                    }),
-                    loadRpgCollections(
-                      selectedSlug,
-                      collectionState,
-                      inventory
-                    ),
-                  ])
-
-                  renderProfile()
-                },
-            })
-
-            return
-          }
-
-          if (
-            result?.handled ||
-            result?.refresh ||
-            result?.joined
-          ) {
-            progress =
-              await fetchProgress(
-                selectedSlug
-              )
-
-            renderProfile()
-            return
-          }
-        } catch (error) {
-          console.error(
-            'RPG RAID ACTION ERROR',
-            error
-          )
-
-          setUiNotice(
-            error?.message ||
-            'Action Raid impossible.'
-          )
-
-          renderProfile()
-          return
-        }
-      }
-
       /* FORGE CLICK HANDLER V2 */
 
       const forgeTarget =
@@ -2178,92 +1976,6 @@ export async function mountRpg(
       }
 
 
-      /* COMBAT CLICK HANDLER V2 */
-
-      const combatStartButton =
-        event.target.closest(
-          '[data-rpg-combat-start-v2]'
-        )
-
-      const bossStartButton =
-        event.target.closest(
-          '[data-rpg-boss-start-v2]'
-        )
-
-      if (
-        combatStartButton ||
-        bossStartButton
-      ) {
-        if (
-          !selectedSlug ||
-          !progress ||
-          !canEdit()
-        ) {
-          return
-        }
-
-        const isBoss =
-          !!bossStartButton
-
-        try {
-          await startRpgCombat({
-            athleteSlug:
-              selectedSlug,
-
-            progress,
-
-            state:
-              combatState,
-
-            isBoss,
-
-            onFinished:
-              async () => {
-                const [
-                  nextProgress,
-                  nextInventory,
-                ] =
-                  await Promise.all([
-                    fetchProgress(
-                      selectedSlug
-                    ),
-
-                    loadRpgInventory(
-                      selectedSlug
-                    ),
-                  ])
-
-                progress =
-                  nextProgress
-
-                inventory =
-                  nextInventory
-
-                await loadRpgCollections(
-                  selectedSlug,
-                  collectionState,
-                  inventory
-                )
-
-                renderProfile()
-              },
-          })
-        } catch (error) {
-          console.error(
-            'RPG COMBAT START ERROR',
-            error
-          )
-
-          setUiNotice(
-            error?.message ||
-            'Impossible de lancer le combat.'
-          )
-          renderProfile()
-        }
-
-        return
-      }
-
       if (
         event.target.closest(
           '[data-rpg-back]'
@@ -2299,9 +2011,6 @@ export async function mountRpg(
 
         activeTab =
           savedTab(selectedSlug)
-
-        combatState.selectedDifficulty =
-          null
 
         await loadSelected()
         return
