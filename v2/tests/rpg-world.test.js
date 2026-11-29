@@ -27,7 +27,7 @@ test('A* moves one tile at a time and never crosses obstacles', () => {
   assert.deepEqual(findWorldPath(WORLD_SPAWN,{x:-1,y:11}),[])
   assert.deepEqual(findWorldPath(WORLD_SPAWN,WORLD_SPAWN),[])
 })
-test('world profile saves remain local and namespaced', () => {
+test('world profile saves remain local and namespaced', async () => {
   assert.notEqual(worldStorageKey('killian'),worldStorageKey('guillaume'))
   assert.ok(worldStorageKey('a b').includes('%20'))
   const world=await source('../src/rpg-world.js')
