@@ -287,3 +287,41 @@
 .ga-world .vb-detail-actions{flex:none;display:flex;gap:6px;padding:6px 8px;border-top:1px solid #8d94714d}
 .ga-world .vb-detail-actions button{flex:1;min-height:42px}
 @container(max-width:340px){.ga-world .vb-inventory-panel .vb-bag-name{font-size:9px}.ga-world .vb-inventory-panel button.vb-bag-cell{min-height:68px}.ga-world .vb-item-detail{max-height:88%}}
+
+/* Forge: neutral recipe tiles, one inspector, and the existing saved-result roulette. */
+.ga-world .vb-pixel-icon{display:inline-block;width:100%;height:100%;flex:none;background-repeat:no-repeat;image-rendering:pixelated;image-rendering:crisp-edges}
+.ga-world .vb-item-icon .vb-pixel-icon{width:100%;height:100%;min-width:0}
+.ga-world .vb-icon-fallback{display:grid;place-items:center;width:100%;height:100%}
+.ga-world .ga-world-hud .vb-forge-panel{width:min(248px,calc(100% - 20px));--forge-grid-width:228px}
+.ga-world .ga-world-hud .vb-forge-panel.vb-forge-selected{width:min(590px,calc(100% - 20px))}
+.ga-world .ga-world-hud .vb-forge-panel.vb-forge-result-mode{width:min(440px,calc(100% - 20px))}
+.ga-world .vb-forge-panel .vb-panel-title{display:flex;align-items:center;gap:5px}
+.ga-world .vb-forge-panel .vb-panel-title strong{flex:1}
+.ga-world .vb-forge-panel .vb-panel-title button{min-width:36px;min-height:34px}
+.ga-world .vb-forge-panel:not(.vb-forge-result-mode) .vb-panel-content{width:var(--forge-grid-width);max-width:100%;box-sizing:border-box;padding:8px;flex:1 1 auto;overscroll-behavior:contain}
+.ga-world .vb-forge-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;align-content:start}
+.ga-world .vb-forge-grid button.vb-forge-tile{min-width:0;aspect-ratio:1;display:grid;place-items:center;padding:4px;background:#263c39;border:1px solid #718376;border-radius:6px;cursor:pointer;touch-action:pan-y}
+.ga-world .vb-forge-tile .vb-pixel-icon{width:48px;height:48px;max-width:100%;max-height:100%}
+.ga-world .vb-forge-tile[data-ready="false"] .vb-pixel-icon{opacity:.48}
+.ga-world .vb-forge-tile[aria-pressed="true"]{border-color:#d6c49e;background:#405143;box-shadow:inset 0 0 0 1px #d6c49e}
+.ga-world .vb-forge-tile:focus-visible{outline:2px solid #f2e1b5;outline-offset:-2px}
+.ga-world .vb-recipe-detail{position:absolute;z-index:4;top:52px;right:0;bottom:0;left:var(--forge-grid-width);display:flex;flex-direction:column;min-height:0;background:#1b302f;border-left:1px solid #849675;overflow:hidden;pointer-events:auto;touch-action:pan-y;overscroll-behavior:contain}
+.ga-world .vb-recipe-detail[hidden]{display:none}
+.ga-world .vb-recipe-detail .vb-detail-title{gap:8px}
+.ga-world .vb-recipe-detail .vb-detail-title .vb-recipe-large{width:64px;height:64px;flex:0 0 64px;background:#263b35;border:1px solid #899a7e;border-radius:5px}
+.ga-world .vb-recipe-detail .vb-detail-title small{font-size:11px;color:#c4ccbb}
+.ga-world .vb-recipe-body h4{margin:8px 0 4px;font-size:11px;color:#e3d0a7}
+.ga-world .vb-forge-ingredient{display:flex;gap:7px;align-items:center;margin:4px 0}
+.ga-world .vb-forge-ingredient .vb-item-icon{width:32px;height:32px;min-width:32px}
+.ga-world .vb-forge-ingredient strong{display:block;font-size:11px}
+.ga-world .vb-recipe-rates{display:grid;gap:3px;margin:5px 0}
+.ga-world .vb-recipe-rates>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:5px 6px;border:1px solid #73856c36;border-radius:4px;background:#223a35;font-size:11px}
+.ga-world .vb-recipe-rates>div small{grid-column:1/-1}
+@container(max-width:660px){
+ .ga-world .ga-world-hud .vb-forge-panel,.ga-world .ga-world-hud .vb-forge-panel.vb-forge-selected,.ga-world .ga-world-hud .vb-forge-panel.vb-forge-result-mode{width:auto;--forge-grid-width:100%}
+ .ga-world .vb-forge-panel:not(.vb-forge-result-mode) .vb-panel-content{width:100%;padding:8px}
+ .ga-world .vb-forge-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .ga-world .vb-recipe-detail{top:auto;left:0;right:0;bottom:0;height:min(290px,calc(100% - 53px));border-left:0;border-top:1px solid #b5a27d;border-radius:10px 10px 0 0;box-shadow:0 -7px 20px #0e1b1dcc}
+ .ga-world .vb-recipe-detail .vb-detail-title .vb-recipe-large{width:48px;height:48px;flex-basis:48px}
+}
+@container(max-width:340px){.ga-world .vb-forge-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
