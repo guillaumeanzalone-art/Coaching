@@ -23,16 +23,17 @@ test('récompense idempotente, maximum quotidien, aucune attribution client dire
   assert.match(claimSql,/revoke all on function public.claim_tcg_workout_pack_v1/);
   assert.match(openingSql,/opening_id=v_id, booster_id=p_booster_id/);
 });
-test('hors ligne : récompense conservée jusqu’à synchronisation',()=>{
-  assert.match(rewards,/queueClaim\(payload\)/);
-  assert.match(rewards,/session_not_synced/);
-  assert.match(rewards,/sets_not_synced/);
+// Les deux tests ci-dessous décrivent le comportement post-archivage du TCG.
+test('TCG archivé : le suivi hors ligne des séances reste indépendant des packs',()=>{
+  assert.match(rewards,/queueClaim\(payload\)/); // pipeline historique conservé
   assert.match(tracker,/flushTrainingSessionOutbox\(setSyncStatus\)/);
-  assert.match(tracker,/flushTcgWorkoutPackOutbox\(\)/);
+  assert.doesNotMatch(tracker,/flushTcgWorkoutPackOutbox\(\)/);
+  assert.doesNotMatch(tracker,/claimTcgWorkoutPack\(/);
 });
-test('athlète informé de son gain et des raisons de refus',()=>{
-  assert.match(tracker,/explainTcgAward\(result\)/);
-  assert.match(tracker,/tcgPackNotice/);
+test('TCG archivé : plus de notification booster pour les athlètes',()=>{
+  assert.doesNotMatch(tracker,/explainTcgAward\(result\)/);
+  assert.doesNotMatch(tracker,/tcgPackNotice/);
+  assert.doesNotMatch(tracker,/TCG BOOSTER EARNED/);
   for(const code of ['duration_too_short','sets_too_fast','insufficient_sets','daily_limit'])
-    assert.ok(rewards.includes(code),code);
+    assert.ok(rewards.includes(code),code); // historiques et migrations conservés
 });
