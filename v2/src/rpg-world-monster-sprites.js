@@ -3,7 +3,8 @@ export const MONSTER_SHEETS=Object.freeze({
  slime:{cell:[44,49],anchor:49,size:[1.06,1.18]},
  wolf:{cell:[64,64],anchor:60,size:[1.55,1.55]},
  king:{cell:[96,96],anchor:90,size:[3.25,3.25]},
- 'wolf-chief':{cell:[96,96],anchor:90,size:[2.65,2.65]}
+ 'wolf-chief':{cell:[96,96],anchor:90,size:[2.65,2.65]},
+ scarab:{cell:[48,48],anchor:46,size:[1.25,1.25]},fox:{cell:[48,48],anchor:46,size:[1.45,1.45]},frog:{cell:[48,48],anchor:46,size:[1.3,1.3]},mire:{cell:[48,48],anchor:46,size:[1.65,1.65]},sentinel:{cell:[48,48],anchor:46,size:[1.75,1.75]},wisp:{cell:[48,48],anchor:46,size:[1.35,1.35]}
 })
 export const MONSTER_ANIMATIONS=Object.freeze({
  idle:{row:0,count:4,ms:190},move:{row:1,count:6,ms:95},attack:{row:2,count:4,ms:140},hurt:{row:3,count:1,ms:160},death:{row:4,count:3,ms:160}
