@@ -13,8 +13,8 @@ try{
   const canvas=page.locator('[data-world-canvas]'),rect=await canvas.boundingBox()
   const tap=async loc=>width<500?loc.tap():loc.click()
   await tap(page.locator('[data-vb-tab="inventory"]'))
-  await tap(page.locator('[data-vb-equip="coat"]'))
-  if(role==='archer')await tap(page.locator('[data-vb-equip="recurve"]'))
+  await tap(page.locator('[data-vb-item="uid:coat"]'));await tap(page.locator('[data-vb-equip="coat"]'));await tap(page.locator('[data-vb-item-close]'))
+  if(role==='archer'){await tap(page.locator('[data-vb-item="uid:recurve"]'));await tap(page.locator('[data-vb-equip="recurve"]'));await tap(page.locator('[data-vb-item-close]'))}
   await tap(page.locator('[data-vb-close]'))
   await page.screenshot({path:'valebrume-test-results/actor-'+role+'-'+width+'.png'})
   const pixelChecks=await page.evaluate(async()=>{
