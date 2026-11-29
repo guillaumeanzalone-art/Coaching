@@ -293,14 +293,15 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     const side=mul(camera.right,w/2),base=[x,y,z],a=sub(base,side),b=add(base,side),v=[]
     quad(v,a,b,add(b,[0,h,0]),add(a,[0,h,0]),tint);immediate(v,tex)
   }
-  function render({player,region,actors,mobs,loot,portals,destination,hazards=[],plots=[],deaths=[],now,role,walking}){
+  function render({player,region,actors,mobs,loot,portals,destination,hazards=[],plots=[],deaths=[],now,role,walking,moveDirection}){
     const rect=canvasEl.getBoundingClientRect(),w=rect.width,h=rect.height;if(!w||!h)return
     const dpr=Math.min(1.75,window.devicePixelRatio||1)
     if(canvasEl.width!==Math.round(w*dpr)||canvasEl.height!==Math.round(h*dpr)){canvasEl.width=Math.round(w*dpr);canvasEl.height=Math.round(h*dpr)}
     const snap=lastRegion!==region||fx===null||Math.hypot(fx-player.drawX,fz-player.drawY)>7
     const dt=Math.max(0,Math.min(100,now-(lastTime||now))),factor=1-Math.exp(-dt/(region==='town'?TOWN_CAMERA.smoothing:135))
     const aim=walking&&destination?destination:player,dx=(aim.x??player.drawX)-player.drawX,dz=(aim.y??player.drawY)-player.drawY,dist=Math.hypot(dx,dz)||1
-    const lead=walking?Math.min(region==='town'?TOWN_CAMERA.lead:.75,dist*.35):0,tx=player.drawX+dx/dist*lead,tz=player.drawY+dz/dist*lead
+    const local=region==='town'&&walking&&moveDirection,ldx=local?moveDirection.x:dx,ldz=local?moveDirection.y:dz,len=Math.hypot(ldx,ldz)||1
+    const lead=walking?(local?TOWN_CAMERA.lead:Math.min(.75,dist*.35)):0,tx=player.drawX+ldx/len*lead,tz=player.drawY+ldz/len*lead
     fx=snap?tx:fx+(tx-fx)*factor;fz=snap?tz:fz+(tz-fz)*factor
     lastRegion=region;lastTime=now;camera=cameraBasis(fx,fz,w,h,region)
     gl.viewport(0,0,canvasEl.width,canvasEl.height);gl.useProgram(program)
@@ -311,7 +312,9 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     gl.uniform1f(unis.opacity,1)
     const meshes=sceneFor(region),protectedPoints=[[player.drawX,.08,player.drawY],[player.drawX,.9,player.drawY],[player.drawX,1.45,player.drawY]]
     if(destination)protectedPoints.push([destination.x,.04,destination.y])
-    for(const mob of mobs)if(mob.selected)protectedPoints.push([mob.x,.15,mob.y],[mob.x,.8,mob.y],[mob.x,1.35,mob.y])
+    const selected=mobs.filter(m=>m.selected),near=(list,limit)=>list.filter(a=>Math.hypot(a.x-player.drawX,a.y-player.drawY)<limit).sort((a,b)=>Math.hypot(a.x-player.drawX,a.y-player.drawY)-Math.hypot(b.x-player.drawX,b.y-player.drawY))[0]
+    const focusActors=[...selected];if(region==='town'){const candidate=!selected.length&&near(mobs,4.2),npc=near(actors,3.1);if(candidate)focusActors.push(candidate);if(npc)focusActors.push(npc)}
+    for(const mob of focusActors)protectedPoints.push([mob.x,.15,mob.y],[mob.x,.8,mob.y],[mob.x,1.35,mob.y])
     for(const m of meshes){
       if(m.canopy){const c=m.canopy;c.fade=canopyObstructs(camera.eye,protectedPoints,c.crowns);const a=c.fade?.10:1;c.alpha=snap?a:c.alpha+(a-c.alpha)*(1-Math.exp(-dt/90));if(c.alpha<.985)continue}
       draw(m.b,m.count,m.tex)
