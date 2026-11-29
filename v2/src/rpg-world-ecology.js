@@ -1,8 +1,10 @@
+import {WORLD_POP,worldSafeArrival} from './rpg-world-geography.js'
 import {EXPANSION_POP,safeArrival} from './rpg-world-expansion.js'
 // All population and event timings use epoch milliseconds. Inject clock/rng only in tests.
 const box=(x1,y1,x2,y2)=>({x1,y1,x2,y2})
 const pop=(min,max,zones,respawn=[8000,20000],extra=[35000,70000])=>({min,max,zones,respawn,extra})
 export const SPAWN_CONFIG={
+ ...WORLD_POP,
  town:{
   slime:pop(5,8,[box(6,9,10,11),box(6,13,10,16),box(14,11,20,16),box(11,4,13,7)]),
   wolf:pop(1,1,[box(16,4,18,5)]),golem:pop(1,1,[box(15,13,19,15)])
@@ -44,7 +46,7 @@ export function enterMap(root,id,now,templates){
 }
 export function tickPopulation(root,id,map,now,{templates,walkable,portals=[],player,npcs=[],rng=Math.random,announce=()=>{}}){
  let changed=false
- const spawnWalkable=(x,y)=>walkable(x,y)&&!safeArrival(id,{x,y},portals)
+ const spawnWalkable=(x,y)=>walkable(x,y)&&!safeArrival(id,{x,y},portals)&&!worldSafeArrival(id,{x,y},portals)
  const occupied=()=>[...map.actors.filter(a=>a.hp>0),...npcs]
  for(const [species,cfg] of Object.entries(SPAWN_CONFIG[id]||{})){
   const template=templates.find(t=>t.id===species);if(!template)continue
