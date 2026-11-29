@@ -1,0 +1,56 @@
+import {ITEMS,MONSTERS,DROP_TABLES,RARITIES,RARITY_COLORS,SLOTS,SLOT_NAMES,dropRate} from './rpg-world-items.js'
+import {CLASSES,nodesFor,availablePoints,selectedSkill,statsFor,canEquip,revealed} from './rpg-world-progression.js'
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const statNames={damage:'Dégâts',defense:'Défense',hp:'PV max',sp:'PM max',range:'Portée',attackDelay:'Intervalle (ms)',healOnHit:'Soin par impact',regen:'Régénération PM'}
+const statsText=o=>Object.entries(o||{}).map(([k,v])=>esc(statNames[k]||k)+' '+(v>0?'+':'')+v).join(' · ')||'—'
+const rarity=i=>'<span class="vb-rarity" style="color:'+RARITY_COLORS[i.rarity]+'">'+RARITIES[i.rarity]+'</span>'
+const icon=i=>'<span class="vb-item-icon">'+esc(i.icon)+'</span>'
+function classCards(selected){
+ return Object.entries(CLASSES).map(([id,c])=>'<button type="button" class="vb-class-card '+(selected===id?'chosen':'')+'" data-vb-class="'+id+'"><strong>'+c.name+'</strong><span>'+c.style+'</span><small>Portée '+c.range+' · '+c.hp+' PV · '+c.sp+' PM</small><b>'+c.ability.name+'</b><small>'+c.ability.detail+' · '+c.ability.cost+' PM · portée '+c.ability.range+'</small>'+c.branches.map(b=>'<span class="vb-branch-preview">'+b.name+' : '+b.nodes.map(n=>n.name).join(' → ')+'</span>').join('')+'</button>').join('')
+}
+export function classChoiceHtml(selected=''){
+ return '<div class="vb-class-dialog" role="dialog" aria-modal="true" aria-label="Choisir une classe"><div class="vb-class-inner"><h2>Choisis ta voie</h2><p>Cette décision est définitive pour Valebrume. Ta progression et ton sac sont conservés.</p><div class="vb-class-grid">'+classCards(selected)+'</div><button type="button" data-vb-confirm '+(selected?'':'disabled')+'>Confirmer '+(CLASSES[selected]?.name||'la classe')+'</button><p data-vb-confirm-note>Choisis une classe, puis confirme ton choix.</p></div></div>'
+}
+export function createProgressUI(host,{p,player,portrait,actions}){
+ let tab='',selected='',merchant=false
+ const nav=host.querySelector('[data-vb-nav]'),panel=host.querySelector('[data-vb-panel]'),choice=host.querySelector('[data-vb-choice]')
+ function displayChoice(){choice.hidden=p.classConfirmed;choice.innerHTML=p.classConfirmed?'':classChoiceHtml(selected)}
+ function open(name){tab=tab===name?'':name;render()}
+ function objectCard(e,slot=null){
+   const i=ITEMS[e?.id];if(!i)return '<article class="vb-item"><strong>'+esc(e?.name||e?.id||'Objet ancien')+'</strong><small>Objet conservé · données anciennes</small></article>'
+   const equipped=!!e.uid&&Object.values(p.equipped).includes(e.uid),can=canEquip(p,i)
+   const current=p.bag.find(x=>x.uid===p.equipped[i.slot]),old=ITEMS[current?.id]
+   const comparison=i.slot&&!equipped?Object.fromEntries([...new Set([...Object.keys(i.stats),...Object.keys(old?.stats||{})])].map(k=>[k,(i.stats[k]||0)-(old?.stats?.[k]||0)]).filter(([,v])=>v!==0)):{}
+   return '<article class="vb-item">'+icon(i)+'<div><strong>'+esc(i.name)+(e.uid?'':' ×'+esc(e.quantity||1))+'</strong> '+rarity(i)+'<small>'+statsText(i.stats)+'</small><small>'+(i.classes.length?i.classes.map(c=>CLASSES[c].name).join(', '):'Toutes classes')+'</small>'+(i.effect?'<small>'+esc(i.effect)+'</small>':'')+(i.slot&&!equipped?'<small>Comparaison : '+statsText(comparison)+'</small>':'')+'<div class="vb-item-actions">'+(equipped?'<button data-vb-unequip="'+esc(i.slot)+'">Déséquiper</button>':i.slot?'<button data-vb-equip="'+esc(e.uid)+'" '+(can?'':'disabled')+'>Équiper</button>':'')+(merchant&&!equipped&&i.price?'<button data-vb-sell="'+esc(e.uid||e.id)+'">Vendre · '+i.price+' or</button>':'')+'</div></div></article>'
+ }
+ function inventory(){
+   const s=statsFor(p)
+   return '<h3>Équipement porté</h3><p class="vb-stats">'+statsText({damage:s.damage,defense:s.defense,hp:s.hp,sp:s.sp,range:s.range})+'</p><div class="vb-equip-grid">'+SLOTS.map(slot=>'<section><small>'+SLOT_NAMES[slot]+'</small>'+(p.bag.find(e=>e.uid===p.equipped[slot])?objectCard(p.bag.find(e=>e.uid===p.equipped[slot]),slot):'<p>Emplacement vide</p>')+'</section>').join('')+'</div><h3>Sac · '+player.coins+' or</h3><p>Potions de soin ×'+player.potions+' · '+(merchant?'Elya achète tes objets non équipés.':'Parle à Elya pour vendre.')+'</p><div class="vb-bag">'+(p.bag.filter(e=>!e.uid||!Object.values(p.equipped).includes(e.uid)).map(e=>objectCard(e)).join('')||'<p>Sac vide.</p>')+'</div>'
+ }
+ function bestiary(){
+   const ids=Object.keys(MONSTERS).filter(id=>p.victories[id]>0)
+   if(!ids.length)return '<p>Vaincs une créature pour découvrir sa fiche. Les objets restent secrets tant que tu ne les as pas ramassés.</p>'
+   return ids.map(id=>'<article class="vb-monster"><header><img alt="" src="'+portrait(MONSTERS[id].kind)+'"><div><strong>'+MONSTERS[id].name+'</strong><small>'+p.victories[id]+' victoire(s)</small></div></header><div>'+DROP_TABLES[id].map(d=>revealed(p,id,d.id)?'<div class="vb-drop">'+icon(ITEMS[d.id])+'<span>'+esc(ITEMS[d.id].name)+' ×'+d.quantity+' · '+rarity(ITEMS[d.id])+'</span><b>'+dropRate(d)+'</b></div>':'<div class="vb-drop unknown"><span>????</span><b>???? %</b></div>').join('')+'</div></article>').join('')
+ }
+ function skills(){
+   if(!p.classConfirmed)return '<p>Choisis ta classe.</p>'
+   const c=CLASSES[p.classId],points=availablePoints(p),nodes=nodesFor(p.classId)
+   return '<h3>'+c.name+' · '+points+' point(s) disponible(s)</h3><article class="vb-node"><strong>'+c.ability.name+' · Gratuit</strong><small>'+c.ability.detail+' · '+c.ability.cost+' PM · portée '+c.ability.range+' · recharge '+c.ability.cooldown/1000+' s</small><button data-vb-assign="starter" '+(p.activeSkill==='starter'?'disabled':'')+'>'+(p.activeSkill==='starter'?'Assignée (1)':'Assigner au raccourci 1')+'</button></article><div class="vb-skill-tree">'+c.branches.map(b=>'<section><h4>'+b.name+'</h4>'+b.nodes.map(n=>{const bought=p.nodes.includes(n.id),req=n.requires?nodes.find(x=>x.id===n.requires)?.name:'Capacité de départ';return '<article class="vb-node"><strong>'+n.name+'</strong><small>'+n.desc+'</small><small>Coût : 1 point · Requis : '+req+'</small>'+(bought?'<span>✓ Débloqué</span>'+(n.ability?'<button data-vb-assign="'+n.id+'" '+(p.activeSkill===n.id?'disabled':'')+'>'+(p.activeSkill===n.id?'Assignée (1)':'Assigner au raccourci 1')+'</button>':''):'<button data-vb-unlock="'+n.id+'" '+(points<1||n.requires&&!p.nodes.includes(n.requires)?'disabled':'')+'>Débloquer</button>')+'</article>'}).join('<div class="vb-tree-link">↓</div>')+'</section>').join('')+'</div>'
+ }
+ function render(){nav.querySelectorAll('[data-vb-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.vbTab===tab)));panel.hidden=!tab;if(!tab)return;panel.innerHTML='<div class="vb-panel-title"><strong>'+({inventory:'Inventaire',bestiary:'Bestiaire',skills:'Compétences'}[tab])+'</strong><button type="button" data-vb-close aria-label="Fermer">×</button></div>'+(tab==='inventory'?inventory():tab==='bestiary'?bestiary():skills())}
+ function click(e){
+   const b=e.target.closest('button');if(!b||!host.contains(b))return
+   const d=b.dataset
+   if(d.vbClass){selected=d.vbClass;displayChoice()}
+   else if(b.hasAttribute('data-vb-confirm')&&selected){if(actions.choose(selected)){displayChoice();render()}}
+   else if(d.vbTab){open(d.vbTab)}
+   else if(b.hasAttribute('data-vb-close')){tab='';render()}
+   else if(d.vbEquip){actions.equip(d.vbEquip);render()}
+   else if(d.vbUnequip){actions.unequip(d.vbUnequip);render()}
+   else if(d.vbUnlock){actions.unlock(d.vbUnlock);render()}
+   else if(d.vbAssign){actions.assign(d.vbAssign);render()}
+   else if(d.vbSell&&merchant){actions.sell(d.vbSell);render()}
+ }
+ host.addEventListener('click',click);displayChoice();render()
+ return {refresh:render,merchant:yes=>{merchant=yes;if(yes){tab='inventory';render()}},dispose:()=>host.removeEventListener('click',click)}
+}
