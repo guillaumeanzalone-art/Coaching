@@ -1,6 +1,5 @@
 import { mountProgramEditor } from './program-editor.js'
 import { mountRpg } from './rpg.js'
-import { mountIdleGame } from './idle-game.js'
 import { mountCut } from './cut.js'
 import { COURSES, mountCourses } from './courses.js'
 import './courses.css'
@@ -1740,65 +1739,6 @@ async function renderCutScreen() {
 
 
 // L'ancien hub TCG est archivé. Le jeu ouvre directement le RPG.
-
-async function renderIdleGameScreen() {
-  clearAppHandlers()
-
-  const list =
-    visibleAthletes()
-
-  const ownId =
-    resolveAthleteIdFromMember()
-
-  const ownAthlete =
-    list.find(
-      athlete =>
-        athlete.id === ownId
-    )
-
-  const ownSlug =
-    String(
-      ownAthlete?.cloudSlug ||
-      ownAthlete?.slug ||
-      ownAthlete?.id ||
-      currentMember?.athlete_slug ||
-      ''
-    )
-
-  const isCoach =
-    currentMember?.role === 'coach'
-
-  await mountIdleGame(
-    app,
-    {
-      athletes: list,
-
-      initialSlug:
-        isCoach
-          ? ''
-          : ownSlug,
-
-      allowAthleteSelection:
-        isCoach,
-
-      canEditAthlete:
-        slug => {
-          if (isCoach) {
-            return true
-          }
-
-          return (
-            normalizeSlug(slug) ===
-            normalizeSlug(ownSlug)
-          )
-        },
-
-      onBack:
-        renderHome,
-    }
-  )
-}
-
 
 async function renderRpgScreen(
   onBack = renderHome
