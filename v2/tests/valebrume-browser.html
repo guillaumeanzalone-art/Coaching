@@ -1,15 +1,28 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Valebrume browser test</title><style>body{margin:0;background:#101e23;color:#eee;font-family:system-ui}#world{width:min(100%,1000px);margin:auto}</style></head><body><div id="world"></div><script type="module">
 import '../src/rpg-world.css'
-import {mountRpgWorld,worldStorageKey} from '../src/rpg-world.js'
+import {mountRpgWorld,worldStorageKey,WORLD_CREATURES} from '../src/rpg-world.js'
+import {enterMap,spawnActor} from '../src/rpg-world-ecology.js'
 Math.random=()=>.5
 const slug='browser-test'
 if(!location.search.includes('retain'))localStorage.removeItem(worldStorageKey(slug))
 if(location.search.includes('legacy'))localStorage.setItem(worldStorageKey(slug),JSON.stringify({x:11,y:11,region:'town',xp:200,coins:77,kills:4,quest:1,questStart:2,potions:3,hp:82,class:'warrior',inventory:[{id:'starter_sword',uid:'old-sword',quantity:1},{id:'gel',quantity:5}],equipped:{weapon:'old-sword'}}))
+let time=Number(sessionStorage.getItem('vb-test-clock'))||1700000000000
+if(!location.search.includes('retain'))time=1700000000000
+// Fixed positions for old screenshot/combat regression; population itself is tested separately.
+if(!location.search.includes('retain')&&!location.search.includes('population')){
+ const state=JSON.parse(localStorage.getItem(worldStorageKey(slug))||'{"x":11,"y":11,"region":"town","fresh":true}')
+ const root={next:1,maps:{}},map=enterMap(root,'town',time,WORLD_CREATURES)
+ for(const [x,y] of [[9,10],[6,15],[7,16],[19,14],[20,15]])map.actors.push(spawnActor(root,WORLD_CREATURES[0],{x,y}))
+ for(const t of WORLD_CREATURES.slice(1))map.actors.push(spawnActor(root,t,{x:t.x,y:t.y}))
+ map.pending={slime:[],wolf:[],golem:[]}
+ state.valebrume={...state.valebrume,ecology:root};localStorage.setItem(worldStorageKey(slug),JSON.stringify(state))
+}
 let live
 window.worldTest={
   project:(x,z,y=0)=>{const r=document.querySelector('[data-world-canvas]').getBoundingClientRect(),p=live.project(x,z,y);return {x:r.left+p.x,y:r.top+p.y}},
   save:()=>JSON.parse(localStorage.getItem(worldStorageKey(slug))||'{"x":11,"y":11,"kills":0,"coins":0,"quest":0}'),
-  state:()=>live
+  state:()=>live,
+  advance:ms=>{time+=ms;sessionStorage.setItem('vb-test-clock',String(time));return time}
 }
-window.disposeWorld=mountRpgWorld(document.querySelector('#world'),{athleteSlug:slug,athleteName:'Anzalone',classKey:'warrior',onFrame:s=>{live=s}})
+window.disposeWorld=mountRpgWorld(document.querySelector('#world'),{athleteSlug:slug,athleteName:'Anzalone',classKey:'warrior',clock:()=>time,onFrame:s=>{live=s}})
 </script></body></html>
