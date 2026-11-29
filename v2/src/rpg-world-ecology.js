@@ -6,7 +6,7 @@ export const SPAWN_CONFIG={
   slime:pop(5,8,[box(6,9,10,11),box(6,13,10,16),box(14,11,20,16),box(11,4,13,7)]),
   wolf:pop(1,1,[box(16,4,18,5)]),golem:pop(1,1,[box(15,13,19,15)])
  },
- forest:{'forest-slime':pop(1,1,[box(7,9,9,11)]),'forest-wolf':pop(1,1,[box(14,8,16,10)]),'forest-golem':pop(1,1,[box(16,11,19,13)])},
+ forest:{'forest-slime':pop(1,1,[box(7,9,9,11)]),'forest-wolf':pop(1,1,[box(14,8,16,10)]),'forest-golem':pop(1,1,[box(16,11,19,13)]),'wolf-chief':pop(1,1,[box(14,10,19,13)],[1800000,1800000])},
  ruins:{'ruin-golem':pop(1,1,[box(8,9,10,11)]),'ruin-wolf':pop(1,1,[box(13,8,15,10)]),'ruin-boss':pop(1,1,[box(17,10,19,12)],[60000,90000])}
 }
 export const BOSS_CONFIG={
@@ -34,6 +34,8 @@ export function enterMap(root,id,now,templates){
  for(const [species,cfg] of Object.entries(SPAWN_CONFIG[id]||{})){map.pending[species]=Array.from({length:cfg.min},()=>({due:now}));map.extra[species]=now+cfg.extra[0]}
  if(id==='town')for(const [species,cfg] of Object.entries(BOSS_CONFIG))map.bosses[species]={due:now+cfg.interval,active:null}
  }
+ // Populate a newly introduced species once, without touching existing timers.
+ for(const [species,cfg] of Object.entries(SPAWN_CONFIG[id]||{}))if(!Object.hasOwn(map.pending,species)){map.pending[species]=Array.from({length:Math.max(0,cfg.min-map.actors.filter(a=>a.species===species&&a.hp>0).length)},()=>({due:now}));map.extra[species]=now+cfg.extra[0]}
  // Existing persisted actors retain HP, ids, position and wave flags; transient animation clocks reset.
  for(const a of map.actors){a.drawX=a.x;a.drawY=a.y;a.move=null;a.hitAt=0;a.attackAt=0;a.moveAt=0;a.rootUntil=0;a.slowUntil=0;a.cast=null;a.aoeAt=0}
  return map
