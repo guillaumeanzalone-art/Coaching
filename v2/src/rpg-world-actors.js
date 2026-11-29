@@ -23,7 +23,7 @@ function makeFrame(role,dir,step,action){
   function poly(points,fill,stroke=outline,width=1.6){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.lineJoin='round';c.stroke()}}
   function oval(x,y,rx,ry,fill,stroke=outline,width=1.5){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}}
   function line(points,color,width){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.stroke()}
-  const stride=[0,-6,0,6][step]||0,bob=step%2?1:0
+  const stride=action==='walk'?([0,-7,0,7][step]||0):0,bob=action==='idle'&&step?-.5:0
   c.translate(side?-3:0,bob)
   const leftX=side?27:24,rightX=side?36:39
   // Distinct limb silhouettes in walk frames, feet stay near ground.
@@ -43,7 +43,7 @@ function makeFrame(role,dir,step,action){
     line([[31,33],[32,55]],pal.trim,2)
     line([[20,33],[18,52]],'#ffffff25',1.5)
   }
-  const swing=action==='attack'?-13:stride*.65
+  const swing=action==='attack'?[-9,-17,12,4][step]??0:stride*.65
   poly([[20,31],[13,34],[13,43+swing*.4],[18,47+swing*.5],[23,41],[24,33]],pal.dark)
   oval(17,35,5,4,pal.metal);oval(17,47+swing*.5,3.5,4,skin)
   poly([[42,31],[49,34],[50,44-swing*.7],[45,48-swing*.7],[40,42]],pal.dark)
@@ -64,7 +64,7 @@ function makeFrame(role,dir,step,action){
   if(role==='archer'){poly([[19,16],[20,9],[28,5],[41,10],[45,17],[38,21],[23,20]],pal.dark);line([[22,12],[36,9],[45,4]],pal.trim,2)}
   // Weapons move with the attack pose rather than a static icon.
   c.save();c.translate(47,45-swing*.7)
-  if(action==='attack')c.rotate(-1.05)
+  if(action==='attack')c.rotate([-.7,-1.85,.8,.25][step]??0)
   if(role==='warrior'){poly([[-2,3],[-3,-25],[0,-30],[3,-25],[2,3]],'#d6dce0');line([[0,-25],[0,-2]],'#fff5d5',1);line([[-6,2],[6,2]],pal.trim,3);line([[0,4],[0,10]],'#674b35',3)}
   if(role==='mage'){line([[0,-22],[0,14]],'#674b35',3);oval(0,-26,6,7,'#71c9d8');oval(-2,-28,2.6,2.8,'#e3ffff',null)}
   if(role==='archer'){c.strokeStyle='#a87842';c.lineWidth=3;c.beginPath();c.arc(-3,-3,15,-Math.PI/2,Math.PI/2);c.stroke();line([[-3,-18],[-3,12]],'#e4d4a7',1);if(action==='attack')line([[-7,-4],[13,-4]],'#ddd6af',2)}
