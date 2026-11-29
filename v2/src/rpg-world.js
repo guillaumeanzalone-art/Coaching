@@ -201,7 +201,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     }
     if (!goal) return
     const result=pathTo(current,goal)
-    if (result.length) { route=result;from=null;progress=0;destination=goal }
+    if (result.length) { route=result;from={x:player.drawX,y:player.drawY};progress=0;destination=goal }
   }
   function interact(x,y) {
     const portal=worldPortalAt(player.region,x,y)
@@ -386,7 +386,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       if(t>=1){
         player.x=to.x;player.y=to.y;player.drawX=to.x;player.drawY=to.y
         route.shift();from=null
-        if(now>nextSave){nextSave=now+1800;writeSave(athleteSlug,player)}
+        if(!route.length||now>nextSave){nextSave=now+1800;writeSave(athleteSlug,player)}
       }
     } else { player.drawX=player.x;player.drawY=player.y }
     if(target && !route.length) {
