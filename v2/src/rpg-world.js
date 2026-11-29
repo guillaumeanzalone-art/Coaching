@@ -112,7 +112,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   const save = readSave(athleteSlug)
   const p=migrateProgress(save),initialStats=statsFor(p)
   classKey=p.classId||'warrior'
-  const player = {...save,valebrume:p,drawX:save.x,drawY:save.y,hp:Math.min(initialStats.hp,Math.max(1,Number(save.hp??initialStats.hp))),maxHp:initialStats.hp,sp:Math.min(initialStats.sp,Math.max(0,Number(save.sp??initialStats.sp))),maxSp:initialStats.sp,face:0,attackUntil:0,attackStarted:0,walkDistance:0}
+  const player = {...save,valebrume:p,drawX:save.x,drawY:save.y,hp:Math.min(p.classConfirmed?initialStats.hp:Math.max(initialStats.hp,Number(save.hp)||0),Math.max(1,Number(save.hp??100))),maxHp:initialStats.hp,sp:Math.min(initialStats.sp,Math.max(0,Number(save.sp??initialStats.sp))),maxSp:initialStats.sp,face:0,attackUntil:0,attackStarted:0,walkDistance:0}
   let skill=selectedSkill(p),progressUI
   const effects=[], loot=[]
   const refreshStats=()=>{const stats=statsFor(p);classKey=p.classId||'warrior';skill=selectedSkill(p);player.maxHp=stats.hp;player.maxSp=stats.sp;player.hp=Math.min(player.hp,stats.hp);player.sp=Math.min(player.sp,stats.sp);return stats}
@@ -266,7 +266,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     }
     if(special&&(now-skillAt<skill.cooldown||player.sp<skill.cost))return
     if(distance(player,mob)>range){pendingSkill=special;approach(mob,range);return}
-    if(pendingHit||now-attackAt<statsFor(p).attackDelay)return
+    if(pendingHit||now-attackAt<statsFor(p).attackDelay){if(special)pendingSkill=true;return}
     if(special){skillAt=now;player.sp-=skill.cost;pendingSkill=false}
     attackAt=now;player.attackStarted=now;player.attackUntil=now+420
     player.face=worldHeading(mob.x-player.x,mob.y-player.y)
@@ -338,7 +338,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     } else if (button.hasAttribute('data-world-skill')) {
       ev.stopPropagation();attack(performance.now(),true)
     } else if (button.hasAttribute('data-world-potion')) {
-      ev.stopPropagation();if(player.potions>0&&player.hp<player.maxHp){player.potions--;player.hp=Math.min(player.maxHp,player.hp+45);addEffect('damage',player.drawX,player.drawY,'+45 PV','#a0ffad',performance.now());writeSave(athleteSlug,player);updateHud(performance.now())}
+      ev.stopPropagation();if(player.potions>0&&player.hp<player.maxHp){player.potions--;player.hp=Math.min(player.maxHp,player.hp+45);addEffect('damage',player.drawX,player.drawY,'+45 PV','#a0ffad',performance.now());saveProgress();updateHud(performance.now())}
     } else if (button.hasAttribute('data-world-home')) {
       ev.stopPropagation();target=null;pendingSkill=false;if(player.region!=='town')changeRegion('town',WORLD_SPAWN);else routeTo(WORLD_SPAWN)
     }
@@ -438,13 +438,13 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     for(const mob of creatures) {
       if(mob.hp===0&&now>=mob.downUntil){mob.hp=mob.maxHp;mob.hitAt=0;mob.attackAt=now;mob.x=mob.homeX;mob.y=mob.homeY;mob.drawX=mob.x;mob.drawY=mob.y;mob.move=null}
       if(mob.hp>0){
-        if(mob.move){const t=Math.min(1,(now-mob.move.at)/(mob.move.duration||440));mob.drawX=mob.move.x+(mob.x-mob.move.x)*t;mob.drawY=mob.move.y+(mob.y-mob.move.y)*t;if(t===1)mob.move=null}
+        if(mob.move){mob.move.t=Math.min(1,(mob.move.t||0)+(now<(mob.rootUntil||0)?0:dt*1000/(now<(mob.slowUntil||0)?880:440)));const t=mob.move.t;mob.drawX=mob.move.x+(mob.x-mob.move.x)*t;mob.drawY=mob.move.y+(mob.y-mob.move.y)*t;if(t===1)mob.move=null}
         else if(now>(mob.rootUntil||0)&&now-mob.moveAt>1700&&distance(player,mob)>1.7&&!(player.region==='town'&&mob.id==='slime')){
           mob.moveAt=now+Math.random()*1300
           let dest=null
           if((mob.hitAt&&now-mob.hitAt<10000)||((mob.kind||mob.id)==='wolf'&&distance(player,mob)<4)||mob.boss&&distance(player,mob)<5)dest=pathTo(mob,{x:player.x,y:player.y})[0]
           else {const dx=Math.floor(Math.random()*3)-1,dy=Math.floor(Math.random()*3)-1;const x=mob.x+dx,y=mob.y+dy;if(walkable(x,y)&&(!dx||!dy||walkable(mob.x+dx,mob.y)&&walkable(mob.x,mob.y+dy))&&distance({x,y},{x:mob.homeX,y:mob.homeY})<3)dest={x,y}}
-          if(dest&&distance(dest,worldRegion(player.region).spawn)>3.5&&!(dest.x===player.x&&dest.y===player.y)){mob.move={x:mob.x,y:mob.y,at:now,duration:now<(mob.slowUntil||0)?880:440};mob.x=dest.x;mob.y=dest.y}
+          if(dest&&distance(dest,worldRegion(player.region).spawn)>3.5&&!(dest.x===player.x&&dest.y===player.y)){mob.move={x:mob.x,y:mob.y,at:now,t:0};mob.x=dest.x;mob.y=dest.y}
         }
       }
       if(p.classConfirmed&&mob.hp>0&&distance(player,mob)<1.65&&now-mob.attackAt>2100){
