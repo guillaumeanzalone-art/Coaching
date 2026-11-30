@@ -1,8 +1,9 @@
+import {careerAbility,CAREER_SKILL_ID} from './rpg-world-career-mastery.js'
 import {CLASSES,nodesFor} from './rpg-world-progression.js'
 export const POTION_IDS=['potion'] // Only the existing healing consumable; no invented mana potion.
 export function shortcutSkills(p){
  const c=CLASSES[p.classId];if(!c||!p.classConfirmed)return []
- return [{id:'starter',ability:c.ability},...nodesFor(p.classId).filter(n=>n.ability&&p.nodes.includes(n.id)).map(n=>({id:n.id,ability:n.ability}))]
+ const career=careerAbility(p);return [{id:'starter',ability:c.ability},...(career?[{id:CAREER_SKILL_ID,ability:career}]:[]),...nodesFor(p.classId).filter(n=>n.ability&&p.nodes.includes(n.id)).map(n=>({id:n.id,ability:n.ability}))]
 }
 export function shortcutAbility(p,id){return shortcutSkills(p).find(s=>s.id===id)?.ability||null}
 export function potionCount(p,player){return player.potions+p.bag.filter(e=>e.id==='potion'&&!e.uid).reduce((n,e)=>n+(e.quantity||0),0)}
