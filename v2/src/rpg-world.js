@@ -1,3 +1,4 @@
+import {createWorldAudio,bindWorldAudio} from './rpg-world-audio.js'
 import {regionLighting,drawFireflies} from './rpg-world-daylight.js'
 import {lootLabel,pickupFeedback,activePickups,drawLootFeedback} from './rpg-world-loot-fx.js'
 import {localMapHtml,createLocalMap} from './rpg-world-local-map.js'
@@ -130,9 +131,10 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   const player = {...save,valebrume:p,drawX:save.x,drawY:save.y,hp:Math.min(p.classConfirmed?initialStats.hp:Math.max(initialStats.hp,Number(save.hp)||0),Math.max(1,Number(save.hp??initialStats.hp))),maxHp:initialStats.hp,sp:Math.min(initialStats.sp,Math.max(0,Number(save.sp??initialStats.sp))),maxSp:initialStats.sp,face:0,aim:facingVector(0),attackUntil:0,attackStarted:0,walkDistance:0}
   farmFor(p)
   if(p.classConfirmed)normalizeShortcuts(p)
-  let skill=selectedSkill(p),progressUI,shortcutUI,worldMenu,localMap,lastFarmTick=0,guard=null
+  let skill=selectedSkill(p),progressUI,shortcutUI,worldMenu,localMap,audioUI,lastFarmTick=0,guard=null
   const effects=[], loot=[], deaths=[],projectiles=[],pickups=[]
   const reducedCombatMotion=window.matchMedia('(prefers-reduced-motion: reduce)')
+  const audio=createWorldAudio({storage:{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)},slug:athleteSlug})
   let combatTarget=null,combatTargetUntil=0
   const refreshStats=()=>{const stats=statsFor(p);classKey=p.classId||'warrior';if(p.classConfirmed)normalizeShortcuts(p);skill=selectedSkill(p);player.maxHp=stats.hp;player.maxSp=stats.sp;player.hp=Math.min(player.hp,stats.hp);player.sp=Math.min(player.sp,stats.sp);return stats}
   function saveProgress(){syncPoints(p,player.xp);writeSave(athleteSlug,player);progressUI?.refresh()}
@@ -156,7 +158,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     population(announce)
     if(id==='farm')progressUI?.show('farm');else progressUI?.refresh()
     updateArea();showAreaNotice();updateHud(performance.now());drawMinimap();writeSave(athleteSlug,player)
-    announce('Carte : '+worldRegion(id).displayName+' · '+regionDifficulty(worldRegion(id)))
+    audio.play('portal');announce('Carte : '+worldRegion(id).displayName+' · '+regionDifficulty(worldRegion(id)))
   }
   const initial = WORLD_NPCS[0]
   let route=[], progress=0, from=null, target=null, frame=0, active=true, last=0
@@ -178,10 +180,11 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   const hud=createWorldHud(host,{focusGame:()=>canvas.focus({preventScroll:true})})
   host.querySelector('[data-world-name]').textContent=athleteName || 'Explorateur'
   const ui=sel=>host.querySelector(sel)
-  localMap=createLocalMap(host,{storage:{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)},slug:athleteSlug,read:()=>({player,...worldDimensions(player.region),title:worldRegion(player.region).displayName,npcs,portals:worldRegion(player.region).portals,creatures,landmarks:player.region==='town'?PRAIRIE_MARKS.filter(m=>m.id!=='king'):[],quest:questView(player).marker}),background:mapBackground,canOpen:()=>p.classConfirmed&&!progressUI?.isOpen()&&!shortcutUI?.isOpen(),onOpen:()=>{worldMenu?.close();hud.close();cancelAim();moveStick?.cancel();stopMovement()},focusGame:()=>canvas.focus({preventScroll:true})})
+  localMap=createLocalMap(host,{storage:{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)},slug:athleteSlug,read:()=>({player,...worldDimensions(player.region),title:worldRegion(player.region).displayName,npcs,portals:worldRegion(player.region).portals,creatures,landmarks:player.region==='town'?PRAIRIE_MARKS.filter(m=>m.id!=='king'):[],quest:questView(player).marker}),background:mapBackground,canOpen:()=>p.classConfirmed&&!progressUI?.isOpen()&&!shortcutUI?.isOpen(),onOpen:()=>{audioUI?.close();worldMenu?.close();hud.close();cancelAim();moveStick?.cancel();stopMovement()},focusGame:()=>canvas.focus({preventScroll:true})})
+  audioUI=bindWorldAudio(host,audio,{focusGame:()=>canvas.focus({preventScroll:true}),onOpen:()=>{localMap.close();worldMenu?.close();hud.close();progressUI?.close(false);shortcutUI?.close(false);cancelAim();moveStick?.cancel();stopMovement()}})
   const commit=()=>{refreshStats();updateHud(performance.now());saveProgress()}
   progressUI=createProgressUI(host,{p,player,portrait:mobPortrait,clock,actions:{usePotion:()=>usePotion(),pinQuest:()=>{p.questPinned=p.questPinned===false;commit()},nearForge:()=>player.region==='town'&&distance(player,WORLD_NPCS.find(n=>n.id==='forge'))<=1.5,farm:(action,index,crop)=>{if(player.region!=='farm')return false;const result=transaction(()=>action==='plant'?plant(p,index,crop,clock()):action==='water'?water(p,index,clock()):harvest(p,index,clock()));if(result&&action==='harvest')announce('Récolte : +'+result.xp+' XP Paysan · '+ITEMS[result.id].name+' ×'+result.quantity);return result},craft:id=>{if(player.region!=='town'||distance(player,WORLD_NPCS.find(n=>n.id==='forge'))>1.5)return false;const result=transaction(()=>{const r=craft(p,player.coins,id,craftRng);if(r)player.coins=r.coins;return r});if(result)announce('Borin : Fabrication enregistrée dans ton sac.');return result},choose:id=>{if(!initialCareer(p,id,chooseClass))return false;refreshStats();if(p.fresh){player.hp=player.maxHp;player.sp=player.maxSp;delete p.fresh}lastRegen=lastSp=performance.now();commit();canvas.focus({preventScroll:true});return true},evolve:id=>{if(!evolveCareer(p,id,worldLevel(player.xp),chooseClass))return false;commit();announce('Nouvelle voie : '+careerFor(p).name);return true},equip:uid=>{if(equip(p,uid))commit()},unequip:slot=>{if(unequip(p,slot))commit()},unlock:id=>{if(unlockNode(p,id))commit()},assign:id=>{if(assignSkill(p,id)&&setShortcut(p,'skills',0,id))commit()},sell:key=>{const merchant=npcs.find(n=>n.id==='merchant');if(!merchant||distance(player,merchant)>1.5)return;const gold=sellItem(p,key);if(gold){player.coins+=gold;announce('Elya : Objet vendu pour '+gold+' or.');commit()}}}})
-  shortcutUI=createShortcutUI(host,{p,player,blocked:()=>!p.classConfirmed||!!localMap?.isOpen()||!!progressUI?.isOpen(),onSave:commit,focus:()=>canvas.focus({preventScroll:true}),skillAt:()=>skillAt,onUse:(kind,id)=>{
+  shortcutUI=createShortcutUI(host,{p,player,blocked:()=>!p.classConfirmed||!!audioUI?.isOpen()||!!localMap?.isOpen()||!!progressUI?.isOpen(),onSave:commit,focus:()=>canvas.focus({preventScroll:true}),skillAt:()=>skillAt,onUse:(kind,id)=>{
     if(kind==='skills'){const ability=shortcutAbility(p,id);return ability?attack(performance.now(),true,ability):'Compétence indisponible.'}
     if(id==='potion'){if(!potionCount(p,player))return 'Aucune potion de soin.';if(player.hp>=player.maxHp)return 'PV déjà au maximum.';refillPotions();usePotion();return}
     return 'Objet indisponible.'
@@ -258,6 +261,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   function skillRange(ability=skill){return ability.range+statsFor(p).bonusRange}
   function addEffect(kind,x,y,value,color,now,tx=x,ty=y){
     appendCombatEffect(effects,{kind,x,y,value,color,at:now,tx,ty})
+    const sound={slash:'sword',impact:'hit',critical:'critical',wall:'wall',release:classKey==='archer'?'arrow':'magic',heal:'heal',death:'death',earth:'magic'}[kind];if(sound)audio.play(sound)
   }
   function stopMovement(){
     const x=Math.round(player.drawX),y=Math.round(player.drawY)
@@ -265,7 +269,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     route=[];from=null;progress=0;destination=null;target=null
   }
   function attack(now, special=false, ability=skill) {
-    if(!p.classConfirmed||localMap?.isOpen()||progressUI?.isOpen()||shortcutUI?.isOpen())return 'Ferme le menu.'
+    if(!p.classConfirmed||audioUI?.isOpen()||localMap?.isOpen()||progressUI?.isOpen()||shortcutUI?.isOpen())return 'Ferme le menu.'
     if(pendingHit||now<player.attackUntil||now-attackAt<statsFor(p).attackDelay)return 'Attaque en cours.'
     if(special&&shortcutRemaining(ability,now,skillAt)>0)return 'Compétence en recharge.'
     if(special&&player.sp<ability.cost)return 'PM insuffisants.'
@@ -335,12 +339,12 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     const i=loot.indexOf(item);if(i<0)return false
     const gold=item.coins||0;player.coins+=gold;item.coins=0
     const drop=item.items?.shift();let collected=false;if(drop){collected=collectDrop(p,item.monster,drop);if(drop.id==='potion')refillPotions()}
-    pickupFeedback(pickups,item,collected?drop:null,gold,performance.now())
+    pickupFeedback(pickups,item,collected?drop:null,gold,performance.now());if(collected||gold)audio.play(collected&&ITEMS[drop.id].rarity>=4?'rare':'pickup')
     if(!item.items?.length)loot.splice(i,1)
     announce('Butin récupéré : '+[gold?gold+' or':'',drop?ITEMS[drop.id].name+' ×'+drop.quantity:''].filter(Boolean).join(' · ')+(item.items?.length?' · Clique encore pour les autres objets.':''));saveProgress();updateHud(performance.now());return true
   }
   function onPointer(ev) {
-    if(localMap?.isOpen()||shortcutUI?.isOpen()||moveStick?.active())return
+    if(audioUI?.isOpen()||localMap?.isOpen()||shortcutUI?.isOpen()||moveStick?.active())return
     if(!p.classConfirmed||ev.button!==0&&ev.pointerType!=='touch')return
     ev.preventDefault()
     canvas.focus({preventScroll:true})
@@ -357,10 +361,10 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       else {target=null;routeTo(selected)}
     }
   }
-  moveStick=createMovementStick(ui('[data-world-move-stick]'),{onTake:()=>{stopMovement();canvas.focus({preventScroll:true})},onRelease:()=>{stickWalking=false;stickDirection=null;stickPortalArrival=null;stopMovement();writeSave(athleteSlug,player)},blocked:()=>!p.classConfirmed||!!localMap?.isOpen()||!!progressUI?.isOpen()||!!shortcutUI?.isOpen(),vector:o=>movementStick(o.x,o.y,o.radius||0,scene.project,scene.pick,{x:player.drawX,y:player.drawY})})
+  moveStick=createMovementStick(ui('[data-world-move-stick]'),{onTake:()=>{stopMovement();canvas.focus({preventScroll:true})},onRelease:()=>{stickWalking=false;stickDirection=null;stickPortalArrival=null;stopMovement();writeSave(athleteSlug,player)},blocked:()=>!p.classConfirmed||!!audioUI?.isOpen()||!!localMap?.isOpen()||!!progressUI?.isOpen()||!!shortcutUI?.isOpen(),vector:o=>movementStick(o.x,o.y,o.radius||0,scene.project,scene.pick,{x:player.drawX,y:player.drawY})})
   const aimButton=ui('[data-world-aim]'),aimKnob=aimButton.querySelector('.ga-world-aim-knob')
   function faceMovement(dx,dy){const n=Math.hypot(dx,dy);if(n){player.face=worldHeading(dx,dy);player.aim={x:dx/n,y:dy/n}}}
-  function aimBlocked(){return !p.classConfirmed||localMap?.isOpen()||progressUI?.isOpen()||shortcutUI?.isOpen()}
+  function aimBlocked(){return !p.classConfirmed||audioUI?.isOpen()||localMap?.isOpen()||progressUI?.isOpen()||shortcutUI?.isOpen()}
   function aimAt(ev){
     if(!aiming||aiming.id!==ev.pointerId||aimBlocked())return
     const dx=ev.clientX-aiming.cx,dy=ev.clientY-aiming.cy,n=Math.hypot(dx,dy),limit=aiming.radius,k=n>limit?limit/n:1
@@ -390,7 +394,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   function aimCancel(ev){if(aiming?.id===ev.pointerId)cancelAim()}
   function aimClick(ev){ev.preventDefault();ev.stopPropagation();if(ev.detail===0&&!ev.pointerType&&!aimBlocked())attack(performance.now())}
   const pressedControls=new WeakSet()
-  worldMenu=createWorldMenu(host,{canOpen:()=>p.classConfirmed,focusGame:()=>canvas.focus({preventScroll:true}),focusPanel:()=>{if(progressUI?.isOpen())ui('[data-vb-panel] [data-vb-close]')?.focus({preventScroll:true});else canvas.focus({preventScroll:true})},onOpen:()=>{localMap.close();hud.close();shortcutUI?.close(false);cancelAim();moveStick?.cancel()},onHome:()=>{progressUI?.close(false);shortcutUI?.close(false)}})
+  worldMenu=createWorldMenu(host,{canOpen:()=>p.classConfirmed,focusGame:()=>canvas.focus({preventScroll:true}),focusPanel:()=>{if(progressUI?.isOpen())ui('[data-vb-panel] [data-vb-close]')?.focus({preventScroll:true});else canvas.focus({preventScroll:true})},onOpen:()=>{audioUI.close();localMap.close();hud.close();shortcutUI?.close(false);cancelAim();moveStick?.cancel()},onHome:()=>{progressUI?.close(false);shortcutUI?.close(false)}})
   function onControl(ev) {
     const button=ev.target.closest('button')
     if (!button || !host.contains(button)||!p.classConfirmed) return
@@ -444,6 +448,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     const mobs=creatures.filter(c=>c.hp>0).map(c=>({...c,x:c.drawX,y:c.drawY,selected:combatTarget===c.id&&now<combatTargetUntil,cellX:c.x,cellY:c.y}))
     const portals=worldRegion(player.region).portals
     const lighting=regionLighting(player.region,clock())
+    audio.tick(player.region,mobs.some(m=>monsterRank(m)==='boss'&&Math.hypot(m.x-player.drawX,m.y-player.drawY)<7),lighting.phase==='Nuit')
     scene.render({lighting,player,region:player.region,actors:npcs,mobs,loot,deaths,portals,destination:route.length?destination:null,hazards:creatures.filter(c=>c.cast).map(c=>c.cast),plots:player.region==='farm'?PLOTS.map((a,i)=>({...a,...p.farm.plots[i],ready:!!p.farm.plots[i]?.watered&&clock()>=p.farm.plots[i].readyAt})):[],now,role:classKey||'warrior',walking:stickWalking||route.length>0,moveDirection:stickWalking?stickDirection:route.length?{x:route[0].x-(from?.x??player.x),y:route[0].y-(from?.y??player.y)}:null})
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);hitBoxes=[]
     if(aiming){const d=player.aim,len=Math.min(attackRange(),wallDistance({x:player.drawX,y:player.drawY},d,attackRange(),walkable)),a=scene.project(player.drawX,player.drawY,.06),b=scene.project(player.drawX+d.x*len,player.drawY+d.y*len,.06);if(a.depth>0&&b.depth>0){ctx.save();ctx.strokeStyle='#f6e3a3';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(b.x,b.y,4,0,Math.PI*2);ctx.stroke();ctx.restore()}}
@@ -470,7 +475,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       if(l.kind!=='player'){const half=Math.max(17,Math.abs(foot.y-head.y)*.40);hitBoxes.push({kind:l.kind,x:l.cellX??l.x,y:l.cellY??l.y,item:l.item,l:foot.x-half,r:foot.x+half,t:head.y-18,b:foot.y+9})}
     }
     if(player.region==='town')for(const m of PRAIRIE_MARKS){if(m.id==='king'||Math.hypot(m.x-player.drawX,m.y-player.drawY)>12)continue;const q=scene.project(m.x,m.y-2.5,1.7);if(q.depth>0&&q.x>0&&q.x<w&&q.y>0&&q.y<h&&!scene.occluded(m.x,m.y-2.5,1.6))tag(m.label,q.x,q.y,'#ffe3a3')}
-    if(typeof onFrame==='function')onFrame({player:{...player},route:route.map(p=>({...p})),destination,loot:loot.map(p=>({...p})),pickupEffects:activePickups(pickups,now).map(e=>({...e})),lighting,mobs:mobs.map(m=>({...m})),npcs,questMarkers,monsterLabels,attackReady:!pendingHit&&now>=player.attackUntil&&now-attackAt>=statsFor(p).attackDelay&&!progressUI?.isOpen()&&!localMap.isOpen(),projectiles:projectiles.map(s=>({...s})),view:scene.viewState(),project:(x,y,z=0)=>scene.project(x,y,z)})
+    if(typeof onFrame==='function')onFrame({player:{...player},route:route.map(p=>({...p})),destination,loot:loot.map(p=>({...p})),pickupEffects:activePickups(pickups,now).map(e=>({...e})),lighting,audio:audio.status(),mobs:mobs.map(m=>({...m})),npcs,questMarkers,monsterLabels,attackReady:!pendingHit&&now>=player.attackUntil&&now-attackAt>=statsFor(p).attackDelay&&!progressUI?.isOpen()&&!localMap.isOpen(),projectiles:projectiles.map(s=>({...s})),view:scene.viewState(),project:(x,y,z=0)=>scene.project(x,y,z)})
     if(player.region==='farm')for(const [i,a] of PLOTS.entries()){const q=scene.project(a.x,a.y,.4);tag('Parcelle '+(i+1),q.x,q.y,'#ffe6a6')}
     drawFireflies(ctx,scene,player,lighting,now,w,h,reducedCombatMotion.matches)
     drawLootFeedback(ctx,scene,loot,pickups,player,now,w,h,reducedCombatMotion.matches)
@@ -563,9 +568,9 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     if(ev.defaultPrevented||ev.isComposing||ev.ctrlKey||ev.metaKey||ev.altKey)return
     if(ev.target?.closest?.('input,select,textarea,[contenteditable]:not([contenteditable="false"])'))return
     const inWorld=host.contains(document.activeElement)||document.activeElement===document.body
-    if(ev.key==='Escape'&&inWorld){if(localMap.close(true)){ev.preventDefault();return}if(worldMenu?.close(true)){ev.preventDefault();return}if(hud.close(true)){ev.preventDefault();return}if(shortcutUI?.close()){ev.preventDefault();return}if(progressUI?.close()){ev.preventDefault();return}if(dialog.classList.contains('visible')){dialog.classList.remove('visible');ev.preventDefault();canvas.focus({preventScroll:true})}return}
+    if(ev.key==='Escape'&&inWorld){if(audioUI.close(true)){ev.preventDefault();return}if(localMap.close(true)){ev.preventDefault();return}if(worldMenu?.close(true)){ev.preventDefault();return}if(hud.close(true)){ev.preventDefault();return}if(shortcutUI?.close()){ev.preventDefault();return}if(progressUI?.close()){ev.preventDefault();return}if(dialog.classList.contains('visible')){dialog.classList.remove('visible');ev.preventDefault();canvas.focus({preventScroll:true})}return}
     if(shortcutUI?.isOpen())return
-    if(localMap.isOpen()||worldMenu?.isOpen()||progressUI?.isOpen()||document.activeElement?.closest('[data-vb-nav],[data-vb-panel],[data-vb-choice],[data-world-dialog],.vb-hud-journal')){
+    if(audioUI.isOpen()||localMap.isOpen()||worldMenu?.isOpen()||progressUI?.isOpen()||document.activeElement?.closest('[data-vb-nav],[data-vb-panel],[data-vb-choice],[data-world-dialog],.vb-hud-journal')){
       // Preserve native menu buttons and internal scrolling, but never scroll the page or dispatch game keys from an open window.
       if(inWorld&&!document.activeElement?.closest('button,input,select,textarea,[contenteditable=true],.vb-panel-content')&&(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','1','2','3'].includes(ev.key)||ev.code==='Space'))ev.preventDefault()
       return
@@ -594,7 +599,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   updateHud(performance.now());drawMinimap()
   function dispose() {
     if(!active)return
-    active=false;localMap.dispose();hud.dispose();worldMenu?.dispose();moveStick?.dispose();cancelAim();cancelAnimationFrame(frame);scene.dispose();shortcutUI?.dispose();progressUI?.dispose()
+    active=false;audioUI.dispose();localMap.dispose();hud.dispose();worldMenu?.dispose();moveStick?.dispose();cancelAim();cancelAnimationFrame(frame);scene.dispose();shortcutUI?.dispose();progressUI?.dispose()
     writeSave(athleteSlug,player)
     window.removeEventListener('pagehide',saveOnHide)
     window.removeEventListener('blur',blurControls)
