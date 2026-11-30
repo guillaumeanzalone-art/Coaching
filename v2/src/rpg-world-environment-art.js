@@ -75,7 +75,7 @@ export function paintGroundDetails(g,n,style){
  }
  g.restore()
 }
-export function houseTrim({x,z,w,d,height},style='woodland',variant=0){
+export function houseTrim({x,z,w,d,height,roofRise=1.22,chimney=false},style='woodland',variant=0){
  const out=[],put=(material,dx,y,dz,width,h,depth,tint)=>out.push({material,x:x+dx,y,z:z+dz,w:width,h,d:depth,tint})
  const wood=style==='city'?[.84,.77,.69]:[.94,.88,.77],stone=style==='sand'?[1.12,1.02,.82]:[.9,.94,.98],front=d/2+.065,side=w/2+.035
  const glass=style==='coast'?[.23,.54,.60]:style==='city'?[.23,.42,.53]:[.26,.39,.43]
@@ -91,7 +91,7 @@ export function houseTrim({x,z,w,d,height},style='woodland',variant=0){
  put('wood',0,height-.15,front,w,.12,.10,wood)
  put('stone',0,1.48,front,.86,.10,.12,stone)
  // Distinct ridge cap and roof colour on the existing roof footprint.
- put('roof',0,height+1.19,0,w+.30,.10,.18,variant%2?[.86,.94,1.03]:[1.12,.96,.78])
- put('stone',w*.24,height+1.54,-.15,.49,.10,.51,stone)
+ put('roof',0,height+roofRise-.03,0,w+.30,.10,.18,variant%2?[.86,.94,1.03]:[1.12,.96,.78])
+ if(chimney)put('stone',w*.24,height+1.54,-.15,.49,.10,.51,stone)
  return out
 }
