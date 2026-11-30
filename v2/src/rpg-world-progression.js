@@ -1,3 +1,4 @@
+import {effectiveGearStats} from './rpg-world-refinement.js'
 import {careerMastery,careerAbility,CAREER_SKILL_ID} from './rpg-world-career-mastery.js'
 import {isNovice} from './rpg-world-careers.js'
 import {ITEMS,SLOTS,DROP_TABLES} from './rpg-world-items.js'
@@ -58,7 +59,7 @@ export function statsFor(p){
  const apply=o=>{for(const [k,v] of Object.entries(o||{})){if(k==='range')s.bonusRange+=v;else s[k]=(s[k]||0)+v}}
  for(const n of nodesFor(p.classId))if(p.nodes.includes(n.id))apply(n.stats)
  apply(careerMastery(p)?.stats)
- for(const slot of SLOTS){const e=p.bag.find(x=>x.uid===p.equipped[slot]),item=ITEMS[e?.id];if(canEquip(p,item)&&item.slot===slot)apply(item.stats)}
+ for(const slot of SLOTS){const e=p.bag.find(x=>x.uid===p.equipped[slot]),item=ITEMS[e?.id];if(canEquip(p,item)&&item.slot===slot)apply(effectiveGearStats(e))}
  s.range+=s.bonusRange;s.attackDelay=Math.max(250,s.attackDelay);return s
 }
 export function movementSpeed(p){return 4.8*(1+statsFor(p).moveSpeed)}
