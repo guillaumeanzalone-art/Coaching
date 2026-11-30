@@ -1,3 +1,4 @@
+import {careerMastery,careerAbility,CAREER_SKILL_ID} from './rpg-world-career-mastery.js'
 import {isNovice} from './rpg-world-careers.js'
 import {ITEMS,SLOTS,DROP_TABLES} from './rpg-world-items.js'
 import {worldLevel} from './rpg-world-actors.js'
@@ -50,12 +51,13 @@ export function unlockNode(p,id){
  if(!p.classConfirmed||isNovice(p)||!n||p.nodes.includes(id)||availablePoints(p)<n.cost||n.requires&&!p.nodes.includes(n.requires))return false
  p.nodes.push(id);return true
 }
-export function assignSkill(p,id){if(id!=='starter'&&!nodesFor(p.classId).some(n=>n.id===id&&n.ability&&p.nodes.includes(id)))return false;p.activeSkill=id;return true}
-export function selectedSkill(p){const c=CLASSES[p.classId]||CLASSES.warrior;return nodesFor(p.classId).find(n=>n.id===p.activeSkill&&p.nodes.includes(n.id))?.ability||c.ability}
+export function assignSkill(p,id){if(id===CAREER_SKILL_ID){if(!careerAbility(p))return false;p.activeSkill=id;return true}if(id!=='starter'&&!nodesFor(p.classId).some(n=>n.id===id&&n.ability&&p.nodes.includes(id)))return false;p.activeSkill=id;return true}
+export function selectedSkill(p){if(p.activeSkill===CAREER_SKILL_ID&&careerAbility(p))return careerAbility(p);const c=CLASSES[p.classId]||CLASSES.warrior;return nodesFor(p.classId).find(n=>n.id===p.activeSkill&&p.nodes.includes(n.id))?.ability||c.ability}
 export function statsFor(p){
  const c=CLASSES[p.classId]||CLASSES.warrior,s={hp:c.hp,sp:c.sp,damage:c.base,defense:c.defense,range:c.range,attackDelay:650,healOnHit:0,regen:0,bonusRange:0,moveSpeed:0}
  const apply=o=>{for(const [k,v] of Object.entries(o||{})){if(k==='range')s.bonusRange+=v;else s[k]=(s[k]||0)+v}}
  for(const n of nodesFor(p.classId))if(p.nodes.includes(n.id))apply(n.stats)
+ apply(careerMastery(p)?.stats)
  for(const slot of SLOTS){const e=p.bag.find(x=>x.uid===p.equipped[slot]),item=ITEMS[e?.id];if(canEquip(p,item)&&item.slot===slot)apply(item.stats)}
  s.range+=s.bonusRange;s.attackDelay=Math.max(250,s.attackDelay);return s
 }
