@@ -1,3 +1,4 @@
+import {openWorldTab} from './valebrume-menu-helpers.mjs'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
@@ -12,7 +13,7 @@ try{
   await page.waitForTimeout(3000)
   const canvas=page.locator('[data-world-canvas]'),rect=await canvas.boundingBox()
   const tap=async loc=>width<500?loc.tap():loc.click()
-  await tap(page.locator('[data-vb-tab="inventory"]'))
+  await openWorldTab(page,'inventory',tap)
   await tap(page.locator('[data-vb-item="uid:coat"]'));await tap(page.locator('[data-vb-equip="coat"]'));await tap(page.locator('[data-vb-item-close]'))
   if(role==='archer'){await tap(page.locator('[data-vb-item="uid:recurve"]'));await tap(page.locator('[data-vb-equip="recurve"]'));await tap(page.locator('[data-vb-item-close]'))}
   await tap(page.locator('[data-vb-close]'))
@@ -51,7 +52,7 @@ try{
    console.log('EQUIPMENT DEPTH',JSON.stringify(occlusion))
   }
 
-  await tap(page.locator('[data-vb-tab="quests"]'))
+  await openWorldTab(page,'quests',tap)
   assert.match(await page.locator('[data-vb-panel]').textContent(),/Parle à Maëlle/)
   assert.deepEqual(await canvas.boundingBox(),rect)
   await tap(page.locator('[data-vb-pin-quest]'))
@@ -67,7 +68,7 @@ try{
    await page.waitForFunction(()=>worldTest.state().questMarkers.some(m=>m.npc==='guide'&&m.mark==='!'))
    await guide()
    await page.waitForFunction(()=>worldTest.save().quest===1,null,{timeout:10000})
-   await tap(page.locator('[data-vb-tab="quests"]'))
+   await openWorldTab(page,'quests',tap)
    assert.match(await page.locator('[data-vb-quest-objective]').textContent(),/0\/3/)
    await tap(page.locator('[data-vb-close]'))
    for(let n=1;n<=3;n++){
@@ -75,12 +76,12 @@ try{
     await page.waitForFunction(n=>worldTest.save().kills>=n,n,{timeout:12000})
    }
    await page.waitForFunction(()=>worldTest.state().questMarkers.some(m=>m.npc==='guide'&&m.mark==='?'))
-   await tap(page.locator('[data-vb-tab="quests"]'))
+   await openWorldTab(page,'quests',tap)
    assert.match(await page.locator('[data-vb-quest-objective]').textContent(),/Retourner voir Maëlle/)
    await tap(page.locator('[data-vb-close]'))
    await guide()
    await page.waitForFunction(()=>worldTest.save().quest===2,null,{timeout:10000})
-   await tap(page.locator('[data-vb-tab="quests"]'))
+   await openWorldTab(page,'quests',tap)
    assert.match(await page.locator('[data-vb-panel]').textContent(),/Récompenses obtenues : 100 XP · 40 or · 3 potions/)
    await page.screenshot({path:'valebrume-test-results/quest-completed.png'})
    await tap(page.locator('[data-vb-close]'))
