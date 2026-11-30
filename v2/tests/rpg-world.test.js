@@ -163,7 +163,7 @@ test('impact clock and movement marker are present, and old saves preserve extra
   const world=await source('../src/rpg-world.js')
   assert.match(world,/function routeTo\(point\)/)
   assert.match(world,/destination=goal/)
-  assert.match(world,/pendingHit=\{mobId:mob\.id,special,at:now\+210,range,/)
+  assert.match(world,/pendingHit=\{origin,dir,role:classKey,special,at:now\+210,range,/)
   assert.match(world,/resolveHit\(now\)/)
   assert.match(world,/\{\.\.\.old,region:player\.region/)
   assert.match(world,/data-world-journal/)
