@@ -135,7 +135,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   const effects=[], loot=[], deaths=[],projectiles=[],pickups=[]
   const reducedCombatMotion=window.matchMedia('(prefers-reduced-motion: reduce)')
   const audio=createWorldAudio({storage:{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)},slug:athleteSlug})
-  let combatTarget=null,combatTargetUntil=0
+  let combatTarget=null,combatTargetUntil=0,lastFootstep=0
   const refreshStats=()=>{const stats=statsFor(p);classKey=p.classId||'warrior';if(p.classConfirmed)normalizeShortcuts(p);skill=selectedSkill(p);player.maxHp=stats.hp;player.maxSp=stats.sp;player.hp=Math.min(player.hp,stats.hp);player.sp=Math.min(player.sp,stats.sp);return stats}
   function saveProgress(){syncPoints(p,player.xp);writeSave(athleteSlug,player);progressUI?.refresh()}
   function transaction(fn){const snapshot=structuredClone({farm:p.farm,bag:p.bag,nextId:p.nextId,lastForge:p.lastForge}),gold=player.coins;const result=fn();if(!result)return false;if(!writeSave(athleteSlug,player)){Object.assign(p,snapshot);player.coins=gold;announce('Sauvegarde indisponible : opération annulée.');return false}updateHud(performance.now());return result}
@@ -514,7 +514,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
         if(!route.length||now>nextSave){nextSave=now+1800;writeSave(athleteSlug,player)}
       }
     } // Idle retains the exact stopped position, rather than snapping to a tile.
-    if(oldRegion===player.region)player.walkDistance+=Math.hypot(player.drawX-oldX,player.drawY-oldY)
+    if(oldRegion===player.region){player.walkDistance+=Math.hypot(player.drawX-oldX,player.drawY-oldY);if(player.walkDistance-lastFootstep>=.85){lastFootstep=player.walkDistance;audio.play('step')}}
     resolveHit(now);advanceProjectiles(now)
     if(target && !route.length) {
       const npc=npcs.find(n=>n.id===target.id)
