@@ -177,7 +177,7 @@ function buildScene(region,trees,cottages,sector=null){
     if(region==='town'){
       const model=townTree(x,z,type||['oak','tall','young'][seed%3],seed),vertices=[]
       for(const p of model.paths)branchTube(scene.wood,p)
-      model.crowns.forEach(({center,radii},i)=>ellipsoid(vertices,...center,...radii,[.92+(i%3)*.035,.98,.76+(i%2)*.11],seed*11+i))
+      model.crowns.forEach(({center,radii},i)=>{ellipsoid(vertices,...center,...radii,[.84+(i%3)*.065,.92+(i%2)*.09,.70+(i%3)*.075],seed*11+i);if(sector){const [cx,cy,cz]=center,[rx,ry,rz]=radii;for(let k=0;k<2;k++){const a=seed*.7+i*2.4+k*2.5;ellipsoid(vertices,cx+Math.cos(a)*rx*.62,cy+ry*.25,cz+Math.sin(a)*rz*.58,rx*.48,ry*.46,rz*.52,[.96,.99,.78+k*.08],seed+i+k)}}})
       // Small golden fruit makes the orchard visually distinct without extra colliders.
       if(sector&&x>=106&&x<=147&&z>=15&&z<=33){
         for(const [i,crown] of model.crowns.entries()){
@@ -254,7 +254,7 @@ function prairieTint(x,z){
  const surface=prairieSurface(x,z),n=noise(x*.36,z*.36)*.07+noise(x*2.7,z*2.7)*.035
  const palettes={grass:[.43,.58,.29],road:[.72,.62,.43],bank:[.48,.56,.37],water:[.22,.45,.52],bridge:[.66,.57,.40],ford:[.43,.56,.51]}
  let c=palettes[surface]
- if(surface==='grass'){const t=Math.max(0,Math.min(1,(2.0-roadDistance(x,z))/.65));c=c.map((v,i)=>v*(1-t)+palettes.road[i]*t)}
+ if(surface==='grass'||surface==='road'){const edge=1.45+noise(x*1.1,z*1.1)*.32+noise(x*.32,z*.32)*.24,t=Math.max(0,Math.min(1,(edge+.5-roadDistance(x,z))/.85));c=palettes.grass.map((v,i)=>v*(1-t)+palettes.road[i]*t)}
  return c.map(v=>Math.max(0,Math.min(1,v+n)))
 }
 function buildPrairieSector(scene,{sx,sy}){
@@ -265,7 +265,8 @@ function buildPrairieSector(scene,{sx,sy}){
   for(const i of [0,1,2,0,2,3])vert(scene.ground,points[i],points[i][0]/3,points[i][2]/3,colors[i])
   const cx=x+.5,cz=z+.5,surface=prairieSurface(cx,cz),n=noise(cx*12.3,cz*9.7)
   if(surface==='water'&&n>.35){const a=[cx-.32,.008,cz+.11],b=[cx+.32,.008,cz+.14];quad(scene.flat,a,b,[b[0],.008,b[2]+.035],[a[0],.008,a[2]+.035],[.37,.62,.66])}
-  if(surface==='grass'&&n>.48){for(let k=0;k<3;k++){const dx=(k-1)*.09;tri(scene.flat,[cx+dx-.027,.01,cz],[cx+dx+.027,.01,cz],[cx+dx+.035,.12+Math.abs(n)*.13,cz-.07],[.36+k*.07,.53+k*.07,.24])}}
+  if(surface==='grass'&&n>.38){for(let k=0;k<3;k++){const dx=(k-1)*.09;tri(scene.flat,[cx+dx-.027,.01,cz],[cx+dx+.027,.01,cz],[cx+dx+.035,.10+Math.abs(n)*.14,cz-.07],[.34+k*.075,.49+k*.085,.23+k*.025])}if(n>.82){for(let k=0;k<2;k++){const x=cx+.13*k,z=cz-.14,ht=.12+k*.025;tri(scene.flat,[x-.035,ht,z],[x+.035,ht,z],[x,ht+.055,z],[.92,.81,.48])}}}
+  if(surface==='road'&&n>.45){const x=cx+(n-.5)*.55,z=cz-.25;quad(scene.flat,[x-.08,.006,z],[x+.08,.006,z+.03],[x+.07,.006,z+.08],[x-.07,.006,z+.05],[.58,.49,.34])}
   if(surface==='bank'&&n>.22&&Math.abs(cz-54)>3&&Math.abs(cz-92)>3){for(let j=0;j<3;j++){const x=cx+(j-1)*.11,z=cz+.14,ht=.28+.09*j;tri(scene.flat,[x-.023,.01,z],[x+.023,.01,z],[x+.08,ht,z],[.37,.49,.21]);quad(scene.flat,[x+.04,ht-.065,z],[x+.10,ht-.065,z],[x+.10,ht+.018,z],[x+.04,ht+.018,z],[.57,.42,.22])}}
   if(surface==='ford'){for(let i=0;i<2;i++)box(scene.stone,cx+(i-.5)*.32,.005,cz,.29,.015,.34,[.75,.89,.83])}
   if(surface==='bridge'){box(scene.wood,cx,.002,cz,.98,.016,.98,[1.12,1.06,.86]);if(Math.abs(cz-54)>.9){const edge=cz+Math.sign(cz-54)*.43;box(scene.wood,cx,0,edge,.14,.5,.14);box(scene.wood,cx,.42,edge,.98,.12,.10)}}
@@ -281,7 +282,7 @@ function buildPrairieSector(scene,{sx,sy}){
 }
 function prairieGrain(){
  const c=canvas(128,128),g=c.getContext('2d'),im=g.createImageData(128,128),r=rng(538)
- for(let i=0;i<128*128;i++){const n=214+Math.floor(r()*41);im.data.set([n,n,n,255],i*4)}g.putImageData(im,0,0);return c
+ for(let i=0;i<128*128;i++){const x=i%128,y=Math.floor(i/128),n=Math.max(170,Math.min(255,220+Math.floor(r()*25)+Math.round(noise(x*.12,y*.12)*18+noise(x*.48,y*.48)*9)));im.data.set([n,n,n,255],i*4)}g.putImageData(im,0,0);return c
 }
 function disk(out,x,z,r,y,color,ratio=1){for(let i=0;i<24;i++){const a=i*Math.PI/12,b=(i+1)*Math.PI/12;tri(out,[x,y,z],[x+r*Math.cos(a),y,z+r*ratio*Math.sin(a)],[x+r*Math.cos(b),y,z+r*ratio*Math.sin(b)],color)}}
 function ring(out,x,z,r,y,color){for(let i=0;i<32;i++){const a=i*Math.PI/16,b=(i+1)*Math.PI/16;quad(out,[x+r*Math.cos(a),y,z+r*Math.sin(a)],[x+r*Math.cos(b),y,z+r*Math.sin(b)],[x+(r-.045)*Math.cos(b),y,z+(r-.045)*Math.sin(b)],[x+(r-.045)*Math.cos(a),y,z+(r-.045)*Math.sin(a)],color)}}
