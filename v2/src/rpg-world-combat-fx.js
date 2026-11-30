@@ -3,7 +3,7 @@
 export const COMBAT_FX_LIMIT=64
 const clamp=v=>Math.max(0,Math.min(1,v))
 const TAU=Math.PI*2
-export const effectLifetime=kind=>({slash:300,impact:340,critical:470,wall:210,release:220,death:480,earth:420,heal:450,damage:950}[kind]||300)
+export const effectLifetime=kind=>({slash:300,impact:340,critical:470,wall:210,release:220,death:480,earth:420,heal:450,damage:950,dash:350}[kind]||300)
 export function appendCombatEffect(list,e){list.push(e);if(list.length>COMBAT_FX_LIMIT)list.splice(0,list.length-COMBAT_FX_LIMIT)}
 export function effectProgress(e,now){const age=now-e.at,duration=effectLifetime(e.kind);return age<0||age>=duration?null:age/duration}
 export function hitTint(tint,hitAt,now,deathAt){
@@ -51,6 +51,8 @@ export function drawCombatEffects(ctx,scene,effects,shots,now,w,h,reduced=false)
    const scale=critical&&!reduced?1+.22*Math.max(0,1-t*6):1
    ctx.translate(a.x,a.y-t*40);ctx.scale(scale,scale);ctx.textAlign='center';ctx.textBaseline='middle'
    ctx.font='900 '+(critical?22:heal?15:18)+'px system-ui';ctx.lineWidth=critical?4:3;ctx.strokeStyle='#20272a';ctx.strokeText(e.value,0,0);ctx.fillStyle=color;ctx.fillText(e.value,0,0)
+  }else if(e.kind==='dash'){
+   const b=scene.project(e.tx,e.ty,.3);if(!reduced&&b.depth>0){for(let i=0;i<3;i++)segment(ctx,a.x,a.y+i*4,b.x,b.y+i*4,color,2-i*.4)}else ring(ctx,a.x,a.y,9,color,1.5)
   }else if(e.kind==='slash'){
    const b=scene.project(e.tx,e.ty,.75)
    if(b.depth>0){
