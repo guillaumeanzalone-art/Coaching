@@ -1,3 +1,4 @@
+import {openWorldTab} from './valebrume-menu-helpers.mjs'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
@@ -44,7 +45,7 @@ try{
    const held=await state();await page.waitForTimeout(800);await page.keyboard.down('a');await page.waitForTimeout(800);await page.keyboard.up('a')
    assert.equal((await state()).started,held.started)
   }
-  await tap(page.locator('[data-vb-tab="inventory"]'));const opened=await state()
+  await openWorldTab(page,'inventory',tap);const opened=await state()
   await page.keyboard.press('a');await page.waitForTimeout(250);assert.equal((await state()).started,opened.started)
   await tap(page.locator('[data-vb-close]'))
   await page.evaluate(()=>{const i=document.createElement('input');i.id='typing-test';document.body.append(i);i.focus()})
