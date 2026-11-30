@@ -1,3 +1,4 @@
+import {criticalChance,impactRecovery} from './rpg-world-career-mastery.js'
 import {restoreGroundLoot,worldHitAt} from './rpg-world-stability.js'
 import {guildHtml,bindGuild} from './rpg-world-guild.js'
 import {isDungeon,beginDungeon,enterDungeonRoom,dungeonPortals,canEnterDungeon,clearDungeonRoom,leaveDungeon,dungeonObjective} from './rpg-world-dungeon.js'
@@ -321,12 +322,15 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   function applyHit(mob,{special,ability},now){
     combatTarget=mob.id;combatTargetUntil=now+6500
     mob.hitAt=now
-    const critical=Math.random()<.13
+    const critical=Math.random()<criticalChance(p)
     const dmg=damageFor(p,player.xp,ability,Math.random()*4-2,critical)
     if(ability?.guard){guard={value:ability.guard,until:now+ability.guardDuration};addEffect('damage',player.drawX,player.drawY,'+'+ability.guard+' DEF', '#b8d8ed',now)}
     if(ability?.root)mob.rootUntil=now+ability.root
     if(ability?.slow)mob.slowUntil=now+ability.slow
     player.hp=Math.min(player.maxHp,player.hp+statsFor(p).healOnHit)
+    const recovery=impactRecovery(ability,player);player.hp+=recovery.heal;player.sp+=recovery.mana
+    if(recovery.heal){addEffect('heal',player.drawX,player.drawY,'','#a0ffad',now);addEffect('damage',player.drawX,player.drawY,'+'+recovery.heal+' PV','#a0ffad',now)}
+    if(recovery.mana)addEffect('damage',player.drawX,player.drawY,'+'+recovery.mana+' PM','#a6cfff',now)
     mob.hp=Math.max(0,mob.hp-dmg)
     addEffect('damage',mob.drawX,mob.drawY,critical?'CRIT '+dmg:String(dmg),critical?'#ffdd70':special?ability.color:'#fff4de',now)
     addEffect(critical?'critical':'impact',mob.drawX,mob.drawY,'',critical?'#ffdd70':special?ability.color:'#fff4de',now)
