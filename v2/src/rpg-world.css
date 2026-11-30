@@ -707,3 +707,6 @@
 .ga-world .vb-guild-panel li.is-mine{color:#a7e0b4}
 .ga-world .vb-guild-panel [data-vb-guild-message]{color:#e8c981;min-height:1em}
 @container(max-width:660px){.ga-world .vb-guild-panel{inset:6px 6px auto;width:auto;max-height:calc(100% - 68px)}}
+
+.ga-world .ga-world-dock.vb-icon-dock .vb-icon-menu[data-vb-guild-nav]{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.ga-world .vb-icon-menu[data-vb-guild-nav] button svg{max-width:26px;max-height:26px}
