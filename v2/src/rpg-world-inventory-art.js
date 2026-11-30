@@ -28,10 +28,13 @@ function materialPixels(id){
  const c=id==='thorn_plate'?'#8f9f65':id==='arkane_shard'?'#be9de1':id==='basalt'?'#788299':'#a7a397'
  poly([[6,7],[16,3],[25,8],[28,18],[23,27],[10,29],[4,20]],edge);poly([[8,9],[16,5],[23,10],[25,18],[21,25],[11,27],[6,19]],c);poly([[8,9],[16,5],[19,13],[13,18],[6,19]],'#c5c5b4');poly([[19,13],[23,10],[25,18],[21,25],[13,18]],'#69727a');return p
 }
+export function inventoryIconPixels(id,{empty=false}={}){
+ const i=ITEMS[id],model=empty?({weapon:'sword',armor:'vest',accessory:'charm'}[id]):i?.visual==='travel-coat'?'coat-front':i?.visual
+ return model?equipmentPixels(model):materialPixels(id)
+}
 export function inventoryIconSvg(id,{empty=false}={}){
  const key=id+':'+empty;if(cache.has(key))return cache.get(key)
- const i=ITEMS[id],model=empty?({weapon:'sword',armor:'vest',accessory:'charm'}[id]):i?.visual==='travel-coat'?'coat-front':i?.visual
- const pixels=model?equipmentPixels(model):materialPixels(id)
+ const pixels=inventoryIconPixels(id,{empty})
  let paths=new Map()
  for(let y=0;y<32;y++)for(let x=0;x<32;){const color=pixels[y*32+x];if(!color){x++;continue}let n=1;while(x+n<32&&pixels[y*32+x+n]===color)n++;const c=empty?'#84978e':color;paths.set(c,(paths.get(c)||'')+'M'+x+' '+y+'h'+n+'v1h-'+n+'z');x+=n}
  const svg='<svg viewBox="0 0 32 32" class="vb-local-item-art" aria-hidden="true" shape-rendering="crispEdges"'+(empty?' opacity=".45"':'')+'>'+[...paths].map(([c,d])=>'<path fill="'+c+'" d="'+d+'"/>').join('')+'</svg>';cache.set(key,svg);return svg
