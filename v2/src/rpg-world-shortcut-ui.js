@@ -20,7 +20,7 @@ export function createShortcutUI(host,{p,player,blocked,onUse,onSave,focus,skill
   if(selected)fitPicker()
   for(const b of slots){
    const {shortcutKind:kind,shortcutIndex:i}=b.dataset,id=p.shortcuts?.[kind]?.[i],ability=kind==='skills'?shortcutAbility(p,id):null,exists=kind==='skills'?!!ability:!!ITEMS[id],name=ability?.name||ITEMS[id]?.name||'Case vide',count=kind==='potions'&&exists?potionCount(p,player):null,remain=shortcutRemaining(ability,now,skillAt())
-   const signature=[id,p.classId,exists].join(':')
+   const signature=[id,p.classId,p.careerId,ability?.name,exists].join(':')
    if(b.dataset.signature!==signature){b.dataset.signature=signature;b.querySelector('[data-shortcut-icon]').innerHTML=exists?(ability?talentIcon(id==='starter'?p.classId:id):inventoryItemIcon(ITEMS[id])):'<b class="vb-shortcut-plus">+</b>'}
    b.dataset.id=exists?id:'';b.dataset.empty=String(!exists);b.dataset.unavailable=String(exists&&(count===0||!!ability&&player.sp<ability.cost));b.setAttribute('aria-label',name+(count!==null?' ×'+count:'')+(remain?' · '+Math.ceil(remain/1000)+' s':''))
    b.title=name+(ability?' · '+ability.cost+' PM':'')
