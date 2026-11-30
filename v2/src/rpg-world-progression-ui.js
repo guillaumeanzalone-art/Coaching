@@ -1,3 +1,4 @@
+import {ELEMENTS} from './rpg-world-advanced-combat.js'
 import {careerMastery,masteryForCareer,CAREER_SKILL_ID} from './rpg-world-career-mastery.js'
 import {sortBag,equipmentProjection,rotatePreview,INVENTORY_SORTS} from './rpg-world-inventory-view.js'
 import {worldMenuIcon} from './rpg-world-menu.js'
@@ -169,7 +170,7 @@ export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}
  function masteryCard(){
    const m=careerMastery(p);if(!m)return ''
    const a=m.ability,assigned=p.shortcuts?.skills?.includes(CAREER_SKILL_ID)
-   return '<section class="vb-mastery-card"><header><span class="vb-mastery-icon" aria-hidden="true">✦</span><div><strong>Maîtrise · '+esc(careerFor(p).name)+'</strong><small>Acquise avec le métier · aucun point requis</small></div></header><p>'+esc(m.passive)+'</p><b>'+esc(a.name)+'</b><p>'+esc(a.detail)+(m.advanced?' · Version suprême : +12 % de dégâts de compétence.':'')+'</p><small>'+statValue(a.multiplier*100)+' %'+(a.hits>1?' × '+a.hits+' impacts':'')+' · '+a.cost+' PM · '+statValue(a.cooldown/1000)+' s · portée '+statValue(a.range+statsFor(p).bonusRange)+'</small><button type="button" data-vb-mastery-assign '+(assigned?'disabled':'')+'>'+(assigned?'✓ Dans les raccourcis':'Assigner au raccourci 1')+'</button></section>'
+   return '<section class="vb-mastery-card"><header><span class="vb-mastery-icon" aria-hidden="true">✦</span><div><strong>Maîtrise · '+esc(careerFor(p).name)+'</strong><small>Acquise avec le métier · aucun point requis</small></div></header><p>'+esc(m.passive)+'</p><b>'+esc(a.name)+'</b><p>'+esc(a.detail)+(ELEMENTS[a.element]?' · Élément : '+ELEMENTS[a.element].name:'')+(m.advanced?' · Version suprême : +12 % de dégâts de compétence.':'')+'</p><small>'+statValue(a.multiplier*100)+' %'+(a.hits>1?' × '+a.hits+' impacts':'')+' · '+a.cost+' PM · '+statValue(a.cooldown/1000)+' s · portée '+statValue(a.range+statsFor(p).bonusRange)+'</small><button type="button" data-vb-mastery-assign '+(assigned?'disabled':'')+'>'+(assigned?'✓ Dans les raccourcis':'Assigner au raccourci 1')+'</button></section>'
  }
  function talentTree(){
    if(!p.classConfirmed)return '<p>Choisis ta classe.</p>'
