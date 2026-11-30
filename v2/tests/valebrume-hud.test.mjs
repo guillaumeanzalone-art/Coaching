@@ -16,7 +16,7 @@ test('HUD has unique live values, accessible gauges and hidden journal',()=>{
  assert.match(r,/data-vb-journal-body hidden/);assert.match(r,/data-vb-world-shortcut/)
  assert.match(r,/A : attaque/)
 })
-test('live HUD uses equipped portrait only when needed, preserves text and journal interactions',()=>{
+test('journal retains six messages, unread count and accessible open/close lifecycle',()=>{
  const map=new Map(),listeners=new Map(),calls=[]
  function node(){const attrs=new Map(),events=new Map(),children=[];return {attrs,events,children,style:{},hidden:true,textContent:'',title:'',parentElement:{setAttribute:(k,v)=>attrs.set(k,v)},setAttribute:(k,v)=>attrs.set(k,v),addEventListener:(k,v)=>events.set(k,v),removeEventListener:k=>events.delete(k),append:e=>children.push(e),get firstElementChild(){return {remove:()=>children.shift()}}}}
  const query=s=>{if(!map.has(s))map.set(s,node());return map.get(s)}
