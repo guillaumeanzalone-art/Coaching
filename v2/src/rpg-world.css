@@ -666,3 +666,8 @@
 .ga-world .vb-local-legend span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--marker);margin-right:4px}
 .ga-world .vb-local-content [data-vb-local-info]{display:block;color:#cad5bc;margin:6px 0;line-height:1.3}
 @container(max-width:660px){.ga-world .ga-world-hud .vb-local-map{inset:6px 6px auto;width:auto;max-height:calc(100% - 68px)}}
+
+/* Phase 7 — clock stays readable and does not tint the HUD. */
+.ga-world .vb-hud-area .vb-world-time{font-variant-numeric:tabular-nums;color:#e3c88e;font-size:10px;letter-spacing:0}
+.ga-world .vb-hud-area .vb-world-time[data-phase="Nuit"]{color:#b4c9f0}
+.ga-world .vb-hud-area .vb-world-time[data-phase="Aube"],.ga-world .vb-hud-area .vb-world-time[data-phase="Crépuscule"]{color:#f2ba86}
