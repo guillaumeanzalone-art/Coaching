@@ -1,0 +1,52 @@
+name: Valebrume stability audit
+on:
+  push:
+    branches: [v2-refactor]
+    paths:
+      - 'v2/src/rpg-world-stability.js'
+      - 'v2/tests/valebrume-stability.test.mjs'
+      - '.github/workflows/valebrume-stability.yml'
+  workflow_dispatch:
+jobs:
+  units:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - working-directory: v2
+        run: node --test tests/rpg-world*.test.js tests/valebrume*.test.mjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [loot, shortcuts, hud-refresh, world-network, joystick, prairie, dungeon, guild]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: v2/package-lock.json
+      - working-directory: v2
+        run: |
+          npm ci --ignore-scripts --no-audit
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - working-directory: v2
+        run: npm run build
+      - working-directory: v2
+        run: |
+          npm run dev -- --host 127.0.0.1 --port 4173 > /tmp/valebrume-vite.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/tests/valebrume-browser.html >/dev/null && break; sleep 1; done
+          node tests/valebrume-${{ matrix.scenario }}-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stability-${{ matrix.scenario }}
+          path: v2/valebrume-test-results/
+          if-no-files-found: ignore
