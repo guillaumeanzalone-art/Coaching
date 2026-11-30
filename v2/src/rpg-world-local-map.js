@@ -53,7 +53,7 @@ export function createLocalMap(host,{storage,slug,read,background,onOpen=()=>{},
   g.drawImage(source,view.x,view.y,view.sw,view.sh,view.ox,view.oy,dw,dh)
   const key=state.id+':'+state.w+':'+state.h+':'+state.revision
   if(key!==fogKey){fogKey=key;fog=document.createElement('canvas');fog.width=state.cols;fog.height=state.rows;const f=fog.getContext('2d');f.fillStyle='#142a28';f.fillRect(0,0,fog.width,fog.height);for(const n of state.cells)f.clearRect(n%state.cols,Math.floor(n/state.cols),1,1)}
-  g.drawImage(fog,0,0,state.cols,state.rows,view.ox-view.x*view.scale,view.oy-view.y*view.scale,state.cols*STEP*view.scale,state.rows*STEP*view.scale)
+  g.save();g.beginPath();g.rect(view.ox,view.oy,dw,dh);g.clip();g.drawImage(fog,0,0,state.cols,state.rows,view.ox-view.x*view.scale,view.oy-view.y*view.scale,state.cols*STEP*view.scale,state.rows*STEP*view.scale);g.restore()
   for(const m of markers){
    const x=view.ox+(m.x+.5-view.x)*view.scale,y=view.oy+(m.y+.5-view.y)*view.scale
    if(x<view.ox||y<view.oy||x>view.ox+dw||y>view.oy+dh)continue
@@ -67,9 +67,8 @@ export function createLocalMap(host,{storage,slug,read,background,onOpen=()=>{},
  function update(){
   const s=read(),{player,width,height}=s,state=exploration.region(player.region,width,height)
   exploration.reveal(state,player.drawX,player.drawY)
-  if(region!==player.region){region=player.region;zoom=1;center=null;fogKey='';if(open)close()}
+  if(region!==player.region){const changed=!!region;region=player.region;zoom=1;center=null;fogKey='';if(changed&&open)close()}
   const source=background(),markers=mapMarkers({...s,exploration,state})
-  const localScale=Math.max(1,Math.min(width/30,height/22)),local=mapView(width,height,mini.width,mini.height,Math.max(localScale,Math.min(width/30,8)),{x:player.drawX+.5,y:player.drawY+.5})
   // For the long prairie, choose the actual local tile span rather than the whole strip.
   const miniZoom=Math.max(1,(mini.width/30)/Math.min(mini.width/width,mini.height/height))
   draw(mini,source,state,mapView(width,height,mini.width,mini.height,miniZoom,{x:player.drawX+.5,y:player.drawY+.5}),markers)
