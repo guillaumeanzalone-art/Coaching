@@ -1,3 +1,4 @@
+import {paintMaterial,regionStyle,paintGroundDetails,houseTrim} from './rpg-world-environment-art.js'
 import {renderPixelRatio,growCapacity,visibleSprite,createTextureCache,MAX_SPRITE_TEXTURES} from './rpg-world-render-budget.js'
 import {regionLighting,villageLights} from './rpg-world-daylight.js'
 import {lootAppearance,lootSprite} from './rpg-world-loot-fx.js'
@@ -39,24 +40,7 @@ const rng=(seed)=>()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296
 const rgb=(r,g,b)=>[r/255,g/255,b/255]
 const noise=(x,y)=>Math.sin(x*1.7+y*.57)*.55+Math.sin(x*.41-y*1.3)*.45
 function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
-function surface(kind){
-  const c=canvas(256,256),g=c.getContext('2d'),r=rng(29+kind.length*71)
-  const colors={grass:['#75965a','#64834e','#93ae6b','#4d733f'],stone:['#9e9b85','#8a8877','#c9c2a5','#727970'],wall:['#d9c7a1','#bbaa89','#ede0c3','#8e806a'],roof:['#985748','#783e35','#c17d61','#6c403b'],wood:['#765338','#543e2b','#96704c','#a47d52'],leaf:['#5c8341','#416833','#7b9c52','#344e2d'],ruins:['#747c85','#5c6672','#959ba1','#454f5b']}
-  const p=colors[kind]||colors.grass;g.fillStyle=p[0];g.fillRect(0,0,256,256)
-  for(let i=0;i<13000;i++){g.fillStyle=p[1+Math.floor(r()*3)];g.globalAlpha=.12+r()*.32;g.fillRect(r()*256,r()*256,1+r()*4,1+r()*3)}
-  g.globalAlpha=1
-  if(kind==='roof'||kind==='stone'||kind==='wall'){
-    const rows=kind==='roof'?13:7,dy=256/rows
-    for(let y=0;y<rows;y++)for(let x=-1;x<8;x++){
-      const xx=x*38+(y%2)*19,yy=y*dy
-      g.strokeStyle=kind==='roof'?'#653d36aa':'#625f5270';g.lineWidth=2;g.strokeRect(xx+1,yy+1,37,dy-1)
-      g.strokeStyle='#fff4d12e';g.lineWidth=1;g.beginPath();g.moveTo(xx+2,yy+2);g.lineTo(xx+36,yy+2);g.stroke()
-    }
-  }else if(kind==='wood'){
-    for(let i=0;i<45;i++){g.strokeStyle=p[1+i%3];g.globalAlpha=.25;g.beginPath();g.moveTo(i*6,0);g.bezierCurveTo(i*6-5,80,i*6+8,160,i*6,256);g.stroke()}g.globalAlpha=1
-  }
-  return c
-}
+function surface(kind){const c=canvas(256,256);paintMaterial(c.getContext('2d'),kind,256);return c}
 // Continuous, original terrain texture: one world-space atlas, not grid tiles.
 function groundAtlas(region,trees=[]){
   const n=region==='town'?2048:1024,c=canvas(n,n),g=c.getContext('2d'),r=rng(710),zone=NEW_REGIONS[region],isRuin=region==='ruins'||region==='stonewatch'||zone?.biome==='crypt'
@@ -74,6 +58,8 @@ function groundAtlas(region,trees=[]){
     const f=zone&&featureAt(zone,Math.round(x),Math.round(z));if(f?.kind==='water'||region==='marsh'&&!marshLand(Math.round(x),Math.round(z))&&!marshBridge(Math.round(x),Math.round(z))){d[k]=49+variation*.4;d[k+1]=105+variation*.6;d[k+2]=118+variation*.7}d[k+3]=255
   }
   g.putImageData(im,0,0)
+  const style=regionStyle(region,zone?.biome)
+  if(region!=='tide')paintGroundDetails(g,n,style)
   for(let i=0;i<(region==='town'?30000:14000);i++){
     const x=r()*n,y=r()*n,wx=-12+x/n*48,wz=-12+y/n*48
     const road=Math.abs(wz-10.4-1.25*Math.sin(wx*.28))<1.2||Math.abs(wx-10.9-.85*Math.sin(wz*.43))<1.15||Math.hypot(wx-11,wz-10.5)<2.5
@@ -208,19 +194,20 @@ function buildScene(region,trees,cottages,sector=null){
     }
   }
   trees.forEach(([x,z,type],i)=>tree(x,z,i,type))
-  const zone=NEW_REGIONS[region]
+  const zone=NEW_REGIONS[region],style=regionStyle(region,zone?.biome)
+  const trim=(dimensions,variant)=>{for(const t of houseTrim(dimensions,style,variant))box(scene[t.material],t.x,t.y,t.z,t.w,t.h,t.d,t.tint)}
   if(zone)for(const f of zone.features){
     const x=f.x+(f.w-1)/2,z=f.y+(f.h-1)/2,w=f.w*.96,d=f.h*.96
     if(f.kind==='water'){quad(scene.flat,[x-w/2,.01,z-d/2],[x+w/2,.01,z-d/2],[x+w/2,.01,z+d/2],[x-w/2,.01,z+d/2],[.18,.38,.44]);for(let i=0;i<5;i++)box(scene.flat,x,.014,z-d/2+(i+.5)*d/5,w*.77,.004,.035,[.31,.53,.57])}
     else if(f.kind==='bridge'){for(let i=0;i<f.h*3;i++)box(scene.wood,x,.035,z-d/2+(i+.5)*d/(f.h*3),w,.025,d/(f.h*3)*.94,[1,.95,.82])}
-    else if(f.kind==='house'){box(scene.stone,x,0,z,w,.24,d);box(scene.wall,x,.24,z,w,1.9,d);const y=2.14,a=[x-w/2-.12,y,z-d/2-.15],b=[x+w/2+.12,y,z-d/2-.15],c=[x+w/2+.12,y,z+d/2+.15],e=[x-w/2-.12,y,z+d/2+.15],r=[x-w/2-.12,y+.92,z],t=[x+w/2+.12,y+.92,z];quad(scene.roof,a,b,t,r);quad(scene.roof,e,r,t,c);tri(scene.wall,a,r,e,white);tri(scene.wall,b,c,t,white);box(scene.wood,x,0,z+d/2+.02,.56,1.35,.04)}
+    else if(f.kind==='house'){box(scene.stone,x,0,z,w,.24,d);box(scene.wall,x,.24,z,w,1.9,d);const y=2.14,a=[x-w/2-.12,y,z-d/2-.15],b=[x+w/2+.12,y,z-d/2-.15],c=[x+w/2+.12,y,z+d/2+.15],e=[x-w/2-.12,y,z+d/2+.15],r=[x-w/2-.12,y+.92,z],t=[x+w/2+.12,y+.92,z];quad(scene.roof,a,b,t,r);quad(scene.roof,e,r,t,c);tri(scene.wall,a,r,e,white);tri(scene.wall,b,c,t,white);box(scene.wood,x,0,z+d/2+.02,.56,1.35,.04);for(const dx of [-w*.32,w*.32]){box(scene.wood,x+dx,.98,z+d/2+.04,.61,.69,.07);box(scene.flat,x+dx,1.05,z+d/2+.083,.44,.52,.018,[.22,.32,.34])}trim({x,z,w,d,height:y,roofRise:.92},f.x+f.y)}
     else if(f.kind==='stall'){box(scene.wood,x,0,z,w,.8,d);for(const dx of [-w*.42,w*.42])for(const dz of [-d*.4,d*.4])box(scene.wood,x+dx,0,z+dz,.12,1.7,.12);for(let i=0;i<6;i++)box(scene.roof,x-w/2+(i+.5)*w/6,1.65,z,w/6,.10,d+.22,i%2?[1.3,1.1,.7]:[.65,.8,.75])}
     else if(f.kind==='field'){box(scene.flat,x,0,z,w,.025,d,[.35,.23,.13]);for(let i=0;i<f.w*3;i++)for(let j=0;j<f.h*2;j++)box(scene.flat,x-w/2+(i+.5)*w/(f.w*3),.02,z-d/2+(j+.5)*d/(f.h*2),.08,.18,.08,[.54,.64,.22])}
     else if(f.kind==='fountain'){box(scene.stone,x,0,z,w,.38,d);box(scene.flat,x,.39,z,w*.72,.012,d*.67,[.25,.53,.63]);box(scene.stone,x,.39,z,.18,.55,.18)}
     else if(f.kind==='hay'){box(scene.wood,x,0,z,w,.8,d,[1.2,1.16,.62]);box(scene.wood,x,.8,z,w*.74,.4,d*.72,[1.2,1.16,.62])}
     else if(f.kind==='stump'){cylinder(scene.wood,x,z,.45,.36,[1,1,1]);box(scene.wood,x,.45,z,.55,.05,.55,[1.2,1.2,1.2])}
     else if(f.kind==='dune'||f.kind==='cliff'){const tint=f.kind==='dune'?[1.2,1.06,.73]:[.83,.89,1.02];for(let i=0;i<3;i++)ellipsoid(scene.stone,x+(i-1)*w*.23,.4,z+(i%2-.5)*d*.2,w*.28,(f.kind==='dune'?1.0:2.3)+i*.13,d*.48,tint,i+17)}
-    else {box(scene.ruins,x,0,z,w,f.kind==='monolith'?2.1:f.kind==='altar'?.85:1.65,d);box(scene.stone,x,f.kind==='monolith'?2.1:f.kind==='altar'?.85:1.65,z,w*.86,.18,d*.86)}
+    else {const H=f.kind==='monolith'?2.1:f.kind==='altar'?.85:1.65;box(scene.ruins,x,0,z,w,H,d);box(scene.stone,x,H,z,w*.86,.18,d*.86);box(scene.stone,x,.13,z,w,.16,d,[.76,.79,.86]);if(f.kind==='altar'){box(scene.flat,x,H+.185,z,w*.36,.015,d*.42,[.54,.39,.69]);box(scene.stone,x,H+.185,z,w*.44,.04,.06,[1.15,1.05,.82])}else{for(const dx of [-w*.28,w*.28])box(scene.stone,x+dx,.33,z+d/2-.025,.11,H-.45,.07,[.85,.88,.95]);box(scene.flat,x,H*.57,z+d/2+.016,.13,.28,.018,[.48,.57,.67])}}
   }
   if(region==='marsh')for(let y=1;y<18;y++)for(let x=1;x<22;x++)if(marshBridge(x,y)&&!marshLand(x,y))for(let k=0;k<3;k++)box(scene.wood,x,.012,y-.5+(k+.5)/3,.98,.025,.31)
 
@@ -237,6 +224,7 @@ function buildScene(region,trees,cottages,sector=null){
     for(const dx of [-w/2+.04,w/2-.04])box(scene.wood,x+dx,.29,z+d/2+.047,.12,1.86,.09)
     box(scene.wood,x,1.99,z+d/2+.045,w,.13,.1)
     box(scene.stone,x,0,z+d/2+.28,.92,.13,.52)
+    trim({x,z,w,d,height:H,chimney:true},h.x)
     if(region==='town'&&h.x===7){const q=z+d/2+.13;quad(scene.sign,[x-.64,1.56,q],[x+.64,1.56,q],[x+.64,2.09,q],[x-.64,2.09,q]);box(scene.wood,x+1.05,0,z+d/2+.19,.32,.35,.32,[.8,.95,.8])}
   }
   if(region==='town'&&!sector){
