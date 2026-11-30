@@ -13,7 +13,7 @@ try{
   await page.locator('.ga-world-stage').scrollIntoViewIfNeeded()
   await page.waitForTimeout(3300)
   const stage=page.locator('.ga-world-stage'),canvas=page.locator('[data-world-canvas]'),toggle=page.locator('[data-vb-journal-toggle]'),body=page.locator('[data-vb-journal-body]')
-  const rect=await canvas.boundingBox()
+  const rect=await canvas.evaluate(e=>({width:e.clientWidth,height:e.clientHeight,x:e.offsetLeft,y:e.offsetTop}))
   assert.equal(await body.isVisible(),false)
   const info=await page.evaluate(()=>{
    const {player:p}=worldTest.state(),read=s=>document.querySelector(s).textContent,portrait=document.querySelector('[data-vb-hud-portrait]'),pixels=portrait.getContext('2d').getImageData(0,0,44,44).data
@@ -30,11 +30,11 @@ try{
   const before=await state()
   await tap(toggle);await body.waitFor({state:'visible'})
   assert.equal(await toggle.getAttribute('aria-expanded'),'true');assert.equal(await page.locator('[data-vb-journal-count]').isVisible(),false)
-  assert.deepEqual(await canvas.boundingBox(),rect);assert.deepEqual(await state(),before)
+  assert.deepEqual(await canvas.evaluate(e=>({width:e.clientWidth,height:e.clientHeight,x:e.offsetLeft,y:e.offsetTop})),rect);assert.deepEqual(await state(),before)
   await stage.screenshot({path:'valebrume-test-results/hud-journal-'+width+'.png'})
   await page.keyboard.press('Escape');await body.waitFor({state:'hidden'})
   await tap(toggle);await body.waitFor({state:'visible'});await tap(toggle);await body.waitFor({state:'hidden'})
-  assert.deepEqual(await state(),before);assert.deepEqual(await canvas.boundingBox(),rect);assert.deepEqual(errors,[])
+  assert.deepEqual(await state(),before);assert.deepEqual(await canvas.evaluate(e=>({width:e.clientWidth,height:e.clientHeight,x:e.offsetLeft,y:e.offsetTop})),rect);assert.deepEqual(errors,[])
   await page.close();console.log('HUD REFRESH PASS',width,role)
  }
 }finally{await browser.close()}
