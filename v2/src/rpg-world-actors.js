@@ -1,10 +1,12 @@
+import {equipmentProfile} from './rpg-world-gear-visuals.js'
+import {createTextureCache} from './rpg-world-render-budget.js'
 import {CAREER_BY_ID} from './rpg-world-careers.js'
 import {actorPixels,newActorPose,ACTOR_PALETTE,ACTOR_CELL,ACTOR_ART_VERSION} from './rpg-world-actor-art.js'
 import {actorPose,drawEquipmentPiece,drawWeapon,appearanceKey} from './rpg-world-equipment.js'
 // Original Team GA sprite composer: pre-rendered pixel layers and eight screen headings.
 // Design references: roBrowserLegacy EntityWalk / EntityComposer and BornRok SpriteComposer.
 // No third-party sprites, ACT files, textures or code are embedded.
-const cache = new Map()
+const cache = createTextureCache(256,()=>{})
 export const WORLD_HEADINGS = ['S','SW','W','NW','N','NE','E','SE']
 export function worldHeading(dx,dy) {
   const sx=dx-dy,sy=dx+dy
@@ -18,18 +20,17 @@ const palettes={
   npc:{metal:'#dbc797',dark:'#775878',cloth:'#9a6d85',trim:'#f9df96',hair:'#584034'},
 }
 // Original pixel-grid layers, with the same 64×80 footprint as the previous actor.
-const bodyLayers=new Map()
+const bodyLayers=createTextureCache(384,()=>{})
 const tint=(hex,k)=>'#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(hex.slice(i,i+2),16)*k)).toString(16).padStart(2,'0')).join('')
 function careerPalette(role,career){
  const base=palettes[role]||palettes.warrior;if(!career)return base
  return {...base,cloth:career.color,dark:tint(career.color,.62),metal:tint(career.color,1.24),trim:career.rank>=2?'#edbd79':'#d5b894'}
 }
 function careerColors(role,career){
- if(!career)return ACTOR_PALETTE
+ if(!career||career.rank===0)return ACTOR_PALETTE
  const colors=[...ACTOR_PALETTE],c=career.color
- const indices=role==='archer'?[8,9,10,11,12,13,14]:[15,16,20,17,18,22,23]
- for(const [i,shade] of indices.map((i,j)=>[i,[.48,.70,1,1.15,1.32,1.10,1.42][j]]))colors[i]=tint(c,shade)
- if(career.rank>=2)colors[indices[6]]='#edbd79'
+ const indices=role==='archer'?[28,29,30,31,32]:[18,19,20,21,22]
+ for(const [i,shade] of indices.map((i,j)=>[i,[.48,.70,1,1.25,1.48][j]]))colors[i]=tint(c,shade)
  return colors
 }
 // Tailoring is part of the costume, never a second weapon or a fake equipped item.
@@ -55,25 +56,25 @@ function careerTrim(c,career,pose){
  c.restore()
 }
 function pixelLayer(role,dir,step,action,layer,career){
- const key=[ACTOR_ART_VERSION,role,dir,step,action,layer].join(':');if(bodyLayers.has(key))return bodyLayers.get(key)
+ const key=[ACTOR_ART_VERSION,role,dir,step,action,layer,career?.id||'-'].join(':');return bodyLayers.get(key,()=>{
  const c=document.createElement('canvas');[c.width,c.height]=ACTOR_CELL
  const g=c.getContext('2d'),image=g.createImageData(c.width,c.height),data=actorPixels(role,dir,step,action,layer)
- const rgb=ACTOR_PALETTE.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)))
+ const rgb=careerColors(role,career).map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)))
  for(let i=0;i<data.length;i++)if(data[i])image.data.set([...rgb[data[i]],255],i*4)
- g.putImageData(image,0,0);bodyLayers.set(key,c);return c
+ g.putImageData(image,0,0);return c})
 }
 function newFrame(role,dir,step,action,a,career){
  const canvas=document.createElement('canvas');canvas.width=64;canvas.height=80
- const c=canvas.getContext('2d'),p=newActorPose(role,dir,step,action)
+ const c=canvas.getContext('2d'),p=newActorPose(role,dir,step,action),ids=a.items||{}
  c.imageSmoothingEnabled=false
  function inPose(fn){c.save();if(p.flip){c.translate(64,0);c.scale(-1,1)}fn();c.restore()}
- function coat(back){drawEquipmentPiece(c,back?'coat-back':'coat-front',p.cx,p.shoulderY+15,{sx:p.side?.68:p.archer?.82:1,sy:.91,angle:p.stride*.008})}
+ function coat(back){drawEquipmentPiece(c,back?'coat-back':'coat-front',p.cx,p.shoulderY+15,{sx:p.side?.68:p.archer?.82:1,sy:.91,angle:p.stride*.008,itemId:ids.armor})}
  function weapon(){
   if(!a.weapon)return
   const bow=a.weapon.startsWith('bow-'),sword=a.weapon==='sword'
   const angle=action==='attack'?(bow?[.22,.08,0,0,.13,.20]:sword?[.36,.82,1.10,-1.40,-.85,-.55]:[0,.4,.7,-.8,-.4,0])[step]:sword?-.55:p.stride*.012
   const grip=bow?(a.weapon==='bow-wood'?24:27):24
-  drawEquipmentPiece(c,a.weapon,p.handX,p.handY,{angle,sx:bow?-.78:sword?.70:.86,sy:bow?.77:sword?.70:.86,anchorX:grip,anchorY:bow?24:sword?31:30,tension:bow&&action==='attack'&&(step===1||step===2)?{x:p.drawX,y:p.drawY}:null})
+  drawEquipmentPiece(c,a.weapon,p.handX,p.handY,{itemId:ids.weapon,angle,sx:bow?-.78:sword?.70:.86,sy:bow?.77:sword?.70:.86,anchorX:grip,anchorY:bow?24:sword?31:30,tension:bow&&action==='attack'&&(step===1||step===2)?{x:p.drawX,y:p.drawY}:null})
   if(bow&&action==='attack'&&step<3){
    // Release on frame 3 at 210 ms, exactly when the existing combat event fires.
    drawEquipmentPiece(c,'arrow',p.handX+4,p.handY,{sx:-.58,sy:.54})
@@ -81,15 +82,16 @@ function newFrame(role,dir,step,action,a,career){
  }
  inPose(()=>{if(a.armor==='travel-coat')coat(true)})
  c.drawImage(pixelLayer(role,dir,step,action,'body',career),0,0)
- // Original pilot clothing replaces the old career tint/overlay; equipment stays independent.
+ // Career tailoring is drawn before the real armour, not as a second equipped item.
+ if(career?.rank>=1)careerTrim(c,career,p)
  inPose(()=>{
   if(a.armor==='travel-coat'&&!p.rear)coat(false)
-  if(a.armor==='vest')drawEquipmentPiece(c,'vest',p.cx,p.shoulderY+13,{sx:p.archer?.75:1,sy:.8})
-  if(a.accessory==='charm'&&!p.rear)drawEquipmentPiece(c,'charm',p.cx,p.shoulderY+5,{sx:.48,sy:.48})
+  if(a.armor==='vest')drawEquipmentPiece(c,'vest',p.cx,p.shoulderY+13,{sx:p.archer?.75:1,sy:.8,itemId:ids.armor})
+  if(a.accessory==='charm'&&!p.rear)drawEquipmentPiece(c,'charm',p.cx,p.shoulderY+5,{sx:.48,sy:.48,itemId:ids.accessory})
   weapon()
  })
  c.drawImage(pixelLayer(role,dir,step,action,'near',career),0,0)
- inPose(()=>{if(a.accessory==='crown')drawEquipmentPiece(c,'crown',p.headX,p.headY-6,{sx:.83,sy:.83,anchorY:15})})
+ inPose(()=>{const armor=equipmentProfile(ids.armor);if(a.armor==='vest'&&armor?.rarity>=3){const x=p.shoulderX,y=p.shoulderY;c.fillStyle=armor.dark;c.fillRect(x-4,y-4,9,5);c.fillStyle=armor.mid;c.fillRect(x-3,y-5,7,5);c.fillStyle=armor.light;c.fillRect(x-2,y-5,5,1);c.fillStyle=armor.accent;c.fillRect(x-1,y-2,3,1)}if(a.accessory==='crown')drawEquipmentPiece(c,'crown',p.headX,p.headY-6,{sx:.83,sy:.83,anchorY:15,itemId:ids.accessory})})
  return canvas
 }
 export function makeActorFrame(role,dir,step,action,appearance={},careerId=null){
@@ -97,11 +99,11 @@ export function makeActorFrame(role,dir,step,action,appearance={},careerId=null)
   if(role==='archer'||role==='warrior')return newFrame(role,dir,step,action,appearance,career)
   const canvas=document.createElement('canvas');canvas.width=64;canvas.height=80
   const composite=canvas.getContext('2d'),pal=careerPalette(role,career),pose=actorPose(dir,step,action)
-  const {rear,side,flip,stride,bob,swing}=pose
+  const {rear,side,flip,stride,bob,swing}=pose,ids=appearance.items||{}
   let c,layer
   function nextLayer(){if(layer)composite.drawImage(layer,0,0);layer=document.createElement('canvas');layer.width=64;layer.height=80;c=layer.getContext('2d');c.imageSmoothingEnabled=false;c.translate(flip?64:0,0);c.scale(flip?-1:1,1);c.translate(side?-3:0,bob)}
   nextLayer()
-  if(appearance.armor==='travel-coat')drawEquipmentPiece(c,'coat-back',32+stride*.14,47,{sx:side?.77:1,sy:.91})
+  if(appearance.armor==='travel-coat')drawEquipmentPiece(c,'coat-back',32+stride*.14,47,{sx:side?.77:1,sy:.91,itemId:ids.armor})
   nextLayer()
   const outline='#302c34',skin='#d9a47c',light='#ffe2b0'
   function poly(points,fill,stroke=outline,width=1.6){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.lineJoin='round';c.stroke()}}
@@ -128,10 +130,10 @@ export function makeActorFrame(role,dir,step,action,appearance={},careerId=null)
   if(career?.id.startsWith('metier_5')||career?.id.startsWith('branche_5_')){poly([[26,31],[38,31],[37,53],[32,58],[27,53]],pal.cloth);line([[32,33],[32,51]],pal.trim,2);line([[28,38],[36,38]],pal.trim,2)}
   if(career?.rank>=2){line([[23,32],[30,34],[39,32]],'#edbd79',2);if(career.rank===3)poly([[30,38],[34,38],[34,42],[30,42]],'#ffdf96')}
   nextLayer()
-  if(appearance.armor==='travel-coat')drawEquipmentPiece(c,rear?'coat-back':'coat-front',32+stride*.10,47,{sx:side?.77:1,sy:.91})
-  else if(appearance.armor==='vest')drawEquipmentPiece(c,'vest',32,45,{sx:.86,sy:.8})
-  if(appearance.accessory==='charm'&&!rear)drawEquipmentPiece(c,'charm',32,36,{sx:.48,sy:.48})
-  if(rear||side)drawWeapon(c,appearance.weapon,pose,step,action)
+  if(appearance.armor==='travel-coat')drawEquipmentPiece(c,rear?'coat-back':'coat-front',32+stride*.10,47,{sx:side?.77:1,sy:.91,itemId:ids.armor})
+  else if(appearance.armor==='vest')drawEquipmentPiece(c,'vest',32,45,{sx:.86,sy:.8,itemId:ids.armor})
+  if(appearance.accessory==='charm'&&!rear)drawEquipmentPiece(c,'charm',32,36,{sx:.48,sy:.48,itemId:ids.accessory})
+  if(rear||side)drawWeapon(c,appearance.weapon,pose,step,action,ids.weapon)
   nextLayer()
   poly([[20,31],[13,34],[13,43+swing*.4],[18,47+swing*.5],[23,41],[24,33]],pal.dark)
   oval(17,35,5,4,pal.metal);oval(17,47+swing*.5,3.5,4,skin)
@@ -152,17 +154,16 @@ export function makeActorFrame(role,dir,step,action,appearance={},careerId=null)
   if(role==='warrior'){poly([[20,15],[22,8],[30,4],[40,8],[45,16],[42,20],[22,20]],pal.metal);line([[24,10],[31,7],[39,10]],'#f6edd4',2);line([[31,5],[31,16]],pal.dark,2)}
   if(role==='archer'){poly([[19,16],[20,9],[28,5],[41,10],[45,17],[38,21],[23,20]],pal.dark);line([[22,12],[36,9],[45,4]],pal.trim,2)}
   nextLayer()
-  if(!rear&&!side)drawWeapon(c,appearance.weapon,pose,step,action)
+  if(!rear&&!side)drawWeapon(c,appearance.weapon,pose,step,action,ids.weapon)
   // Repaint the gripping hand over the grip in every direction; all layers use the same pose.
   if(appearance.weapon)oval(pose.handX,pose.handY,3.5,4,skin)
-  if(appearance.accessory==='crown')drawEquipmentPiece(c,'crown',32,13,{sx:.83,sy:.83,anchorY:15})
+  if(appearance.accessory==='crown')drawEquipmentPiece(c,'crown',32,13,{sx:.83,sy:.83,anchorY:15,itemId:ids.accessory})
   composite.drawImage(layer,0,0)
   return canvas
 }
 export function drawWorldActor(ctx,x,y,{role='warrior',dir=0,step=0,action='idle',scale=1.5,appearance={},careerId=null}={}){
   const key=[ACTOR_ART_VERSION,role,dir,step,action,appearanceKey(appearance),careerId].join(':')
-  let img=cache.get(key)
-  if(!img){img=makeActorFrame(role,dir,step,action,appearance,careerId);cache.set(key,img)}
+  const img=cache.get(key,()=>makeActorFrame(role,dir,step,action,appearance,careerId))
   const factor=scale*.64
   ctx.save();ctx.imageSmoothingEnabled=false
   ctx.drawImage(img,Math.round(x-32*factor),Math.round(y-77*factor),64*factor,80*factor)
