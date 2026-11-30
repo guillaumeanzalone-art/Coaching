@@ -671,3 +671,17 @@
 .ga-world .vb-hud-area .vb-world-time{font-variant-numeric:tabular-nums;color:#e3c88e;font-size:10px;letter-spacing:0}
 .ga-world .vb-hud-area .vb-world-time[data-phase="Nuit"]{color:#b4c9f0}
 .ga-world .vb-hud-area .vb-world-time[data-phase="Aube"],.ga-world .vb-hud-area .vb-world-time[data-phase="Crépuscule"]{color:#f2ba86}
+
+/* Phase 8 — optional audio mixer, independent of game controls. */
+.ga-world .vb-audio{position:absolute;right:45px;bottom:0;pointer-events:auto;z-index:8}
+.ga-world .vb-audio [data-vb-audio-toggle]{position:relative;display:grid;place-items:center;width:40px;height:40px;padding:2px;border:1px solid #ad9364;border-radius:7px;background:linear-gradient(145deg,#405040,#21342a);color:#e8c98c;cursor:pointer;touch-action:manipulation}
+.ga-world .vb-audio [data-vb-audio-toggle] svg{width:24px;height:24px;pointer-events:none}
+.ga-world .vb-audio [data-vb-audio-state]{font:bold 8px/1 system-ui;position:absolute;bottom:3px;right:3px;background:#1a2e25;padding:2px;border-radius:2px}
+.ga-world .vb-audio [data-vb-audio-panel]{position:absolute;right:-45px;top:46px;width:min(240px,calc(100cqw - 16px));box-sizing:border-box;padding:9px;display:grid;gap:8px;border:1px solid #ad9364;border-radius:7px;background:#1a2e26fa;color:#f0dfb8;box-shadow:0 4px 14px #10211dcc;font-size:12px;max-height:210px;overflow:auto;touch-action:pan-y}
+.ga-world .vb-audio [data-vb-audio-panel][hidden]{display:none}
+.ga-world .vb-audio header{display:flex;justify-content:space-between;align-items:center;font:bold 13px Georgia,serif}
+.ga-world .vb-audio button:not([data-vb-audio-toggle]){min-height:28px;border:1px solid #ad9364;border-radius:4px;background:#34483a;color:#f4dfb1;padding:3px 7px;cursor:pointer}
+.ga-world .vb-audio label{display:grid;grid-template-columns:1fr auto;gap:3px;align-items:center}
+.ga-world .vb-audio input[type=range]{grid-column:1/-1;width:100%;margin:0;accent-color:#c3a36a;touch-action:pan-x}
+.ga-world .vb-audio small{color:#c3cdb5;font-size:10px}
+@container(max-width:660px){.ga-world .vb-audio{right:40px}.ga-world .vb-audio [data-vb-audio-toggle]{width:36px;height:36px}.ga-world .vb-audio [data-vb-audio-panel]{right:-40px;top:41px;max-height:180px}}
