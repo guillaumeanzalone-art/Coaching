@@ -710,3 +710,8 @@
 
 .ga-world .ga-world-dock.vb-icon-dock .vb-icon-menu[data-vb-guild-nav]{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 .ga-world .vb-icon-menu[data-vb-guild-nav] button svg{max-width:26px;max-height:26px}
+
+/* Accessible manual pickup, separate from the directional controls. */
+.ga-world .vb-nearby-loot{position:absolute;left:50%;bottom:calc(var(--dock-height) + 10px);transform:translateX(-50%);z-index:7;min-height:44px;width:126px;max-width:38%;padding:5px;color:#ffe4a1;background:#334637f5;border:1px solid #d5b875;border-radius:6px;pointer-events:auto;touch-action:manipulation;font:700 12px system-ui}
+.ga-world .vb-nearby-loot[hidden],.ga-world .ga-world-hud:has(.vb-panel:not([hidden]),.vb-guild-panel:not([hidden]),.vb-local-map:not([hidden]),[data-vb-audio-panel]:not([hidden]),[data-vb-nav]:not([hidden]),[data-shortcut-picker]:not([hidden])) .vb-nearby-loot{display:none}
+.ga-world .vb-nearby-loot:disabled{opacity:.5}
