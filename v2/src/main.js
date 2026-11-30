@@ -1,5 +1,5 @@
 import { mountProgramEditor } from './program-editor.js'
-import { mountRpg } from './rpg.js'
+// The RPG is loaded on demand, outside the coaching startup bundle.
 import { mountCut } from './cut.js'
 import { COURSES, mountCourses } from './courses.js'
 import './courses.css'
@@ -118,7 +118,9 @@ function setAppBackdrop(
       : 'brigade'
 }
 
+let screenGeneration = 0
 function clearAppHandlers() {
+  screenGeneration++
   setAppBackdrop()
 
   app.onclick = null
@@ -1769,6 +1771,17 @@ async function renderRpgScreen(
   const isCoach =
     currentMember?.role === 'coach'
 
+  const generation = screenGeneration
+  app.innerHTML = '<main class="app-shell"><p role="status">Chargement de Valebrume…</p><button type="button" data-action="rpg-back">Retour</button></main>'
+  app.querySelector('[data-action="rpg-back"]')?.addEventListener('click', onBack)
+  let mountRpg
+  try { ({ mountRpg } = await import('./rpg.js')) } catch {
+    if (generation === screenGeneration) {
+      app.querySelector('[role="status"]').textContent = 'Impossible de charger le jeu. Réessaie depuis l’accueil.'
+    }
+    return
+  }
+  if (generation !== screenGeneration) return
   await mountRpg(
     app,
     {
