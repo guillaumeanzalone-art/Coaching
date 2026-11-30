@@ -1,14 +1,5 @@
 name: Valebrume inventory tabs
 on:
-  push:
-    branches: [v2-refactor]
-    paths:
-      - 'v2/src/rpg-world-progression-ui.js'
-      - 'v2/src/rpg-world-inventory-art.js'
-      - 'v2/src/rpg-world-inventory-view.js'
-      - 'v2/src/rpg-world.css'
-      - 'v2/tests/valebrume-inventory*'
-      - '.github/workflows/valebrume-inventory-tabs.yml'
   workflow_dispatch:
 jobs:
   data:
