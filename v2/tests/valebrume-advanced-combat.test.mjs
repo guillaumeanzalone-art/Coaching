@@ -20,6 +20,7 @@ test('combo requires alternating confirmed attacks on same foe and never counts 
  assert.equal(duplicate.state.count,2);assert.equal(duplicate.multiplier,1)
  const c=comboImpact(b.state,{id:3,kind:'basic',target:'a'},1600)
  assert.equal(c.state.count,3);assert.equal(c.multiplier,1.15)
+ assert.equal(comboImpact(c.state,{id:2,kind:'skill',target:'a'},1700).state,c.state)
  assert.equal(comboImpact(c.state,{id:4,kind:'skill',target:'b'},1700).state.count,1)
  assert.equal(comboImpact(c.state,{id:4,kind:'skill',target:'a'},5000).state.count,1)
 })
