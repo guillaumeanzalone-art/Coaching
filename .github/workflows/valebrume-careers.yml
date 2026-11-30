@@ -1,13 +1,5 @@
 name: Valebrume careers
 on:
-  push:
-    branches: [v2-refactor]
-    paths:
-      - 'v2/src/rpg-world-careers.js'
-      - 'v2/src/rpg-world-actors.js'
-      - 'v2/src/rpg-world-progression*.js'
-      - 'v2/tests/valebrume-careers*'
-      - '.github/workflows/valebrume-careers.yml'
   workflow_dispatch:
 jobs:
   data:
