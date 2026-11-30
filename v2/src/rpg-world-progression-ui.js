@@ -235,6 +235,7 @@ export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}
    if(d.vbClass){selected=d.vbClass;displayChoice()}
    else if(b.hasAttribute('data-vb-confirm')&&selected){if(actions.choose(selected)){displayChoice();render()}}
    else if(d.vbTab){open(d.vbTab)}
+    else if(b.hasAttribute('data-vb-world-shortcut')){open('world')}
    else if(b.hasAttribute('data-vb-close')){close(false)}
    else if(d.vbInventoryView&&tab==='inventory'){rememberBag();inventoryView=d.vbInventoryView;bagSelection=null;render(true)}
    else if(d.vbFilter&&tab==='inventory'){bagFilter=d.vbFilter;bagSlot=null;bagSelection=null;bagScroll=0;render(true)}
