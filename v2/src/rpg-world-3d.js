@@ -1,3 +1,4 @@
+import {actorFrameIndex,ACTOR_ART_VERSION} from './rpg-world-actor-art.js'
 import {PRAIRIE_WIDTH,PRAIRIE_HEIGHT,SECTOR_SIZE,PRAIRIE_TREES,PRAIRIE_ROCKS,PRAIRIE_HILLS,PRAIRIE_MARKS,prairieSurface,prairieSectors,prairieSectorDecor,prairieSectorVisible,roadDistance,riverCenter} from './rpg-world-prairie.js'
 import {careerFor} from './rpg-world-careers.js'
 import {NEW_REGIONS,featureAt} from './rpg-world-geography.js'
@@ -407,9 +408,9 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     for(const a of [...actors,...mobs,{x:player.drawX,y:player.drawY}])disk(floor,a.x,a.y,.16,.025,[.60,.62,.44],.62)
     for(const m of mobs)if(m.selected)ring(floor,m.x,m.y,.48,.04,[.96,.73,.31])
     immediate(floor,material.flat)
-    const action=now<player.attackUntil?'attack':walking?'walk':'idle',step=action==='attack'?Math.min(3,Math.floor((now-(player.attackStarted||now))/105)):walking?Math.floor((player.walkDistance||0)*2.8)%4:Math.floor(now/550)%2,dir=player.face||0
+    const action=now<player.attackUntil?'attack':walking?'walk':'idle',step=(role==='warrior'||role==='archer')?actorFrameIndex(action,now-player.attackStarted,player.walkDistance||0,now):action==='attack'?Math.min(3,Math.floor((now-(player.attackStarted||now))/105)):walking?Math.floor((player.walkDistance||0)*2.8)%4:Math.floor(now/550)%2,dir=player.face||0
     const appearance=equipmentAppearance(player.valebrume,role),careerId=careerFor(player.valebrume).id
-    const playerTex=sprite('a:'+role+':'+dir+':'+step+':'+action+':'+appearanceKey(appearance)+':'+careerId,()=>actorImage(drawActor,role,dir,step,action,appearance,careerId))
+    const playerTex=sprite('a:'+ACTOR_ART_VERSION+':'+role+':'+dir+':'+step+':'+action+':'+appearanceKey(appearance)+':'+careerId,()=>actorImage(drawActor,role,dir,step,action,appearance,careerId))
     billboard(player.drawX,player.drawY,1.34,1.52,playerTex)
     for(const a of actors){const custom=region==='town'&&NPC_IDS.includes(a.id),t=sprite(custom?'npc:'+a.id:'npc',()=>custom?npcImage(a.id):actorImage(drawActor,'npc',0,0,'idle'));billboard(a.x,a.y,1.34,1.52,t)}
     for(const m of [...mobs,...deaths]){

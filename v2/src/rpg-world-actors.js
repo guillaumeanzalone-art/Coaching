@@ -1,5 +1,5 @@
 import {CAREER_BY_ID} from './rpg-world-careers.js'
-import {actorPixels,newActorPose,ACTOR_PALETTE,ACTOR_CELL} from './rpg-world-actor-art.js'
+import {actorPixels,newActorPose,ACTOR_PALETTE,ACTOR_CELL,ACTOR_ART_VERSION} from './rpg-world-actor-art.js'
 import {actorPose,drawEquipmentPiece,drawWeapon,appearanceKey} from './rpg-world-equipment.js'
 // Original Team GA sprite composer: pre-rendered pixel layers and eight screen headings.
 // Design references: roBrowserLegacy EntityWalk / EntityComposer and BornRok SpriteComposer.
@@ -55,10 +55,10 @@ function careerTrim(c,career,pose){
  c.restore()
 }
 function pixelLayer(role,dir,step,action,layer,career){
- const key=[role,dir,step,action,layer,career?.id||''].join(':');if(bodyLayers.has(key))return bodyLayers.get(key)
+ const key=[ACTOR_ART_VERSION,role,dir,step,action,layer].join(':');if(bodyLayers.has(key))return bodyLayers.get(key)
  const c=document.createElement('canvas');[c.width,c.height]=ACTOR_CELL
  const g=c.getContext('2d'),image=g.createImageData(c.width,c.height),data=actorPixels(role,dir,step,action,layer)
- const rgb=careerColors(role,career).map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)))
+ const rgb=ACTOR_PALETTE.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)))
  for(let i=0;i<data.length;i++)if(data[i])image.data.set([...rgb[data[i]],255],i*4)
  g.putImageData(image,0,0);bodyLayers.set(key,c);return c
 }
@@ -71,25 +71,25 @@ function newFrame(role,dir,step,action,a,career){
  function weapon(){
   if(!a.weapon)return
   const bow=a.weapon.startsWith('bow-'),sword=a.weapon==='sword'
-  const angle=action==='attack'?(bow?[.22,0,0,.18]:sword?[.36,.72,-1.40,-.55]:[0,.4,-.8,0])[step]:sword?-.55:p.stride*.012
+  const angle=action==='attack'?(bow?[.22,.08,0,0,.13,.20]:sword?[.36,.82,1.10,-1.40,-.85,-.55]:[0,.4,.7,-.8,-.4,0])[step]:sword?-.55:p.stride*.012
   const grip=bow?(a.weapon==='bow-wood'?24:27):24
-  drawEquipmentPiece(c,a.weapon,p.handX,p.handY,{angle,sx:bow?-.78:sword?.70:.86,sy:bow?.77:sword?.70:.86,anchorX:grip,anchorY:bow?24:sword?31:30,tension:bow&&action==='attack'&&step===1?{x:p.drawX,y:p.drawY}:null})
-  if(bow&&action==='attack'&&step<2){
-   // The second pose visibly draws the string to the far hand; release at frame 2 (210 ms).
+  drawEquipmentPiece(c,a.weapon,p.handX,p.handY,{angle,sx:bow?-.78:sword?.70:.86,sy:bow?.77:sword?.70:.86,anchorX:grip,anchorY:bow?24:sword?31:30,tension:bow&&action==='attack'&&(step===1||step===2)?{x:p.drawX,y:p.drawY}:null})
+  if(bow&&action==='attack'&&step<3){
+   // Release on frame 3 at 210 ms, exactly when the existing combat event fires.
    drawEquipmentPiece(c,'arrow',p.handX+4,p.handY,{sx:-.58,sy:.54})
   }
  }
  inPose(()=>{if(a.armor==='travel-coat')coat(true)})
  c.drawImage(pixelLayer(role,dir,step,action,'body',career),0,0)
- careerTrim(c,career,p)
+ // Original pilot clothing replaces the old career tint/overlay; equipment stays independent.
  inPose(()=>{
-  if(a.armor==='travel-coat')coat(p.rear)
+  if(a.armor==='travel-coat'&&!p.rear)coat(false)
   if(a.armor==='vest')drawEquipmentPiece(c,'vest',p.cx,p.shoulderY+13,{sx:p.archer?.75:1,sy:.8})
   if(a.accessory==='charm'&&!p.rear)drawEquipmentPiece(c,'charm',p.cx,p.shoulderY+5,{sx:.48,sy:.48})
   weapon()
  })
  c.drawImage(pixelLayer(role,dir,step,action,'near',career),0,0)
- inPose(()=>{if(a.accessory==='crown')drawEquipmentPiece(c,'crown',p.cx,12+p.bob,{sx:.83,sy:.83,anchorY:15})})
+ inPose(()=>{if(a.accessory==='crown')drawEquipmentPiece(c,'crown',p.headX,p.headY-6,{sx:.83,sy:.83,anchorY:15})})
  return canvas
 }
 export function makeActorFrame(role,dir,step,action,appearance={},careerId=null){
@@ -160,7 +160,7 @@ export function makeActorFrame(role,dir,step,action,appearance={},careerId=null)
   return canvas
 }
 export function drawWorldActor(ctx,x,y,{role='warrior',dir=0,step=0,action='idle',scale=1.5,appearance={},careerId=null}={}){
-  const key=[role,dir,step,action,appearanceKey(appearance),careerId].join(':')
+  const key=[ACTOR_ART_VERSION,role,dir,step,action,appearanceKey(appearance),careerId].join(':')
   let img=cache.get(key)
   if(!img){img=makeActorFrame(role,dir,step,action,appearance,careerId);cache.set(key,img)}
   const factor=scale*.64

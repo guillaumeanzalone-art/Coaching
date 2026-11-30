@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {movementStick,moveOnGrid,createMovementStick} from '../src/rpg-world-movement-stick.js'
 import {REGION_MAPS,regionDifficulty} from '../src/rpg-world-zones.js'
 import {worldMapHtml} from '../src/rpg-world-map-ui.js'
-import {ACTOR_CELL,ACTOR_PALETTE,ACTOR_ACTIONS,actorPixels,actorAtlas,newActorPose} from '../src/rpg-world-actor-art.js'
+import {ACTOR_CELL,ACTOR_PALETTE,ACTOR_ACTIONS,actorFrameIndex,actorPixels,actorAtlas,newActorPose} from '../src/rpg-world-actor-art.js'
 import {findWorldPath,isWorldWalkable} from '../src/rpg-world.js'
 
 test('stick dead zone and screen up work with rotated camera; diagonal speed normalized',()=>{
@@ -53,10 +53,10 @@ test('prairie remains continuous between village and eastern forest exit',()=>{
  assert.ok(path.length>500);assert.deepEqual(path.at(-1),{x:543,y:70});assert.ok(path.every(p=>isWorldWalkable(p.x,p.y,'town')))
  assert.ok(path.some(p=>p.x>=279&&p.x<=285));assert.ok(REGION_MAPS.town.width>500)
 })
-test('both original actors have 80 poses, transparent borders, and distinct rear silhouettes',()=>{
+test('both original actors have 144 poses, transparent borders, and distinct rear silhouettes',()=>{
  for(const role of ['warrior','archer']){
   for(const layer of ['body','near']){
-   const atlas=actorAtlas(role,layer);assert.equal(atlas.width,512);assert.equal(atlas.height,800)
+   const atlas=actorAtlas(role,layer);assert.equal(atlas.width,512);assert.equal(atlas.height,1440)
    for(const [action,count] of ACTOR_ACTIONS)for(let step=0;step<count;step++)for(let dir=0;dir<8;dir++){
     const pix=actorPixels(role,dir,step,action,layer),pose=newActorPose(role,dir,step,action)
     assert.equal(pix.length,ACTOR_CELL[0]*ACTOR_CELL[1]);assert.ok(pix.some(Boolean));assert.ok(pix.every(p=>p<ACTOR_PALETTE.length))
@@ -69,3 +69,5 @@ test('both original actors have 80 poses, transparent borders, and distinct rear
  assert.notDeepEqual(actorPixels('warrior',1,0,'idle'),actorPixels('archer',1,0,'idle'))
  assert.notEqual(newActorPose('archer',1,1,'attack').drawX,newActorPose('archer',1,2,'attack').drawX)
 })
+
+test('new visual impact and release remain at original 210 ms',()=>{assert.equal(actorFrameIndex('attack',209),2);assert.equal(actorFrameIndex('attack',210),3);assert.equal(actorFrameIndex('attack',419),5)})

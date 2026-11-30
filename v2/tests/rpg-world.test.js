@@ -401,7 +401,7 @@ test('quest journal mirrors existing quest state, counters, markers and exact re
  q.quest=2;assert.equal(questView(q).completed,true);assert.equal(questView(q).marker,null)
  assert.equal(questView(q).rewards,'100 XP · 40 or · 3 potions')
 })
-test('Archer and Warrior atlases match source pixels in all 80 poses per class and layer',async()=>{
+test('Archer and Warrior atlases match source pixels in all 144 poses per class and layer',async()=>{
  const {actorAtlas,actorPixels,newActorPose,ACTOR_ACTIONS}=await import('../src/rpg-world-actor-art.js')
  const {inflateSync}=await import('node:zlib')
  for(const role of ['archer','warrior'])for(const layer of ['body','near']){
