@@ -5,6 +5,9 @@ on:
     paths:
       - 'v2/src/rpg-world.js'
       - 'v2/src/rpg-world-directional-combat.js'
+      - 'v2/src/rpg-world-combat-fx.js'
+      - 'v2/src/rpg-world-3d.js'
+      - 'v2/tests/valebrume-combat-fx.test.mjs'
       - 'v2/src/rpg-world.css'
       - 'v2/tests/valebrume-directional*'
       - 'v2/tests/valebrume-browser.html'
@@ -19,7 +22,7 @@ jobs:
         with:
           node-version: '22'
       - working-directory: v2
-        run: node --test tests/valebrume-directional-combat.test.mjs
+        run: node --test tests/valebrume-directional-combat.test.mjs tests/valebrume-combat-fx.test.mjs
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 10
