@@ -1,3 +1,4 @@
+import {appendCombatEffect,drawCombatEffects} from './rpg-world-combat-fx.js'
 import {worldStatusHtml,worldRightHudHtml,createWorldHud} from './rpg-world-hud.js'
 import {worldMenuHtml,createWorldMenu} from './rpg-world-menu.js'
 import {movementStick,moveOnGrid,createMovementStick} from './rpg-world-movement-stick.js'
@@ -128,6 +129,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   if(p.classConfirmed)normalizeShortcuts(p)
   let skill=selectedSkill(p),progressUI,shortcutUI,worldMenu,lastFarmTick=0,guard=null
   const effects=[], loot=[], deaths=[],projectiles=[]
+  const reducedCombatMotion=window.matchMedia('(prefers-reduced-motion: reduce)')
   let combatTarget=null,combatTargetUntil=0
   const refreshStats=()=>{const stats=statsFor(p);classKey=p.classId||'warrior';if(p.classConfirmed)normalizeShortcuts(p);skill=selectedSkill(p);player.maxHp=stats.hp;player.maxSp=stats.sp;player.hp=Math.min(player.hp,stats.hp);player.sp=Math.min(player.sp,stats.sp);return stats}
   function saveProgress(){syncPoints(p,player.xp);writeSave(athleteSlug,player);progressUI?.refresh()}
@@ -251,7 +253,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   function attackRange(){return statsFor(p).range}
   function skillRange(ability=skill){return ability.range+statsFor(p).bonusRange}
   function addEffect(kind,x,y,value,color,now,tx=x,ty=y){
-    effects.push({kind,x,y,value,color,at:now,tx,ty})
+    appendCombatEffect(effects,{kind,x,y,value,color,at:now,tx,ty})
   }
   function stopMovement(){
     const x=Math.round(player.drawX),y=Math.round(player.drawY)
@@ -282,6 +284,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       if(mob)applyHit(mob,hit,now)
     }else{
       projectiles.push({...hit,x:origin.x,y:origin.y,remaining:range,at:now,last:now})
+      addEffect('release',origin.x,origin.y,'',ability?.color||(role==='archer'?'#f4e3b2':'#b8a7ff'),now)
     }
   }
   function advanceProjectiles(now){
@@ -290,7 +293,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       if(step<=0){i++;continue}
       const result=projectileContact(shot,shot.dir,step,creatures,walkable)
       shot.x+=shot.dir.x*result.distance;shot.y+=shot.dir.y*result.distance;shot.remaining-=result.distance;shot.last=now
-      if(result.mob||result.blocked||shot.remaining<=1e-6){projectiles.splice(i,1);if(result.mob)applyHit(result.mob,shot,now)}
+      if(result.mob||result.blocked||shot.remaining<=1e-6){projectiles.splice(i,1);if(result.mob)applyHit(result.mob,shot,now);else if(result.blocked)addEffect('wall',shot.x,shot.y,'',shot.ability?.color||'#d7c6a5',now)}
       else i++
     }
   }
@@ -305,9 +308,11 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     player.hp=Math.min(player.maxHp,player.hp+statsFor(p).healOnHit)
     mob.hp=Math.max(0,mob.hp-dmg)
     addEffect('damage',mob.drawX,mob.drawY,critical?'CRIT '+dmg:String(dmg),critical?'#ffdd70':special?ability.color:'#fff4de',now)
+    addEffect(critical?'critical':'impact',mob.drawX,mob.drawY,'',critical?'#ffdd70':special?ability.color:'#fff4de',now)
     announce(mob.name+' · '+dmg+' dégâts'+(critical?' critiques':'')+'.')
     if(mob.hp>0&&mob.species==='king'){const summons=bossWaves(ecology,map,mob,WORLD_CREATURES[0],{walkable,portals:worldRegion(player.region).portals,player,npcs,rng:spawnRng});if(summons.length)announce('Le Roi appelle '+summons.length+' Mousselets en renfort !')}
     if(!mob.hp){
+      addEffect('death',mob.drawX,mob.drawY,'','#d8c99a',now)
       deaths.push({...mob,x:mob.drawX,y:mob.drawY,deathAt:now,cast:null,move:null});removeActor(map,player.region,mob,clock(),spawnRng)
       if(!mob.summoned){player.kills++;player.xp+=mob.reward??(mob.species==='golem'?45:mob.species==='wolf'?30:20)
       const coins=mob.coins??(mob.species==='golem'?14:mob.species==='wolf'?9:5)
@@ -319,7 +324,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     }else writeSave(athleteSlug,player)
     updateHud(now)
   }
-  function usePotion(){if(player.potions>0&&player.hp<player.maxHp){player.potions--;refillPotions();player.hp=Math.min(player.maxHp,player.hp+45);addEffect('damage',player.drawX,player.drawY,'+45 PV','#a0ffad',performance.now());saveProgress();updateHud(performance.now())}}
+  function usePotion(){if(player.potions>0&&player.hp<player.maxHp){player.potions--;refillPotions();player.hp=Math.min(player.maxHp,player.hp+45);addEffect('heal',player.drawX,player.drawY,'','#a0ffad',performance.now());addEffect('damage',player.drawX,player.drawY,'+45 PV','#a0ffad',performance.now());saveProgress();updateHud(performance.now())}}
   function refillPotions(){const e=p.bag.find(x=>x.id==='potion'&&!x.uid);if(!e)return;const moved=Math.min(e.quantity,99-player.potions);player.potions+=moved;e.quantity-=moved;if(e.quantity<=0)p.bag.splice(p.bag.indexOf(e),1)}
   function collect(item){
     if(distance(player,item)>1.6){routeTo(item);return false}
@@ -468,22 +473,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     if(player.region==='town')for(const m of PRAIRIE_MARKS){if(m.id==='king'||Math.hypot(m.x-player.drawX,m.y-player.drawY)>12)continue;const q=scene.project(m.x,m.y-2.5,1.7);if(q.depth>0&&q.x>0&&q.x<w&&q.y>0&&q.y<h&&!scene.occluded(m.x,m.y-2.5,1.6))tag(m.label,q.x,q.y,'#ffe3a3')}
     if(typeof onFrame==='function')onFrame({player:{...player},route:route.map(p=>({...p})),destination,loot:loot.map(p=>({...p})),mobs:mobs.map(m=>({...m})),npcs,questMarkers,monsterLabels,attackReady:!pendingHit&&now>=player.attackUntil&&now-attackAt>=statsFor(p).attackDelay&&!progressUI?.isOpen(),projectiles:projectiles.map(s=>({...s})),view:scene.viewState(),project:(x,y,z=0)=>scene.project(x,y,z)})
     if(player.region==='farm')for(const [i,a] of PLOTS.entries()){const q=scene.project(a.x,a.y,.4);tag('Parcelle '+(i+1),q.x,q.y,'#ffe6a6')}
-    for(const shot of projectiles){
-      if(scene.occluded(shot.x,shot.y,.88))continue
-      const a=scene.project(shot.x-shot.dir.x*.30,shot.y-shot.dir.y*.30,.88),b=scene.project(shot.x,shot.y,.88)
-      if(a.depth<=0||b.depth<=0)continue
-      ctx.save();ctx.strokeStyle=shot.role==='archer'?'#eee6c9':shot.ability?.color||'#b5a6ff';ctx.lineWidth=shot.role==='archer'?2:4;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.translate(b.x,b.y);ctx.rotate(Math.atan2(b.y-a.y,b.x-a.x));ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.moveTo(5,0);ctx.lineTo(-3,-3);ctx.lineTo(-3,3);ctx.fill();ctx.restore()
-    }
-    for(const e of effects){
-      const age=now-e.at;if(age>950||scene.occluded(e.x,e.y,.7))continue
-      const a=scene.project(e.x,e.y,1.1),b=scene.project(e.tx,e.ty,.65)
-      if(a.depth<=0||b.depth<=0)continue
-      ctx.save();ctx.globalAlpha=Math.max(0,1-age/950)
-      if(e.kind==='damage'){ctx.font='900 18px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#27343b';ctx.strokeText(e.value,a.x,a.y-age*.045);ctx.fillStyle=e.color;ctx.fillText(e.value,a.x,a.y-age*.045)}
-      else if(e.kind==='arrow'){const t=Math.min(1,age/130),x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t,angle=Math.atan2(b.y-a.y,b.x-a.x);if(age<240){ctx.translate(x,y);ctx.rotate(angle);ctx.strokeStyle='#69492f';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-15,0);ctx.lineTo(3,0);ctx.stroke();ctx.strokeStyle='#eee6c9';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-15,-1);ctx.lineTo(3,-1);ctx.stroke();ctx.fillStyle='#d5dedb';ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(0,-3);ctx.lineTo(0,3);ctx.fill()}}
-      else{const t=Math.min(1,age/240);ctx.strokeStyle=e.color;ctx.lineWidth=e.kind==='spell'?5:3;ctx.beginPath();ctx.moveTo(a.x+(b.x-a.x)*Math.max(0,t-.22),a.y+(b.y-a.y)*Math.max(0,t-.22));ctx.lineTo(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t);ctx.stroke();ctx.beginPath();ctx.arc(b.x,b.y,7+age*.025,0,Math.PI*2);ctx.stroke()}
-      ctx.restore()
-    }
+    drawCombatEffects(ctx,scene,effects,projectiles,now,w,h,reducedCombatMotion.matches)
   }
   function tick(now) {
     if(!active)return
@@ -546,7 +536,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
         mob.attackAt=now
         const damage=Math.max(1,(mob.damage??(mob.species==='golem'?15:mob.species==='wolf'?12:8))-physicalDefense(p,guard,now))
         player.hp=Math.max(0,player.hp-damage)
-        addEffect('damage',player.drawX,player.drawY,'−'+damage,'#ff9a91',now)
+        addEffect('damage',player.drawX,player.drawY,'−'+damage,'#ff9a91',now);addEffect('impact',player.drawX,player.drawY,'','#ff9a91',now)
         host.querySelector('[data-world-hp]').textContent=player.hp+' / '+player.maxHp
       }
       if(player.hp===0){resetBossCombat(map);player.hp=player.maxHp;player.sp=player.maxSp;changeRegion('town',WORLD_SPAWN);announce('Tu es revenu au village pour te soigner. Aucun objet perdu.');break}
