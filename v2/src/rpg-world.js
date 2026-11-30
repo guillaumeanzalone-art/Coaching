@@ -1,3 +1,4 @@
+import {restoreGroundLoot,worldHitAt} from './rpg-world-stability.js'
 import {guildHtml,bindGuild} from './rpg-world-guild.js'
 import {isDungeon,beginDungeon,enterDungeonRoom,dungeonPortals,canEnterDungeon,clearDungeonRoom,leaveDungeon,dungeonObjective} from './rpg-world-dungeon.js'
 import {createWorldAudio,bindWorldAudio} from './rpg-world-audio.js'
@@ -23,7 +24,7 @@ import {monsterRank,healthDisplay,RANK_LABELS} from './rpg-world-monster-hud.js'
 import { drawWorldActor, worldHeading, worldSkill, worldLevel, worldLevelThreshold } from './rpg-world-actors.js'
 import { REGION_MAPS, worldRegion, regionBlocks, worldPortalAt, regionDifficulty } from './rpg-world-zones.js'
 import { createWorld3D, mobPortrait } from './rpg-world-3d.js'
-import { ITEMS, rollDrops } from './rpg-world-items.js'
+import { ITEMS, DROP_TABLES, rollDrops } from './rpg-world-items.js'
 import { migrateProgress, chooseClass, syncPoints, statsFor, movementSpeed, physicalDefense, selectedSkill, damageFor, equip, unequip, unlockNode, assignSkill, victory, collectDrop, sellItem, addItem } from './rpg-world-progression.js'
 import {TOWN_TREES} from './rpg-world-town-art.js'
 import {questView} from './rpg-world-quests.js'
@@ -134,7 +135,8 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   farmFor(p)
   if(p.classConfirmed)normalizeShortcuts(p)
   let skill=selectedSkill(p),progressUI,shortcutUI,worldMenu,localMap,audioUI,guildUI,lastFarmTick=0,guard=null
-  const effects=[], loot=[], deaths=[],projectiles=[],pickups=[]
+  const effects=[], deaths=[],projectiles=[],pickups=[]
+  let loot=[]
   const reducedCombatMotion=window.matchMedia('(prefers-reduced-motion: reduce)')
   const audio=createWorldAudio({storage:{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)},slug:athleteSlug})
   let combatTarget=null,combatTargetUntil=0,lastFootstep=0
@@ -146,6 +148,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   const ecology=ecologyFor(p),templates=id=>id==='town'?WORLD_CREATURES:worldRegion(id).creatures||[]
   let map=enterMap(ecology,player.region,clock(),templates(player.region)),creatures=map.actors
   if(isDungeon(player.region))enterDungeonRoom(p,ecology,player.region,map,spawnActor)
+  loot=restoreGroundLoot(map,(x,y)=>isWorldWalkable(x,y,player.region),ITEMS,DROP_TABLES,performance.now())
   const activePortals=()=>dungeonPortals(p,player.region,worldRegion(player.region).portals)
   const activePortalAt=(x,y)=>activePortals().find(portal=>portal.x===x&&portal.y===y)
   let npcs=player.region==='town'?WORLD_NPCS:worldRegion(player.region).npcs||[]
@@ -160,8 +163,8 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     if(!isDungeon(player.region)&&isDungeon(id))beginDungeon(p,ecology)
     else if(isDungeon(player.region)&&!isDungeon(id))leaveDungeon(p,ecology)
     cancelAim();if(!keepStick)moveStick?.cancel();stickPortalArrival=keepStick?{...arrival}:null;player.region=id;player.x=arrival.x;player.y=arrival.y;player.drawX=arrival.x;player.drawY=arrival.y
-    route=[];from=null;target=null;destination=null;pendingHit=null;combatTarget=null;combatTargetUntil=0;projectiles.length=0;player.attackUntil=0;effects.length=0;loot.length=0;pickups.length=0;deaths.length=0;hitBoxes=[];guard=null
-    map=enterMap(ecology,id,clock(),templates(id));if(isDungeon(id))enterDungeonRoom(p,ecology,id,map,spawnActor);creatures=map.actors;npcs=id==='town'?WORLD_NPCS:worldRegion(id).npcs||[]
+    route=[];from=null;target=null;destination=null;pendingHit=null;combatTarget=null;combatTargetUntil=0;projectiles.length=0;player.attackUntil=0;effects.length=0;pickups.length=0;deaths.length=0;hitBoxes=[];guard=null
+    map=enterMap(ecology,id,clock(),templates(id));if(isDungeon(id))enterDungeonRoom(p,ecology,id,map,spawnActor);creatures=map.actors;loot=restoreGroundLoot(map,(x,y)=>isWorldWalkable(x,y,id),ITEMS,DROP_TABLES,performance.now());npcs=id==='town'?WORLD_NPCS:worldRegion(id).npcs||[]
     population(announce)
     if(id==='farm')progressUI?.show('farm');else progressUI?.refresh()
     updateArea();showAreaNotice();updateHud(performance.now());drawMinimap();writeSave(athleteSlug,player)
@@ -357,22 +360,20 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     announce('Butin récupéré : '+[gold?gold+' or':'',drop?ITEMS[drop.id].name+' ×'+drop.quantity:''].filter(Boolean).join(' · ')+(item.items?.length?' · Clique encore pour les autres objets.':''));saveProgress();updateHud(performance.now());return true
   }
   function onPointer(ev) {
-    if(guildUI?.isOpen()||audioUI?.isOpen()||localMap?.isOpen()||shortcutUI?.isOpen()||moveStick?.active())return
+    if(guildUI?.isOpen()||audioUI?.isOpen()||localMap?.isOpen()||progressUI?.isOpen()||worldMenu?.isOpen()||shortcutUI?.isOpen()||moveStick?.active())return
     if(!p.classConfirmed||ev.button!==0&&ev.pointerType!=='touch')return
     ev.preventDefault()
     canvas.focus({preventScroll:true})
     const rect=canvas.getBoundingClientRect(),x=ev.clientX-rect.left,y=ev.clientY-rect.top
-    const hit=hitBoxes.slice().reverse().find(h=>x>=h.l&&x<=h.r&&y>=h.t&&y<=h.b)
+    const hit=worldHitAt(hitBoxes,x,y)
     if(hit?.kind==='mob')return
     if(performance.now()<player.attackUntil)return
     if(hit&&hit.kind==='loot'){target={type:'loot',item:hit.item};if(collect(hit.item))target=null;return}
     const selected=hit?{x:hit.x,y:hit.y}:pickCell(ev.clientX,ev.clientY)
     if(!selected)return
-    if(!interact(selected.x,selected.y)){
-      const item=loot.find(l=>l.x===selected.x&&l.y===selected.y)
-      if(item){target={type:'loot',item};if(collect(item))target=null}
-      else {target=null;routeTo(selected)}
-    }
+    const item=loot.find(l=>l.x===selected.x&&l.y===selected.y)
+    if(item&&!scene.occluded(item.x,item.y,.5)){target={type:'loot',item};if(collect(item))target=null;return}
+    if(!interact(selected.x,selected.y)){target=null;routeTo(selected)}
   }
   moveStick=createMovementStick(ui('[data-world-move-stick]'),{onTake:()=>{stopMovement();canvas.focus({preventScroll:true})},onRelease:()=>{stickWalking=false;stickDirection=null;stickPortalArrival=null;stopMovement();writeSave(athleteSlug,player)},blocked:()=>!p.classConfirmed||!!guildUI?.isOpen()||!!audioUI?.isOpen()||!!localMap?.isOpen()||!!progressUI?.isOpen()||!!shortcutUI?.isOpen(),vector:o=>movementStick(o.x,o.y,o.radius||0,scene.project,scene.pick,{x:player.drawX,y:player.drawY})})
   const aimButton=ui('[data-world-aim]'),aimKnob=aimButton.querySelector('.ga-world-aim-knob')
@@ -485,10 +486,10 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       if(l.kind==='mob')monsterLabels.push({id:l.id,rank,health})
       if(l.kind==='npc'&&l.id==='guide'){const mark=questView(player).marker;if(mark&&head.x>=0&&head.x<=w&&head.y>=26&&head.y<=h&&!scene.occluded(l.x,l.y,l.height)){ctx.save();ctx.font='bold 19px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#493821';ctx.strokeText(mark,head.x,head.y-23);ctx.fillStyle='#ffe18b';ctx.fillText(mark,head.x,head.y-23);ctx.restore();questMarkers.push({npc:l.id,mark})}}
       if(health){const bw=rank==='boss'?76:rank==='mini'?62:52,by=head.y-9;ctx.fillStyle='#182829';ctx.fillRect(head.x-bw/2-1,by-1,bw+2,7);ctx.fillStyle='#bd554a';ctx.fillRect(head.x-bw/2,by,bw*health.ratio,5);if(health.numeric)tag(health.hp+' / '+health.max+' PV',head.x,by-5,'#fff2db') }
-      if(l.kind!=='player'){const half=Math.max(17,Math.abs(foot.y-head.y)*.40);hitBoxes.push({kind:l.kind,x:l.cellX??l.x,y:l.cellY??l.y,item:l.item,l:foot.x-half,r:foot.x+half,t:head.y-18,b:foot.y+9})}
+      if(l.kind!=='player'){const half=Math.max(l.kind==='loot'?23:17,Math.abs(foot.y-head.y)*.40);hitBoxes.push({kind:l.kind,x:l.cellX??l.x,y:l.cellY??l.y,item:l.item,l:foot.x-half,r:foot.x+half,t:head.y-18,b:foot.y+(l.kind==='loot'?15:9)})}
     }
     if(player.region==='town')for(const m of PRAIRIE_MARKS){if(m.id==='king'||Math.hypot(m.x-player.drawX,m.y-player.drawY)>12)continue;const q=scene.project(m.x,m.y-2.5,1.7);if(q.depth>0&&q.x>0&&q.x<w&&q.y>0&&q.y<h&&!scene.occluded(m.x,m.y-2.5,1.6))tag(m.label,q.x,q.y,'#ffe3a3')}
-    if(typeof onFrame==='function')onFrame({player:{...player},route:route.map(p=>({...p})),destination,loot:loot.map(p=>({...p})),pickupEffects:activePickups(pickups,now).map(e=>({...e})),lighting,audio:audio.status(),mobs:mobs.map(m=>({...m})),npcs,questMarkers,monsterLabels,attackReady:!pendingHit&&now>=player.attackUntil&&now-attackAt>=statsFor(p).attackDelay&&!progressUI?.isOpen()&&!localMap.isOpen(),projectiles:projectiles.map(s=>({...s})),view:scene.viewState(),project:(x,y,z=0)=>scene.project(x,y,z)})
+    if(typeof onFrame==='function')onFrame({player:{...player},route:route.map(p=>({...p})),destination,loot:loot.map(p=>({...p,items:p.items.map(d=>({...d}))})),pickupEffects:activePickups(pickups,now).map(e=>({...e})),lighting,audio:audio.status(),mobs:mobs.map(m=>({...m})),npcs,questMarkers,monsterLabels,attackReady:!pendingHit&&now>=player.attackUntil&&now-attackAt>=statsFor(p).attackDelay&&!progressUI?.isOpen()&&!localMap.isOpen(),projectiles:projectiles.map(s=>({...s})),view:scene.viewState(),project:(x,y,z=0)=>scene.project(x,y,z)})
     if(player.region==='farm')for(const [i,a] of PLOTS.entries()){const q=scene.project(a.x,a.y,.4);tag('Parcelle '+(i+1),q.x,q.y,'#ffe6a6')}
     drawFireflies(ctx,scene,player,lighting,now,w,h,reducedCombatMotion.matches)
     drawLootFeedback(ctx,scene,loot,pickups,player,now,w,h,reducedCombatMotion.matches)
@@ -597,6 +598,8 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   }
   const controlPress=ev=>{const button=ev.target.closest('button[data-world-attack],button[data-move]');if(!button||(ev.pointerType!=='touch'&&ev.button!==0))return;pressedControls.add(button);ev.preventDefault();onControl(ev)}
   const saveOnHide=()=>writeSave(athleteSlug,player)
+  const saveOnVisibility=()=>{if(document.hidden){cancelAim();moveStick?.cancel();saveOnHide()}}
+  document.addEventListener('visibilitychange',saveOnVisibility)
   window.addEventListener('pagehide',saveOnHide)
   const blurControls=()=>{cancelAim();moveStick?.cancel()}
   window.addEventListener('blur',blurControls)
@@ -615,6 +618,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     active=false;guildUI?.dispose();audioUI.dispose();localMap.dispose();hud.dispose();worldMenu?.dispose();moveStick?.dispose();cancelAim();cancelAnimationFrame(frame);scene.dispose();shortcutUI?.dispose();progressUI?.dispose()
     writeSave(athleteSlug,player)
     window.removeEventListener('pagehide',saveOnHide)
+    document.removeEventListener('visibilitychange',saveOnVisibility)
     window.removeEventListener('blur',blurControls)
     aimButton.removeEventListener('pointerdown',aimDown);aimButton.removeEventListener('pointermove',aimMove);aimButton.removeEventListener('pointerup',aimUp);aimButton.removeEventListener('pointercancel',aimCancel);aimButton.removeEventListener('lostpointercapture',aimCancel);aimButton.removeEventListener('click',aimClick)
     canvas.removeEventListener('pointerdown',onPointer)
