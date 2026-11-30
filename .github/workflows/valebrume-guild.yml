@@ -1,14 +1,5 @@
 name: Valebrume guilds
 on:
-  push:
-    branches: [v2-refactor]
-    paths:
-      - 'v2/src/rpg-world-guild.js'
-      - 'v2/src/rpg-world-menu.js'
-      - 'v2/src/rpg-world.js'
-      - 'v2/src/rpg-world.css'
-      - 'v2/tests/valebrume-guild*'
-      - '.github/workflows/valebrume-guild.yml'
   workflow_dispatch:
 jobs:
   browser:
