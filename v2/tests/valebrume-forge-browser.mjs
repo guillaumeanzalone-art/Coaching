@@ -1,3 +1,4 @@
+import {openWorldTab} from './valebrume-menu-helpers.mjs'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
@@ -14,7 +15,7 @@ try{
   const scene=()=>page.evaluate(()=>{const c=document.querySelector('[data-world-canvas]'),r=c.getBoundingClientRect(),p=worldTest.state().player,q=worldTest.project(p.drawX,p.drawY);return {rect:[r.x,r.y,r.width,r.height,c.width,c.height],position:[p.x,p.y,p.drawX,p.drawY],screen:[q.x,q.y].map(n=>Math.round(n*100)/100),attack:p.attackStarted,route:worldTest.state().route.length}})
   const baseline=await scene(),save=()=>page.evaluate(()=>worldTest.save())
   const before=await save()
-  await tap(page.locator('[data-vb-tab="forge"]'))
+  await openWorldTab(page,'forge',tap)
   const panel=page.locator('[data-vb-panel]'),grid=panel.locator('.vb-forge-grid'),body=panel.locator('.vb-panel-content'),detail=panel.locator('[data-vb-recipe-detail]')
   assert.equal(await grid.locator('button').count(),9)
   assert.equal((await grid.textContent()).trim(),'')
@@ -64,7 +65,7 @@ try{
   assert.deepEqual(await scene(),baseline)
   await tap(panel.locator('[data-vb-forge-back]'))
   assert.equal((await grid.textContent()).trim(),'')
-  await tap(page.locator('[data-vb-tab="inventory"]'))
+  await openWorldTab(page,'inventory',tap)
   assert.equal(await panel.locator('.vb-bag [data-icon-id="royal_staff"]').count(),1)
   await tap(panel.locator('[data-vb-close]'))
   assert.deepEqual(await scene(),baseline)
