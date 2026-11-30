@@ -408,7 +408,7 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     // Keep silhouettes readable even at midnight; terrain retains the full night tint.
     gl.uniform3fv(unis.light,lighting.light.map(v=>.28+.72*v))
     const action=now<player.attackUntil?'attack':walking?'walk':'idle',step=(role==='warrior'||role==='archer')?actorFrameIndex(action,now-player.attackStarted,player.walkDistance||0,now):action==='attack'?Math.min(3,Math.floor((now-(player.attackStarted||now))/105)):walking?Math.floor((player.walkDistance||0)*2.8)%4:Math.floor(now/550)%2,dir=player.face||0
-    const appearance=equipmentAppearance(player.valebrume,role),careerId=careerFor(player.valebrume).id
+    const appearance=equipmentAppearance(player.valebrume,role,{details:true}),careerId=careerFor(player.valebrume).id
     const playerTex=sprite('a:'+ACTOR_ART_VERSION+':'+role+':'+dir+':'+step+':'+action+':'+appearanceKey(appearance)+':'+careerId,()=>actorImage(drawActor,role,dir,step,action,appearance,careerId))
     billboard(player.drawX,player.drawY,1.34,1.52,playerTex)
     for(const a of actors){if(!visible(a,1.52,1.34))continue;const custom=region==='town'&&NPC_IDS.includes(a.id),t=sprite(custom?'npc:'+a.id:'npc',()=>custom?npcImage(a.id):actorImage(drawActor,'npc',0,0,'idle'));billboard(a.x,a.y,1.34,1.52,t)}
