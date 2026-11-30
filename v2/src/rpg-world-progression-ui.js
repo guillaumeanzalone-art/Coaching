@@ -108,7 +108,7 @@ export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}
  }
  function paintEquipment(){
    const c=panel.querySelector('[data-vb-equipped-portrait]');if(!c)return
-   const appearance=equipmentAppearance(p,p.classId),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.imageSmoothingEnabled=false
+   const appearance=equipmentAppearance(p,p.classId,{details:true}),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.imageSmoothingEnabled=false
    drawWorldActor(g,64,154,{role:p.classId||'warrior',dir:previewDir,step:0,action:'idle',scale:3.125,appearance,careerId:careerFor(p).id})
    c.dataset.appearance=appearanceKey(appearance);c.dataset.direction=String(previewDir)
  }
