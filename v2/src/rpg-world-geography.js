@@ -1,3 +1,4 @@
+import {DUNGEON_REGIONS} from './rpg-world-dungeon.js'
 import {prairieSafe} from './rpg-world-prairie.js'
 import {EXPANSION_MOBS as M} from './rpg-world-expansion.js'
 // World geography is independent of the renderer and save format. Each link has two physical exits.
@@ -24,6 +25,7 @@ function zone(title,subtitle,biome,landmark,map,species,features=[],trees=[],saf
  return {title,subtitle,theme:biome,biome,landmark,map,safe,spawn:{x:11,y:10},portals:[],trees,npcs:safe?[{id:'local-guide',x:11,y:8,name:'Guide de route',job:'Voyageur',lines:['Bienvenue à '+title+'. Consulte la carte du monde pour choisir ta route.']}]:[],creatures:species.map(id=>base[id]),features,palette:palettes[biome],difficulty:safe?0:biome==='meadow'?1:biome==='woodland'?2:biome==='sand'||biome==='coast'?3:4}
 }
 export const NEW_REGIONS={
+ ...DUNGEON_REGIONS,
  capital:city('Valebrume — cité','Capitale · refuge sûr','Place du marché',[380,290],[rect(5,5,3,3,'house'),rect(15,5,3,3,'house'),rect(5,13,3,2,'stall'),rect(15,13,3,2,'stall'),rect(10,6,2,1,'fountain')],[[3,3],[19,3],[3,15],[19,15]]),
  fields:zone('Champs de Sureau','Centre · route agricole','meadow','Champs cultivés',[395,190],['slime','wolf'],[rect(3,4,5,3,'field'),rect(15,12,5,4,'field'),rect(17,4,3,3,'hay')],[[5,13],[19,7]]),
  bridge:zone('Pont de l’Aube','Centre · passage de rivière','meadow','Pont de pierre',[505,210],['slime','golem'],[water(1,7,9,3),water(13,7,9,3),rect(10,7,3,3,'bridge')],[[4,4],[18,5],[4,15],[19,15]]),
