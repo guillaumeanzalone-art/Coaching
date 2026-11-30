@@ -1,0 +1,44 @@
+name: Valebrume guilds
+on:
+  push:
+    branches: [v2-refactor]
+    paths:
+      - 'v2/src/rpg-world-guild.js'
+      - 'v2/src/rpg-world-menu.js'
+      - 'v2/src/rpg-world.js'
+      - 'v2/src/rpg-world.css'
+      - 'v2/tests/valebrume-guild*'
+      - '.github/workflows/valebrume-guild.yml'
+  workflow_dispatch:
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: v2/package-lock.json
+      - working-directory: v2
+        run: node --test tests/valebrume-guild.test.mjs tests/valebrume-menu.test.mjs
+      - working-directory: v2
+        run: |
+          npm ci --ignore-scripts --no-audit
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - working-directory: v2
+        run: npm run build
+      - working-directory: v2
+        run: |
+          npm run dev -- --host 127.0.0.1 --port 4173 > /tmp/valebrume-vite.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/tests/valebrume-browser.html >/dev/null && break; sleep 1; done
+          node tests/valebrume-guild-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: valebrume-guild-screenshots
+          path: v2/valebrume-test-results/
+          if-no-files-found: ignore
