@@ -1,3 +1,4 @@
+import {openWorldTab} from './valebrume-menu-helpers.mjs'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
@@ -27,7 +28,7 @@ try{
   const canvas=page.locator('[data-world-canvas]'),rect=await canvas.boundingBox()
   const scene=()=>page.evaluate(()=>{const p=worldTest.state().player;return [p.x,p.y,p.drawX,p.drawY,p.attackStarted]})
   const before=await scene()
-  await tap(page.locator('[data-vb-tab="world"]'))
+  await openWorldTab(page,'world',tap)
   const panel=page.locator('[data-vb-panel]')
   assert.equal(await panel.locator('[data-world-node]').count(),21)
   assert.equal(await panel.locator('[data-world-link]').count(),28)
@@ -65,7 +66,7 @@ try{
   await page.locator('.ga-world-stage').screenshot({path:'valebrume-test-results/capital-'+width+'.png'})
   await travel('fields')
   await travel('town')
-  await tap(page.locator('[data-vb-tab="world"]'))
+  await openWorldTab(page,'world',tap)
   assert.equal(await panel.locator('[data-world-node][data-discovered="true"]').count(),3)
   await tap(panel.locator('[data-vb-close]'))
   assert.deepEqual(await canvas.boundingBox(),rect)
