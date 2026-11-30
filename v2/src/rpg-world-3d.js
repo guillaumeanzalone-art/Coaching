@@ -1,3 +1,4 @@
+import {environmentSites,environmentMotion,chimneyPuffs,lanternFlicker,smokeImage} from './rpg-world-environment-motion.js'
 import {MONSTER_ART_VERSION,CUSTOM_MONSTERS,customMonsterKey,customMonsterFrame} from './rpg-world-monster-art.js'
 import {paintMaterial,regionStyle,paintGroundDetails,houseTrim} from './rpg-world-environment-art.js'
 import {renderPixelRatio,growCapacity,visibleSprite,createTextureCache,MAX_SPRITE_TEXTURES} from './rpg-world-render-budget.js'
@@ -367,7 +368,21 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     const side=mul(camera.right,w/2),base=[x,y,z],a=sub(base,side),b=add(base,side),v=[]
     quad(v,a,b,add(b,[0,h,0]),add(a,[0,h,0]),tint);immediate(v,tex)
   }
-  function render({player,region,actors,mobs,loot,portals,destination,hazards=[],plots=[],deaths=[],now,role,walking,moveDirection,lighting=regionLighting(region,12*60000)}){
+  let envKey='',envSites={grass:[],water:[]},envCount={grass:0,water:0,smoke:0}
+  function ambientSurface(region,x,z){
+    if(region==='town'){
+      if(x<24||z<1||x>=PRAIRIE_WIDTH-1||z>=PRAIRIE_HEIGHT-1)return null
+      return prairieSurface(x,z)
+    }
+    if(x<1||x>21||z<1||z>17)return null
+    const zone=NEW_REGIONS[region],f=featureAt(zone,Math.round(x),Math.round(z))
+    if(f)return f.kind==='water'?'water':null
+    if(region==='marsh')return marshBridge(Math.round(x),Math.round(z))?null:marshLand(Math.round(x),Math.round(z))?'bank':'water'
+    if(!['forest','watchers','clearing','fields','bridge','levee','oasis'].includes(region))return null
+    const road=Math.abs(z-10.4-1.25*Math.sin(x*.28)-.42*Math.sin(x*1.2))<1.6||Math.abs(x-10.9-.85*Math.sin(z*.43))<1.6||Math.hypot(x-11,z-10.5)<2.9
+    return road?null:'grass'
+  }
+  function render({player,region,actors,mobs,loot,portals,destination,hazards=[],plots=[],deaths=[],now,role,walking,moveDirection,lighting=regionLighting(region,12*60000),reducedMotion=false}){
     const rect=canvasEl.getBoundingClientRect(),w=rect.width,h=rect.height;if(!w||!h)return
     const dpr=renderPixelRatio(w,window.devicePixelRatio||1)
     if(canvasEl.width!==Math.round(w*dpr)||canvasEl.height!==Math.round(h*dpr)){canvasEl.width=Math.round(w*dpr);canvasEl.height=Math.round(h*dpr)}
@@ -394,6 +409,22 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     for(const m of meshes){
       if(m.canopy){const c=m.canopy;c.fade=canopyObstructs(camera.eye,protectedPoints,c.crowns);const a=c.fade?.10:1;c.alpha=snap?a:c.alpha+(a-c.alpha)*(1-Math.exp(-dt/90));if(c.alpha<.985)continue}
       draw(m.b,m.count,m.tex)
+    }
+    // Decorative geometry is batched before selection rings and combat telegraphs.
+    envCount={grass:0,water:0,smoke:0}
+    if(!reducedMotion){
+      const key=[region,Math.floor(fx/2),Math.floor(fz/2)].join(':')
+      if(key!==envKey){envKey=key;envSites=environmentSites(fx,fz,(x,z)=>ambientSurface(region,x,z))}
+      const env=environmentMotion(envSites,now),decor=[]
+      for(const s of env.grass){if(!visible({x:s.x,y:s.z},.4,.4))continue;envCount.grass++
+        for(let i=0;i<3;i++){const x=s.x+(i-1)*.07,z=s.z+i*.025,h=s.height*(.75+i*.14),b=s.bend*(.8+i*.12)
+          tri(decor,[x-.025,.018,z],[x+.025,.018,z],[x+b,h,z-.065],s.reed?[.47,.60,.29]:[.48+i*.075,.64+i*.055,.31+i*.025])
+        }
+      }
+      for(const s of env.water){if(!visible({x:s.x,y:s.z},.08,.7))continue;envCount.water++;const x=s.x,z=s.z+s.offset,b=s.brightness
+        quad(decor,[x-s.width/2,.024,z],[x+s.width/2,.024,z+.015],[x+s.width/2,.024,z+.038],[x-s.width/2,.024,z+.023],[.29+b,.50+b,.56+b])
+      }
+      immediate(decor,material.flat)
     }
     const floor=[]
     for(const m of mobs){const rank=monsterRank(m);if(rank==='mini')ring(floor,m.x,m.y,.70,.029,[.86,.63,.26]);else if(rank==='boss'){const r=1.05;for(let i=0;i<8;i++){const a=i*Math.PI/4,b=a+.46;quad(floor,[m.x+r*Math.cos(a),.029,m.y+r*Math.sin(a)],[m.x+r*Math.cos(b),.029,m.y+r*Math.sin(b)],[m.x+(r-.065)*Math.cos(b),.029,m.y+(r-.065)*Math.sin(b)],[m.x+(r-.065)*Math.cos(a),.029,m.y+(r-.065)*Math.sin(a)],[.96,.77,.36])}ring(floor,m.x,m.y,.86,.028,[.74,.49,.21])}else if(rank==='summon'){for(let i=0;i<4;i++){const a=i*Math.PI/2;disk(floor,m.x+.36*Math.cos(a),m.y+.36*Math.sin(a),.045,.028,[.62,.69,.86])}}}
@@ -440,14 +471,23 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     for(const p of portals)if(visible(p,1.1,1.1))billboard(p.x,p.y,1.1,1.1,sprite('portal',()=>iconImage('portal')))
     // Windows and small wall-mounted lanterns are emissive, depth-tested world geometry.
     if(region==='town'&&lighting.lantern>.04&&fx<50&&fz<45){
-      const lamps=[],strength=lighting.lantern,c=[.36+.64*strength,.24+.63*strength,.12+.38*strength]
-      for(const l of villageLights(cottages)){
+      const lamps=[],strength=lighting.lantern
+      for(const [i,l] of villageLights(cottages).entries()){
+        const c=[.36+.64*strength,.24+.63*strength,.12+.38*strength],flicker=lanternFlicker(now,i,reducedMotion),flame=c.map(v=>v*flicker)
         for(const v of l.windows)for(const dx of [-.118,.118])for(const dy of [0,.268])box(lamps,v.x+dx,1.065+dy,v.z,.18,.224,.015,c)
-        box(lamps,l.x,1.52,l.z,.15,.25,.13,[.23,.20,.13]);box(lamps,l.x,1.55,l.z+.03,.10,.17,.10,c)
+        box(lamps,l.x,1.52,l.z,.15,.25,.13,[.23,.20,.13]);box(lamps,l.x,1.55,l.z+.03,.10,.17,.10,flame)
       }
       gl.uniform3fv(unis.light,white);immediate(lamps,material.flat)
     }
     gl.uniform3fv(unis.light,lighting.light)
+    if(region==='town'&&!reducedMotion&&fx<30&&fz<25){
+      const smoke=chimneyPuffs(cottages,now).filter(s=>visible({x:s.x,y:s.z},s.height+s.size,s.size)).sort((a,b)=>project(b.x,b.z,b.height).depth-project(a.x,a.z,a.height).depth)
+      if(smoke.length){
+        gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)
+        for(const s of smoke){if(s.opacity<.015)continue;gl.uniform1f(unis.opacity,s.opacity);billboard(s.x,s.z,s.size,s.size,sprite('ambient-smoke:'+s.frame,()=>smokeImage(canvas,s.frame)),s.height);envCount.smoke++}
+        gl.depthMask(true);gl.disable(gl.BLEND);gl.uniform1f(unis.opacity,1)
+      }
+    }
     // Draw only obstructing crowns translucently, after all opaque geometry and sprites.
     const faded=meshes.filter(m=>m.canopy&&m.canopy.alpha<.985).sort((a,b)=>dot(sub([b.canopy.x,3,b.canopy.z],camera.eye),camera.forward)-dot(sub([a.canopy.x,3,a.canopy.z],camera.eye),camera.forward))
     if(faded.length){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);for(const m of faded){gl.uniform1f(unis.opacity,m.canopy.alpha);draw(m.b,m.count,m.tex)}gl.depthMask(true);gl.disable(gl.BLEND);gl.uniform1f(unis.opacity,1)}
@@ -474,5 +514,5 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     return false
   }
   function dispose(){clearPrairie();for(const meshes of staticMeshes.values())for(const m of meshes)gl.deleteBuffer(m.b);for(const t of [...Object.values(material),...groundTextures.values()])gl.deleteTexture(t);spriteTextures.clear();gl.deleteBuffer(dynamic);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs)}
-  return {render,project,pick,occluded,dispose,viewState:()=>({camera,spriteTextures:spriteTextures.size(),renderPixels:canvasEl.width*canvasEl.height,loadedMaps:[...staticMeshes.keys()],sectors:[...prairieMeshes.keys()],visibleSectors:[...visibleSectors],canopies:[...(staticMeshes.get(lastRegion)||[]),...[...prairieMeshes.values()].flat()].filter(m=>m.canopy).map(m=>({x:m.canopy.x,z:m.canopy.z,type:m.canopy.type,alpha:m.canopy.alpha,fade:m.canopy.fade}))})}
+  return {render,project,pick,occluded,dispose,viewState:()=>({camera,environment:{...envCount},spriteTextures:spriteTextures.size(),renderPixels:canvasEl.width*canvasEl.height,loadedMaps:[...staticMeshes.keys()],sectors:[...prairieMeshes.keys()],visibleSectors:[...visibleSectors],canopies:[...(staticMeshes.get(lastRegion)||[]),...[...prairieMeshes.values()].flat()].filter(m=>m.canopy).map(m=>({x:m.canopy.x,z:m.canopy.z,type:m.canopy.type,alpha:m.canopy.alpha,fade:m.canopy.fade}))})}
 }
