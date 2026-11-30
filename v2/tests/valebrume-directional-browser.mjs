@@ -26,6 +26,7 @@ try{
   assert.equal(first.face,start.face)
   if(!mobile){await page.keyboard.press('a');await page.keyboard.press('a')}
   await page.waitForFunction(()=>worldTest.state().mobs.find(m=>m.name==='Mousselet cible').hp<500,null,{timeout:8000})
+  await page.locator('.ga-world-stage').screenshot({path:'valebrume-test-results/combat-impact-'+role+'-'+width+'.png',timeout:8000})
   await page.waitForTimeout(700)
   const hit=await state()
   console.log('HIT PASS',role,width,hit.hp)
@@ -33,7 +34,13 @@ try{
   assert.equal(await page.evaluate(()=>worldTest.state().monsterLabels.find(m=>m.health?.numeric)?.health.hp),hit.hp)
   await page.locator('.ga-world-stage').screenshot({path:'valebrume-test-results/directional-'+role+'-'+width+'.png'})
   // A left-facing movement takes the hero out of the original firing line.
-  if(mobile)await tap(page.locator('[data-move="-1,1"]'));else await page.keyboard.press('ArrowLeft')
+  if(mobile){
+   const b=await page.locator('[data-world-move-stick]').boundingBox(),cx=b.x+b.width/2,cy=b.y+b.height/2,cdp=await page.context().newCDPSession(page)
+   const d=await page.evaluate(()=>{const p=worldTest.state().player,a=worldTest.project(p.drawX,p.drawY),b=worldTest.project(p.drawX-1,p.drawY+1),n=Math.hypot(b.x-a.x,b.y-a.y);return {x:(b.x-a.x)/n,y:(b.y-a.y)/n}})
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cy,id:1}]})
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx+d.x*25,y:cy+d.y*25,id:1}]})
+   try{await page.waitForFunction(()=>worldTest.state().player.face===2)}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach()}
+  }else await page.keyboard.press('ArrowLeft')
   await page.waitForFunction(()=>worldTest.state().route.length===0&&worldTest.state().player.face===2)
   const turned=await state()
   assert.equal(turned.face,2)
