@@ -1,3 +1,4 @@
+import {openWorldTab} from './valebrume-menu-helpers.mjs'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
@@ -18,13 +19,13 @@ try{
   const baseline=await read()
   const click=async loc=>mobile?loc.tap():loc.click()
   for(const tab of ['inventory','bestiary','forge','skills','farm','quests']){
-   await click(page.locator('[data-vb-tab="'+tab+'"]'))
+   await openWorldTab(page,tab,click)
    const panel=page.locator('[data-vb-panel]')
    await panel.waitFor({state:'visible'})
    const geometry=await page.evaluate(()=>{
     const stage=document.querySelector('.ga-world-stage'),hud=document.querySelector('[data-world-hud]'),panel=document.querySelector('[data-vb-panel]'),dock=document.querySelector('.ga-world-dock')
     const r=stage.getBoundingClientRect(),contains=el=>{const q=el.getBoundingClientRect();return q.left>=r.left-.5&&q.right<=r.right+.5&&q.top>=r.top-.5&&q.bottom<=r.bottom+.5}
-    return {nested:stage.contains(hud)&&hud.contains(panel)&&hud.contains(dock),absolute:getComputedStyle(hud).position==='absolute',panel:contains(panel),dock:contains(dock),buttons:[...dock.querySelectorAll('button')].every(contains),scroll:getComputedStyle(panel.querySelector('.vb-panel-content')).overflowY,leaks:[...document.querySelectorAll('[data-vb-nav],[data-vb-panel],[data-vb-choice],[data-world-dialog]')].some(el=>!hud.contains(el))}
+    return {nested:stage.contains(hud)&&hud.contains(panel)&&hud.contains(dock),absolute:getComputedStyle(hud).position==='absolute',panel:contains(panel),dock:contains(dock),buttons:[...dock.querySelectorAll('button')].filter(b=>b.getClientRects().length).every(contains),scroll:getComputedStyle(panel.querySelector('.vb-panel-content')).overflowY,leaks:[...document.querySelectorAll('[data-vb-nav],[data-vb-panel],[data-vb-choice],[data-world-dialog]')].some(el=>!hud.contains(el))}
    })
    assert.deepEqual(geometry,{nested:true,absolute:true,panel:true,dock:true,buttons:true,scroll:'auto',leaks:false},name+' '+tab)
    assert.deepEqual(await read(),baseline,name+' open '+tab)
