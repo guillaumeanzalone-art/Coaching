@@ -61,7 +61,7 @@ if(location.search.includes('direction-test')&&!location.search.includes('retain
  Object.assign(state,{x:10,y:wall?10:12,region:'town',fresh:false,xp:0,hp:100,sp:60})
  Object.assign(state.valebrume,{classId:role,classConfirmed:true,earned:0,nodes:[],bag:[{id:role==='archer'?'starter_bow':'starter_sword',uid:'direction-weapon',quantity:1}],equipped:{weapon:'direction-weapon'},ecology:root})
  const points=wall?[[11,11],[6,15],[7,16],[19,14],[20,15]]:[[11,13],[12,14],[7,16],[19,14],[20,15]]
- for(const [i,[x,y]] of points.entries()){const a=spawnActor(root,WORLD_CREATURES[0],{x,y});Object.assign(a,{hp:500,maxHp:500,attackAt:1e9,aoeAt:1e9});if(i===0)a.name='Mousselet cible';if(i===1)a.name='Mousselet arrière';map.actors.push(a)}
+ for(const [i,[x,y]] of points.entries()){const a=spawnActor(root,WORLD_CREATURES[0],{x,y});Object.assign(a,{hp:500,maxHp:500,attackAt:1e9,aoeAt:1e9});if(i===0){a.name='Mousselet cible';if(location.search.includes('loot-test')){a.hp=1;a.maxHp=1;a.moveAt=1e9}}if(i===1)a.name='Mousselet arrière';map.actors.push(a)}
  for(const t of WORLD_CREATURES.slice(1)){const a=spawnActor(root,t,{x:t.x,y:t.y});Object.assign(a,{attackAt:1e9,moveAt:1e9,aoeAt:1e9});map.actors.push(a)}
  map.prairieVersion=1;map.pending={slime:[],wolf:[],golem:[]};localStorage.setItem(worldStorageKey(slug),JSON.stringify(state))
 }
