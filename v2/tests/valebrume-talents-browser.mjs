@@ -1,3 +1,4 @@
+import {openWorldTab} from './valebrume-menu-helpers.mjs'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
@@ -14,7 +15,7 @@ try{
   const save=()=>page.evaluate(()=>worldTest.save())
   const scene=()=>page.evaluate(()=>{const c=document.querySelector('[data-world-canvas]'),r=c.getBoundingClientRect(),p=worldTest.state().player,q=worldTest.project(p.drawX,p.drawY);return {rect:[r.x,r.y,r.width,r.height,c.width,c.height],position:[p.x,p.y,p.drawX,p.drawY],screen:[q.x,q.y].map(n=>Math.round(n*100)/100),attack:p.attackStarted,route:worldTest.state().route.length}})
   const baseline=await scene(),before=await save(),[passive,active]=role==='mage'?['m_mana','m_frost']:role==='archer'?['a_range','a_snare']:['w_power','w_cleave']
-  await tap(page.locator('[data-vb-tab="skills"]'))
+  await openWorldTab(page,'skills',tap)
   const panel=page.locator('[data-vb-panel]'),body=panel.locator('.vb-panel-content'),detail=panel.locator('[data-vb-talent-detail]')
   assert.equal(await detail.isHidden(),true)
   assert.equal(await panel.locator('[data-vb-unlock]').count(),0)
@@ -52,7 +53,7 @@ try{
   await page.goto('http://127.0.0.1:4173/tests/valebrume-browser.html?retain')
   await page.waitForFunction(id=>worldTest.state()?.player.valebrume.activeSkill===id,active)
   assert.deepEqual(await stats(),newStats)
-  await tap(page.locator('[data-vb-tab="skills"]'))
+  await openWorldTab(page,'skills',tap)
   assert.equal(await panel.locator('[data-vb-points]').textContent(),'3')
   assert.equal(await node(passive).getAttribute('data-state'),'acquired')
   await tap(panel.locator('[data-vb-close]'))
