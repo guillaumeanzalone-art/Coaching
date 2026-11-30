@@ -1,14 +1,5 @@
 name: Valebrume audio
 on:
-  push:
-    branches: [v2-refactor]
-    paths:
-      - 'v2/src/rpg-world-audio.js'
-      - 'v2/src/rpg-world.js'
-      - 'v2/src/rpg-world-hud.js'
-      - 'v2/src/rpg-world.css'
-      - 'v2/tests/valebrume-audio*'
-      - '.github/workflows/valebrume-audio.yml'
   workflow_dispatch:
 jobs:
   browser:
