@@ -1,3 +1,4 @@
+import {openWorldTab} from './valebrume-menu-helpers.mjs'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
@@ -13,7 +14,7 @@ try{
   const tap=async loc=>mobile?loc.tap():loc.click()
   const scene=()=>page.evaluate(()=>{const c=document.querySelector('[data-world-canvas]'),r=c.getBoundingClientRect(),p=worldTest.state().player,q=worldTest.project(p.drawX,p.drawY);return {rect:[r.x,r.y,r.width,r.height,c.width,c.height],position:[p.x,p.y,p.drawX,p.drawY],screen:[q.x,q.y].map(n=>Math.round(n*100)/100),attack:p.attackStarted,route:worldTest.state().route.length}})
   const initial=await scene(),save=()=>page.evaluate(()=>worldTest.save())
-  await tap(page.locator('[data-vb-tab="inventory"]'))
+  await openWorldTab(page,'inventory',tap)
   const grid=page.locator('.vb-bag'),panel=page.locator('[data-vb-panel]'),scroll=panel.locator('.vb-bag-scroll'),detail=panel.locator('[data-vb-item-detail]')
   assert.equal(await grid.locator('small,p,.vb-bag-name,[data-vb-equip],[data-vb-use-potion],[data-vb-sell]').count(),0)
   assert.ok(await detail.isHidden())
@@ -91,7 +92,7 @@ try{
   assert.deepEqual(await scene(),initial)
   await page.goto('http://127.0.0.1:4173/tests/valebrume-browser.html?retain')
   await page.waitForFunction(()=>worldTest.state()?.player.valebrume.equipped.weapon==='moon')
-  await tap(page.locator('[data-vb-tab="inventory"]'))
+  await openWorldTab(page,'inventory',tap)
   await tap(panel.locator('[data-vb-inventory-view="equipment"]'))
   assert.equal(await portrait.getAttribute('data-appearance'),'bow-moon/-/-')
   assert.equal(await portrait.evaluate(c=>c.toDataURL()),portraitPixels)
