@@ -39,7 +39,7 @@ export function createWorldHud(host,{focusGame=()=>{}}={}){
   if(body.hidden){unread++;setCount()}
  }
  function update(player,p,role){
-  const values=hudValues(player),career=careerFor(p),appearance=equipmentAppearance(p,role)
+  const values=hudValues(player),career=careerFor(p),appearance=equipmentAppearance(p,role,{details:true})
   const key=[role,career.id,appearanceKey(appearance)].join(':')
   if(ctx&&lastPortrait!==key){
    const frame=makeActorFrame(role,0,0,'idle',appearance,career.id)
