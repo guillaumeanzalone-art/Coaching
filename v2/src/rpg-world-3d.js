@@ -1,3 +1,4 @@
+import {regionLighting,villageLights} from './rpg-world-daylight.js'
 import {lootAppearance,lootSprite} from './rpg-world-loot-fx.js'
 import {hitTint} from './rpg-world-combat-fx.js'
 import {actorFrameIndex,ACTOR_ART_VERSION} from './rpg-world-actor-art.js'
@@ -130,7 +131,7 @@ function signImage(){
 }
 function shader(gl,type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
 const VS='attribute vec3 p;attribute vec2 uv;attribute vec3 col;uniform vec3 eye,forward,right,up;uniform vec2 scale;varying vec2 vUv;varying vec3 vCol;varying float vDepth;void main(){vec3 d=p-eye;float z=dot(d,forward);gl_Position=vec4(dot(d,right)*scale.x,dot(d,up)*scale.y,1.00334*z-.200334,z);vUv=uv;vCol=col;vDepth=z;}'
-const FS='precision mediump float;uniform sampler2D tex;uniform vec3 fog;uniform float opacity;varying vec2 vUv;varying vec3 vCol;varying float vDepth;void main(){vec4 t=texture2D(tex,vUv);if(t.a<.46)discard;vec3 c=t.rgb*vCol;gl_FragColor=vec4(mix(c,fog,smoothstep(19.0,40.0,vDepth)),opacity);}'
+const FS='precision mediump float;uniform sampler2D tex;uniform vec3 fog;uniform vec3 light;uniform float opacity;varying vec2 vUv;varying vec3 vCol;varying float vDepth;void main(){vec4 t=texture2D(tex,vUv);if(t.a<.46)discard;vec3 c=t.rgb*vCol*light;gl_FragColor=vec4(mix(c,fog,smoothstep(19.0,40.0,vDepth)),opacity);}'
 function texture(gl,img,repeat=false){
   const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t)
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true)
@@ -336,7 +337,7 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
   gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE)
   const attrs=['p','uv','col'].map(k=>gl.getAttribLocation(program,k))
-  const unis=Object.fromEntries(['eye','forward','right','up','scale','fog','tex','opacity'].map(k=>[k,gl.getUniformLocation(program,k)]))
+  const unis=Object.fromEntries(['eye','forward','right','up','scale','fog','light','tex','opacity'].map(k=>[k,gl.getUniformLocation(program,k)]))
   const material={},spriteTextures=new Map(),staticMeshes=new Map(),groundTextures=new Map(),prairieMeshes=new Map(),dynamic=gl.createBuffer()
   const blank=canvas(1,1);blank.getContext('2d').fillStyle='#fff';blank.getContext('2d').fillRect(0,0,1,1)
   material.flat=texture(gl,blank);material.prairie=texture(gl,prairieGrain(),true);material.foliage=texture(gl,foliageImage());material.sign=texture(gl,signImage())
@@ -375,7 +376,7 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     const side=mul(camera.right,w/2),base=[x,y,z],a=sub(base,side),b=add(base,side),v=[]
     quad(v,a,b,add(b,[0,h,0]),add(a,[0,h,0]),tint);immediate(v,tex)
   }
-  function render({player,region,actors,mobs,loot,portals,destination,hazards=[],plots=[],deaths=[],now,role,walking,moveDirection}){
+  function render({player,region,actors,mobs,loot,portals,destination,hazards=[],plots=[],deaths=[],now,role,walking,moveDirection,lighting=regionLighting(region,12*60000)}){
     const rect=canvasEl.getBoundingClientRect(),w=rect.width,h=rect.height;if(!w||!h)return
     const dpr=Math.min(1.75,window.devicePixelRatio||1)
     if(canvasEl.width!==Math.round(w*dpr)||canvasEl.height!==Math.round(h*dpr)){canvasEl.width=Math.round(w*dpr);canvasEl.height=Math.round(h*dpr)}
@@ -387,7 +388,8 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     fx=snap?tx:fx+(tx-fx)*factor;fz=snap?tz:fz+(tz-fz)*factor
     lastRegion=region;lastTime=now;camera=cameraBasis(fx,fz,w,h,region)
     gl.viewport(0,0,canvasEl.width,canvasEl.height);gl.useProgram(program)
-    const fog=NEW_REGIONS[region]?.palette.fog|| (region==='ruins'||region==='stonewatch'?[.35,.39,.45]:[.64,.74,.56])
+    const baseFog=NEW_REGIONS[region]?.palette.fog|| (region==='ruins'||region==='stonewatch'?[.35,.39,.45]:[.64,.74,.56]),fog=baseFog.map((v,i)=>v*lighting.fog[i])
+    gl.uniform3fv(unis.light,lighting.light)
     gl.clearColor(...fog,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
     for(const k of ['eye','forward','right','up'])gl.uniform3fv(unis[k],camera[k])
     gl.uniform2f(unis.scale,1/(camera.tan*camera.aspect),1/camera.tan);gl.uniform3fv(unis.fog,fog);gl.uniform1i(unis.tex,0)
@@ -411,6 +413,8 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     for(const m of mobs)if(m.selected)ring(floor,m.x,m.y,.48,.04,[.96,.73,.31])
     for(const l of loot){const a=lootAppearance(l),color=[1,3,5].map(i=>parseInt(a.color.slice(i,i+2),16)/255);ring(floor,l.x,l.y,a.rarity>=4?.44:.30,.035,color)}
     immediate(floor,material.flat)
+    // Keep silhouettes readable even at midnight; terrain retains the full night tint.
+    gl.uniform3fv(unis.light,lighting.light.map(v=>.28+.72*v))
     const action=now<player.attackUntil?'attack':walking?'walk':'idle',step=(role==='warrior'||role==='archer')?actorFrameIndex(action,now-player.attackStarted,player.walkDistance||0,now):action==='attack'?Math.min(3,Math.floor((now-(player.attackStarted||now))/105)):walking?Math.floor((player.walkDistance||0)*2.8)%4:Math.floor(now/550)%2,dir=player.face||0
     const appearance=equipmentAppearance(player.valebrume,role),careerId=careerFor(player.valebrume).id
     const playerTex=sprite('a:'+ACTOR_ART_VERSION+':'+role+':'+dir+':'+step+':'+action+':'+appearanceKey(appearance)+':'+careerId,()=>actorImage(drawActor,role,dir,step,action,appearance,careerId))
@@ -439,6 +443,16 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     }
     for(const l of loot){const a=lootAppearance(l),age=Math.max(0,Math.min(1,(now-l.at)/370)),hop=.65*4*age*(1-age);billboard(l.x,l.y,.72,.72,sprite('loot-v2:'+a.id,()=>lootSprite(a.id)),hop)}
     for(const p of portals)billboard(p.x,p.y,1.1,1.1,sprite('portal',()=>iconImage('portal')))
+    // Windows and small wall-mounted lanterns are emissive, depth-tested world geometry.
+    if(region==='town'&&lighting.lantern>.04&&fx<50&&fz<45){
+      const lamps=[],strength=lighting.lantern,c=[.36+.64*strength,.24+.63*strength,.12+.38*strength]
+      for(const l of villageLights(cottages)){
+        for(const v of l.windows)for(const dx of [-.118,.118])for(const dy of [0,.268])box(lamps,v.x+dx,1.065+dy,v.z,.18,.224,.015,c)
+        box(lamps,l.x,1.52,l.z,.15,.25,.13,[.23,.20,.13]);box(lamps,l.x,1.55,l.z+.03,.10,.17,.10,c)
+      }
+      gl.uniform3fv(unis.light,white);immediate(lamps,material.flat)
+    }
+    gl.uniform3fv(unis.light,lighting.light)
     // Draw only obstructing crowns translucently, after all opaque geometry and sprites.
     const faded=meshes.filter(m=>m.canopy&&m.canopy.alpha<.985).sort((a,b)=>dot(sub([b.canopy.x,3,b.canopy.z],camera.eye),camera.forward)-dot(sub([a.canopy.x,3,a.canopy.z],camera.eye),camera.forward))
     if(faded.length){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);for(const m of faded){gl.uniform1f(unis.opacity,m.canopy.alpha);draw(m.b,m.count,m.tex)}gl.depthMask(true);gl.disable(gl.BLEND);gl.uniform1f(unis.opacity,1)}
