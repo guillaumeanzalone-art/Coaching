@@ -1,6 +1,9 @@
 name: Valebrume stability audit
 on:
   workflow_dispatch:
+  push:
+    branches: [v2-refactor]
+    paths: ['v2/tests/valebrume-validation-request.txt']
 jobs:
   units:
     runs-on: ubuntu-latest
