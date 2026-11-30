@@ -5,6 +5,7 @@ on:
     paths:
       - 'v2/src/rpg-world-progression-ui.js'
       - 'v2/src/rpg-world-inventory-art.js'
+      - 'v2/src/rpg-world-inventory-view.js'
       - 'v2/src/rpg-world.css'
       - 'v2/tests/valebrume-inventory*'
       - '.github/workflows/valebrume-inventory-tabs.yml'
@@ -18,7 +19,7 @@ jobs:
         with:
           node-version: '22'
       - working-directory: v2
-        run: node --test tests/valebrume-inventory-tabs.test.mjs
+        run: node --test tests/valebrume-inventory-tabs.test.mjs tests/valebrume-inventory-view.test.mjs
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 10
