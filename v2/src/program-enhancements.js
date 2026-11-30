@@ -442,6 +442,32 @@ function enhanceAssistanceDay(
   }
 }
 
+// Saya — session supplémentaire du bloc 2, semaine 4.
+function enhanceSayaComfort(program) {
+  const block = program.blocks.find(b => b.id === 'saya-block-2')
+  const week = block?.weeks?.find(isWeekFour)
+  if (!week || !Array.isArray(week.days)) return program
+  const id = 'saya-block-2-w4-d6'
+  if (week.days.some(day => day.id === id || normalizeExerciseText(day.name) === 'seance reconfort')) return program
+  const rows = [
+    ['Comp bench primaire', 'BN', '2ct', 2, '2', 67, '45-50'],
+    ['Comp bench primaire', 'BN', '2ct', 1, '2', 69, '45-50'],
+    ['Comp bench primaire', 'BN', '2ct', 1, '2', 72, '47,5-52,5'],
+    ['Hip thrust', 'AC', '', 3, '12-15', null, null],
+    ['Rowing machine proche CHEST PRESS', 'AC', 'Debout CHEST PRESS (coude vers l’arrière)', 3, '12-15', null, null],
+    ['Biceps curl incliné', 'AC', '', 3, '15-20', null, null],
+    ['Élévations latérales', 'AC', '', 3, '15-20', null, null],
+    ['Tirage vertical', 'AC', '', 3, '12-15', null, null],
+  ]
+  const day = {id, name: 'SEANCE réconfort', emoji: '💗', exercises: rows.map(([name,type,variant,count,reps,percent,loadRange],i) => {
+    const exerciseId = id+'-e'+(i+1)
+    return {id:exerciseId,name,type,variant,usesRpe:type==='BN',sets:Array.from({length:count},(_,j)=>({
+      id:exerciseId+'-b1-s'+(j+1),reps,percent,loadRange,intensity:null,source:null,load:'',rpe:'',status:'pending'
+    }))}
+  })}
+  return {...program,blocks:program.blocks.map(b=>b===block?{...b,weeks:b.weeks.map(w=>w===week?{...w,days:[...w.days,day]}:w)}:b)}
+}
+
 export function enhanceProgramForAthlete(
   athleteId,
   program
@@ -450,6 +476,10 @@ export function enhanceProgramForAthlete(
     String(
       athleteId || ''
     ).toLowerCase()
+
+  if (normalizedAthleteId === 'saya' && Array.isArray(program?.blocks)) {
+    return enhanceSayaComfort(program)
+  }
 
   const hasSquatSupport =
     SQUAT_SUPPORT_ATHLETES.has(
