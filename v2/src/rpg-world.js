@@ -180,7 +180,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     + worldStatusHtml() + worldRightHudHtml(attackKey)
     + '<div class="ga-world-bubble" data-world-dialog><span data-world-dialog-text role="status"></span><button type="button" data-world-dialog-close aria-label="Fermer le dialogue">×</button></div>'
     + '<div class="ga-world-area-notice" data-world-area-notice role="status" hidden></div><button type="button" class="ga-world-move-stick" data-world-move-stick aria-label="Joystick de déplacement"><span class="ga-world-move-ring" aria-hidden="true"></span><span data-move-knob aria-hidden="true"></span></button>'
-    + '<button type="button" class="ga-world-manual-attack ga-world-aim-stick" data-world-aim aria-label="Joystick de visée : glisser pour orienter, relâcher pour attaquer"><span class="ga-world-aim-ring" aria-hidden="true"></span><span class="ga-world-aim-knob" aria-hidden="true">A</span><span class="ga-world-aim-caption">Visée</span></button>'+shortcutHtml()+'<div class="ga-world-target" data-world-target hidden></div>'+worldMenuHtml({guild:!!guildRpc}) +(guildRpc?guildHtml():'')+localMapHtml()+'<section class="vb-panel" data-vb-panel hidden></section><div data-vb-choice hidden></div></div></div>'
+    + '<button type="button" class="ga-world-manual-attack ga-world-aim-stick" data-world-aim aria-label="Joystick de visée : glisser pour orienter, relâcher pour attaquer"><span class="ga-world-aim-ring" aria-hidden="true"></span><span class="ga-world-aim-knob" aria-hidden="true">A</span><span class="ga-world-aim-caption">Visée</span></button>'+shortcutHtml()+'<button type="button" class="vb-nearby-loot" data-world-collect-nearby hidden>Ramasser</button><div class="ga-world-target" data-world-target hidden></div>'+worldMenuHtml({guild:!!guildRpc}) +(guildRpc?guildHtml():'')+localMapHtml()+'<section class="vb-panel" data-vb-panel hidden></section><div data-vb-choice hidden></div></div></div>'
     + '<p class="ga-world-disclaimer">Exploration expérimentale sauvegardée sur cet appareil uniquement. Aucun effet sur les XP, coffres, équipements ou programmes sportifs officiels.</p></section>'
   const canvas=host.querySelector('[data-world-canvas]'),overlay=host.querySelector('[data-world-overlay]'),ctx=overlay.getContext('2d')
   let scene
@@ -209,6 +209,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     const light=regionLighting(player.region,clock()),time=ui('[data-vb-world-time]');time.textContent=(light.phase==='Nuit'?'☾ ':light.phase==='Jour'?'☀ ':'◐ ')+light.label+' · '+light.phase;time.title='Heure de Valebrume (24 minutes réelles par journée)';time.dataset.phase=light.phase
     syncPoints(p,player.xp)
     shortcutUI?.update(now)
+    const nearby=nearbyLoot(),take=ui('[data-world-collect-nearby]');take.hidden=!nearby||!p.classConfirmed;take.disabled=now<player.attackUntil;take.textContent=nearby?'Ramasser · '+((nearby.items?.length||0)+(nearby.coins?1:0)):'Ramasser'
     const quest=ui('[data-world-quest]')
     const q=questView(player),dungeon=dungeonObjective(p,player.region,creatures);quest.hidden=!dungeon&&(p.questPinned===false||q.completed);quest.textContent=dungeon||q.objective;quest.title=quest.textContent
     const mob=creatures.find(c=>c.id===combatTarget&&c.hp>0&&now<combatTargetUntil),panel=ui('[data-world-target]')
@@ -350,8 +351,9 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   }
   function usePotion(){if(player.potions>0&&player.hp<player.maxHp){player.potions--;refillPotions();player.hp=Math.min(player.maxHp,player.hp+45);addEffect('heal',player.drawX,player.drawY,'','#a0ffad',performance.now());addEffect('damage',player.drawX,player.drawY,'+45 PV','#a0ffad',performance.now());saveProgress();updateHud(performance.now())}}
   function refillPotions(){const e=p.bag.find(x=>x.id==='potion'&&!x.uid);if(!e)return;const moved=Math.min(e.quantity,99-player.potions);player.potions+=moved;e.quantity-=moved;if(e.quantity<=0)p.bag.splice(p.bag.indexOf(e),1)}
+  function nearbyLoot(){return loot.filter(l=>distance({x:player.drawX,y:player.drawY},l)<=1.6&&!scene.occluded(l.x,l.y,.5)).sort((a,b)=>distance(player,a)-distance(player,b))[0]}
   function collect(item){
-    if(distance(player,item)>1.6){routeTo(item);return false}
+    if(distance({x:player.drawX,y:player.drawY},item)>1.6){routeTo(item);return false}
     const i=loot.indexOf(item);if(i<0)return false
     const gold=item.coins||0;player.coins+=gold;item.coins=0
     const drop=item.items?.shift();let collected=false;if(drop){collected=collectDrop(p,item.monster,drop);if(drop.id==='potion')refillPotions()}
@@ -419,6 +421,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     if(ev.type==='click'&&button.matches('[data-world-attack],[data-move]')&&pressedControls.has(button)){
       pressedControls.delete(button);if(ev.detail>0||ev.pointerType)return
     }
+    if(button.hasAttribute('data-world-collect-nearby')){if(!aimBlocked()&&!worldMenu?.isOpen()&&performance.now()>=player.attackUntil){const item=nearbyLoot();if(item){stopMovement();collect(item)}}canvas.focus({preventScroll:true});return}
     if (button.hasAttribute('data-move')) {
       ev.stopPropagation()
       const [dx,dy]=button.dataset.move.split(',').map(Number)
