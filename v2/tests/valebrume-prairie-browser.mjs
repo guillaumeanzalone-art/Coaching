@@ -28,7 +28,8 @@ try{
       return {error:'No visible ground point '+p.x+','+p.y+' toward '+x+','+y,route:route.length}
     },{x,y,portal})
     assert.ok(target.q,JSON.stringify(target));const started=Date.now();await click(target.q);clicks++;await page.waitForTimeout(120)
-    await page.waitForFunction(()=>worldTest.state().route.length===0,null,{timeout:15000})
+    try{await page.waitForFunction(()=>worldTest.state().route.length===0,null,{timeout:15000})}
+    catch(e){await screenshot('travel-timeout-'+x+'-'+y);console.error('PRAIRIE TRAVEL DIAGNOSTIC',JSON.stringify({goal:{x,y,region,portal},clicked:target,state:await state(),errors}));throw e}
     walkingMs+=Date.now()-started
     await page.waitForTimeout(70)
    }
