@@ -1,3 +1,4 @@
+import {MONSTER_ART_VERSION,CUSTOM_MONSTERS,customMonsterKey,customMonsterFrame} from './rpg-world-monster-art.js'
 import {paintMaterial,regionStyle,paintGroundDetails,houseTrim} from './rpg-world-environment-art.js'
 import {renderPixelRatio,growCapacity,visibleSprite,createTextureCache,MAX_SPRITE_TEXTURES} from './rpg-world-render-budget.js'
 import {regionLighting,villageLights} from './rpg-world-daylight.js'
@@ -310,7 +311,7 @@ function mobImage(kind,step,attack){
   return c
 }
 const portraitCache=new Map()
-export function mobPortrait(kind){const frame=sheetFrame(kind);if(frame){const key=kind+':sheet';if(!portraitCache.has(key))portraitCache.set(key,frame.toDataURL('image/png'));return portraitCache.get(key)}if(!portraitCache.has(kind))portraitCache.set(kind,mobImage(kind,0,false).toDataURL('image/png'));return portraitCache.get(kind)}
+export function mobPortrait(kind){const custom=customMonsterKey(kind);if(custom){const key=MONSTER_ART_VERSION+':'+custom;if(!portraitCache.has(key))portraitCache.set(key,customMonsterFrame(custom).toDataURL('image/png'));return portraitCache.get(key)}const frame=sheetFrame(kind);if(frame){const key=kind+':sheet';if(!portraitCache.has(key))portraitCache.set(key,frame.toDataURL('image/png'));return portraitCache.get(key)}if(!portraitCache.has(kind))portraitCache.set(kind,mobImage(kind,0,false).toDataURL('image/png'));return portraitCache.get(kind)}
 function iconImage(kind){
   const c=canvas(64,64),g=c.getContext('2d')
   if(kind==='loot'){g.fillStyle='#573c28';g.beginPath();g.roundRect(17,29,30,25,6);g.fill();g.fillStyle='#d3a24f';g.beginPath();g.roundRect(19,30,26,20,6);g.fill();g.fillStyle='#ffe29a';g.fillRect(21,30,22,4);g.fillStyle='#6b4a30';g.fillRect(28,36,8,8);g.fillStyle='#fff2b8';g.fillRect(31,38,3,4)}
@@ -416,6 +417,8 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
       const kind=['king','ancient','wolf-chief'].includes(m.species)?m.species:m.kind||m.species||m.id
       const pose=monsterFrame(m,now),sheet=monsterSheet(kind)
       const flip=!!(m.move&&(m.cellX-m.move.x)-(m.cellY-m.move.y)<0)
+      const custom=customMonsterKey(m)
+      if(custom){const [w,h]=CUSTOM_MONSTERS[custom].size,key=MONSTER_ART_VERSION+':'+custom+':'+pose.action+':'+pose.frame+':'+flip,t=sprite(key,()=>customMonsterFrame(custom,pose.action,pose.frame,flip));billboard(m.x,m.y,w,h,t,0,hitTint(white,m.hitAt,now,m.deathAt));continue}
       const frame=sheetFrame(kind,pose.action,pose.frame,flip)
       if(frame){
         const t=sprite('sheet:'+sheet+':'+pose.action+':'+pose.frame+':'+flip,()=>frame)
