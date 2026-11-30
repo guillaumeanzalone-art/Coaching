@@ -22,7 +22,12 @@ try{
   assert.equal((await page.evaluate(()=>worldTest.save())).coins,before.coins)
   await stage.screenshot({path:'valebrume-test-results/loot-ground-'+width+'.png'})
   await page.waitForFunction(()=>worldTest.state().attackReady===true)
-  const take=async()=>{const q=await page.evaluate(l=>worldTest.project(l.x,l.y,.4),pile);if(mobile)await page.touchscreen.tap(q.x,q.y);else await page.mouse.click(q.x,q.y)}
+  // Reload before collecting: the defeated monster and every unclaimed reward must survive.
+  await page.goto('http://127.0.0.1:4173/tests/valebrume-browser.html?retain')
+  await page.waitForFunction(()=>worldTest.state()?.loot.some(l=>l.items.some(d=>d.id==='moss_heart')))
+  assert.deepEqual((await page.evaluate(()=>worldTest.state().loot[0].items)),pile.items)
+  await stage.scrollIntoViewIfNeeded()
+  const take=async()=>{if(mobile){await page.locator('[data-world-collect-nearby]').tap();return}const q=await page.evaluate(l=>worldTest.project(l.x,l.y,.4),pile);await page.mouse.click(q.x,q.y)}
   for(let i=0;i<4;i++){
    await take()
    await page.waitForFunction(n=>{const s=worldTest.state();return n===0?s.loot.length===0:s.loot.length===1&&s.loot[0].items.length===n},3-i,{timeout:8000})
