@@ -1,5 +1,6 @@
 // Original local icons, no remote image assets or fonts. Integer-grid silhouettes.
 const icons={
+ guild:'<path fill="#3b3028" d="M3 2h18v13l-9 7-9-7z"/><path fill="#b18b52" d="M5 4h14v10l-7 6-7-6z"/><path fill="#f0d699" d="M11 5h2v10h-2zM7 8h10v2H7z"/>',
  menu:'<path fill="#bc9760" d="M4 5h16v3H4zm0 6h16v3H4zm0 6h16v3H4z"/><path fill="#f1d59a" d="M4 5h16v1H4zm0 6h16v1H4zm0 6h16v1H4z"/>',
  close:'<path fill="#e6c78b" d="M5 4l7 6 7-6 2 2-7 6 7 6-2 2-7-6-7 6-2-2 7-6-7-6z"/>',
  inventory:'<path fill="#31251e" d="M8 2h8v4h3l3 4v12H2V10l3-4h3z"/><path fill="#8d5c38" d="M5 9h14v11H5z"/><path fill="#c59256" d="M6 6h12v7H6z"/><path fill="#e4bc77" d="M8 4h8v2H8zm2 8h4v5h-4z"/><path fill="#f3d69b" d="M11 13h2v2h-2z"/><path fill="#553a2b" d="M5 18h14v2H5z"/>',
@@ -15,8 +16,8 @@ export const WORLD_MENU_ITEMS=Object.freeze([
  ['inventory','Sac'],['skills','Compétences'],['quests','Quêtes'],['bestiary','Bestiaire'],['world','Carte du monde'],['forge','Forge'],['farm','Ferme'],['home','Village']
 ])
 export function worldMenuIcon(id){return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" shape-rendering="crispEdges">'+(icons[id]||'')+'</svg>'}
-export function worldMenuHtml(){
- return '<div class="ga-world-dock vb-icon-dock" data-vb-menu-root><button type="button" class="vb-menu-toggle" data-vb-menu-toggle aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="vb-world-menu"><span data-vb-menu-symbol>'+worldMenuIcon('menu')+'</span><span class="vb-menu-caret" aria-hidden="true">▴</span></button><nav id="vb-world-menu" class="vb-menu vb-icon-menu" data-vb-nav aria-label="Menus de Valebrume" hidden>'+WORLD_MENU_ITEMS.map(([id,label])=>'<button type="button" '+(id==='home'?'data-world-home':'data-vb-tab="'+id+'" aria-selected="false" aria-expanded="false"')+' aria-label="'+label+'" title="'+label+'">'+worldMenuIcon(id)+'<span>'+label+'</span></button>').join('')+'</nav></div>'
+export function worldMenuHtml({guild=false}={}){
+ return '<div class="ga-world-dock vb-icon-dock" data-vb-menu-root><button type="button" class="vb-menu-toggle" data-vb-menu-toggle aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="vb-world-menu"><span data-vb-menu-symbol>'+worldMenuIcon('menu')+'</span><span class="vb-menu-caret" aria-hidden="true">▴</span></button><nav id="vb-world-menu" class="vb-menu vb-icon-menu" data-vb-nav aria-label="Menus de Valebrume" hidden>'+(guild?[...WORLD_MENU_ITEMS,['guild','Guildes']]:WORLD_MENU_ITEMS).map(([id,label])=>'<button type="button" '+(id==='home'?'data-world-home':id==='guild'?'data-vb-guild-open':'data-vb-tab="'+id+'" aria-selected="false" aria-expanded="false"')+' aria-label="'+label+'" title="'+label+'">'+worldMenuIcon(id)+'<span>'+label+'</span></button>').join('')+'</nav></div>'
 }
 export function createWorldMenu(host,{focusGame=()=>{},focusPanel=()=>{},canOpen=()=>true,onOpen=()=>{},onHome=()=>{}}={}){
  const root=host.querySelector('[data-vb-menu-root]'),toggle=root.querySelector('[data-vb-menu-toggle]'),nav=root.querySelector('[data-vb-nav]'),symbol=root.querySelector('[data-vb-menu-symbol]')
@@ -33,6 +34,7 @@ export function createWorldMenu(host,{focusGame=()=>{},focusPanel=()=>{},canOpen
   if(button===toggle){if(open)close(true);else if(canOpen()){onOpen();setOpen(true);if(e.detail===0)nav.querySelector('button')?.focus({preventScroll:true})}return}
   if(nav.contains(button)){
    if(button.hasAttribute('data-world-home')){close();onHome();focusGame()}
+   else if(button.hasAttribute('data-vb-guild-open'))close()
    else if(button.hasAttribute('data-vb-tab')){close();focusPanel()}
   }else if(open&&button.hasAttribute('data-vb-world-shortcut')){close();focusPanel()}
  }
