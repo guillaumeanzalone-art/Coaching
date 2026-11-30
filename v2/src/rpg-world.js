@@ -1,3 +1,4 @@
+import {isDungeon,beginDungeon,enterDungeonRoom,dungeonPortals,canEnterDungeon,clearDungeonRoom,leaveDungeon,dungeonObjective} from './rpg-world-dungeon.js'
 import {createWorldAudio,bindWorldAudio} from './rpg-world-audio.js'
 import {regionLighting,drawFireflies} from './rpg-world-daylight.js'
 import {lootLabel,pickupFeedback,activePickups,drawLootFeedback} from './rpg-world-loot-fx.js'
@@ -22,11 +23,11 @@ import { drawWorldActor, worldHeading, worldSkill, worldLevel, worldLevelThresho
 import { REGION_MAPS, worldRegion, regionBlocks, worldPortalAt, regionDifficulty } from './rpg-world-zones.js'
 import { createWorld3D, mobPortrait } from './rpg-world-3d.js'
 import { ITEMS, rollDrops } from './rpg-world-items.js'
-import { migrateProgress, chooseClass, syncPoints, statsFor, movementSpeed, physicalDefense, selectedSkill, damageFor, equip, unequip, unlockNode, assignSkill, victory, collectDrop, sellItem } from './rpg-world-progression.js'
+import { migrateProgress, chooseClass, syncPoints, statsFor, movementSpeed, physicalDefense, selectedSkill, damageFor, equip, unequip, unlockNode, assignSkill, victory, collectDrop, sellItem, addItem } from './rpg-world-progression.js'
 import {TOWN_TREES} from './rpg-world-town-art.js'
 import {questView} from './rpg-world-quests.js'
 import { createProgressUI } from './rpg-world-progression-ui.js'
-import { ecologyFor, enterMap, tickPopulation, removeActor, bossWaves, resetBossCombat } from './rpg-world-ecology.js'
+import { ecologyFor, enterMap, tickPopulation, spawnActor, removeActor, bossWaves, resetBossCombat } from './rpg-world-ecology.js'
 import { PLOTS, farmFor, plant, water, harvest, craft } from './rpg-world-crafting.js'
 
 export const WORLD_WIDTH = 23
@@ -143,6 +144,9 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   let skillAt=-10000, lastSp=0, lastHud=0, hitBoxes=[], pendingHit=null
   const ecology=ecologyFor(p),templates=id=>id==='town'?WORLD_CREATURES:worldRegion(id).creatures||[]
   let map=enterMap(ecology,player.region,clock(),templates(player.region)),creatures=map.actors
+  if(isDungeon(player.region))enterDungeonRoom(p,ecology,player.region,map,spawnActor)
+  const activePortals=()=>dungeonPortals(p,player.region,worldRegion(player.region).portals)
+  const activePortalAt=(x,y)=>activePortals().find(portal=>portal.x===x&&portal.y===y)
   let npcs=player.region==='town'?WORLD_NPCS:worldRegion(player.region).npcs||[]
   const announcements=[]
   let lastPopulation=-1000
@@ -151,10 +155,12 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   const walkable=(x,y)=>isWorldWalkable(x,y,player.region)
   const pathTo=(a,b)=>findWorldPath(a,b,player.region)
   function changeRegion(id,arrival,keepStick=false){
-    if(!REGION_MAPS[id])return
+    if(!REGION_MAPS[id]||!canEnterDungeon(p,player.region,id))return
+    if(!isDungeon(player.region)&&isDungeon(id))beginDungeon(p,ecology)
+    else if(isDungeon(player.region)&&!isDungeon(id))leaveDungeon(p,ecology)
     cancelAim();if(!keepStick)moveStick?.cancel();stickPortalArrival=keepStick?{...arrival}:null;player.region=id;player.x=arrival.x;player.y=arrival.y;player.drawX=arrival.x;player.drawY=arrival.y
     route=[];from=null;target=null;destination=null;pendingHit=null;combatTarget=null;combatTargetUntil=0;projectiles.length=0;player.attackUntil=0;effects.length=0;loot.length=0;pickups.length=0;deaths.length=0;hitBoxes=[];guard=null
-    map=enterMap(ecology,id,clock(),templates(id));creatures=map.actors;npcs=id==='town'?WORLD_NPCS:worldRegion(id).npcs||[]
+    map=enterMap(ecology,id,clock(),templates(id));if(isDungeon(id))enterDungeonRoom(p,ecology,id,map,spawnActor);creatures=map.actors;npcs=id==='town'?WORLD_NPCS:worldRegion(id).npcs||[]
     population(announce)
     if(id==='farm')progressUI?.show('farm');else progressUI?.refresh()
     updateArea();showAreaNotice();updateHud(performance.now());drawMinimap();writeSave(athleteSlug,player)
@@ -180,7 +186,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   const hud=createWorldHud(host,{focusGame:()=>canvas.focus({preventScroll:true})})
   host.querySelector('[data-world-name]').textContent=athleteName || 'Explorateur'
   const ui=sel=>host.querySelector(sel)
-  localMap=createLocalMap(host,{storage:{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)},slug:athleteSlug,read:()=>({player,...worldDimensions(player.region),title:worldRegion(player.region).displayName,npcs,portals:worldRegion(player.region).portals,creatures,landmarks:player.region==='town'?PRAIRIE_MARKS.filter(m=>m.id!=='king'):[],quest:questView(player).marker}),background:mapBackground,canOpen:()=>p.classConfirmed&&!progressUI?.isOpen()&&!shortcutUI?.isOpen(),onOpen:()=>{audioUI?.close();worldMenu?.close();hud.close();cancelAim();moveStick?.cancel();stopMovement()},focusGame:()=>canvas.focus({preventScroll:true})})
+  localMap=createLocalMap(host,{storage:{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)},slug:athleteSlug,read:()=>({player,...worldDimensions(player.region),title:worldRegion(player.region).displayName,npcs,portals:activePortals(),creatures,landmarks:player.region==='town'?PRAIRIE_MARKS.filter(m=>m.id!=='king'):[],quest:questView(player).marker}),background:mapBackground,canOpen:()=>p.classConfirmed&&!progressUI?.isOpen()&&!shortcutUI?.isOpen(),onOpen:()=>{audioUI?.close();worldMenu?.close();hud.close();cancelAim();moveStick?.cancel();stopMovement()},focusGame:()=>canvas.focus({preventScroll:true})})
   audioUI=bindWorldAudio(host,audio,{focusGame:()=>canvas.focus({preventScroll:true}),onOpen:()=>{localMap.close();worldMenu?.close();hud.close();progressUI?.close(false);shortcutUI?.close(false);cancelAim();moveStick?.cancel();stopMovement()}})
   const commit=()=>{refreshStats();updateHud(performance.now());saveProgress()}
   progressUI=createProgressUI(host,{p,player,portrait:mobPortrait,clock,actions:{usePotion:()=>usePotion(),pinQuest:()=>{p.questPinned=p.questPinned===false;commit()},nearForge:()=>player.region==='town'&&distance(player,WORLD_NPCS.find(n=>n.id==='forge'))<=1.5,farm:(action,index,crop)=>{if(player.region!=='farm')return false;const result=transaction(()=>action==='plant'?plant(p,index,crop,clock()):action==='water'?water(p,index,clock()):harvest(p,index,clock()));if(result&&action==='harvest')announce('Récolte : +'+result.xp+' XP Paysan · '+ITEMS[result.id].name+' ×'+result.quantity);return result},craft:id=>{if(player.region!=='town'||distance(player,WORLD_NPCS.find(n=>n.id==='forge'))>1.5)return false;const result=transaction(()=>{const r=craft(p,player.coins,id,craftRng);if(r)player.coins=r.coins;return r});if(result)announce('Borin : Fabrication enregistrée dans ton sac.');return result},choose:id=>{if(!initialCareer(p,id,chooseClass))return false;refreshStats();if(p.fresh){player.hp=player.maxHp;player.sp=player.maxSp;delete p.fresh}lastRegen=lastSp=performance.now();commit();canvas.focus({preventScroll:true});return true},evolve:id=>{if(!evolveCareer(p,id,worldLevel(player.xp),chooseClass))return false;commit();announce('Nouvelle voie : '+careerFor(p).name);return true},equip:uid=>{if(equip(p,uid))commit()},unequip:slot=>{if(unequip(p,slot))commit()},unlock:id=>{if(unlockNode(p,id))commit()},assign:id=>{if(assignSkill(p,id)&&setShortcut(p,'skills',0,id))commit()},sell:key=>{const merchant=npcs.find(n=>n.id==='merchant');if(!merchant||distance(player,merchant)>1.5)return;const gold=sellItem(p,key);if(gold){player.coins+=gold;announce('Elya : Objet vendu pour '+gold+' or.');commit()}}}})
@@ -199,7 +205,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     syncPoints(p,player.xp)
     shortcutUI?.update(now)
     const quest=ui('[data-world-quest]')
-    const q=questView(player);quest.hidden=p.questPinned===false||q.completed;quest.textContent=q.objective;quest.title=q.objective
+    const q=questView(player),dungeon=dungeonObjective(p,player.region,creatures);quest.hidden=!dungeon&&(p.questPinned===false||q.completed);quest.textContent=dungeon||q.objective;quest.title=quest.textContent
     const mob=creatures.find(c=>c.id===combatTarget&&c.hp>0&&now<combatTargetUntil),panel=ui('[data-world-target]')
     panel.hidden=!mob
     if(mob)panel.textContent=mob.name+' · '+mob.hp+'/'+mob.maxHp+' PV'
@@ -212,6 +218,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       else announce('Maëlle : Merci, garde de Valebrume !')
     }else if(npc.id==='forge'){progressUI?.show('forge');announce('Borin : Choisis une recette et apporte les composants.');}
     else if(npc.id==='merchant'){progressUI?.merchant(true);if(player.coins>=15&&player.potions<99){player.coins-=15;player.potions++;announce('Elya : Une potion achetée pour 15 or.')}else announce('Elya : Ouvre ton inventaire pour vendre des objets.')}
+    else if(npc.id==='keeper')announce('Veilleur : Le Sanctuaire d’Arkane est au sud (11,17). Trois salles, un Archonte et un sceau exclusif à la première victoire.')
     else announce(npc.name+' : '+npc.lines[0])
     saveProgress();updateHud(performance.now())
   }
@@ -241,7 +248,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   }
   function interact(x,y) {
     if(player.region==='farm'&&PLOTS.some(a=>a.x===x&&a.y===y)){progressUI?.show('farm');return true}
-    const portal=worldPortalAt(player.region,x,y)
+    const portal=activePortalAt(x,y)
     if(portal){target={type:'portal',portal};if(distance(player,portal)<=1.2)changeRegion(portal.to,portal.arrival);else routeTo(portal);return true}
     const npc=npcs.find(n=>n.x===x&&n.y===y)
     if (npc) {
@@ -322,7 +329,11 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     if(!mob.hp){
       addEffect('death',mob.drawX,mob.drawY,'','#d8c99a',now)
       deaths.push({...mob,x:mob.drawX,y:mob.drawY,deathAt:now,cast:null,move:null});removeActor(map,player.region,mob,clock(),spawnRng)
-      if(!mob.summoned){player.kills++;player.xp+=mob.reward??(mob.species==='golem'?45:mob.species==='wolf'?30:20)
+      if(mob.dungeonActor){
+        const result=clearDungeonRoom(p,player.region,map)
+        if(result?.finished){player.xp+=result.xp;player.coins+=result.coins;if(result.item)addItem(p,result.item);syncPoints(p,player.xp);audio.play('rare');addEffect('damage',player.drawX,player.drawY,'VICTOIRE !','#ffdb83',now);announce('Sanctuaire d’Arkane terminé ! +'+result.xp+' XP · +'+result.coins+' or'+(result.item?' · '+ITEMS[result.item].name+' dans le sac.':''))}
+        else if(result){audio.play('portal');announce('Salle libérée ! Le portail suivant est ouvert.')}
+      }else if(!mob.summoned){player.kills++;player.xp+=mob.reward??(mob.species==='golem'?45:mob.species==='wolf'?30:20)
       const coins=mob.coins??(mob.species==='golem'?14:mob.species==='wolf'?9:5)
       victory(p,mob.species);syncPoints(p,player.xp)
       loot.push({x:mob.x,y:mob.y,coins,items:rollDrops(mob.species),monster:mob.species,at:now})
@@ -446,7 +457,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     const dpr=Math.min(1.75,window.devicePixelRatio||1)
     if(overlay.width!==Math.round(w*dpr)||overlay.height!==Math.round(h*dpr)){overlay.width=Math.round(w*dpr);overlay.height=Math.round(h*dpr)}
     const mobs=creatures.filter(c=>c.hp>0).map(c=>({...c,x:c.drawX,y:c.drawY,selected:combatTarget===c.id&&now<combatTargetUntil,cellX:c.x,cellY:c.y}))
-    const portals=worldRegion(player.region).portals
+    const portals=activePortals()
     const lighting=regionLighting(player.region,clock())
     audio.tick(player.region,mobs.some(m=>monsterRank(m)==='boss'&&Math.hypot(m.x-player.drawX,m.y-player.drawY)<7),lighting.phase==='Nuit')
     scene.render({lighting,player,region:player.region,actors:npcs,mobs,loot,deaths,portals,destination:route.length?destination:null,hazards:creatures.filter(c=>c.cast).map(c=>c.cast),plots:player.region==='farm'?PLOTS.map((a,i)=>({...a,...p.farm.plots[i],ready:!!p.farm.plots[i]?.watered&&clock()>=p.farm.plots[i].readyAt})):[],now,role:classKey||'warrior',walking:stickWalking||route.length>0,moveDirection:stickWalking?stickDirection:route.length?{x:route[0].x-(from?.x??player.x),y:route[0].y-(from?.y??player.y)}:null})
@@ -498,7 +509,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
         stickWalking=Math.hypot(next.x-player.drawX,next.y-player.drawY)>1e-6;stickDirection=d
         player.drawX=next.x;player.drawY=next.y;player.x=Math.round(next.x);player.y=Math.round(next.y)
         if(stickPortalArrival&&Math.hypot(next.x-stickPortalArrival.x,next.y-stickPortalArrival.y)>1.5)stickPortalArrival=null
-        const portal=stickWalking&&!stickPortalArrival&&worldPortalAt(player.region,player.x,player.y)
+        const portal=stickWalking&&!stickPortalArrival&&activePortalAt(player.x,player.y)
         if(portal){changeRegion(portal.to,portal.arrival,true);stickWalking=false}
       }
     }else if(route.length) {
@@ -537,7 +548,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       }
       if(!entranceSafe&&mob.hp>0&&mob.cast&&now>=mob.cast.impact){const cast=mob.cast;mob.cast=null;mob.attackAt=now;if(cast.type==='leap'){const candidates=[];for(let y=Math.round(cast.y)-1;y<=Math.round(cast.y)+1;y++)for(let x=Math.round(cast.x)-1;x<=Math.round(cast.x)+1;x++)if(walkable(x,y)&&distance({x,y},player)>.9&&!creatures.some(a=>a!==mob&&a.x===x&&a.y===y)&&!npcs.some(a=>a.x===x&&a.y===y)&&!worldRegion(player.region).portals.some(a=>distance(a,{x,y})<=2))candidates.push({x,y});candidates.sort((a,b)=>distance(a,cast)-distance(b,cast));if(candidates[0]){mob.x=mob.drawX=candidates[0].x;mob.y=mob.drawY=candidates[0].y;mob.move=null}}addEffect('earth',cast.x,cast.y,'','#d8aa71',now);if(distance({x:player.drawX,y:player.drawY},cast)<=cast.radius){const magicDamage=cast.damage??mob.aoeDamage;player.hp=Math.max(0,player.hp-magicDamage);addEffect('damage',player.drawX,player.drawY,'−'+magicDamage+' MAG','#ff987a',now)}}
       else if(!entranceSafe&&mob.hp>0&&mob.species==='slime'&&!mob.cast&&distance(player,mob)<4&&(mob.hitAt||distance(player,mob)<2)&&now-(mob.aoeAt||0)>4200){mob.aoeAt=now;mob.attackAt=now;mob.cast={x:player.drawX,y:player.drawY,fromX:mob.drawX,fromY:mob.drawY,radius:1.05,start:now,impact:now+1000,type:'stone',damage:10}}
-      else if(!entranceSafe&&mob.hp>0&&mob.eventBoss&&!mob.cast&&distance(player,mob)<5&&(mob.hitAt||distance(player,mob)<3)&&now-(mob.aoeAt||0)>mob.aoeCooldown){mob.aoeAt=now;mob.attackAt=now;mob.move=null;mob.cast={x:player.drawX,y:player.drawY,radius:mob.aoeRadius,start:now,impact:now+mob.aoeDelay,type:mob.species==='ancient'?'leap':'earth'};announce(mob.name+(mob.species==='ancient'?' prépare un bond !':' prépare une onde de terre !'))}
+      else if(!entranceSafe&&mob.hp>0&&(mob.eventBoss||mob.dungeonBoss)&&!mob.cast&&distance(player,mob)<5&&(mob.hitAt||distance(player,mob)<3)&&now-(mob.aoeAt||0)>mob.aoeCooldown){mob.aoeAt=now;mob.attackAt=now;mob.move=null;mob.cast={x:player.drawX,y:player.drawY,radius:mob.aoeRadius,start:now,impact:now+mob.aoeDelay,type:mob.species==='ancient'?'leap':'earth'};announce(mob.name+(mob.species==='ancient'?' prépare un bond !':' prépare une onde de terre !'))}
       if(!entranceSafe&&p.classConfirmed&&mob.hp>0&&!mob.cast&&distance(player,mob)<1.65&&now-mob.attackAt>2100){
         mob.attackAt=now
         const damage=Math.max(1,(mob.damage??(mob.species==='golem'?15:mob.species==='wolf'?12:8))-physicalDefense(p,guard,now))
