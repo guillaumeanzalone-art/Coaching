@@ -10,11 +10,12 @@ try{
   page.on('pageerror',e=>errors.push(e.message));const tap=async l=>mobile?l.tap():l.click()
   await page.goto('http://127.0.0.1:4173/tests/valebrume-browser.html?shortcut-test')
   await page.waitForFunction(()=>worldTest.state()?.attackReady)
+  await page.locator('.ga-world-stage').scrollIntoViewIfNeeded()
   const bar=page.locator('[data-world-shortcuts]'),slot=(k,i)=>bar.locator('[data-shortcut-kind="'+k+'"][data-shortcut-index="'+i+'"]'),picker=bar.locator('[data-shortcut-picker]'),stage=page.locator('.ga-world-stage'),rect=await stage.boundingBox(),aim=page.locator('[data-world-aim]')
   const state=()=>page.evaluate(()=>{const s=worldTest.state(),p=s.player;return {x:p.drawX,y:p.drawY,hp:p.hp,sp:p.sp,started:p.attackStarted,route:s.route.length,potions:p.potions+p.valebrume.bag.filter(e=>e.id==='potion').reduce((s,e)=>s+e.quantity,0),shortcuts:p.valebrume.shortcuts}})
   const initial=await state()
   assert.equal(await bar.locator('[data-shortcut-kind]').count(),6)
-  const [b,a,d]=await Promise.all([bar.boundingBox(),aim.boundingBox(),page.locator('.ga-world-controls').boundingBox()]);const intersects=(x,y)=>x.x<y.x+y.width&&x.x+x.width>y.x&&x.y<y.y+y.height&&x.y+x.height>y.y
+  const [b,a,d]=await Promise.all([bar.boundingBox(),aim.boundingBox(),page.locator('[data-world-move-stick]').boundingBox()]);const intersects=(x,y)=>x.x<y.x+y.width&&x.x+x.width>y.x&&x.y<y.y+y.height&&x.y+x.height>y.y
   assert.ok(!intersects(b,a),'A overlap');if(d)assert.ok(!intersects(b,d),'movement overlap')
   await tap(slot('skills',0));assert.equal(await picker.locator('[data-shortcut-choice]').count(),3);assert.equal(await picker.locator('[data-shortcut-choice="a_range"]').count(),0)
   await tap(picker.locator('[data-shortcut-choice="starter"]'));await tap(slot('potions',0));await tap(picker.locator('[data-shortcut-choice="potion"]'))
