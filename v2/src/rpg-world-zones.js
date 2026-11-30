@@ -2,7 +2,9 @@ import {PRAIRIE_WIDTH,PRAIRIE_HEIGHT,PRAIRIE_EXIT,PRAIRIE_LANDING} from './rpg-w
 import {NEW_REGIONS,attachWorldLinks,featureBlocks} from './rpg-world-geography.js'
 import {EXPANSION_MOBS as M,marshLand,marshBridge,STONE_WALLS} from './rpg-world-expansion.js'
 // Original maps. A shared 23×19 navigation grid with discrete MMORPG map transitions.
-export const REGION_MAPS = Object.freeze(attachWorldLinks({
+// Advisory ranges estimated from ordinary encounter HP and damage, not optional bosses.
+const recommendations={"town":["Prairie de l’Aube",1,5],"home":["Ma maison"],"farm":["Ma ferme"],"forest":["Brumefeuille",4,9],"marsh":["Marais des Lanternes",7,12],"stonewatch":["Pierreveille",12,18],"ruins":["Cryptes d’Arkane",8,13],"capital":["Valebrume"],"fields":["Champs de Sureau",1,4],"bridge":["Pont de l’Aube",1,5],"clearing":["Clairière d’Écorce",2,6],"ronce":["Bourg de Ronce"],"watchers":["Bois des Veilleurs",4,8],"sands":["Route des Sables",2,5],"oasis":["Oasis de Verre",3,9],"sable":["Cité de Sablécendre"],"dunes":["Crypte des Dunes",12,18],"levee":["Levée des Roseaux",7,12],"port":["Port de Selbrume"],"tide":["Grottes de la Marée",10,18],"highroad":["Route des Hautes-Pierres",3,8],"pass":["Col du Vent",6,15],"frost":["Bastion de Givre"]}
+const maps=attachWorldLinks({
   ...NEW_REGIONS,
   town: {
     title:'VALEBRUME', subtitle:'Prairie de l’Aube · terrain ouvert',width:PRAIRIE_WIDTH,height:PRAIRIE_HEIGHT, spawn:{x:11,y:11},
@@ -27,7 +29,10 @@ export const REGION_MAPS = Object.freeze(attachWorldLinks({
     npcs:[{id:'keeper',x:4,y:10,name:'Veilleur',job:'Gardien des cryptes',lines:['Le colosse protège le cœur des cryptes. Garde des potions avant de l’affronter.']}],
     creatures:[{id:'ruin-golem',kind:'golem',x:9,y:10,name:'Sentinelle de basalte',color:'#8696b0',maxHp:145,reward:105,damage:22,coins:31},{id:'ruin-wolf',kind:'wolf',x:14,y:9,name:'Spectre de cendre',color:'#c2a3e9',maxHp:125,reward:100,damage:20,coins:27},{id:'ruin-boss',kind:'golem',boss:true,x:18,y:11,name:'COLOSSE D’ARKANE',color:'#f2b970',maxHp:380,reward:300,damage:32,coins:100}]
   }
-}))
+})
+for(const [id,z] of Object.entries(maps)){const [displayName,min,max]=recommendations[id];Object.assign(z,{displayName,recommendedLevel:min===undefined?null:[min,max]})}
+export const REGION_MAPS=Object.freeze(maps)
+export const regionDifficulty=z=>z.recommendedLevel?'Niveau conseillé '+z.recommendedLevel[0]+' à '+z.recommendedLevel[1]:'Zone sûre'
 export const worldRegion=id=>REGION_MAPS[id]||REGION_MAPS.town
 export function regionBlocks(id){
   const blocks=new Set((worldRegion(id).trees||[]).map(([x,y])=>x+','+y));if(id==='home'){for(let y=1;y<18;y++)for(let x=1;x<22;x++)if(x<8||x>14||y<7||y>15||y===8&&(x===9||x===13)||x===11&&y===10)blocks.add(x+','+y)}if(id==='marsh')for(let y=1;y<18;y++)for(let x=1;x<22;x++)if(!marshLand(x,y)&&!marshBridge(x,y))blocks.add(x+','+y);for(let y=1;y<18;y++)for(let x=1;x<22;x++)if(featureBlocks(worldRegion(id),x,y))blocks.add(x+','+y);return blocks
