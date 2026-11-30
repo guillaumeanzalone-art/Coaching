@@ -1,3 +1,4 @@
+import {renderPixelRatio,growCapacity,visibleSprite,createTextureCache,MAX_SPRITE_TEXTURES} from './rpg-world-render-budget.js'
 import {regionLighting,villageLights} from './rpg-world-daylight.js'
 import {lootAppearance,lootSprite} from './rpg-world-loot-fx.js'
 import {hitTint} from './rpg-world-combat-fx.js'
@@ -338,14 +339,15 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
   gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE)
   const attrs=['p','uv','col'].map(k=>gl.getAttribLocation(program,k))
   const unis=Object.fromEntries(['eye','forward','right','up','scale','fog','light','tex','opacity'].map(k=>[k,gl.getUniformLocation(program,k)]))
-  const material={},spriteTextures=new Map(),staticMeshes=new Map(),groundTextures=new Map(),prairieMeshes=new Map(),dynamic=gl.createBuffer()
+  const material={},spriteTextures=createTextureCache(MAX_SPRITE_TEXTURES,t=>gl.deleteTexture(t)),staticMeshes=new Map(),groundTextures=new Map(),prairieMeshes=new Map(),dynamic=gl.createBuffer()
   const blank=canvas(1,1);blank.getContext('2d').fillStyle='#fff';blank.getContext('2d').fillRect(0,0,1,1)
   material.flat=texture(gl,blank);material.prairie=texture(gl,prairieGrain(),true);material.foliage=texture(gl,foliageImage());material.sign=texture(gl,signImage())
   for(const k of ['grass','stone','wall','roof','wood','leaf','ruins'])material[k]=texture(gl,surface(k),true)
   let camera=null,fx=null,fz=null,lastRegion='',lastTime=0,visibleSectors=[],sectorWindow='',cachedSectors=[]
   function bind(buffer){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);[3,2,3].forEach((size,i)=>{gl.enableVertexAttribArray(attrs[i]);gl.vertexAttribPointer(attrs[i],size,gl.FLOAT,false,32,[0,12,20][i])})}
   function draw(buffer,count,tex){bind(buffer);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.drawArrays(gl.TRIANGLES,0,count)}
-  function immediate(vertices,tex){if(!vertices.length)return;gl.bindBuffer(gl.ARRAY_BUFFER,dynamic);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);draw(dynamic,vertices.length/8,tex)}
+  let staging=new Float32Array(0)
+  function immediate(vertices,tex){if(!vertices.length)return;gl.bindBuffer(gl.ARRAY_BUFFER,dynamic);if(staging.length<vertices.length){staging=new Float32Array(growCapacity(staging.length,vertices.length));gl.bufferData(gl.ARRAY_BUFFER,staging.byteLength,gl.DYNAMIC_DRAW)}staging.set(vertices);gl.bufferSubData(gl.ARRAY_BUFFER,0,staging.subarray(0,vertices.length));draw(dynamic,vertices.length/8,tex)}
   function clearPrairie(){for(const meshes of prairieMeshes.values())for(const m of meshes)gl.deleteBuffer(m.b);prairieMeshes.clear();sectorWindow='';cachedSectors=[];visibleSectors=[]}
   function sceneFor(region){
     if(staticMeshes.has(region))return staticMeshes.get(region)
@@ -370,7 +372,7 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     visibleSectors=sectors.filter(({sx,sy})=>prairieSectorVisible(camera,sx,sy)).map(s=>s.id)
     return visibleSectors.flatMap(id=>prairieMeshes.get(id)||[])
   }
-  function sprite(key,make){if(!spriteTextures.has(key))spriteTextures.set(key,texture(gl,make()));return spriteTextures.get(key)}
+  function sprite(key,make){return spriteTextures.get(key,()=>texture(gl,make()))}
   function billboard(x,z,w,h,tex,y=0,tint=white){
     // Upright camera-facing plane; bottom is anchored at the world ground. Depth is tested against trees and houses.
     const side=mul(camera.right,w/2),base=[x,y,z],a=sub(base,side),b=add(base,side),v=[]
@@ -378,7 +380,7 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
   }
   function render({player,region,actors,mobs,loot,portals,destination,hazards=[],plots=[],deaths=[],now,role,walking,moveDirection,lighting=regionLighting(region,12*60000)}){
     const rect=canvasEl.getBoundingClientRect(),w=rect.width,h=rect.height;if(!w||!h)return
-    const dpr=Math.min(1.75,window.devicePixelRatio||1)
+    const dpr=renderPixelRatio(w,window.devicePixelRatio||1)
     if(canvasEl.width!==Math.round(w*dpr)||canvasEl.height!==Math.round(h*dpr)){canvasEl.width=Math.round(w*dpr);canvasEl.height=Math.round(h*dpr)}
     const snap=lastRegion!==region||fx===null||Math.hypot(fx-player.drawX,fz-player.drawY)>7
     const dt=Math.max(0,Math.min(100,now-(lastTime||now))),factor=1-Math.exp(-dt/(region==='town'?TOWN_CAMERA.smoothing:135))
@@ -396,6 +398,7 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     gl.uniform1f(unis.opacity,1)
     const baseMeshes=sceneFor(region),meshes=region==='town'?[...((fx<50&&fz<45)?baseMeshes:[]),...prairieNear(fx,fz)]:baseMeshes,protectedPoints=[[player.drawX,.08,player.drawY],[player.drawX,.9,player.drawY],[player.drawX,1.45,player.drawY]]
     if(destination)protectedPoints.push([destination.x,.04,destination.y])
+    const visible=(a,height,width)=>visibleSprite(project,a.x,a.y,height,width,w,h)
     const selected=mobs.filter(m=>m.selected),near=(list,limit)=>list.filter(a=>Math.hypot(a.x-player.drawX,a.y-player.drawY)<limit).sort((a,b)=>Math.hypot(a.x-player.drawX,a.y-player.drawY)-Math.hypot(b.x-player.drawX,b.y-player.drawY))[0]
     const focusActors=[...selected];if(region==='town'){const candidate=!selected.length&&near(mobs,4.2),npc=near(actors,3.1);if(candidate)focusActors.push(candidate);if(npc)focusActors.push(npc)}
     for(const mob of focusActors)protectedPoints.push([mob.x,.15,mob.y],[mob.x,.8,mob.y],[mob.x,1.35,mob.y])
@@ -419,8 +422,9 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     const appearance=equipmentAppearance(player.valebrume,role),careerId=careerFor(player.valebrume).id
     const playerTex=sprite('a:'+ACTOR_ART_VERSION+':'+role+':'+dir+':'+step+':'+action+':'+appearanceKey(appearance)+':'+careerId,()=>actorImage(drawActor,role,dir,step,action,appearance,careerId))
     billboard(player.drawX,player.drawY,1.34,1.52,playerTex)
-    for(const a of actors){const custom=region==='town'&&NPC_IDS.includes(a.id),t=sprite(custom?'npc:'+a.id:'npc',()=>custom?npcImage(a.id):actorImage(drawActor,'npc',0,0,'idle'));billboard(a.x,a.y,1.34,1.52,t)}
+    for(const a of actors){if(!visible(a,1.52,1.34))continue;const custom=region==='town'&&NPC_IDS.includes(a.id),t=sprite(custom?'npc:'+a.id:'npc',()=>custom?npcImage(a.id):actorImage(drawActor,'npc',0,0,'idle'));billboard(a.x,a.y,1.34,1.52,t)}
     for(const m of [...mobs,...deaths]){
+      if(!visible(m,4.2,3.8))continue
       const kind=['king','ancient','wolf-chief'].includes(m.species)?m.species:m.kind||m.species||m.id
       const pose=monsterFrame(m,now),sheet=monsterSheet(kind)
       const flip=!!(m.move&&(m.cellX-m.move.x)-(m.cellY-m.move.y)<0)
@@ -441,8 +445,8 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
       const x=cast.fromX+(cast.x-cast.fromX)*t,z=cast.fromY+(cast.y-cast.fromY)*t
       billboard(x,z,.42,.42,sprite('earth-stone',()=>{const c=canvas(32,32),g=c.getContext('2d');g.fillStyle='#584c40';g.beginPath();g.moveTo(3,18);g.lineTo(10,5);g.lineTo(23,4);g.lineTo(30,17);g.lineTo(23,29);g.lineTo(7,27);g.closePath();g.fill();g.fillStyle='#a79674';g.beginPath();g.moveTo(10,6);g.lineTo(22,5);g.lineTo(26,16);g.lineTo(13,19);g.closePath();g.fill();return c}),.12+Math.sin(t*Math.PI)*2.2)
     }
-    for(const l of loot){const a=lootAppearance(l),age=Math.max(0,Math.min(1,(now-l.at)/370)),hop=.65*4*age*(1-age);billboard(l.x,l.y,.72,.72,sprite('loot-v2:'+a.id,()=>lootSprite(a.id)),hop)}
-    for(const p of portals)billboard(p.x,p.y,1.1,1.1,sprite('portal',()=>iconImage('portal')))
+    for(const l of loot){if(!visible(l,1.4,.72))continue;const a=lootAppearance(l),age=Math.max(0,Math.min(1,(now-l.at)/370)),hop=.65*4*age*(1-age);billboard(l.x,l.y,.72,.72,sprite('loot-v2:'+a.id,()=>lootSprite(a.id)),hop)}
+    for(const p of portals)if(visible(p,1.1,1.1))billboard(p.x,p.y,1.1,1.1,sprite('portal',()=>iconImage('portal')))
     // Windows and small wall-mounted lanterns are emissive, depth-tested world geometry.
     if(region==='town'&&lighting.lantern>.04&&fx<50&&fz<45){
       const lamps=[],strength=lighting.lantern,c=[.36+.64*strength,.24+.63*strength,.12+.38*strength]
@@ -478,6 +482,6 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     }
     return false
   }
-  function dispose(){clearPrairie();for(const meshes of staticMeshes.values())for(const m of meshes)gl.deleteBuffer(m.b);for(const t of [...Object.values(material),...spriteTextures.values(),...groundTextures.values()])gl.deleteTexture(t);gl.deleteBuffer(dynamic);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs)}
-  return {render,project,pick,occluded,dispose,viewState:()=>({camera,loadedMaps:[...staticMeshes.keys()],sectors:[...prairieMeshes.keys()],visibleSectors:[...visibleSectors],canopies:[...(staticMeshes.get(lastRegion)||[]),...[...prairieMeshes.values()].flat()].filter(m=>m.canopy).map(m=>({x:m.canopy.x,z:m.canopy.z,type:m.canopy.type,alpha:m.canopy.alpha,fade:m.canopy.fade}))})}
+  function dispose(){clearPrairie();for(const meshes of staticMeshes.values())for(const m of meshes)gl.deleteBuffer(m.b);for(const t of [...Object.values(material),...groundTextures.values()])gl.deleteTexture(t);spriteTextures.clear();gl.deleteBuffer(dynamic);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs)}
+  return {render,project,pick,occluded,dispose,viewState:()=>({camera,spriteTextures:spriteTextures.size(),renderPixels:canvasEl.width*canvasEl.height,loadedMaps:[...staticMeshes.keys()],sectors:[...prairieMeshes.keys()],visibleSectors:[...visibleSectors],canopies:[...(staticMeshes.get(lastRegion)||[]),...[...prairieMeshes.values()].flat()].filter(m=>m.canopy).map(m=>({x:m.canopy.x,z:m.canopy.z,type:m.canopy.type,alpha:m.canopy.alpha,fade:m.canopy.fade}))})}
 }
