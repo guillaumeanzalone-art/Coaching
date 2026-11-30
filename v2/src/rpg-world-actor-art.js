@@ -17,7 +17,7 @@ export function newActorPose(role,dir,step,action){
  return {archer,rear,side,quarter,flip,cx,shoulderX,shoulderY,farX,handX:hand[0],handY:hand[1],drawX:drawHand[0],drawY:drawHand[1],stride,bob,lean,turn}
 }
 export function actorPixels(role,dir,step,action,layer='body'){
- const p=newActorPose(role,dir,step,action),{cx,archer,rear,side,flip,stride,bob}=p
+ const p=newActorPose(role,dir,step,action),{cx,archer,rear,side,flip,stride,bob,lean}=p
  const [w,h]=ACTOR_CELL,data=new Uint8Array(w*h)
  const put=(x,y,k)=>{x=Math.round(x);y=Math.round(y);if(flip)x=w-1-x;if(x>=0&&x<w&&y>=0&&y<h)data[y*w+x]=k}
  const rect=(x,y,w,h,k)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)put(x+i,y+j,k)}
