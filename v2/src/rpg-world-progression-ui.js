@@ -154,7 +154,7 @@ export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}
  function bestiary(){
    const ids=Object.keys(MONSTERS).filter(id=>p.victories[id]>0)
    if(!ids.length)return '<p>Vaincs une créature pour découvrir sa fiche. Les objets restent secrets tant que tu ne les as pas ramassés.</p>'
-   return ids.map(id=>'<article class="vb-monster"><header><img alt="" src="'+portrait(MONSTERS[id].kind)+'"><div><strong>'+MONSTERS[id].name+'</strong><small>'+p.victories[id]+' victoire(s)</small></div></header><div>'+DROP_TABLES[id].map(d=>revealed(p,id,d.id)?'<div class="vb-drop">'+icon(ITEMS[d.id])+'<span>'+esc(ITEMS[d.id].name)+' ×'+d.quantity+' · '+rarity(ITEMS[d.id])+'</span><b>'+dropRate(d)+'</b></div>':'<div class="vb-drop unknown"><span>????</span><b>???? %</b></div>').join('')+'</div></article>').join('')
+   return ids.map(id=>'<article class="vb-monster"><header><img alt="" src="'+portrait(MONSTERS[id].kind,id)+'"><div><strong>'+MONSTERS[id].name+'</strong><small>'+p.victories[id]+' victoire(s)</small></div></header><div>'+DROP_TABLES[id].map(d=>revealed(p,id,d.id)?'<div class="vb-drop">'+icon(ITEMS[d.id])+'<span>'+esc(ITEMS[d.id].name)+' ×'+d.quantity+' · '+rarity(ITEMS[d.id])+'</span><b>'+dropRate(d)+'</b></div>':'<div class="vb-drop unknown"><span>????</span><b>???? %</b></div>').join('')+'</div></article>').join('')
  }
  function quests(){
    const q=questView(player),pinned=p.questPinned!==false
