@@ -21,6 +21,7 @@ try{
   assert.deepEqual(pile.items.map(d=>d.id),['gel','moss_guard','moss_heart','potion'])
   assert.equal((await page.evaluate(()=>worldTest.save())).coins,before.coins)
   await stage.screenshot({path:'valebrume-test-results/loot-ground-'+width+'.png'})
+  await page.waitForFunction(()=>worldTest.state().attackReady===true)
   const take=async()=>{const q=await page.evaluate(l=>worldTest.project(l.x,l.y,.4),pile);if(mobile)await page.touchscreen.tap(q.x,q.y);else await page.mouse.click(q.x,q.y)}
   for(let i=0;i<4;i++){
    await take()
