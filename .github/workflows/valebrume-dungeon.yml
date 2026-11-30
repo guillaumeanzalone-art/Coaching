@@ -1,14 +1,5 @@
 name: Valebrume dungeon
 on:
-  push:
-    branches: [v2-refactor]
-    paths:
-      - 'v2/src/rpg-world-dungeon.js'
-      - 'v2/src/rpg-world-geography.js'
-      - 'v2/src/rpg-world-zones.js'
-      - 'v2/src/rpg-world.js'
-      - 'v2/tests/valebrume-dungeon*'
-      - '.github/workflows/valebrume-dungeon.yml'
   workflow_dispatch:
 jobs:
   browser:
