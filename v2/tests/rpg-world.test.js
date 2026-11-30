@@ -166,7 +166,7 @@ test('impact clock and movement marker are present, and old saves preserve extra
   assert.match(world,/pendingHit=\{origin,dir,role:classKey,special,at:now\+210,range,/)
   assert.match(world,/resolveHit\(now\)/)
   assert.match(world,/\{\.\.\.old,region:player\.region/)
-  assert.match(world,/data-world-journal/)
+  assert.match(await source('../src/rpg-world-hud.js'),/data-world-journal/);assert.match(world,/hud.message\(message\)/)
 })
 
 test('Valebrume class confirmation is locked and starter Archer has ranged Tir précis',()=>{
