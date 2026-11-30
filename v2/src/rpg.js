@@ -1472,6 +1472,7 @@ export async function mountRpg(
         athleteSlug: selectedSlug,
         athleteName: name,
         classKey: progress?.rpg_class,
+        guildRpc: (name,args) => supabase.rpc(name,args),
       })
     }
     revealActiveRpgTab()
