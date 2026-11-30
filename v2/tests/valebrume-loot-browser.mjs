@@ -24,7 +24,7 @@ try{
   const take=async()=>{const q=await page.evaluate(l=>worldTest.project(l.x,l.y,.4),pile);if(mobile)await page.touchscreen.tap(q.x,q.y);else await page.mouse.click(q.x,q.y)}
   for(let i=0;i<4;i++){
    await take()
-   await page.waitForFunction(n=>{const s=worldTest.state();return !s.loot.length||s.loot[0].items.length===n},3-i,{timeout:8000})
+   await page.waitForFunction(n=>{const s=worldTest.state();return n===0?s.loot.length===0:s.loot.length===1&&s.loot[0].items.length===n},3-i,{timeout:8000})
    if(i===2){await page.waitForFunction(()=>worldTest.state().pickupEffects.some(e=>e.id==='moss_heart'&&e.rarity===6));await stage.screenshot({path:'valebrume-test-results/loot-unique-'+width+'.png'})}
   }
   const after=await page.evaluate(()=>worldTest.save())
