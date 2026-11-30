@@ -1,3 +1,4 @@
+import {openWorldTab} from './valebrume-menu-helpers.mjs'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
@@ -45,7 +46,7 @@ try{
    await screenshot('return');continue
   }
   await screenshot('village')
-  await tap(page.locator('[data-vb-tab="inventory"]'));assert.deepEqual(await page.locator('.ga-world-stage').boundingBox(),stage)
+  await openWorldTab(page,'inventory',tap);assert.deepEqual(await page.locator('.ga-world-stage').boundingBox(),stage)
   await tap(page.locator('[data-vb-close]'))
   await page.waitForFunction(()=>worldTest.state().attackReady)
   if(mobile)await tap(page.locator('.ga-world-manual-attack'));else {await page.locator('[data-world-canvas]').focus();await page.keyboard.press('a')}
