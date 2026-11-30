@@ -1,11 +1,5 @@
 name: Valebrume stability audit
 on:
-  push:
-    branches: [v2-refactor]
-    paths:
-      - 'v2/src/rpg-world-stability.js'
-      - 'v2/tests/valebrume-stability.test.mjs'
-      - '.github/workflows/valebrume-stability.yml'
   workflow_dispatch:
 jobs:
   units:
@@ -23,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [loot, shortcuts, hud-refresh, world-network, joystick, prairie, dungeon, guild]
+        scenario: [loot, shortcuts, hud-refresh, world-network, joystick, prairie, dungeon, guild, audio, daylight, local-map, menu, inventory, directional]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
