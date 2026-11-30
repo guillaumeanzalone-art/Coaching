@@ -685,3 +685,25 @@
 .ga-world .vb-audio input[type=range]{grid-column:1/-1;width:100%;margin:0;accent-color:#c3a36a;touch-action:pan-x}
 .ga-world .vb-audio small{color:#c3cdb5;font-size:10px}
 @container(max-width:660px){.ga-world .vb-audio{right:40px}.ga-world .vb-audio [data-vb-audio-toggle]{width:36px;height:36px}.ga-world .vb-audio [data-vb-audio-panel]{right:-40px;top:41px;max-height:180px}}
+
+/* Phase 10 — collective guild panel, no world reflow. */
+.ga-world .vb-guild-panel{position:absolute;inset:10px 10px auto auto;z-index:11;width:min(380px,calc(100% - 20px));max-height:calc(100% - 76px);overflow:auto;box-sizing:border-box;pointer-events:auto;touch-action:pan-y;overscroll-behavior:contain;border:1px solid #ad9364;border-radius:8px;background:#1a2e25f9;color:#f1dfb7;padding:12px;box-shadow:0 6px 24px #10211dcc;font-size:12px}
+.ga-world .vb-guild-panel[hidden]{display:none}
+.ga-world .vb-guild-panel header{display:flex;justify-content:space-between;align-items:center;font:700 16px Georgia,serif;border-bottom:1px solid #ad936477;padding-bottom:8px}
+.ga-world .vb-guild-panel button{border:1px solid #ad9364;border-radius:5px;background:#34483a;color:#f4dfb1;min-height:36px;padding:6px 10px;cursor:pointer;touch-action:manipulation}
+.ga-world .vb-guild-panel button:disabled{opacity:.5}
+.ga-world .vb-guild-panel input{display:block;width:100%;box-sizing:border-box;background:#12271f;color:#f1dfb7;border:1px solid #ad9364;border-radius:4px;padding:8px;font-size:16px;margin:6px 0}
+.ga-world .vb-guild-choices{display:grid;gap:6px;margin-top:8px}
+.ga-world .vb-guild-identity{padding:9px 0;color:#e9cf93}
+.ga-world .vb-guild-boss{display:grid;gap:6px;text-align:center;padding:10px;border:1px solid #a68c5c;border-radius:6px;background:radial-gradient(ellipse at top,#504a58,#20342b 75%)}
+.ga-world .vb-guild-boss>span{font-size:44px;color:#d9bd80;line-height:1}
+.ga-world .vb-guild-boss h3{margin:0;color:#f1d398;font:700 17px Georgia,serif}
+.ga-world .vb-guild-hp{height:9px;background:#12271f;border:1px solid #ad9364;border-radius:3px;overflow:hidden}
+.ga-world .vb-guild-hp i{display:block;height:100%;background:linear-gradient(#e39a84,#9c4844)}
+.ga-world .vb-guild-medals{padding:8px 0;color:#ebcb7f}
+.ga-world .vb-guild-panel ol{padding-left:22px;margin:4px 0}
+.ga-world .vb-guild-panel li{padding:5px 2px;border-bottom:1px solid #ad936433}
+.ga-world .vb-guild-panel li b{float:right;font-variant-numeric:tabular-nums}
+.ga-world .vb-guild-panel li.is-mine{color:#a7e0b4}
+.ga-world .vb-guild-panel [data-vb-guild-message]{color:#e8c981;min-height:1em}
+@container(max-width:660px){.ga-world .vb-guild-panel{inset:6px 6px auto;width:auto;max-height:calc(100% - 68px)}}
