@@ -31,7 +31,7 @@ export function masteryForCareer(c){
  if(!base)return null
  if(c.rank!==3)return base
  // Every advanced career improves its existing active, without stacking passives.
- const a=base.ability,boost={...a,name:a.name+' suprême',multiplier:Math.round(a.multiplier*1.12*100)/100}
+ const a=base.ability,boost={...a,name:a.name+' suprême',detail:a.detail.replace(/\d+(?:[.,]\d+)? %/,String(Math.round(a.multiplier*1.12*100))+' %'),multiplier:Math.round(a.multiplier*1.12*100)/100}
  return {...base,ability:boost,advanced:true}
 }
 export function careerMastery(p){if(!p?.classConfirmed)return null;return masteryForCareer(careerFor(p))}
