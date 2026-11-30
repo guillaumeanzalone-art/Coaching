@@ -1,3 +1,4 @@
+import {careerMastery,masteryForCareer,CAREER_SKILL_ID} from './rpg-world-career-mastery.js'
 import {sortBag,equipmentProjection,rotatePreview,INVENTORY_SORTS} from './rpg-world-inventory-view.js'
 import {worldMenuIcon} from './rpg-world-menu.js'
 import {CAREERS,CAREER_BY_ID,careerFor,careerOptions,careerAvailable,careerAsset,isNovice} from './rpg-world-careers.js'
@@ -19,6 +20,7 @@ const statsText=o=>Object.entries(o||{}).map(([k,v])=>esc(statNames[k]||k)+' '+(
 const rarity=i=>'<span class="vb-rarity" style="color:'+RARITY_COLORS[i.rarity]+'">'+RARITIES[i.rarity]+'</span>'
 const talentUrl=(import.meta.env?.BASE_URL||'/')+'valebrume/talents/icons.png'
 export function talentIcon(id){
+ if(id===CAREER_SKILL_ID)return '<span class="vb-pixel-icon vb-mastery-icon" aria-hidden="true">✦</span>'
  const i=TALENT_ICONS.indexOf(id)
  return '<span class="vb-pixel-icon" data-talent-icon="'+esc(id)+'" aria-hidden="true" style="background-image:url(\''+esc(talentUrl)+'\');background-size:'+(TALENT_COLS*100)+'% '+(TALENT_ROWS*100)+'%;background-position:'+(i%TALENT_COLS*100/(TALENT_COLS-1))+'% '+(Math.floor(i/TALENT_COLS)*100/(TALENT_ROWS-1))+'%"></span>'
 }
@@ -164,6 +166,11 @@ export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}
    const t=talentState(p,id),n=t.n,state=t.acquired?'acquired':t.accessible?'available':'locked'
    return '<button type="button" class="vb-talent-node" data-vb-talent="'+esc(id)+'" data-kind="'+(n.ability?'active':'passive')+'" data-state="'+state+'" aria-label="'+esc(n.name)+' · '+({acquired:'Acquis',available:'Accessible',locked:'Verrouillé'}[state])+'" aria-pressed="'+(talentSelection===id)+'">'+talentIcon(id==='starter'?p.classId:id)+'<span class="vb-talent-status" aria-hidden="true">'+(t.acquired?'✓':t.accessible?'+':'🔒')+'</span></button>'
  }
+ function masteryCard(){
+   const m=careerMastery(p);if(!m)return ''
+   const a=m.ability,assigned=p.shortcuts?.skills?.includes(CAREER_SKILL_ID)
+   return '<section class="vb-mastery-card"><header><span class="vb-mastery-icon" aria-hidden="true">✦</span><div><strong>Maîtrise · '+esc(careerFor(p).name)+'</strong><small>Acquise avec le métier · aucun point requis</small></div></header><p>'+esc(m.passive)+'</p><b>'+esc(a.name)+'</b><p>'+esc(a.detail)+(m.advanced?' · Version suprême : +12 % de dégâts de compétence.':'')+'</p><small>'+statValue(a.multiplier*100)+' %'+(a.hits>1?' × '+a.hits+' impacts':'')+' · '+a.cost+' PM · '+statValue(a.cooldown/1000)+' s · portée '+statValue(a.range+statsFor(p).bonusRange)+'</small><button type="button" data-vb-mastery-assign '+(assigned?'disabled':'')+'>'+(assigned?'✓ Dans les raccourcis':'Assigner au raccourci 1')+'</button></section>'
+ }
  function talentTree(){
    if(!p.classConfirmed)return '<p>Choisis ta classe.</p>'
    const c=CLASSES[p.classId],nodes=nodesFor(p.classId),rows=Math.max(...c.branches.map(b=>b.nodes.length))
@@ -171,13 +178,13 @@ export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}
    c.branches.forEach((b,j)=>b.nodes.forEach((n,i)=>coords[n.id]=[xs[j],126+i*92]))
    const height=126+(rows-1)*92+40
    const links=nodes.map(n=>{const [x,y]=coords[n.id],[a,b]=coords[n.requires||'starter'];return '<path data-from="'+(n.requires||'starter')+'" data-to="'+n.id+'" class="'+(p.nodes.includes(n.id)?'earned':n.requires&&!p.nodes.includes(n.requires)?'locked':'ready')+'" d="M'+a+' '+(b+27)+' V'+((b+y)/2)+' H'+x+' V'+(y-27)+'"/>'}).join('')
-   return '<header class="vb-talent-summary"><strong>'+esc(careerFor(p).name)+'</strong><span><b data-vb-points>'+availablePoints(p)+'</b> point(s) disponible(s)</span></header><div class="vb-talent-map" style="--talent-height:'+height+'px"><svg viewBox="0 0 320 '+height+'" aria-hidden="true" preserveAspectRatio="none">'+links+'</svg>'+Object.entries(coords).map(([id,[x,y]])=>'<div class="vb-talent-position" style="left:'+x/320*100+'%;top:'+y+'px">'+talentTile(id)+'</div>').join('')+c.branches.map((b,j)=>'<span class="vb-talent-branch" style="left:'+xs[j]/320*100+'%">'+esc(b.name)+'</span>').join('')+'</div><div class="vb-talent-legend"><span>○ Actif</span><span>□ Passif</span><span>✓ Acquis</span><span>+ Accessible</span><span>🔒 Verrouillé</span></div>'
+   return '<header class="vb-talent-summary"><strong>'+esc(careerFor(p).name)+'</strong><span><b data-vb-points>'+availablePoints(p)+'</b> point(s) disponible(s)</span></header>'+masteryCard()+'<div class="vb-talent-map" style="--talent-height:'+height+'px"><svg viewBox="0 0 320 '+height+'" aria-hidden="true" preserveAspectRatio="none">'+links+'</svg>'+Object.entries(coords).map(([id,[x,y]])=>'<div class="vb-talent-position" style="left:'+x/320*100+'%;top:'+y+'px">'+talentTile(id)+'</div>').join('')+c.branches.map((b,j)=>'<span class="vb-talent-branch" style="left:'+xs[j]/320*100+'%">'+esc(b.name)+'</span>').join('')+'</div><div class="vb-talent-legend"><span>○ Actif</span><span>□ Passif</span><span>✓ Acquis</span><span>+ Accessible</span><span>🔒 Verrouillé</span></div>'
  }
  function careers(){
    const current=careerFor(p),level=worldLevel(player.xp),next=careerOptions(p)
-   const cell=c=>'<div class="vb-career-node '+(c.id===current.id?'current':'')+'" data-career-id="'+esc(c.id)+'">'+careerPicture(c)+'<b>'+esc(c.name)+'</b><small>Niv. '+c.level+'</small>'+(c.id===current.id?'<small>Actuel</small>':next.some(x=>x.id===c.id)?'<button data-vb-evolve="'+esc(c.id)+'" '+(careerAvailable(p,c.id,level)?'':'disabled')+'>'+(careerAvailable(p,c.id,level)?'Évoluer':'Verrouillé')+'</button>':'')+'</div>'
+   const cell=c=>{const m=masteryForCareer(c);return '<div class="vb-career-node '+(c.id===current.id?'current':'')+'" data-career-id="'+esc(c.id)+'">'+careerPicture(c)+'<b>'+esc(c.name)+'</b><small>Niv. '+c.level+'</small>'+(c.id===current.id?'<small>Actuel</small>':next.some(x=>x.id===c.id)?'<button data-vb-evolve="'+esc(c.id)+'" '+(careerAvailable(p,c.id,level)?'':'disabled')+'>'+(careerAvailable(p,c.id,level)?'Évoluer':'Verrouillé')+'</button>':'')+(m?'<small class="vb-career-mastery-preview" title="'+esc(m.passive+' · '+m.ability.detail)+'">'+esc(m.ability.name)+'</small>':'')+'</div>'}
    const rows=CAREERS.filter(c=>c.rank===1).map(c=>'<div class="vb-career-row">'+cell(c)+'<div class="vb-career-branches">'+CAREERS.filter(n=>n.parent===c.id).map(n=>'<div>'+cell(n)+'<span>→</span>'+cell(CAREERS.find(x=>x.parent===n.id))+'</div>').join('')+'</div></div>').join('')
-   return '<div class="vb-career-overview"><strong>'+esc(current.name)+' · Niveau '+level+'</strong><small>Les métiers réutilisent les trois styles de combat. Les évolutions changent la tenue sans bonus supplémentaire.</small><div class="vb-career-start">'+cell(CAREER_BY_ID.novice)+'<span>→</span>'+cell(CAREER_BY_ID.super_novice)+'</div><div class="vb-career-scroll">'+rows+'</div></div>'
+   return '<div class="vb-career-overview"><strong>'+esc(current.name)+' · Niveau '+level+'</strong><small>Les métiers conservent leur style de combat et débloquent une maîtrise propre. Seule la maîtrise actuelle s’applique.</small>'+masteryCard()+'<div class="vb-career-start">'+cell(CAREER_BY_ID.novice)+'<span>→</span>'+cell(CAREER_BY_ID.super_novice)+'</div><div class="vb-career-scroll">'+rows+'</div></div>'
  }
  function skills(){
   return '<div class="vb-inventory-tabs"><button data-vb-skills-view="talents" aria-selected="'+(skillsView==='talents')+'">Talents</button><button data-vb-skills-view="careers" aria-selected="'+(skillsView==='careers')+'">Métiers</button></div>'+(skillsView==='careers'?careers():isNovice(p)?'<p>Les talents de métier se débloquent après ton choix de métier. Tes points restent disponibles.</p><button data-vb-skills-view="careers">Voir les métiers</button>':talentTree())
@@ -271,6 +278,7 @@ export function createProgressUI(host,{p,player,portrait,actions,clock=Date.now}
    else if(d.vbTalent&&tab==='skills'){talentSelection=d.vbTalent;refreshTalent();panel.querySelector('[data-vb-talent-close]')?.focus({preventScroll:true})}
    else if(b.hasAttribute('data-vb-talent-close')){closeTalent()}
    else if(d.vbUnlock&&!b.disabled&&tab==='skills'&&talentSelection===d.vbUnlock){actions.unlock(d.vbUnlock);render()}
+   else if(b.hasAttribute('data-vb-mastery-assign')&&!b.disabled&&tab==='skills'){actions.assign(CAREER_SKILL_ID);render()}
    else if(d.vbAssign&&!b.disabled&&tab==='skills'&&talentSelection===d.vbAssign){actions.assign(d.vbAssign);render()}
    else if(d.vbSell&&merchant){actions.sell(d.vbSell);render()}
    else if(d.vbPlant){actions.farm('plant',Number(d.plot),d.vbPlant);render()}
