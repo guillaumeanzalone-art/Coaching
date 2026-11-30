@@ -1,3 +1,4 @@
+import {openWorldTab} from './valebrume-menu-helpers.mjs'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
@@ -20,7 +21,7 @@ try{
   await page.goto(url+'?career-test')
   await page.waitForFunction(()=>worldTest.state()?.player.valebrume.careerId==='novice')
   const before=await page.evaluate(()=>worldTest.save()),stage=page.locator('.ga-world-stage'),rect=await stage.boundingBox()
-  await tap(page.locator('[data-vb-tab="skills"]'))
+  await openWorldTab(page,'skills',tap)
   await tap(page.locator('[data-vb-skills-view="careers"]').first())
   assert.equal(await page.locator('[data-career-id]').count(),32)
   await tap(page.locator('[data-vb-evolve="metier_4"]'))
@@ -32,7 +33,7 @@ try{
   assert.equal(await page.evaluate(()=>worldTest.save().valebrume.earned),before.valebrume.earned)
   await page.screenshot({path:'valebrume-test-results/careers-'+width+'.png'})
   await tap(page.locator('[data-vb-close]'))
-  await tap(page.locator('[data-vb-tab="inventory"]'))
+  await openWorldTab(page,'inventory',tap)
   await tap(page.locator('[data-vb-inventory-view="equipment"]'))
   assert.match(await page.locator('.vb-equipment-avatar').textContent(),/Tireur d’élite/)
   const portrait=await page.locator('[data-vb-equipped-portrait]').evaluate(c=>c.toDataURL())
@@ -40,7 +41,7 @@ try{
   await page.screenshot({path:'valebrume-test-results/career-equipment-'+width+'.png'})
   await page.goto(url+'?retain')
   await page.waitForFunction(()=>worldTest.state()?.player.valebrume.careerId==='branche_4_0_avance')
-  await tap(page.locator('[data-vb-tab="inventory"]'))
+  await openWorldTab(page,'inventory',tap)
   await tap(page.locator('[data-vb-inventory-view="equipment"]'))
   assert.equal(await page.locator('[data-vb-equipped-portrait]').evaluate(c=>c.toDataURL()),portrait)
   assert.deepEqual(errors,[])
