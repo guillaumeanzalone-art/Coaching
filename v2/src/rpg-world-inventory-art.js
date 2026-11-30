@@ -1,3 +1,4 @@
+import {equipmentProfile,gearPixelColor} from './rpg-world-gear-visuals.js'
 import {ITEMS} from './rpg-world-items.js'
 import {CELL,PIECES,PALETTE,pixelAtlas} from './rpg-world-equipment-art.js'
 import {itemIconId} from './rpg-world-forge-icons.js'
@@ -8,10 +9,11 @@ export function filterInventory(entries,p,filter='all',slot=null){
 // Pixel-grid SVG: existing equipment art sampled directly, original material silhouettes
 // drawn on a 32x32 integer grid. No external image dependency or smoothing.
 const atlas=pixelAtlas(),cache=new Map()
-function equipmentPixels(name){
+function equipmentPixels(name,id){
+ const profile=equipmentProfile(id)
  const k=PIECES.indexOf(name),pixels=new Array(1024).fill(null)
  if(k<0)return pixels
- for(let y=0;y<32;y++)for(let x=0;x<32;x++){const a=atlas.data[(Math.floor(k/4)*CELL+Math.floor((y+.5)*CELL/32))*atlas.width+k%4*CELL+Math.floor((x+.5)*CELL/32)];if(a)pixels[y*32+x]=PALETTE[a]}
+ for(let y=0;y<32;y++)for(let x=0;x<32;x++){const a=atlas.data[(Math.floor(k/4)*CELL+Math.floor((y+.5)*CELL/32))*atlas.width+k%4*CELL+Math.floor((x+.5)*CELL/32)];if(a)pixels[y*32+x]=gearPixelColor(profile,a,name)}
  return pixels
 }
 function materialPixels(id){
@@ -30,7 +32,7 @@ function materialPixels(id){
 }
 export function inventoryIconPixels(id,{empty=false}={}){
  const i=ITEMS[id],model=empty?({weapon:'sword',armor:'vest',accessory:'charm'}[id]):i?.visual==='travel-coat'?'coat-front':i?.visual
- return model?equipmentPixels(model):materialPixels(id)
+ return model?equipmentPixels(model,empty?null:id):materialPixels(id)
 }
 export function inventoryIconSvg(id,{empty=false}={}){
  const key=id+':'+empty;if(cache.has(key))return cache.get(key)
