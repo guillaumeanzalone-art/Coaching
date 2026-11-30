@@ -9,7 +9,7 @@ export function effectProgress(e,now){const age=now-e.at,duration=effectLifetime
 export function hitTint(tint,hitAt,now,deathAt){
  const t=Number.isFinite(hitAt)?clamp(1-(now-hitAt)/160):0
  const flash=now>=hitAt?t*t:0,death=deathAt===undefined?1:1-.43*clamp((now-deathAt)/480)
- return tint.map(v=>(v+(1-v)*flash)*death)
+ return tint.map((v,i)=>(v+([1,.72,.56][i]-v)*flash)*death)
 }
 function visible(p,w,h){return p&&p.depth>0&&p.x>=-100&&p.x<=w+100&&p.y>=-100&&p.y<=h+100}
 function segment(ctx,x,y,tx,ty,color,width){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);ctx.stroke()}
