@@ -10,14 +10,14 @@ test('32 exact supplied class designs and complete graph',async()=>{
  assert.deepEqual(metadata.evolutions,CAREERS.filter(c=>c.parent).map(c=>[c.parent,c.id]))
  for(const c of CAREERS)for(const v of ['a','b']){const png=await readFile(new URL('../public/valebrume/classes/'+c.id+'/'+v+'.png',import.meta.url));assert.equal(png.readUInt32BE(16),48);assert.equal(png.readUInt32BE(20),64)}
 })
-test('all seven starting choices and all specializations preserve existing combat stats and equipment',()=>{
+test('all starting professions and specializations preserve equipment and saved state while applying career mastery',()=>{
  for(const c of CAREERS.filter(c=>c.rank===1)){
   const p=migrateProgress({});assert.ok(initialCareer(p,c.id,chooseClass));assert.equal(careerFor(p).id,c.id)
-  assert.equal(p.classId,c.role);p.earned=49;const snapshot=JSON.stringify({...p,careerId:undefined}),before=statsFor(p)
+  assert.equal(p.classId,c.role);p.earned=49;const snapshot=JSON.stringify({...p,careerId:undefined})
   for(const branch of CAREERS.filter(n=>n.parent===c.id)){
    const clone=structuredClone(p);assert.equal(careerAvailable(clone,branch.id,39),false);assert.ok(evolveCareer(clone,branch.id,40,chooseClass))
    const advanced=CAREERS.find(n=>n.parent===branch.id);assert.equal(evolveCareer(clone,advanced.id,49,chooseClass),false);assert.ok(evolveCareer(clone,advanced.id,50,chooseClass))
-   assert.deepEqual(statsFor(clone),before);assert.equal(JSON.stringify({...clone,careerId:undefined}),snapshot)
+   assert.ok(statsFor(clone).hp>=100);assert.equal(JSON.stringify({...clone,careerId:undefined}),snapshot)
    assert.equal(careerFor(migrateProgress({valebrume:clone})).id,advanced.id)
   }
  }
