@@ -1,3 +1,4 @@
+import {openWorldTab} from './valebrume-menu-helpers.mjs'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
@@ -24,7 +25,7 @@ try{
   await tap(slot('skills',0));assert.equal((await state()).started,cast.started)
   await tap(slot('potions',0));await page.waitForFunction(()=>worldTest.state().player.hp>=75)
   assert.equal((await state()).potions,2);assert.equal(await slot('potions',0).locator('[data-shortcut-count]').textContent(),'2')
-  await tap(page.locator('[data-vb-tab="inventory"]'));assert.match(await page.locator('[data-vb-item="item:potion"]').getAttribute('aria-label'),/2/);assert.deepEqual(await stage.boundingBox(),rect);await tap(page.locator('[data-vb-close]'))
+  await openWorldTab(page,'inventory',tap);assert.match(await page.locator('[data-vb-item="item:potion"]').getAttribute('aria-label'),/2/);assert.deepEqual(await stage.boundingBox(),rect);await tap(page.locator('[data-vb-close]'))
   await tap(bar.locator('[data-shortcut-edit]'));await tap(slot('skills',1));assert.ok(await picker.locator('[data-shortcut-remove]').isVisible());await tap(picker.locator('[data-shortcut-remove]'));assert.equal(await slot('skills',1).getAttribute('data-empty'),'true');await tap(bar.locator('[data-shortcut-edit]'))
   await page.waitForFunction(()=>worldTest.state().attackReady)
   if(mobile)await tap(aim);else{await page.locator('[data-world-canvas]').focus();await page.keyboard.press('a')}
