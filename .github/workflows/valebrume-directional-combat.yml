@@ -1,17 +1,5 @@
 name: Valebrume directional combat
 on:
-  push:
-    branches: [v2-refactor]
-    paths:
-      - 'v2/src/rpg-world.js'
-      - 'v2/src/rpg-world-directional-combat.js'
-      - 'v2/src/rpg-world-combat-fx.js'
-      - 'v2/src/rpg-world-3d.js'
-      - 'v2/tests/valebrume-combat-fx.test.mjs'
-      - 'v2/src/rpg-world.css'
-      - 'v2/tests/valebrume-directional*'
-      - 'v2/tests/valebrume-browser.html'
-      - '.github/workflows/valebrume-directional-combat.yml'
   workflow_dispatch:
 jobs:
   geometry:
