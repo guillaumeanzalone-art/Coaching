@@ -1,3 +1,4 @@
+import {lootAppearance,lootSprite} from './rpg-world-loot-fx.js'
 import {hitTint} from './rpg-world-combat-fx.js'
 import {actorFrameIndex,ACTOR_ART_VERSION} from './rpg-world-actor-art.js'
 import {PRAIRIE_WIDTH,PRAIRIE_HEIGHT,SECTOR_SIZE,PRAIRIE_TREES,PRAIRIE_ROCKS,PRAIRIE_HILLS,PRAIRIE_MARKS,prairieSurface,prairieSectors,prairieSectorDecor,prairieSectorVisible,roadDistance,riverCenter} from './rpg-world-prairie.js'
@@ -408,6 +409,7 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     for(const p of portals)ring(floor,p.x,p.y,.55,.04,[.65,.48,.92])
     for(const a of [...actors,...mobs,{x:player.drawX,y:player.drawY}])disk(floor,a.x,a.y,.16,.025,[.60,.62,.44],.62)
     for(const m of mobs)if(m.selected)ring(floor,m.x,m.y,.48,.04,[.96,.73,.31])
+    for(const l of loot){const a=lootAppearance(l),color=[1,3,5].map(i=>parseInt(a.color.slice(i,i+2),16)/255);ring(floor,l.x,l.y,a.rarity>=4?.44:.30,.035,color)}
     immediate(floor,material.flat)
     const action=now<player.attackUntil?'attack':walking?'walk':'idle',step=(role==='warrior'||role==='archer')?actorFrameIndex(action,now-player.attackStarted,player.walkDistance||0,now):action==='attack'?Math.min(3,Math.floor((now-(player.attackStarted||now))/105)):walking?Math.floor((player.walkDistance||0)*2.8)%4:Math.floor(now/550)%2,dir=player.face||0
     const appearance=equipmentAppearance(player.valebrume,role),careerId=careerFor(player.valebrume).id
@@ -435,7 +437,7 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
       const x=cast.fromX+(cast.x-cast.fromX)*t,z=cast.fromY+(cast.y-cast.fromY)*t
       billboard(x,z,.42,.42,sprite('earth-stone',()=>{const c=canvas(32,32),g=c.getContext('2d');g.fillStyle='#584c40';g.beginPath();g.moveTo(3,18);g.lineTo(10,5);g.lineTo(23,4);g.lineTo(30,17);g.lineTo(23,29);g.lineTo(7,27);g.closePath();g.fill();g.fillStyle='#a79674';g.beginPath();g.moveTo(10,6);g.lineTo(22,5);g.lineTo(26,16);g.lineTo(13,19);g.closePath();g.fill();return c}),.12+Math.sin(t*Math.PI)*2.2)
     }
-    for(const l of loot){const age=Math.max(0,Math.min(1,(now-l.at)/370)),hop=.65*4*age*(1-age);billboard(l.x,l.y,.7,.7,sprite('loot',()=>iconImage('loot')),hop)}
+    for(const l of loot){const a=lootAppearance(l),age=Math.max(0,Math.min(1,(now-l.at)/370)),hop=.65*4*age*(1-age);billboard(l.x,l.y,.72,.72,sprite('loot-v2:'+a.id,()=>lootSprite(a.id)),hop)}
     for(const p of portals)billboard(p.x,p.y,1.1,1.1,sprite('portal',()=>iconImage('portal')))
     // Draw only obstructing crowns translucently, after all opaque geometry and sprites.
     const faded=meshes.filter(m=>m.canopy&&m.canopy.alpha<.985).sort((a,b)=>dot(sub([b.canopy.x,3,b.canopy.z],camera.eye),camera.forward)-dot(sub([a.canopy.x,3,a.canopy.z],camera.eye),camera.forward))
