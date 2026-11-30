@@ -130,7 +130,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   const refreshStats=()=>{const stats=statsFor(p);classKey=p.classId||'warrior';if(p.classConfirmed)normalizeShortcuts(p);skill=selectedSkill(p);player.maxHp=stats.hp;player.maxSp=stats.sp;player.hp=Math.min(player.hp,stats.hp);player.sp=Math.min(player.sp,stats.sp);return stats}
   function saveProgress(){syncPoints(p,player.xp);writeSave(athleteSlug,player);progressUI?.refresh()}
   function transaction(fn){const snapshot=structuredClone({farm:p.farm,bag:p.bag,nextId:p.nextId,lastForge:p.lastForge}),gold=player.coins;const result=fn();if(!result)return false;if(!writeSave(athleteSlug,player)){Object.assign(p,snapshot);player.coins=gold;announce('Sauvegarde indisponible : opération annulée.');return false}updateHud(performance.now());return result}
-  let aiming=null,moveStick=null,stickWalking=false,stickDirection=null,areaNoticeUntil=0
+  let aiming=null,moveStick=null,stickWalking=false,stickDirection=null,areaNoticeUntil=0,stickPortalArrival=null
   let skillAt=-10000, lastSp=0, lastHud=0, hitBoxes=[], pendingHit=null
   const ecology=ecologyFor(p),templates=id=>id==='town'?WORLD_CREATURES:worldRegion(id).creatures||[]
   let map=enterMap(ecology,player.region,clock(),templates(player.region)),creatures=map.actors
@@ -141,9 +141,9 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   population(message=>announcements.push(message))
   const walkable=(x,y)=>isWorldWalkable(x,y,player.region)
   const pathTo=(a,b)=>findWorldPath(a,b,player.region)
-  function changeRegion(id,arrival){
+  function changeRegion(id,arrival,keepStick=false){
     if(!REGION_MAPS[id])return
-    cancelAim();moveStick?.cancel();player.region=id;player.x=arrival.x;player.y=arrival.y;player.drawX=arrival.x;player.drawY=arrival.y
+    cancelAim();if(!keepStick)moveStick?.cancel();stickPortalArrival=keepStick?{...arrival}:null;player.region=id;player.x=arrival.x;player.y=arrival.y;player.drawX=arrival.x;player.drawY=arrival.y
     route=[];from=null;target=null;destination=null;pendingHit=null;combatTarget=null;combatTargetUntil=0;projectiles.length=0;player.attackUntil=0;effects.length=0;loot.length=0;deaths.length=0;hitBoxes=[];guard=null
     map=enterMap(ecology,id,clock(),templates(id));creatures=map.actors;npcs=id==='town'?WORLD_NPCS:worldRegion(id).npcs||[]
     population(announce)
@@ -357,7 +357,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       else {target=null;routeTo(selected)}
     }
   }
-  moveStick=createMovementStick(ui('[data-world-move-stick]'),{onTake:()=>{stopMovement();canvas.focus({preventScroll:true})},onRelease:()=>{stickWalking=false;stickDirection=null;stopMovement();writeSave(athleteSlug,player)},blocked:()=>!p.classConfirmed||!!progressUI?.isOpen()||!!shortcutUI?.isOpen(),vector:o=>movementStick(o.x,o.y,o.radius||0,scene.project,scene.pick,{x:player.drawX,y:player.drawY})})
+  moveStick=createMovementStick(ui('[data-world-move-stick]'),{onTake:()=>{stopMovement();canvas.focus({preventScroll:true})},onRelease:()=>{stickWalking=false;stickDirection=null;stickPortalArrival=null;stopMovement();writeSave(athleteSlug,player)},blocked:()=>!p.classConfirmed||!!progressUI?.isOpen()||!!shortcutUI?.isOpen(),vector:o=>movementStick(o.x,o.y,o.radius||0,scene.project,scene.pick,{x:player.drawX,y:player.drawY})})
   const aimButton=ui('[data-world-aim]'),aimKnob=aimButton.querySelector('.ga-world-aim-knob')
   function faceMovement(dx,dy){const n=Math.hypot(dx,dy);if(n){player.face=worldHeading(dx,dy);player.aim={x:dx/n,y:dy/n}}}
   function aimBlocked(){return !p.classConfirmed||progressUI?.isOpen()||shortcutUI?.isOpen()}
@@ -498,7 +498,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     if(!active)return
     if(!host.isConnected){dispose();return}
     const dt=Math.min(.05,(now-(last||now))/1000);last=now
-    const oldX=player.drawX,oldY=player.drawY
+    const oldX=player.drawX,oldY=player.drawY,oldRegion=player.region
     if(now-lastPopulation>500){lastPopulation=now;if(population(announce))writeSave(athleteSlug,player)}
     if(aiming&&aimBlocked())cancelAim()
     if(!p.classConfirmed){paint(now);frame=requestAnimationFrame(tick);return}
@@ -510,8 +510,9 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
         const v=movementSpeed(p)*dt,next=moveOnGrid({x:player.drawX,y:player.drawY},{x:d.x*v,y:d.y*v},walkable)
         stickWalking=Math.hypot(next.x-player.drawX,next.y-player.drawY)>1e-6;stickDirection=d
         player.drawX=next.x;player.drawY=next.y;player.x=Math.round(next.x);player.y=Math.round(next.y)
-        const portal=stickWalking&&worldPortalAt(player.region,player.x,player.y)
-        if(portal){changeRegion(portal.to,portal.arrival);stickWalking=false}
+        if(stickPortalArrival&&Math.hypot(next.x-stickPortalArrival.x,next.y-stickPortalArrival.y)>1.5)stickPortalArrival=null
+        const portal=stickWalking&&!stickPortalArrival&&worldPortalAt(player.region,player.x,player.y)
+        if(portal){changeRegion(portal.to,portal.arrival,true);stickWalking=false}
       }
     }else if(route.length) {
       if(!from){from={x:player.x,y:player.y};progress=0}
@@ -526,7 +527,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
         if(!route.length||now>nextSave){nextSave=now+1800;writeSave(athleteSlug,player)}
       }
     } // Idle retains the exact stopped position, rather than snapping to a tile.
-    player.walkDistance+=Math.hypot(player.drawX-oldX,player.drawY-oldY)
+    if(oldRegion===player.region)player.walkDistance+=Math.hypot(player.drawX-oldX,player.drawY-oldY)
     resolveHit(now);advanceProjectiles(now)
     if(target && !route.length) {
       const npc=npcs.find(n=>n.id===target.id)
