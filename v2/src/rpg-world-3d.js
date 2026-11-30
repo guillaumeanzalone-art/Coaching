@@ -1,3 +1,4 @@
+import {hitTint} from './rpg-world-combat-fx.js'
 import {actorFrameIndex,ACTOR_ART_VERSION} from './rpg-world-actor-art.js'
 import {PRAIRIE_WIDTH,PRAIRIE_HEIGHT,SECTOR_SIZE,PRAIRIE_TREES,PRAIRIE_ROCKS,PRAIRIE_HILLS,PRAIRIE_MARKS,prairieSurface,prairieSectors,prairieSectorDecor,prairieSectorVisible,roadDistance,riverCenter} from './rpg-world-prairie.js'
 import {careerFor} from './rpg-world-careers.js'
@@ -422,11 +423,11 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
         const t=sprite('sheet:'+sheet+':'+pose.action+':'+pose.frame+':'+flip,()=>frame)
         const [w,h]=MONSTER_SHEETS[sheet].size,scale=kind==='ancient'?.67:1
         const leap=m.cast?.type==='leap'?Math.sin(Math.PI*Math.max(0,Math.min(1,(now-m.cast.start)/(m.cast.impact-m.cast.start))))*.9:0
-        billboard(m.x,m.y,w*scale,h*scale,t,leap,kind==='ancient'?[.82,.96,.73]:white)
-      }else if(m.deathAt===undefined){
+        billboard(m.x,m.y,w*scale,h*scale,t,leap,hitTint(kind==='ancient'?[.82,.96,.73]:white,m.hitAt,now,m.deathAt))
+      }else{
         const step=Math.floor(now/160)%4,attack=now-m.attackAt<300,t=sprite('m:'+kind+':'+step+':'+attack,()=>mobImage(kind==='wolf-chief'?'wolf':kind,step,attack))
         const scale=m.species==='king'?2.45:m.species==='ancient'?1.65:m.boss?1.7:1
-        billboard(m.x,m.y,1.25*scale,1.25*scale,t)
+        const fall=m.deathAt===undefined?0:Math.min(1,Math.max(0,(now-m.deathAt)/480));billboard(m.x,m.y,1.25*scale*(1+fall*.15),1.25*scale*(1-fall*.70),t,0,hitTint(white,m.hitAt,now,m.deathAt))
       }
     }
     for(const cast of hazards)if(cast.type==='stone'){
