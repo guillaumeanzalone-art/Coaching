@@ -516,3 +516,25 @@
 @container(max-width:660px){.ga-world .ga-world-move-stick{left:8px;width:72px;height:72px;bottom:calc(var(--dock-height) + 20px)}.ga-world [data-move-knob]{width:32px;height:32px}}
 @container(max-width:370px){.ga-world .ga-world-move-stick{width:68px;height:68px;left:7px}}
 @container(min-width:371px) and (max-width:410px){.ga-world .ga-world-shortcuts{--slot:39px;right:90px}}
+
+/* Phase 1 — one compact launcher, an absolute icon flyout, no canvas reflow. */
+.ga-world .ga-world-hud{--dock-height:56px}
+.ga-world .ga-world-dock.vb-icon-dock{bottom:6px;left:50%;right:auto;width:46px;max-width:none;height:46px;box-sizing:border-box;padding:0;gap:0;display:block;border:0;background:none;box-shadow:none;z-index:10;overflow:visible;touch-action:manipulation}
+.ga-world .vb-menu-toggle{display:grid;place-items:center;position:relative;width:46px;height:46px;padding:0 0 3px;border:1px solid #bba06b;border-radius:10px;background:linear-gradient(145deg,#4a5140,#1c302a 70%);box-shadow:inset 0 0 0 2px #172b26,0 3px 8px #14251a99;color:#e9d0a2;cursor:pointer;touch-action:manipulation}
+.ga-world .vb-menu-toggle[aria-expanded=true]{border-color:#f5d797;background:#3c4835}
+.ga-world .vb-menu-toggle svg{width:24px;height:24px;display:block;pointer-events:none}
+.ga-world .vb-menu-caret{position:absolute;bottom:0;right:4px;line-height:12px;font-size:12px;color:#dfc28b;pointer-events:none}
+.ga-world .vb-menu-toggle[aria-expanded=true] .vb-menu-caret{transform:rotate(180deg)}
+.ga-world .ga-world-dock.vb-icon-dock .vb-icon-menu{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:min(266px,calc(100cqw - 20px));box-sizing:border-box;padding:8px;margin:0;border:1px solid #b49b6b;border-radius:10px;background:linear-gradient(160deg,#30463bea,#182d28fa);box-shadow:inset 0 0 0 2px #1a2a24,0 5px 18px #132019bb;pointer-events:auto;touch-action:manipulation;animation:vb-menu-enter .14s ease-out}
+.ga-world .ga-world-dock.vb-icon-dock .vb-icon-menu[hidden]{display:none}
+.ga-world .ga-world-dock.vb-icon-dock .vb-icon-menu button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:58px;box-sizing:border-box;padding:4px 2px;color:#ecd8ad;background:linear-gradient(145deg,#405242,#273c33);border:1px solid #9d895f88;border-radius:6px;white-space:normal;font-size:9px;line-height:1.15;text-align:center;touch-action:manipulation}
+.ga-world .ga-world-dock.vb-icon-dock .vb-icon-menu button svg{width:30px;height:30px;flex:none;filter:drop-shadow(0 1px 1px #14251c);pointer-events:none}
+.ga-world .ga-world-dock.vb-icon-dock .vb-icon-menu button span{max-width:100%;pointer-events:none;overflow-wrap:anywhere}
+.ga-world .ga-world-dock.vb-icon-dock .vb-icon-menu button[aria-selected=true]{background:linear-gradient(#67583d,#3f4636);border-color:#e4c58a}
+.ga-world .vb-menu-toggle:focus-visible,.ga-world .vb-icon-menu button:focus-visible{outline:2px solid #f9dfa2;outline-offset:2px}
+.ga-world .ga-world-minimap .vb-world-open{display:grid;place-items:center;width:28px;height:28px;min-height:28px;padding:2px;border:1px solid #b49b6b;border-radius:5px;background:#253c32}
+.ga-world .ga-world-minimap .vb-world-open svg{width:22px;height:22px;pointer-events:none}
+@keyframes vb-menu-enter{from{opacity:0;transform:translate(-50%,5px)}to{opacity:1;transform:translate(-50%,0)}}
+@container(max-width:660px){.ga-world .ga-world-hud{--dock-height:56px}.ga-world .ga-world-dock.vb-icon-dock .vb-icon-menu{bottom:148px}}
+@container(max-width:370px){.ga-world .ga-world-dock.vb-icon-dock .vb-icon-menu{bottom:224px;width:min(258px,calc(100cqw - 16px));gap:4px;padding:6px}.ga-world .ga-world-dock.vb-icon-dock .vb-icon-menu button{min-height:53px}}
+@media(prefers-reduced-motion:reduce){.ga-world .ga-world-dock.vb-icon-dock .vb-icon-menu{animation:none}}
