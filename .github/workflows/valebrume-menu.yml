@@ -1,14 +1,5 @@
 name: Valebrume icon menu
 on:
-  push:
-    branches: [v2-refactor]
-    paths:
-      - 'v2/src/rpg-world-menu.js'
-      - 'v2/src/rpg-world.js'
-      - 'v2/src/rpg-world-progression-ui.js'
-      - 'v2/src/rpg-world.css'
-      - 'v2/tests/valebrume-menu*'
-      - '.github/workflows/valebrume-menu.yml'
   workflow_dispatch:
 jobs:
   browser:
