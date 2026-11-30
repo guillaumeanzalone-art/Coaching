@@ -75,7 +75,7 @@ try{
   await tap(detail.locator('[data-vb-item-close]'))
   await tap(panel.locator('[data-vb-inventory-view="equipment"]'))
   const portrait=panel.locator('[data-vb-equipped-portrait]')
-  assert.equal(await portrait.getAttribute('data-appearance'),'bow-moon/-/-')
+  assert.equal(await portrait.getAttribute('data-appearance'),'bow-moon/-/-|wolf_bow/-/-')
   assert.equal(await panel.locator('[data-slot="weapon"] [data-vb-item]').getAttribute('data-vb-item'),'uid:moon')
   assert.equal(await panel.locator('[data-vb-stat="damage"]').textContent(),'24')
   const portraitPixels=await portrait.evaluate(c=>c.toDataURL()),equippedBeforeRotation=(await save()).valebrume.equipped
@@ -104,7 +104,7 @@ try{
   await page.waitForFunction(()=>worldTest.state()?.player.valebrume.equipped.weapon==='moon')
   await openWorldTab(page,'inventory',tap)
   await tap(panel.locator('[data-vb-inventory-view="equipment"]'))
-  assert.equal(await portrait.getAttribute('data-appearance'),'bow-moon/-/-')
+  assert.equal(await portrait.getAttribute('data-appearance'),'bow-moon/-/-|wolf_bow/-/-')
   assert.equal(await portrait.evaluate(c=>c.toDataURL()),portraitPixels)
   assert.equal(await panel.locator('[data-vb-stat="damage"]').textContent(),'24')
   assert.deepEqual(errors,[])
