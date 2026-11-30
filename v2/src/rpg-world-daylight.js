@@ -20,7 +20,7 @@ export function daylight(ms){
 export function regionLighting(region,ms){
  const d=daylight(ms)
  // Interior and crypt lighting stays consistent regardless of the exterior clock.
- return ['home','ruins','dunes','tide'].includes(region)?{...d,light:[.86,.87,.94],fog:[.78,.81,.89],lantern:0,interior:true}:d
+ return (region.startsWith('dungeon-')||['home','ruins','dunes','tide'].includes(region))?{...d,light:[.86,.87,.94],fog:[.78,.81,.89],lantern:0,interior:true}:d
 }
 export function villageLights(cottages){
  return cottages.map(h=>{const x=h.x+(h.w-1)/2,z=h.y+(h.h-1)/2,w=h.w*.97,d=h.h*.98;return {x:x+.48,z:z+d/2+.16,windows:[x-w*.32,x+w*.32].map(x=>({x,z:z+d/2+.099}))}})
