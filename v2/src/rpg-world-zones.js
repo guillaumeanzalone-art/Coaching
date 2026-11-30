@@ -30,7 +30,8 @@ const maps=attachWorldLinks({
     creatures:[{id:'ruin-golem',kind:'golem',x:9,y:10,name:'Sentinelle de basalte',color:'#8696b0',maxHp:145,reward:105,damage:22,coins:31},{id:'ruin-wolf',kind:'wolf',x:14,y:9,name:'Spectre de cendre',color:'#c2a3e9',maxHp:125,reward:100,damage:20,coins:27},{id:'ruin-boss',kind:'golem',boss:true,x:18,y:11,name:'COLOSSE D’ARKANE',color:'#f2b970',maxHp:380,reward:300,damage:32,coins:100}]
   }
 })
-for(const [id,z] of Object.entries(maps)){const [displayName,min,max]=recommendations[id];Object.assign(z,{displayName,recommendedLevel:min===undefined?null:[min,max]})}
+maps.ruins.portals.push({x:11,y:17,to:'dungeon-arkane-1',arrival:{x:2,y:10},label:'Sanctuaire d’Arkane · Donjon'})
+for(const [id,z] of Object.entries(maps)){if(!recommendations[id])continue;const [displayName,min,max]=recommendations[id];Object.assign(z,{displayName,recommendedLevel:min===undefined?null:[min,max]})}
 export const REGION_MAPS=Object.freeze(maps)
 export const regionDifficulty=z=>z.recommendedLevel?'Niveau conseillé '+z.recommendedLevel[0]+' à '+z.recommendedLevel[1]:'Zone sûre'
 export const worldRegion=id=>REGION_MAPS[id]||REGION_MAPS.town
