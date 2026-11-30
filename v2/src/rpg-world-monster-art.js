@@ -28,7 +28,7 @@ export function paintMonsterArt(g,key,action='idle',frame=0,flip=false){
  const rock=(x,y,w,h)=>{poly([[x+3,y],[x+w-4,y],[x+w,y+5],[x+w-2,y+h-3],[x+5,y+h],[x,y+h-4],[x,y+5]],edge);poly([[x+4,y+2],[x+w-5,y+2],[x+w-2,y+6],[x+w-4,y+h-5],[x+5,y+h-2],[x+2,y+h-5],[x+2,y+6]],stone);poly([[x+4,y+2],[x+w-5,y+2],[x+w-2,y+6],[x+5,y+8],[x+2,y+6]],light);poly([[x+w-6,y+9],[x+w-2,y+6],[x+w-4,y+h-5],[x+5,y+h-2],[x+6,y+h-5],[x+w-7,y+h-7]],shade)}
  g.save();g.translate(flip?W:0,0);if(flip)g.scale(-1,1)
  // Death compresses toward the original foot line; no floating or moving collider.
- if(action==='death'){g.translate(32,69);g.scale(1+p.fall*.10,1-p.fall*.32);g.translate(-32,-69)}
+ if(action==='death'){g.translate(32,69);g.scale(1,1-p.fall*.32);g.translate(-32,-69)}
  g.translate(p.hurt,p.bob)
  if(model.ghost){
   const sway=p.stride,raise=p.arm,tail=action==='move'?sway:0
@@ -51,12 +51,32 @@ export function paintMonsterArt(g,key,action='idle',frame=0,flip=false){
   poly([[25,19],[41,19],[39,27],[27,27]],shade);rect(26,21,5,3,core);rect(34,21,5,3,core)
   poly([[32,33],[39,39],[32,47],[25,39]],edge);poly([[32,35],[37,39],[32,44],[27,39]],core);rect(31,37,2,3,'#fff2cb')
   for(const [x,y] of [[19,46],[43,46],[14,35+arm],[52,35-arm]]){rect(x,y,2,5,shade);rect(x+1,y+2,3,2,light)}
+  if(key==='forest-golem'){
+   // Moss-covered shoulders, roots and a leaf crown.
+   for(const [x,y] of [[11,25+arm],[16,23+arm],[47,25-arm],[53,26-arm],[23,11],[29,10]]){
+    poly([[x-3,y+3],[x-1,y-2],[x+4,y-3],[x+3,y+4]],'#486c42');rect(x,y-1,3,2,'#a2c46a')
+   }
+   for(const x of [23,39]){rect(x,47,2,7,'#493f2d');rect(x+2,49,2,4,'#738e4a')}
+  }
+  if(key==='ruin-golem'||key==='crypt-warden'){
+   const sig=key==='crypt-warden'?'#d2afff':'#9ee3ed'
+   for(const x of [13,51]){rect(x,39+(x<32?arm:-arm),3,2,sig);rect(x+1,42+(x<32?arm:-arm),1,5,sig)}
+   if(key==='crypt-warden'){poly([[6,40+arm],[18,39+arm],[21,47+arm],[13,59+arm],[6,52+arm]],edge);poly([[8,42+arm],[17,41+arm],[18,47+arm],[13,55+arm],[8,51+arm]],metal);rect(12,44+arm,2,8,sig)}
+  }
   if(model.boss){
    poly([[19,17],[17,5],[25,11],[32,2],[39,11],[47,5],[45,17]],edge)
    poly([[21,14],[20,8],[26,13],[32,5],[38,13],[44,8],[43,14]],metal)
    rect(30,10,4,4,core)
    for(const [x,y] of [[8,27+arm],[44,27-arm]]){poly([[x,y],[x+3,y-6],[x+12,y-3],[x+16,y+2],[x+12,y+5],[x+2,y+4]],metal);rect(x+5,y,6,2,core)}
    for(const x of [25,39])rect(x,49,2,5,metal)
+  }
+  if(key==='ruin-boss'){
+   // Basalt Colossus: tall shoulders, amber fissures and a heavy crown.
+   for(const [x,y] of [[8,29+arm],[44,29-arm]]){
+    poly([[x,y],[x+2,y-9],[x+7,y-12],[x+14,y-6],[x+16,y+2]],edge)
+    poly([[x+2,y-1],[x+4,y-8],[x+7,y-9],[x+13,y-5],[x+14,y]],stone);rect(x+6,y-5,2,5,core)
+   }
+   for(const [x,y] of [[21,43],[40,43],[23,53],[42,53]]){rect(x,y,2,4,core);rect(x+2,y+3,2,1,core)}
   }
   if(model.archon){
    // Rune lattice and suspended crystal shards distinguish the dungeon boss.
