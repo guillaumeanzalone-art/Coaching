@@ -1,7 +1,7 @@
 // Run from any directory: node v2/scripts/export-valebrume-actors.mjs
 import {mkdir,writeFile} from 'node:fs/promises'
 import {deflateSync} from 'node:zlib'
-import {ACTOR_PALETTE as PALETTE,actorAtlas} from '../src/rpg-world-actor-art.js'
+import {ACTOR_PALETTE as PALETTE,actorAtlas,actorPixels,newActorPose,ACTOR_CELL,ACTOR_ACTIONS} from '../src/rpg-world-actor-art.js'
 const dir=new URL('../public/valebrume/actors/',import.meta.url)
 await mkdir(dir,{recursive:true})
 const u32=n=>{const b=Buffer.alloc(4);b.writeUInt32BE(n>>>0);return b}
@@ -16,4 +16,16 @@ for(const role of ['archer','warrior'])for(const layer of ['body','near']){
  const {width,height,data}=actorAtlas(role,layer)
  await writeFile(new URL(role+'-'+layer+'.png',dir),png(width,height,data))
 }
-console.log('Exported four transparent actor atlases.')
+const preview=new Uint8Array(128*80)
+for(const [i,role] of ['warrior','archer'].entries()){
+ const body=actorPixels(role,1,0,'idle','body'),near=actorPixels(role,1,0,'idle','near')
+ for(let y=0;y<80;y++)for(let x=0;x<64;x++){const n=y*64+x;preview[y*128+i*64+x]=near[n]||body[n]}
+}
+await writeFile(new URL('pilot-rest-comparison.png',dir),png(128,80,preview))
+const anchors={cell:ACTOR_CELL,ground:[32,77],orientations:['S','SW','W','NW','N','NE','E','SE'],roles:{}}
+for(const role of ['archer','warrior']){
+ anchors.roles[role]={}
+ for(const [action,n] of ACTOR_ACTIONS)anchors.roles[role][action]=Array.from({length:n},(_,step)=>Array.from({length:8},(_,dir)=>newActorPose(role,dir,step,action)))
+}
+await writeFile(new URL('pilot-anchors.json',dir),JSON.stringify(anchors,null,2))
+console.log('Exported four transparent atlases, comparison and pose anchors.')
