@@ -506,3 +506,13 @@
 .ga-world .ga-world-hud .ga-world-bubble{bottom:calc(var(--dock-height) + 127px);z-index:5}
 @container(max-width:410px){.ga-world .ga-world-shortcuts{--slot:40px;right:90px}}
 @container(max-width:370px){.ga-world .ga-world-shortcuts{right:9px}.ga-world .ga-world-hud .ga-world-bubble{bottom:calc(var(--dock-height) + 208px)}}
+
+/* Two independent thumbs: absolute overlays never affect scene dimensions. */
+.ga-world .ga-world-move-stick{position:absolute;left:12px;bottom:calc(var(--dock-height) + 18px);z-index:6;width:88px;height:88px;border:1px solid #d0bc83aa;border-radius:50%;background:#19332bba;display:grid;place-items:center;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;padding:0;box-shadow:0 3px 10px #0007}
+.ga-world .ga-world-move-ring{position:absolute;inset:8px;border:1px dashed #d0bc8366;border-radius:50%;pointer-events:none}
+.ga-world [data-move-knob]{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#a58d5e,#504832);border:2px solid #ddcba0;box-shadow:0 2px 6px #0008;pointer-events:none;will-change:transform}
+.ga-world .ga-world-area-notice{position:absolute;z-index:7;top:27%;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:10px 16px;border:1px solid #d4be89;border-radius:6px;background:linear-gradient(90deg,#1b3024d9,#22382fee,#1b3024d9);color:#fff0c9;text-align:center;font-size:clamp(12px,2.8cqw,17px);font-weight:700;text-shadow:0 1px 2px #000;pointer-events:none}
+.ga-world .ga-world-area-notice[hidden]{display:none}
+@container(max-width:660px){.ga-world .ga-world-move-stick{left:8px;width:72px;height:72px;bottom:calc(var(--dock-height) + 20px)}.ga-world [data-move-knob]{width:32px;height:32px}}
+@container(max-width:370px){.ga-world .ga-world-move-stick{width:68px;height:68px;left:7px}}
+@container(min-width:371px) and (max-width:410px){.ga-world .ga-world-shortcuts{--slot:39px;right:90px}}
