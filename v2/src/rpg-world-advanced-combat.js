@@ -13,7 +13,7 @@ export function dodgePosition(origin,points,elapsed){
  return {x:a.x+(b.x-a.x)*(t-i),y:a.y+(b.y-a.y)*(t-i)}
 }
 export function comboImpact(previous,{id,kind,target},now){
- if(previous?.id===id)return {state:previous,multiplier:1,triggered:false}
+ if(previous&&id<=previous.id)return {state:previous,multiplier:1,triggered:false}
  const chain=previous&&previous.target===target&&now-previous.at<=2400&&previous.kind!==kind
  const count=chain?Math.min(3,previous.count+1):1
  return {state:{id,kind,target,at:now,count},multiplier:chain?1+.075*(count-1):1,triggered:!!chain}
