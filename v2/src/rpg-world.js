@@ -1,3 +1,4 @@
+import {lootLabel,pickupFeedback,activePickups,drawLootFeedback} from './rpg-world-loot-fx.js'
 import {localMapHtml,createLocalMap} from './rpg-world-local-map.js'
 import {appendCombatEffect,drawCombatEffects} from './rpg-world-combat-fx.js'
 import {worldStatusHtml,worldRightHudHtml,createWorldHud} from './rpg-world-hud.js'
@@ -129,7 +130,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   farmFor(p)
   if(p.classConfirmed)normalizeShortcuts(p)
   let skill=selectedSkill(p),progressUI,shortcutUI,worldMenu,localMap,lastFarmTick=0,guard=null
-  const effects=[], loot=[], deaths=[],projectiles=[]
+  const effects=[], loot=[], deaths=[],projectiles=[],pickups=[]
   const reducedCombatMotion=window.matchMedia('(prefers-reduced-motion: reduce)')
   let combatTarget=null,combatTargetUntil=0
   const refreshStats=()=>{const stats=statsFor(p);classKey=p.classId||'warrior';if(p.classConfirmed)normalizeShortcuts(p);skill=selectedSkill(p);player.maxHp=stats.hp;player.maxSp=stats.sp;player.hp=Math.min(player.hp,stats.hp);player.sp=Math.min(player.sp,stats.sp);return stats}
@@ -149,7 +150,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   function changeRegion(id,arrival,keepStick=false){
     if(!REGION_MAPS[id])return
     cancelAim();if(!keepStick)moveStick?.cancel();stickPortalArrival=keepStick?{...arrival}:null;player.region=id;player.x=arrival.x;player.y=arrival.y;player.drawX=arrival.x;player.drawY=arrival.y
-    route=[];from=null;target=null;destination=null;pendingHit=null;combatTarget=null;combatTargetUntil=0;projectiles.length=0;player.attackUntil=0;effects.length=0;loot.length=0;deaths.length=0;hitBoxes=[];guard=null
+    route=[];from=null;target=null;destination=null;pendingHit=null;combatTarget=null;combatTargetUntil=0;projectiles.length=0;player.attackUntil=0;effects.length=0;loot.length=0;pickups.length=0;deaths.length=0;hitBoxes=[];guard=null
     map=enterMap(ecology,id,clock(),templates(id));creatures=map.actors;npcs=id==='town'?WORLD_NPCS:worldRegion(id).npcs||[]
     population(announce)
     if(id==='farm')progressUI?.show('farm');else progressUI?.refresh()
@@ -320,7 +321,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       victory(p,mob.species);syncPoints(p,player.xp)
       loot.push({x:mob.x,y:mob.y,coins,items:rollDrops(mob.species),monster:mob.species,at:now})
       addEffect('damage',mob.x,mob.y,'+ EXP','#a8eb8d',now)
-      announce(mob.name+' vaincu ! Clique sur le butin doré.')}else announce('Invocation dissipée · aucune récompense.')
+      announce(mob.name+' vaincu ! Clique sur le butin au sol.')}else announce('Invocation dissipée · aucune récompense.')
       combatTarget=null;combatTargetUntil=0;saveProgress()
     }else writeSave(athleteSlug,player)
     updateHud(now)
@@ -331,7 +332,8 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     if(distance(player,item)>1.6){routeTo(item);return false}
     const i=loot.indexOf(item);if(i<0)return false
     const gold=item.coins||0;player.coins+=gold;item.coins=0
-    const drop=item.items?.shift();if(drop){collectDrop(p,item.monster,drop);if(drop.id==='potion')refillPotions()}
+    const drop=item.items?.shift();let collected=false;if(drop){collected=collectDrop(p,item.monster,drop);if(drop.id==='potion')refillPotions()}
+    pickupFeedback(pickups,item,collected?drop:null,gold,performance.now())
     if(!item.items?.length)loot.splice(i,1)
     announce('Butin récupéré : '+[gold?gold+' or':'',drop?ITEMS[drop.id].name+' ×'+drop.quantity:''].filter(Boolean).join(' · ')+(item.items?.length?' · Clique encore pour les autres objets.':''));saveProgress();updateHud(performance.now());return true
   }
@@ -445,7 +447,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     const labels=[],questMarkers=[],monsterLabels=[]
     for(const n of npcs)labels.push({...n,kind:'npc',height:1.45,color:'#fff1ad'})
     for(const m of mobs)labels.push({...m,kind:'mob',height:m.species==='king'?2.5:m.species==='wolf-chief'?2.2:m.boss?1.7:1.2,color:m.color})
-    for(const item of loot)labels.push({...item,kind:'loot',item,name:item.items?.length?'Butin · '+item.items.length+' objet(s)':'Butin',height:.53,color:'#ffe2a3'})
+    for(const item of loot)labels.push({...item,kind:'loot',item,...lootLabel(item),height:.72})
     for(const p of portals)labels.push({...p,kind:'portal',name:'→ '+p.label,height:1.2,color:'#e9c9ff'})
     labels.push({kind:'player',x:player.drawX,y:player.drawY,name:athleteName||'Toi',height:1.45,color:'#fff'})
     for(const l of labels){
@@ -465,8 +467,9 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       if(l.kind!=='player'){const half=Math.max(17,Math.abs(foot.y-head.y)*.40);hitBoxes.push({kind:l.kind,x:l.cellX??l.x,y:l.cellY??l.y,item:l.item,l:foot.x-half,r:foot.x+half,t:head.y-18,b:foot.y+9})}
     }
     if(player.region==='town')for(const m of PRAIRIE_MARKS){if(m.id==='king'||Math.hypot(m.x-player.drawX,m.y-player.drawY)>12)continue;const q=scene.project(m.x,m.y-2.5,1.7);if(q.depth>0&&q.x>0&&q.x<w&&q.y>0&&q.y<h&&!scene.occluded(m.x,m.y-2.5,1.6))tag(m.label,q.x,q.y,'#ffe3a3')}
-    if(typeof onFrame==='function')onFrame({player:{...player},route:route.map(p=>({...p})),destination,loot:loot.map(p=>({...p})),mobs:mobs.map(m=>({...m})),npcs,questMarkers,monsterLabels,attackReady:!pendingHit&&now>=player.attackUntil&&now-attackAt>=statsFor(p).attackDelay&&!progressUI?.isOpen()&&!localMap.isOpen(),projectiles:projectiles.map(s=>({...s})),view:scene.viewState(),project:(x,y,z=0)=>scene.project(x,y,z)})
+    if(typeof onFrame==='function')onFrame({player:{...player},route:route.map(p=>({...p})),destination,loot:loot.map(p=>({...p})),pickupEffects:activePickups(pickups,now).map(e=>({...e})),mobs:mobs.map(m=>({...m})),npcs,questMarkers,monsterLabels,attackReady:!pendingHit&&now>=player.attackUntil&&now-attackAt>=statsFor(p).attackDelay&&!progressUI?.isOpen()&&!localMap.isOpen(),projectiles:projectiles.map(s=>({...s})),view:scene.viewState(),project:(x,y,z=0)=>scene.project(x,y,z)})
     if(player.region==='farm')for(const [i,a] of PLOTS.entries()){const q=scene.project(a.x,a.y,.4);tag('Parcelle '+(i+1),q.x,q.y,'#ffe6a6')}
+    drawLootFeedback(ctx,scene,loot,pickups,player,now,w,h,reducedCombatMotion.matches)
     drawCombatEffects(ctx,scene,effects,projectiles,now,w,h,reducedCombatMotion.matches)
   }
   function tick(now) {
@@ -542,6 +545,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     if(now-lastSp>1100){lastSp=now;player.sp=Math.min(player.maxSp,player.sp+2+statsFor(p).regen)}
     while(effects.length&&now-effects[0].at>1000)effects.shift()
     while(deaths.length&&now-deaths[0].deathAt>=480)deaths.shift()
+    while(pickups.length&&now-pickups[0].at>=2000)pickups.shift()
     for(let i=loot.length-1;i>=0;i--)if(now-loot[i].at>120000)loot.splice(i,1)
     if(now-lastFarmTick>1000){lastFarmTick=now;progressUI?.tick()}
     if(now-lastHud>150){lastHud=now;updateHud(now);drawMinimap();const merchant=npcs.find(n=>n.id==='merchant');if(!merchant||distance(player,merchant)>1.5)progressUI?.merchant(false)}
