@@ -28,7 +28,7 @@
     "test:advent": "node --test tests/advent-day19.test.js",
     "test:coach-hq": "node --test tests/coach-hq.test.js",
     "test:training-ux": "node --test tests/training-ux.test.js",
-    "test:rpg-transition": "node --test tests/rpg-replacement.test.js tests/rpg-world.test.js tests/rpg-world-shortcuts.test.js"
+    "test:rpg-transition": "node --test tests/rpg-replacement.test.js tests/rpg-world.test.js tests/rpg-world-shortcuts.test.js tests/rpg-world-pilot.test.js"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
