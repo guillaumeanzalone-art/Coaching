@@ -10,7 +10,7 @@ function boot(){
  const document={getElementById:id=>{if(!el[id])throw Error("missing "+id);return el[id]},createElement:make,body:make(),hidden:false,addEventListener(){}};
  const localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v};const root={crypto:{randomUUID:()=>"12345678-1234-1234-1234-123456789abc"}};const window={addEventListener(){},confirm:()=>true};class Image{constructor(){this.complete=false}set src(v){}}
  class URLSearchParams{get(k){return k==='test'?'1':null}}
- const game=src.at(-1),i=game.lastIndexOf("})();");if(i<0)throw Error("engine closure missing");const instrumented=game.slice(0,i)+`window.__test={begin,loadFloor,player:()=>p,save:()=>save,run:()=>run,room:()=>room,enemies:()=>enemies,persist,hit,damage:n=>{p.inv=0;p.dash=0;dmgPlayer(n)},activeSkill,ultimateSkill,closeModal,setRole,runMods,draw,town,finish,enterHouse,startTraining,endTraining,choosePower,buildPanel,openJonathanDialogue,interaction,roomCleared,makePlayer,gearDetail,guest:()=>{coop={role:'guest'}},guestReward:applyGuestRewards,gearPanel,creditEssence,bossThink:expansionBossThink,telegraph,cap:P.CAP,healPlayer};\n`+game.slice(i);
+ const game=src.at(-1),i=game.lastIndexOf("})();");if(i<0)throw Error("engine closure missing");const instrumented=game.slice(0,i)+`window.__test={begin,loadFloor,player:()=>p,save:()=>save,run:()=>run,room:()=>room,enemies:()=>enemies,persist,hit,damage:n=>{p.inv=0;p.dash=0;dmgPlayer(n)},activeSkill,ultimateSkill,closeModal,setRole,runMods,draw,town,finish,enterHouse,startTraining,endTraining,choosePower,buildPanel,openJonathanDialogue,interaction,roomCleared,makePlayer,gearDetail,guest:()=>{coop={role:'guest'}},guestReward:applyGuestRewards,gearPanel,creditEssence,bossThink:expansionBossThink,telegraph,cap:P.CAP,healPlayer,petPanel,codexPanel,merchantPanel};\n`+game.slice(i);
  const script=[...src.slice(0,-1),instrumented].join("\n")+"\nreturn {api:window.__vb,test:window.__test,X:globalThis.VBExpansion,B:globalThis.VBBlops,Q:globalThis.VBParagon};";
  return {...new Function("globalThis","window","document","localStorage","Image","location","setInterval","requestAnimationFrame","parent","URLSearchParams",script)(root,window,document,localStorage,Image,{search:"?test=1",origin:"https://test",reload(){}},()=>{},()=>{},window,URLSearchParams),el}
 }
@@ -93,6 +93,27 @@ const normal=rare.B.normalize();for(let i=0;i<50;i++)rare.B.grant(normal,{kind:'
 rare.test.finish(false);rare.test.town();const protectedItem=rare.test.save().blops.gear.find(e=>e.unique==='forgottenGuard');const dust0=rare.test.save().expansion.dust;
 check(!rare.X.recycle(rare.test.save(),protectedItem.id)&&rare.test.save().expansion.dust===dust0,"one-time relic cannot be recycled");
 rare.test.gearDetail(protectedItem.id,0);check(rare.el.modal.children.some(b=>b.disabled&&b.children?.[0]?.textContent?.includes('protégée du recyclage')),"relic protection visible in inventory");
+
+// Familiars, codex and merchant.
+store={};let pet=boot();pet.test.petPanel();check(pet.el.modal.children.find(b=>b.dataset.action==='pet-mousse').disabled,"pet locked before first conquest");pet.test.closeModal();
+pet.test.begin();for(const e of pet.test.enemies())if(e.hp>0)pet.test.hit(e,10000);check(pet.test.save().expansion.codex.rose.kills===3,"codex records actual kills");
+pet.test.closeModal();pet.test.finish(false);pet.test.town();let s3=pet.test.save();
+pet.test.codexPanel();let claim=pet.el.modal.children.find(b=>b.dataset.action==='codex-rose');const dust=s3.expansion.dust;claim.onclick();claim.onclick();check(s3.expansion.dust===dust+2&&s3.expansion.codex.rose.claimed===1,"codex claim once");
+pet.test.closeModal();pet.test.petPanel();pet.el.modal.children.find(b=>b.dataset.action==='pet-mousse').onclick();check(s3.expansion.pets.active==='mousse'&&pet.test.player().heal===1,"first pet unlocked and equipped");pet.test.closeModal();pet.test.begin();check(pet.test.player().pet==='mousse',"pet carried into run");pet.test.draw();
+for(const f of [1,2,3,4,6]){pet.test.closeModal();pet.test.loadFloor(f);for(const e of pet.test.enemies())if(e.hp>0)pet.test.hit(e,10000)}
+check(s3.expansion.pets.xp.mousse===5&&pet.X.petRank(5)===2,"pet gains one experience per completed room");
+check(pet.test.player().heal===1,"pet stats fixed for current run");pet=boot();check(pet.test.save().expansion.pets.xp.mousse===5&&pet.test.player().heal===1,"pet and snapshot persist");
+pet.test.closeModal();pet.test.finish(false);pet.test.town();check(pet.test.player().heal===2,"next run uses upgraded pet bonus");
+let ss=pet.test.save();const kills=JSON.stringify(ss.expansion.codex);pet.test.startTraining(0);pet.test.hit(pet.test.enemies()[0],10000);pet.test.endTraining();check(JSON.stringify(ss.expansion.codex)===kills&&ss.expansion.pets.xp.mousse===5,"training no codex or pet progress");pet.test.closeModal();
+ss.essence=100;pet.test.begin();const rooms=ss.paragonV3.rooms;pet.test.loadFloor(7,'merchant');check(pet.api.state().clear&&ss.paragonV3.rooms===rooms&&ss.expansion.pets.xp.mousse===5,"merchant room no combat progression");let stock=pet.X.merchantStock(7,pet.test.run().seed);let gearCount=ss.blops.gear.length;
+const buy=pet.el.modal.children.find(b=>b.dataset.action==='buy-weapon');buy.onclick();buy.onclick();check(ss.essence===82&&ss.blops.gear.length===gearCount+1,"merchant purchase charged exactly once");
+check(ss.blops.gear.at(-1).rarity===2&&ss.blops.gear.at(-1).color===stock[1].color,"merchant delivers advertised item");
+pet=boot();ss=pet.test.save();check(pet.el.modal.children[0].textContent==='Marchand itinérant'&&pet.el.modal.children.find(b=>b.dataset.action==='buy-weapon').disabled&&ss.essence===82,"merchant purchase persists");
+pet.el.modal.children.find(b=>b.dataset.action==='buy-armor').onclick();check(ss.essence===64,"second distinct item purchase");
+pet.el.modal.children.find(b=>b.dataset.action==='leave-merchant').onclick();check(pet.test.run().specialResolved===7,"merchant departure resolved");
+pet.test.loadFloor(9,'merchant');check(pet.test.run().route==='combat',"merchant once per run");
+const zz=pet.X.normalize({});pet.X.codexKill(zz.codex,{blop:'rose',summoned:true},1);pet.X.codexKill(zz.codex,{jonathanSummon:true,blop:'rose'},30);check(!Object.keys(zz.codex).length,"summoned enemies excluded from codex");
+check(!pet.X.routeOptions(7,123,{solo:false}).some(r=>r.id==='merchant'),"merchant solo only");
 return passed;
 }
 const checks=smoke(files.slice(0,-1).map(f=>fs.readFileSync(path.join(base,f),'utf8')),fs.readFileSync(path.join(base,'index.html'),'utf8'));
