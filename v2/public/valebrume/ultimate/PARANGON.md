@@ -1,23 +1,15 @@
-# Donjon Ultime — Parc de Saint Cyr et Parangon permanent
+# Parangon de Valebrume — voie des conquêtes
 
-## Lancement
-Dans le menu RPG de l’application, ouvrir Donjon Ultime. Le refuge est Saint Cyr : marcher sur le pont jusqu’à la maison de Lou, puis choisir Donjon Ultime, Parangon, Forge ou Sac. Le retour après une mort ou un palier utilise le même refuge et le même profil. Le prototype indépendant reste dans les sources, mais n'a plus d'onglet.
+## Progression (version 4)
+Le Parangon est indépendant de l'essence. Les 16 seuils dans `paragon.js` (`thresholds`) sont 1, 5, 12, 22, 35, 50, 70, 95, 125, 160, 200, 245, 295, 350, 410, 480 salles de combat terminées. Une salle de combat ou d'élite effectivement vidée rapporte une conquête, boss compris. Une salle de repos, un trésor, un événement, un étage sauté ou un entraînement ne rapporte rien. Un kill isolé et la sécurisation du butin ne créditent pas le Parangon. Le joueur peut revenir en ville après une mort et conserver ses conquêtes.
 
-## Progression
-Les 16 seuils sont dans `paragon.js`, constante `thresholds`. Le premier vaut 1, le deuxième 33 (17 récompenses des monstres et 16 de butin de salle sur les cinq premiers étages, sans bonus historiques). Le total est compté à l'attribution de chaque récompense et sauvegardé immédiatement ; la sécurisation du butin n'est pas une nouvelle attribution. Les invocations de Jonathan ne sont pas admissibles.
-
-Le cœur est gratuit ; chaque branche a cinq runes communes et une majeure. Les points disponibles sont dérivés des seuils moins le coût des runes acquises. Aucun XP ni multiplicateur de drop supplémentaire. Le premier reset est gratuit ; les suivants coûtent de 1 à 5 sceaux royaux existants, sans modifier l'essence ni le compteur cumulé.
+Le cœur est gratuit ; quatre branches à cinq runes communes et une majeure. 16 points maximum, runes communes à 1 point, majeures à 2. Le plateau est consultable en run et modifiable au Parc de Saint Cyr. Réinitialisation : premier reset gratuit, suivants en sceaux royaux (1 à 5) ; aucun coût d'essence ni perte de points.
 
 ## Migration
-La clé de sauvegarde par profil ne change pas. `paragonV3` est une section distincte ; les anciens rangs et avantages sont conservés sans les convertir en points. L'ancien jeu ne conserve pas de journal cumulatif de gains : ni le solde d'essence ni le record d'étage ne sont convertis en gains historiques. Les personnages sans total vérifiable démarrent le nouveau compteur à leur prochain gain réel. Magicarpe est désormais accessible au refuge après le palier 30. La réincarnation conserve `paragonV3` intact, coûte 100 essences et referme les accès de Lou.
+Même clé de sauvegarde et section `paragonV3`, désormais versionnée à 4. Les points gagnés selon les anciens seuils d'essence sont conservés comme `legacyPoints`, sans convertir le solde d'essence ni inventer de salles conquises. Le compteur `rooms` démarre à zéro pour les anciennes sauvegardes. Le prochain objectif correspond à l'écart depuis le dernier palier historique conservé. Exemple : 33 anciennes essences cumulées = 2 points acquis ; après migration, 7 vraies salles supplémentaires donnent le 3e point. Les runes, points non dépensés, rangs historiques, resets et monnaie restent intacts. La fraction d'ancien palier non atteint n'est pas convertie. Magicarpe conserve toute la section.
 
-## Vérification manuelle
-1. Ouvrir un profil neuf, atteindre la maison et lancer l'étage 1.
-2. Vaincre un monstre : notification non bloquante, compteur 1/33 et un point.
-3. Ouvrir le plateau pendant le combat : achat impossible.
-4. Mourir puis revenir au parc. Acheter une rune voisine du cœur.
-5. Recharger : rune, points et compteur inchangés. Dépenser l'essence à la forge : aucun point perdu.
-6. Tester sur téléphone le joystick, la caméra, le pincement, le déplacement et le recentrage du plateau.
-7. Le mode coopération privé transmet maintenant à l'invité les essences, le compteur cumulatif et les coffres de palier via un registre anti-doublon. La simulation reste contrôlée par le chef de groupe.
+## Coopération
+Le chef transmet un compteur de salles terminées par run à l'invité présent. Le registre de reçus local ne comptabilise que les écarts positifs, et la sécurisation du butin ne redonne aucun point. Les anciens messages sans compteur de salles ne donnent aucune conquête. La simulation reste contrôlée par le chef ; pas de validation compétitive côté serveur.
 
-Des tests JavaScript isolés avec DOM simulé ont vérifié le vrai cycle de récompense de combat, la mort via le gestionnaire de dégâts, le retour, l'achat, le rechargement, la migration et les quatre déclencheurs majeurs. La compilation de l'application complète et le rendu sur téléphone physique restent à valider.
+## Tests
+Depuis la racine : `node v2/scripts/valebrume-expansion-smoke.cjs`. Vérifie notamment premier kill sans point, salle terminée, mort, rune achetée au retour, recharge, migration, dépense d'essence, cap, Lou, Magicarpe, coop et absence de doublons. Tests avec moteur réel dans un DOM/canvas simulé ; téléphone physique et session réseau réelle non testés.
