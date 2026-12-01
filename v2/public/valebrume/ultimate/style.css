@@ -70,3 +70,10 @@ footer{flex-wrap:wrap;gap:4px}footer>div{flex:1;min-width:72px}footer button{pad
 @media(max-width:390px){footer>div{flex-basis:100%}footer button{flex:1}#combatActions{gap:5px}#activeSkill{font-size:20px}}
 @media(max-height:500px){#interaction{bottom:86px}#activeSkill,#dodge{width:53px;height:53px}#stick{width:68px;height:68px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#ultimateSkill{pointer-events:auto;min-width:0;width:clamp(54px,15vw,70px);height:clamp(54px,15vw,70px);padding:0;border-radius:50%;display:grid;place-content:center;gap:4px;line-height:1;font-size:23px;color:#ffe4a0;border:2px solid #d5af65;background:radial-gradient(circle at 30% 18%,#775b83,#392b48 70%);box-shadow:0 3px 8px #1119}
+#ultimateSkill small{font-size:9px;letter-spacing:.5px}
+#ultimateSkill:disabled{opacity:.42}
+#ultimateSkill:not(:disabled){box-shadow:0 0 15px #e6b96899;border-color:#ffe6a4}
+@media(max-width:390px){#ultimateSkill,#activeSkill,#dodge{width:53px;height:53px;font-size:20px}#combatActions{gap:4px}}
+@media(max-height:500px){#ultimateSkill{width:48px;height:48px}}
