@@ -10,9 +10,10 @@ function setup(){
  const sandbox=vm.createContext({window,document,parent:window,location:{search:'?test=1',origin:'https://test.invalid'},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},Image:class{},performance:{now:()=>1000},setInterval:noop,requestAnimationFrame:noop,URLSearchParams})
  vm.runInContext(read('blops.js'),sandbox)
  vm.runInContext(read('progression.js'),sandbox)
- const hook='window.__test={begin,loadFloor,blopBossThink,enemyThink,hit,draw,roomCleared,gearPanel,town,lucine,paragon,forge,enchantPanel,advanceSouls,state:()=>({p,mode,floor,enemies,shots,run,modal,save,room,effects,hazards,shownEssence,souls}),closeModal};'
+ vm.runInContext(read('twins.js'),sandbox)
+ const hook='window.__test={begin,loadFloor,blopBossThink,enemyThink,hit,tick,draw,roomCleared,gearPanel,town,lucine,paragon,forge,enchantPanel,advanceSouls,state:()=>({p,mode,floor,enemies,shots,run,modal,save,room,effects,hazards,shownEssence,souls}),closeModal};'
  vm.runInContext(read('game.js').replace(/\}\)\(\);\s*$/,hook+'})();'),sandbox)
- return {B:sandbox.VBBlops,P:sandbox.VBProgression,t:window.__test}
+ return {B:sandbox.VBBlops,P:sandbox.VBProgression,T:sandbox.VBTwins,t:window.__test}
 }
 test('Blop drop odds and independent rarity roll',()=>{
  const {B}=setup(),rng=values=>()=>values.shift()??.99
@@ -95,4 +96,43 @@ test('essences granted once per kill; display changes when soul reaches counter;
  t.advanceSouls(.7);assert.equal(t.state().shownEssence,base+1)
  t.hit(e,1000,false);assert.equal(t.state().save.essence,base+1)
  t.town();t.lucine();assert.ok(t.state().modal);t.paragon();t.forge();t.gearPanel();t.closeModal();t.draw()
+})
+
+test('twins: both death orders, no healing or repeated rage, both dead same tick',()=>{
+ const {T}=setup()
+ for(const first of ['jole','noan']){
+  const a=T.create('jole',1,100,180),b=T.create('noan',2,250,180),dead=first==='jole'?a:b,live=dead===a?b:a
+  live.hp=37;const speed=live.speed,damage=live.damage;dead.hp=0
+  assert.equal(T.resolveRage([a,b]),live);assert.equal(live.hp,37);assert.equal(live.damage,damage*2);assert.equal(live.speed,speed*1.35)
+  assert.equal(T.resolveRage([a,b]),null);assert.equal(live.damage,damage*2)
+ }
+ const a=T.create('jole',1,100,180),b=T.create('noan',2,250,180);a.hp=b.hp=0
+ assert.equal(T.resolveRage([a,b]),null);assert.equal(a.enraged,false);assert.equal(b.enraged,false)
+})
+test('twins: telegraph times and old projectile damage remain unchanged',()=>{
+ const {T}=setup(),a=T.create('jole',1,100,180),b=T.create('noan',2,250,180),p={x:180,y:300}
+ const c=T.prepare(a,p,()=>true),shots=T.planes(c);assert.equal(c.time,.65);assert.equal(shots.length,3);assert.ok(shots.every(s=>s.d===8&&!s.enraged))
+ b.hp=0;T.resolveRage([a,b]);assert.ok(shots.every(s=>s.d===8));assert.ok(T.planes(T.prepare(a,p,()=>true)).every(s=>s.d===16&&s.enraged))
+ const burger=T.prepare(T.create('noan',3,250,180),p,()=>true);p.x=220;p.y=320
+ assert.equal(burger.x,180);assert.equal(burger.y,300);assert.equal(burger.time,.85);assert.equal(burger.damage,12)
+})
+test('live tick: both elimination orders and simultaneous death release loot only after both die',()=>{
+ for(const first of [0,1]){
+ const {t}=setup();t.begin();t.loadFloor(20);let s=t.state(),a=s.enemies[first],b=s.enemies[1-first],essence=s.save.essence
+ assert.equal(a.hp,100);assert.equal(b.hp,100);assert.ok(s.enemies[0].cd<s.enemies[1].cd)
+ b.hp=37;t.hit(a,1000,false);assert.equal(s.save.essence,essence);assert.equal(b.enraged,false)
+ t.tick(.016);assert.equal(b.enraged,true);assert.equal(b.damage,first===0?24:16);assert.equal(b.hp,37);assert.equal(t.state().run.loot,0)
+ t.tick(.016);assert.equal(b.damage,first===0?24:16)
+ t.hit(b,1000,false);t.tick(.016);assert.ok(t.state().run.loot>0);assert.ok(t.state().save.essence>essence)
+ }
+ const u=setup().t;u.begin();u.loadFloor(20);const e=u.state().enemies;u.hit(e[0],1000,false);u.hit(e[1],1000,false);u.tick(.016);assert.equal(e[0].enraged,false);assert.equal(e[1].enraged,false);assert.ok(u.state().run.loot>0)
+})
+test('live plane collision consumes projectile on first contact; burger target is fixed',()=>{
+ const {T,t}=setup();t.begin();t.loadFloor(20);let s=t.state(),p=s.p,a=s.enemies[0],b=s.enemies[1]
+ p.inv=0;p.attack=100;a.cd=b.cd=100
+ s.shots.push({x:p.x-2,y:p.y,vx:155,vy:0,d:8,ttl:3,enemy:true,r:5,twinProjectile:'plane',enraged:false})
+ const hp=p.hp;t.tick(.016);assert.equal(p.hp,hp-8);assert.equal(t.state().shots.filter(x=>x.twinProjectile==='plane').length,0)
+ p.inv=0;b.cast=T.prepare(b,p,()=>true);const targetX=b.cast.x;p.x=targetX-60
+ t.enemyThink(b,.86);assert.equal(p.hp,hp-8);assert.equal(b.cast,null)
+ assert.ok(t.state().effects.some(x=>x.kind==='twin-impact'&&x.x===targetX))
 })
