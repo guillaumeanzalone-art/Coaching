@@ -102,3 +102,22 @@ footer{flex-wrap:wrap;gap:4px}footer>div{flex:1;min-width:72px}footer button{pad
 #modal button[data-action="route-pact"]{background:linear-gradient(110deg,#503044,#30292e);border-color:#b781aa}
 #modal button[data-action="accept-pact"]{border:2px solid #b581a4;background:#513042}
 #buildBtn.cursed{border-color:#cf9cc7;background:#482d42;color:#f5d6ed}
+
+/* Non-blocking chest reveal: the item is granted and saved before presentation. */
+#lootReveal{position:absolute;z-index:12;top:15%;left:0;right:0;display:grid;place-items:center;pointer-events:none}
+#lootReveal[hidden]{display:none}
+.loot-reveal-card{width:min(235px,75%);display:grid;justify-items:center;gap:3px;padding:8px 12px 10px;border:1px solid var(--loot-color);border-radius:11px;background:linear-gradient(145deg,#2c2525f5,#15221ff2);color:var(--loot-color);text-align:center;box-shadow:0 6px 20px #0008;animation:loot-reveal 3.2s both;overflow:hidden}
+.loot-reveal-card strong{font-size:13px;line-height:1.2}.loot-reveal-card small{font-size:10px;text-transform:uppercase;letter-spacing:1.8px}
+.loot-chest{display:block;width:52px;height:41px;position:relative;margin:3px auto 4px;isolation:isolate}
+.loot-chest i{position:absolute;display:block}
+.loot-body{inset:17px 3px 1px;border:3px solid #6c4a31;background:repeating-linear-gradient(90deg,#9b7049 0 11px,#755238 11px 13px);border-radius:0 0 4px 4px;box-shadow:inset 0 2px var(--loot-color)}
+.loot-lid{inset:5px 2px 21px;border:3px solid #7d5b3a;border-top-color:var(--loot-color);background:#bb9561;border-radius:8px 8px 1px 1px;transform-origin:50% 100%;animation:loot-open .6s .15s both}
+.loot-lock{left:21px;top:17px;width:10px;height:11px;border:2px solid #513c2a;background:var(--loot-color);border-radius:2px}
+.loot-glow{inset:-25px -20px;background:radial-gradient(ellipse,var(--loot-color),transparent 65%);opacity:.2;z-index:-1;animation:loot-glow .85s .35s both}
+.loot-reveal-card[data-rarity="3"],.loot-reveal-card[data-rarity="4"],.loot-reveal-card[data-rarity="5"]{box-shadow:0 0 22px var(--loot-color),0 6px 20px #0008}
+@keyframes loot-reveal{0%{opacity:0;transform:translateY(-8px) scale(.93)}12%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
+@keyframes loot-open{from{transform:rotateX(0)}to{transform:translateY(-7px) rotate(-12deg)}}
+@keyframes loot-glow{0%{opacity:.12;transform:scale(.6)}55%{opacity:.75;transform:scale(1.05)}100%{opacity:.24;transform:scale(.95)}}
+@media(prefers-reduced-motion:reduce){.loot-reveal-card{animation:loot-fade 3.2s both}.loot-lid,.loot-glow{animation:none}.loot-lid{transform:translateY(-6px)}}
+@keyframes loot-fade{0%,90%{opacity:1}100%{opacity:0}}
+#modal button[data-action="route-merchant"]{background:linear-gradient(110deg,#4c402c,#283b32);border-color:#b9a169}
