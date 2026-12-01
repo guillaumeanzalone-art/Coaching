@@ -1,8 +1,8 @@
 import {chooseSpawn,spawnActor,SPAWN_CONFIG} from './rpg-world-ecology.js'
 export const EVENTS=Object.freeze({
  fields:{name:'Défense des Champs de Sureau',species:'slime',xp:85,coins:35},
- forest:{name:'Invasion des Ronces',species:'forest-wolf',xp:150,coins:60},
- ruins:{name:'Réveil des Sentinelles',species:'ruin-golem',xp:220,coins:85}
+ forest:{name:'Invasion des Ronces',species:'forest-wolf',xp:150,coins:60,zones:[{x1:7,y1:7,x2:10,y2:13},{x1:14,y1:8,x2:19,y2:13}]},
+ ruins:{name:'Réveil des Sentinelles',species:'ruin-golem',xp:220,coins:85,zones:[{x1:7,y1:8,x2:11,y2:12},{x1:13,y1:8,x2:19,y2:12}]}
 })
 export const EVENT_INTERVAL=15*60*1000
 export const EVENT_DURATION=5*60*1000
@@ -18,7 +18,7 @@ export function tickRegionalEvent(root,region,map,now,{templates,walkable,portal
   purge(map);e.status='expired';e.due=now+EVENT_INTERVAL;announce('Événement terminé sans victoire : '+cfg.name);return true
  }
  if(now<e.due)return false
- const template=templates.find(t=>t.id===cfg.species),zones=SPAWN_CONFIG[region]?.[cfg.species]?.zones
+ const template=templates.find(t=>t.id===cfg.species),zones=cfg.zones||SPAWN_CONFIG[region]?.[cfg.species]?.zones
  if(!template||!zones?.length)return false
  const chosen=[],occupied=[...map.actors.filter(a=>a.hp>0),...npcs]
  // Reserve all four locations before spawning, so a partially full map never loses a wave.
@@ -48,4 +48,4 @@ export function regionalEventView(region,map,now){
  const active=e.status==='active'&&now<e.end
  return {name:cfg.name,status:active?'active':e.status==='active'?'expired':e.status,completed:e.completed||0,killed:e.killed||0,total:EVENT_COUNT,seconds:Math.max(0,Math.ceil(((active?e.end:e.due)-now)/1000)),xp:cfg.xp,coins:cfg.coins}
 }
-export function eventTime(seconds){if(seconds===null)return 'À découvrir';return Math.floor(seconds/60)+' min '+String(seconds%60).padStart(2,'0')+' s'}
+export function eventTime(seconds){if(seconds===null)return 'À découvrir';if(seconds===0)return 'Prêt à actualiser sur place';return Math.floor(seconds/60)+' min '+String(seconds%60).padStart(2,'0')+' s'}
