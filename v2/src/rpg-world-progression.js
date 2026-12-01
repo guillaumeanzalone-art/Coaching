@@ -1,3 +1,4 @@
+import {petStats,normalizeCompanions} from './rpg-world-companions.js'
 import {effectiveGearStats} from './rpg-world-refinement.js'
 import {careerMastery,careerAbility,CAREER_SKILL_ID} from './rpg-world-career-mastery.js'
 import {isNovice} from './rpg-world-careers.js'
@@ -26,6 +27,7 @@ export function migrateProgress(save={}){
  const p={...old,...(save.fresh?{fresh:true}:{}),version:2,classId,classConfirmed:!!old.classConfirmed&&!!classId,nodes:Array.isArray(old.nodes)?[...new Set(old.nodes)]:[],earned:Math.max(0,Number(old.earned)||0),bag:Array.isArray(old.bag)?old.bag.map(x=>({...x})):Array.isArray(save.bag)?save.bag.map(x=>({...x})):Array.isArray(save.inventory)?save.inventory.map(x=>({...x})):Array.isArray(save.inventory?.bag)?save.inventory.bag.map(x=>({...x})):[],equipped:{...object(old.equipped||save.equipped||save.inventory?.equipped)},victories:{...object(old.victories)},discoveries:structuredClone(object(old.discoveries)),nextId:Math.max(1,Number(old.nextId)||1),activeSkill:old.activeSkill||'starter'}
  for(const e of [...p.bag]){if(ITEMS[e.id]?.slot){const qty=Math.max(1,Math.floor(Number(e.quantity)||1));if(!e.uid){let uid;do{uid='v-'+p.nextId++}while(p.bag.some(x=>x.uid===uid));e.uid=uid}e.quantity=1;if(qty>1)addItem(p,e.id,qty-1)}}
  for(const slot of SLOTS){const old=p.equipped[slot];if(old&&typeof old==='object'&&old.id){const found=p.bag.find(e=>e.uid&&e.id===old.id);if(found)p.equipped[slot]=found.uid;else if(ITEMS[old.id]?.slot)p.equipped[slot]=addItem(p,old.id)[0].uid;else {p.bag.push({...old});delete p.equipped[slot]}}else if(old&&!p.bag.some(e=>e.uid===old)){const found=p.bag.find(e=>e.id===old&&e.uid);if(found)p.equipped[slot]=found.uid}}
+ if(p.companions)normalizeCompanions(p)
  return syncPoints(p,save.xp||0)
 }
 export function addItem(p,id,quantity=1){
@@ -59,6 +61,7 @@ export function statsFor(p){
  const apply=o=>{for(const [k,v] of Object.entries(o||{})){if(k==='range')s.bonusRange+=v;else s[k]=(s[k]||0)+v}}
  for(const n of nodesFor(p.classId))if(p.nodes.includes(n.id))apply(n.stats)
  apply(careerMastery(p)?.stats)
+ apply(petStats(p))
  for(const slot of SLOTS){const e=p.bag.find(x=>x.uid===p.equipped[slot]),item=ITEMS[e?.id];if(canEquip(p,item)&&item.slot===slot)apply(effectiveGearStats(e))}
  s.range+=s.bonusRange;s.attackDelay=Math.max(250,s.attackDelay);return s
 }
