@@ -10,7 +10,7 @@ function boot(){
  const document={getElementById:id=>{if(!el[id])throw Error("missing "+id);return el[id]},createElement:make,body:make(),hidden:false,addEventListener(){}};
  const localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v};const root={crypto:{randomUUID:()=>"12345678-1234-1234-1234-123456789abc"}};const window={addEventListener(){},confirm:()=>true};class Image{constructor(){this.complete=false}set src(v){}}
  class URLSearchParams{get(k){return k==='test'?'1':null}}
- const game=src.at(-1),i=game.lastIndexOf("})();");if(i<0)throw Error("engine closure missing");const instrumented=game.slice(0,i)+`window.__test={begin,loadFloor,player:()=>p,save:()=>save,run:()=>run,room:()=>room,enemies:()=>enemies,persist,hit,damage:n=>{p.inv=0;p.dash=0;dmgPlayer(n)},activeSkill,ultimateSkill,closeModal,setRole,runMods,draw,town,finish,enterHouse,startTraining,endTraining,choosePower,buildPanel,openJonathanDialogue,interaction,roomCleared,makePlayer,gearDetail,guest:()=>{coop={role:'guest'}},guestReward:applyGuestRewards,gearPanel,creditEssence,bossThink:expansionBossThink,telegraph,cap:P.CAP,healPlayer,petPanel,codexPanel,merchantPanel};\n`+game.slice(i);
+ const game=src.at(-1),i=game.lastIndexOf("})();");if(i<0)throw Error("engine closure missing");const instrumented=game.slice(0,i)+`window.__test={begin,loadFloor,player:()=>p,save:()=>save,run:()=>run,room:()=>room,enemies:()=>enemies,persist,hit,damage:n=>{p.inv=0;p.dash=0;dmgPlayer(n)},activeSkill,ultimateSkill,closeModal,setRole,runMods,draw,town,finish,enterHouse,startTraining,endTraining,choosePower,buildPanel,openJonathanDialogue,interaction,roomCleared,makePlayer,gearDetail,guest:()=>{coop={role:'guest'}},guestReward:applyGuestRewards,gearPanel,creditEssence,bossThink:expansionBossThink,telegraph,cap:P.CAP,healPlayer,petPanel,codexPanel,merchantPanel,achievementPanel,hubMenu,heroHub,collectionHub,petSupport};\n`+game.slice(i);
  const script=[...src.slice(0,-1),instrumented].join("\n")+"\nreturn {api:window.__vb,test:window.__test,X:globalThis.VBExpansion,B:globalThis.VBBlops,Q:globalThis.VBParagon};";
  return {...new Function("globalThis","window","document","localStorage","Image","location","setInterval","requestAnimationFrame","parent","URLSearchParams",script)(root,window,document,localStorage,Image,{search:"?test=1",origin:"https://test",reload(){}},()=>{},()=>{},window,URLSearchParams),el}
 }
@@ -34,7 +34,7 @@ v.test.closeModal();v.test.damage(10000);check(v.api.state().mode==='result',"de
 check(v.Q.buy(q,'braise0')&&v.Q.points(q)===0,"first rune purchased on return");let bal=v.test.save().essence;v.test.save().essence=0;v.test.persist();check(q.rooms===1&&v.Q.earned(q)===1,"essence spending does not alter conquest");
 let migrated=v.Q.normalize({total:33,owned:['braise0'],resets:1});check(migrated.legacyPoints===2&&migrated.rooms===0&&v.Q.points(migrated)===1&&v.Q.nextTarget(migrated)===7,"legacy points/runes preserved without invented rooms");
 check(v.Q.gain(migrated,6)===0&&v.Q.gain(migrated,1)===1&&v.Q.earned(v.Q.normalize(migrated))===3,"legacy next milestone and idempotent migration");
-const caps=v.Q.normalize();v.Q.gain(caps,10000);check(v.Q.earned(caps)===16,"16 point cap");
+const caps=v.Q.normalize();v.Q.gain(caps,10000);check(v.Q.earned(caps)===40,"40 point cap");
 const s=v.test.save();s.expansion.cleared=30;s.essence=100;let oldq=JSON.stringify(q);check(v.X.prestige(s)&&JSON.stringify(q)===oldq,"Magicarpe keeps conquest and runes");
 s.expansion.cleared=5;v.test.begin(6);check(v.api.state().floor===6&&q.rooms===1,"Lou skip no conquest");v.test.finish(false);v.test.town();
 v.test.guest();const receipt={id:'12345678-1234-1234-1234-123456789abc',earned:2,loot:4,secured:0,rooms:1,bosses:[]};v.test.guestReward(receipt);check(q.rooms===2,"guest conquest credited");v.test.guestReward(receipt);check(q.rooms===2,"guest duplicate ignored");v.test.guestReward({...receipt,secured:4});check(q.rooms===2,"securing loot no new conquest");
@@ -118,6 +118,23 @@ pet.test.closeModal();pet.test.loadFloor(11,'treasure');let previousGear=pet.tes
 check(!pet.el.lootReveal.hidden&&reveal.className==='loot-reveal-card'&&reveal.children[1].textContent===pet.B.name(pet.test.save().blops.gear.at(-1)),"chest reveal displays actual awarded item");
 check(pet.test.save().blops.gear.length===previousGear+1&&!pet.api.state().modal,"chest presentation grants once without blocking");
 pet=boot();check(pet.test.save().blops.gear.length===previousGear+1&&pet.el.lootReveal.hidden,"reload keeps chest but not presentation");
+
+// Expanded constellation, permanent achievements and support skills.
+store={};let big=boot();const Q2=big.Q;check(Q2.nodes.length===81&&Q2.thresholds.length===40,"expanded constellation size");
+let q2=Q2.normalize({version:4,rooms:480,legacyPoints:0,owned:['braise0','braise1','braise3','braise5'],resets:2});
+check(Q2.earned(q2)===16&&Q2.stats(q2).counter&&q2.resets===2&&Q2.points(q2)===11,"existing runes and sixteen thresholds preserved");
+check(!Q2.canBuy(q2,'braiseext5')&&Q2.buy(q2,'braiseext0'),"outer branch requires connection");
+check(Q2.buy(q2,'foudre0')&&Q2.buy(q2,'acier0')&&Q2.buy(q2,'sang0')&&Q2.buy(q2,'astre0'),"four new paths accessible from core");
+let stats2=Q2.stats(q2);check(stats2.crit===.01&&stats2.reduce===.01&&stats2.steal===.005&&stats2.haste===.01,"four new specialization stats");
+check(JSON.stringify(Q2.normalize(q2))===JSON.stringify(q2),"expanded owned runes survive normalization");
+big.test.save().paragonV3=q2;big.test.setRole('archer');let p2=big.test.player();check(p2.crit>=.01&&p2.reduce>=.01&&p2.steal>=.005&&p2.haste>=.01,"new specialization stats reach player");
+big.test.hubMenu();check(big.el.modal.classList!==undefined&&big.el.modal.children.some(b=>b.dataset.action==='hub-hero'),"categorized hub opens");big.el.modal.children.find(b=>b.dataset.action==='hub-collection').onclick();check(big.el.modal.children.some(b=>b.children?.[0]?.textContent==='Succès permanents'),"collection menu exposes achievements");big.test.closeModal();
+big.test.achievementPanel();const first=big.el.modal.children.find(b=>b.dataset.action==='achievement-first');const beforeDust=big.test.save().expansion.dust;first.onclick();first.onclick();check(big.test.save().expansion.dust===beforeDust+3&&big.test.save().expansion.achievements.includes('first'),"achievement reward exactly once");
+big.test.closeModal();let bs=big.test.save();bs.expansion.cleared=30;bs.essence=100;check(big.X.prestige(bs)&&bs.expansion.lifetimeCleared===30,"prestige preserves best conquered milestone");check(big.X.claimAchievement(bs,'crypt')&&bs.expansion.achievements.includes('crypt'),"unclaimed boss achievement survives prestige");
+big.test.persist();big=boot();check(big.test.save().expansion.achievements.includes('crypt')&&big.test.save().expansion.lifetimeCleared===30,"achievements and lifetime milestone persist");
+big.test.closeModal();bs=big.test.save();bs.expansion.pets.active='mousse';bs.expansion.pets.xp.mousse=15;big.test.begin();p2=big.test.player();p2.hp=p2.max-20;let oldhp=p2.hp;check(big.test.petSupport(big.test.enemies())&&p2.hp>oldhp,"mousse rank 3 support heals");check(!big.test.petSupport(big.test.enemies()),"companion support cooldown");big.test.persist();big=boot();check(big.test.player().petRank===3&&big.test.player().petReadyAt>0,"pet support state survives reload");big.test.closeModal();big.test.finish(false);big.test.town();
+bs=big.test.save();bs.expansion.pets.active='braise';bs.expansion.pets.xp.braise=15;big.test.begin();let target2=big.test.enemies()[0];check(big.test.petSupport([target2])&&target2.burnDamage>0&&target2.burnUntil>0,"braise applies real burn");big.test.finish(false);big.test.town();
+bs=big.test.save();bs.expansion.pets.active='astre';bs.expansion.pets.xp.astre=70;big.test.begin();big.test.player().inv=0;check(big.test.petSupport(big.test.enemies())&&big.test.player().inv===.7,"astral support grants invulnerability");big.test.draw();check(big.test.player().petRank===5,"rank 5 companion state renders");
 return passed;
 }
 const checks=smoke(files.slice(0,-1).map(f=>fs.readFileSync(path.join(base,f),'utf8')),fs.readFileSync(path.join(base,'index.html'),'utf8'));
