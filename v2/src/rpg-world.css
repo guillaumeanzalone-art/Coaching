@@ -748,3 +748,7 @@
 
 /* Timed regional events in the existing quest journal. */
 .ga-world .vb-event-journal{display:grid;gap:7px;margin-bottom:12px}.ga-world .vb-event-journal h3{margin:0;color:#e7c889;font-size:14px}.ga-world .vb-event-journal [data-vb-event-time]{color:#efd69d;font-variant-numeric:tabular-nums}.ga-world .vb-event-journal progress{width:100%;accent-color:#d3b36c}
+
+/* Cloud state remains outside the WebGL canvas and does not intercept game input. */
+.vb-cloud-status{font-size:11px;color:#b8c8a9;padding:5px 8px;text-align:right;font-variant-numeric:tabular-nums}
+.vb-cloud-conflict{display:grid;gap:12px;padding:18px;border:1px solid #aa9564;background:#263e34;border-radius:8px;color:#eddfbc}.vb-cloud-conflict h3,.vb-cloud-conflict p{margin:0}.vb-cloud-conflict button{padding:10px;border:1px solid #bca16b;background:#455a44;color:#f2dfb6;border-radius:5px;min-height:44px}.vb-cloud-conflict button:disabled{opacity:.5}
