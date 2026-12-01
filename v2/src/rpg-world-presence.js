@@ -10,7 +10,7 @@ export function mergePeers(old,rows,now,walkable){
  for(const raw of Array.isArray(rows)?rows.slice(0,24):[]){
   const p=normalizePeer(raw);if(!p||!walkable(Math.round(p.x),Math.round(p.y)))continue
   const prev=old.get(p.id),from=prev?peerPosition(prev,now,walkable):p
-  next.set(p.id,{...p,fromX:from.x,fromY:from.y,at:now,received:now})
+  const candidate={...p,fromX:from.x,fromY:from.y,at:now,received:now};const start=peerPosition(candidate,now,walkable);next.set(p.id,{...candidate,fromX:start.x,fromY:start.y,pathChecked:true})
  }
  return next
 }
@@ -18,13 +18,13 @@ export function peerPosition(p,now,walkable){
  const t=Math.max(0,Math.min(1,(now-p.at)/PRESENCE_INTERVAL)),dx=p.x-p.fromX,dy=p.y-p.fromY
  // Do not interpolate teleports or interpolate through obstacles.
  if(Math.hypot(dx,dy)>9)return {x:p.x,y:p.y}
- for(let i=1;i<=Math.ceil(Math.hypot(dx,dy)*4);i++){
+ if(!p.pathChecked)for(let i=1;i<=Math.ceil(Math.hypot(dx,dy)*4);i++){
   const k=i/Math.ceil(Math.hypot(dx,dy)*4)
   if(!walkable(Math.round(p.fromX+dx*k),Math.round(p.fromY+dy*k)))return {x:p.x,y:p.y}
  }
  return {x:p.fromX+dx*t,y:p.fromY+dy*t}
 }
-export function createPresence({slug,rpc,onStatus=()=>{},now=Date.now,uuid=()=>crypto.randomUUID(),visible=()=>!document.hidden}){
+export function createPresence({slug,rpc,onStatus=()=>{},now=Date.now,uuid=()=>crypto.randomUUID(),visible=()=>!document.hidden,timeout=6000}){
  let enabled=false,closed=false,session=null,joined=false,busy=false,generation=0,sample=null,peers=new Map(),lastRegion=null
  const state=()=>enabled
  const clear=()=>{peers=new Map();joined=false}
@@ -44,7 +44,7 @@ export function createPresence({slug,rpc,onStatus=()=>{},now=Date.now,uuid=()=>c
   if(!session){try{session=uuid()}catch{onStatus('Mode partagé indisponible');return}}
   const id=session,g=generation,s=sample,action=joined?'pulse':'join';busy=true
   try{
-   const r=await request(id,action,s)
+   let timer;const r=await Promise.race([request(id,action,s),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),timeout)})]).finally(()=>clearTimeout(timer))
    if(closed||!enabled||id!==session){leave(id);return}
    if(g!==generation||s.region!==sample?.region){if(r?.data?.status==='ok')joined=true;return}
    if(r?.error)throw Error('presence')
