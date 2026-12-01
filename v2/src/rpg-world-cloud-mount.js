@@ -1,3 +1,4 @@
+import {createPresence,PRESENCE_INTERVAL} from './rpg-world-presence.js'
 import {prepareHeroSync,HERO_SYNC_INTERVAL} from './rpg-world-cloud-save.js'
 import {mountRpgWorld,worldStorageKey} from './rpg-world.js'
 // Mount immediately returns a cleanup, even while the initial cloud read is pending.
@@ -6,22 +7,30 @@ export function mountCloudWorld(host,options,rpc){
  const bar=document.createElement('div'),world=document.createElement('div')
  bar.className='vb-cloud-status';bar.setAttribute('role','status');bar.textContent='Lecture de la sauvegarde serveur…'
  host.replaceChildren(bar,world)
- let active=true,session=null,disposeGame=null,timer=null,observer=null
+ let active=true,session=null,disposeGame=null,timer=null,observer=null,presence=null,presenceTimer=null
  const live=()=>active&&host.isConnected
  const onStatus=message=>{if(live())bar.textContent=message}
  const flush=()=>{if(session&&disposeGame)void session.flush()}
- const onVisibility=()=>{if(document.hidden)flush()}
+ const onVisibility=()=>{if(document.hidden){flush();presence?.suspend()}else void presence?.pulse()}
  function cleanup(){
   if(!active)return
-  active=false;observer?.disconnect();clearInterval(timer)
+  active=false;observer?.disconnect();clearInterval(timer);clearInterval(presenceTimer);presence?.dispose();window.removeEventListener('pagehide',suspendPresence)
   window.removeEventListener('online',flush);window.removeEventListener('pagehide',flush);document.removeEventListener('visibilitychange',onVisibility)
   disposeGame?.()
   if(session){const s=session;if(disposeGame)void s.flush().finally(()=>s.close());else s.close()}
   disposeGame=null
  }
+ const suspendPresence=()=>presence?.suspend()
  function play(){
   if(!live()||disposeGame)return
-  world.replaceChildren();disposeGame=mountRpgWorld(world,options)
+  const controls=document.createElement('div'),toggle=document.createElement('button'),label=document.createElement('span')
+  controls.className='vb-presence-controls';toggle.type='button';toggle.textContent='Activer le monde partagé';toggle.setAttribute('aria-pressed','false')
+  label.textContent='Mode solo';label.setAttribute('role','status');controls.append(toggle,label);host.insertBefore(controls,world)
+  presence=createPresence({slug,rpc,onStatus:message=>{if(live())label.textContent=message}})
+  toggle.addEventListener('click',()=>{const enabled=!presence.state();presence.toggle(enabled);toggle.textContent=enabled?'Revenir en solo':'Activer le monde partagé';toggle.setAttribute('aria-pressed',String(enabled))})
+  world.replaceChildren();disposeGame=mountRpgWorld(world,{...options,presence})
+  presenceTimer=setInterval(()=>void presence.pulse(),PRESENCE_INTERVAL)
+  window.addEventListener('pagehide',suspendPresence)
   timer=setInterval(flush,HERO_SYNC_INTERVAL)
   window.addEventListener('online',flush);window.addEventListener('pagehide',flush);document.addEventListener('visibilitychange',onVisibility)
   flush()
