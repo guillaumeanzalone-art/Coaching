@@ -43,7 +43,9 @@ export function mountCloudWorld(host,options,rpc){
   }
   world.replaceChildren(panel)
  }
- observer=new MutationObserver(()=>{if(!host.isConnected)cleanup()});observer.observe(document.body,{childList:true,subtree:true})
+ observer=new MutationObserver(()=>{if(!host.isConnected)cleanup()})
+ // Only observe the ancestor chain, not high-frequency HUD mutations inside the game.
+ for(let parent=host.parentElement;parent;parent=parent.parentElement)observer.observe(parent,{childList:true})
  void prepareHeroSync({storage:localStorage,key:worldStorageKey(slug),slug,rpc,onStatus,isActive:live}).then(s=>{
   if(!live()){s.close();return}session=s;if(s.decision==='conflict')conflict();else play()
  }).catch(()=>{onStatus('Sauvegarde serveur indisponible · mode local');play()})
