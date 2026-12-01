@@ -189,7 +189,7 @@ export function makeActorFrame(role,dir,step,action,appearance={},careerId=null)
   return canvas
 }
 export function drawWorldActor(ctx,x,y,{role='warrior',dir=0,step=0,action='idle',scale=1.5,appearance={},careerId=null}={}){
-  const key=[ACTOR_ART_VERSION,anzaloneArtKey(),role,dir,step,action,appearanceKey(appearance),careerId].join(':')
+  const key=[ACTOR_ART_VERSION,anzaloneArtKey(),role,dir,step,action,appearanceKey(appearance),appearance.useAnzalone===false?'generic':'hero',careerId].join(':')
   const img=cache.get(key,()=>makeActorFrame(role,dir,step,action,appearance,careerId))
   const factor=scale*.64
   ctx.save();ctx.imageSmoothingEnabled=false

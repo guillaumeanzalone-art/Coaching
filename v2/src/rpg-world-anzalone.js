@@ -18,9 +18,10 @@ export function preloadAnzalone(){
  return loading
 }
 export function supportsAnzalone(role,appearance={},careerId=null){
- // The sword and round shield are baked in. No false weapon for an unarmed hero;
- // travelling coat and other professions keep their original independent layers.
- return role==='warrior'&&appearance.weapon==='sword'&&appearance.armor!=='travel-coat'&&(!careerId||careerId==='novice'||careerId==='super_novice'||careerId==='metier_0'||careerId.startsWith('branche_0_'))
+ // The approved Anzalone sheet is the default main warrior costume, independent
+ // of inventory. Its baked sword and shield are cosmetic, never granted items.
+ // Other professions and remote generic avatars retain their own renderers.
+ return role==='warrior'&&appearance.useAnzalone!==false&&(!careerId||careerId==='novice'||careerId==='super_novice'||careerId==='metier_0'||careerId.startsWith('branche_0_'))
 }
 export const anzaloneReady=()=>!!atlas
 export function anzalonePose(dir,step,action){
