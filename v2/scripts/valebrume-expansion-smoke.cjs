@@ -90,6 +90,9 @@ rare.test.closeModal();rare.test.finish(false);rare.test.town();rare.test.begin(
 rare.test.loadFloor(4,'pact');check(rare.test.run().route==='combat',"second pact prevented in engine");
 rare.test.loadFloor(8,'secret');check(rare.test.enemies()[0].blop==='violet',"mandatory boss cannot be replaced by secret");
 const normal=rare.B.normalize();for(let i=0;i<50;i++)rare.B.grant(normal,{kind:'armor',color:'ambre',rarity:4},()=>i/50);check(normal.gear.every(e=>e.unique!=='forgottenGuard'),"exclusive relic excluded from ordinary loot");
+rare.test.finish(false);rare.test.town();const protectedItem=rare.test.save().blops.gear.find(e=>e.unique==='forgottenGuard');const dust0=rare.test.save().expansion.dust;
+check(!rare.X.recycle(rare.test.save(),protectedItem.id)&&rare.test.save().expansion.dust===dust0,"one-time relic cannot be recycled");
+rare.test.gearDetail(protectedItem.id,0);check(rare.el.modal.children.some(b=>b.disabled&&b.children?.[0]?.textContent?.includes('protégée du recyclage')),"relic protection visible in inventory");
 return passed;
 }
 const checks=smoke(files.slice(0,-1).map(f=>fs.readFileSync(path.join(base,f),'utf8')),fs.readFileSync(path.join(base,'index.html'),'utf8'));
