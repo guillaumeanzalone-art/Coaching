@@ -1161,7 +1161,7 @@ export async function mountRpg(
     )
   }
 
-  const RPG_TABS = new Set(['ultimate','world','clicker','leaderboard','saint-cyr'])
+  const RPG_TABS = new Set(['ultimate','world','clicker','leaderboard'])
 
   function tabStorageKey(slug = selectedSlug) {
     return `ga-rpg-active-tab-v2:${String(slug || 'global')}`
@@ -1355,11 +1355,6 @@ export async function mountRpg(
         : placeholderHtml('🔒', 'Donjon Ultime', 'Ce profil ne peut pas être modifié.')
     }
 
-    if (activeTab === 'saint-cyr') {
-      const url = (import.meta.env?.BASE_URL || '/') + 'valebrume/saint-cyr/index.html'
-      content = '<div class="rpg-ultimate-mount" data-saint-cyr><button type="button" class="rpg-ultimate-full" data-saint-cyr-full>⛶ Plein écran</button><iframe title="Valebrume – Parc de Saint Cyr" src="' + esc(url) + '" class="rpg-ultimate-frame" allow="fullscreen"></iframe><p class="rpg-ultimate-note">Scène jouable indépendante · La progression de Valebrume classique reste intacte.</p></div>'
-    }
-
     if (activeTab === 'world') {
       content = '<div class="rpg-world-mount" data-rpg-world></div>'
     }
@@ -1472,7 +1467,6 @@ export async function mountRpg(
           <button type="button" role="tab" aria-selected="${activeTab === 'ultimate'}" data-rpg-tab="ultimate" class="${activeTab === 'ultimate' ? 'active' : ''}">✦ Donjon Ultime</button>
           <button type="button" role="tab" aria-selected="${activeTab === 'clicker'}" data-rpg-tab="clicker" class="${activeTab === 'clicker' ? 'active' : ''}">⚔ RPG Clicker</button>
           <button type="button" role="tab" aria-selected="${activeTab === 'world'}" data-rpg-tab="world" class="${activeTab === 'world' ? 'active' : ''}">🌳 Valebrume classique</button>
-          <button type="button" role="tab" aria-selected="${activeTab === 'saint-cyr'}" data-rpg-tab="saint-cyr" class="${activeTab === 'saint-cyr' ? 'active' : ''}">🌉 Parc de Saint Cyr</button>
           <button type="button" role="tab" aria-selected="${activeTab === 'leaderboard'}" data-rpg-tab="leaderboard" class="${activeTab === 'leaderboard' ? 'active' : ''}">🏆 Classement</button>
         </nav>
 
@@ -1502,22 +1496,6 @@ export async function mountRpg(
         const observer=new MutationObserver(()=>{if(!wrap.isConnected)dispose()});observer.observe(root,{childList:true});
         function dispose(){observer.disconnect();window.removeEventListener('message',listener);document.body.classList.remove('vb-ultimate-lock')}
         disposeWorld=dispose;
-      }
-    }
-    if (activeTab === 'saint-cyr') {
-      const wrap = root.querySelector('[data-saint-cyr]')
-      const full = wrap?.querySelector('[data-saint-cyr-full]')
-      if (wrap && full) {
-        full.onclick = () => {
-          const on = wrap.classList.toggle('is-fullscreen')
-          full.textContent = on ? '✕ Quitter le plein écran' : '⛶ Plein écran'
-          document.body.classList.toggle('vb-ultimate-lock', on)
-        }
-        disposeWorld = () => {
-          full.onclick = null
-          wrap.classList.remove('is-fullscreen')
-          document.body.classList.remove('vb-ultimate-lock')
-        }
       }
     }
     if (activeTab === 'world') {
