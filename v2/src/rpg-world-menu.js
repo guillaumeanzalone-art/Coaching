@@ -1,5 +1,6 @@
 // Original local icons, no remote image assets or fonts. Integer-grid silhouettes.
 const icons={
+ companions:'<path fill="#3b3028" d="M4 3h4l3 5h2l3-5h4v11l-3 6H7l-3-6z"/><path fill="#bb9a68" d="M6 6h2l3 4h2l3-4h2v8l-3 4H9l-3-4z"/><path fill="#364b3d" d="M8 11h3v2H8zm5 0h3v2h-3zm-2 4h2v2h-2z"/>',
  guild:'<path fill="#3b3028" d="M3 2h18v13l-9 7-9-7z"/><path fill="#b18b52" d="M5 4h14v10l-7 6-7-6z"/><path fill="#f0d699" d="M11 5h2v10h-2zM7 8h10v2H7z"/>',
  menu:'<path fill="#bc9760" d="M4 5h16v3H4zm0 6h16v3H4zm0 6h16v3H4z"/><path fill="#f1d59a" d="M4 5h16v1H4zm0 6h16v1H4zm0 6h16v1H4z"/>',
  close:'<path fill="#e6c78b" d="M5 4l7 6 7-6 2 2-7 6 7 6-2 2-7-6-7 6-2-2 7-6-7-6z"/>',
@@ -16,8 +17,8 @@ export const WORLD_MENU_ITEMS=Object.freeze([
  ['inventory','Sac'],['skills','Compétences'],['quests','Quêtes'],['bestiary','Bestiaire'],['world','Carte du monde'],['forge','Forge'],['farm','Ferme'],['home','Village']
 ])
 export function worldMenuIcon(id){return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" shape-rendering="crispEdges">'+(icons[id]||'')+'</svg>'}
-export function worldMenuHtml({guild=false}={}){
- return '<div class="ga-world-dock vb-icon-dock" data-vb-menu-root><button type="button" class="vb-menu-toggle" data-vb-menu-toggle aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="vb-world-menu"><span data-vb-menu-symbol>'+worldMenuIcon('menu')+'</span><span class="vb-menu-caret" aria-hidden="true">▴</span></button><nav id="vb-world-menu" class="vb-menu vb-icon-menu" data-vb-nav '+(guild?'data-vb-guild-nav ':'')+'aria-label="Menus de Valebrume" hidden>'+(guild?[...WORLD_MENU_ITEMS,['guild','Guildes']]:WORLD_MENU_ITEMS).map(([id,label])=>'<button type="button" '+(id==='home'?'data-world-home':id==='guild'?'data-vb-guild-open':'data-vb-tab="'+id+'" aria-selected="false" aria-expanded="false"')+' aria-label="'+label+'" title="'+label+'">'+worldMenuIcon(id)+'<span>'+label+'</span></button>').join('')+'</nav></div>'
+export function worldMenuHtml({guild=false,companions=false}={}){
+ return '<div class="ga-world-dock vb-icon-dock" data-vb-menu-root><button type="button" class="vb-menu-toggle" data-vb-menu-toggle aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="vb-world-menu"><span data-vb-menu-symbol>'+worldMenuIcon('menu')+'</span><span class="vb-menu-caret" aria-hidden="true">▴</span></button><nav id="vb-world-menu" class="vb-menu vb-icon-menu" data-vb-nav '+(guild?'data-vb-guild-nav ':'')+'aria-label="Menus de Valebrume" hidden>'+[...WORLD_MENU_ITEMS,...(companions?[['companions','Familiers']]:[]),...(guild?[['guild','Guildes']]:[])].map(([id,label])=>'<button type="button" '+(id==='home'?'data-world-home':id==='guild'?'data-vb-guild-open':'data-vb-tab="'+id+'" aria-selected="false" aria-expanded="false"')+' aria-label="'+label+'" title="'+label+'">'+worldMenuIcon(id)+'<span>'+label+'</span></button>').join('')+'</nav></div>'
 }
 export function createWorldMenu(host,{focusGame=()=>{},focusPanel=()=>{},canOpen=()=>true,onOpen=()=>{},onHome=()=>{}}={}){
  const root=host.querySelector('[data-vb-menu-root]'),toggle=root.querySelector('[data-vb-menu-toggle]'),nav=root.querySelector('[data-vb-nav]'),symbol=root.querySelector('[data-vb-menu-symbol]')
