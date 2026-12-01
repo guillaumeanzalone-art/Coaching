@@ -1161,13 +1161,13 @@ export async function mountRpg(
     )
   }
 
-  const RPG_TABS = new Set(['world','clicker','leaderboard'])
+  const RPG_TABS = new Set(['ultimate','world','clicker','leaderboard'])
 
   function tabStorageKey(slug = selectedSlug) {
     return `ga-rpg-active-tab-v2:${String(slug || 'global')}`
   }
 
-  function savedTab() { return 'world' }
+  function savedTab() { return 'ultimate' }
 
   function saveTab(value) {
     if (!RPG_TABS.has(value)) {
@@ -1348,6 +1348,13 @@ export async function mountRpg(
 
     let content = ''
 
+    if (activeTab === 'ultimate') {
+      const url = (import.meta.env?.BASE_URL || '/') + 'valebrume/ultimate/index.html?profile=' + encodeURIComponent(selectedSlug)
+      content = canEdit()
+        ? '<div class="rpg-ultimate-mount"><iframe title="Valebrume – Le Donjon Ultime" src="' + esc(url) + '" class="rpg-ultimate-frame" allow="fullscreen"></iframe><p class="rpg-ultimate-note">Progression locale distincte de Valebrume classique. Termine ta run avant de changer d’onglet.</p></div>'
+        : placeholderHtml('🔒', 'Donjon Ultime', 'Ce profil ne peut pas être modifié.')
+    }
+
     if (activeTab === 'world') {
       content = '<div class="rpg-world-mount" data-rpg-world></div>'
     }
@@ -1415,7 +1422,7 @@ export async function mountRpg(
           <div aria-hidden="true">🕸️</div>
           <strong>Cette section n’est pas disponible.</strong>
           <small>Retourne dans Valebrume puis réessaie.</small>
-          <button type="button" data-rpg-tab="world">← Valebrume</button>
+          <button type="button" data-rpg-tab="ultimate">← Donjon Ultime</button>
         </section>
       `
     }
@@ -1457,8 +1464,9 @@ export async function mountRpg(
         </header>
 
         <nav class="rpg-tabs rpg-mode-tabs" aria-label="Navigation RPG">
+          <button type="button" role="tab" aria-selected="${activeTab === 'ultimate'}" data-rpg-tab="ultimate" class="${activeTab === 'ultimate' ? 'active' : ''}">✦ Donjon Ultime</button>
           <button type="button" role="tab" aria-selected="${activeTab === 'clicker'}" data-rpg-tab="clicker" class="${activeTab === 'clicker' ? 'active' : ''}">⚔ RPG Clicker</button>
-          <button type="button" role="tab" aria-selected="${activeTab === 'world'}" data-rpg-tab="world" class="${activeTab === 'world' ? 'active' : ''}">🌳 RPG Valebrume</button>
+          <button type="button" role="tab" aria-selected="${activeTab === 'world'}" data-rpg-tab="world" class="${activeTab === 'world' ? 'active' : ''}">🌳 Valebrume classique</button>
           <button type="button" role="tab" aria-selected="${activeTab === 'leaderboard'}" data-rpg-tab="leaderboard" class="${activeTab === 'leaderboard' ? 'active' : ''}">🏆 Classement</button>
         </nav>
 
