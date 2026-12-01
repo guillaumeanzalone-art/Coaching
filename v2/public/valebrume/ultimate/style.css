@@ -96,3 +96,9 @@ footer{flex-wrap:wrap;gap:4px}footer>div{flex:1;min-width:72px}footer button{pad
 #modal .gear-filters button[aria-pressed="true"]{border:2px solid #e1bc7b;background:#584b35;color:#fff0c8}
 #bossname{font-size:clamp(10px,2.7vw,12px);overflow-wrap:anywhere;line-height:1.15}
 @media(max-width:350px){#modal .gear-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Rare encounter identity and active pact status. */
+#modal button[data-action="route-secret"]{background:linear-gradient(110deg,#3b304a,#252c3b);border-color:#ad92d9}
+#modal button[data-action="route-pact"]{background:linear-gradient(110deg,#503044,#30292e);border-color:#b781aa}
+#modal button[data-action="accept-pact"]{border:2px solid #b581a4;background:#513042}
+#buildBtn.cursed{border-color:#cf9cc7;background:#482d42;color:#f5d6ed}
