@@ -382,7 +382,7 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     const road=Math.abs(z-10.4-1.25*Math.sin(x*.28)-.42*Math.sin(x*1.2))<1.6||Math.abs(x-10.9-.85*Math.sin(z*.43))<1.6||Math.hypot(x-11,z-10.5)<2.9
     return road?null:'grass'
   }
-  function render({companion=null,player,region,actors,mobs,loot,portals,destination,hazards=[],plots=[],deaths=[],now,role,walking,moveDirection,lighting=regionLighting(region,12*60000),reducedMotion=false}){
+  function render({peers=[],companion=null,player,region,actors,mobs,loot,portals,destination,hazards=[],plots=[],deaths=[],now,role,walking,moveDirection,lighting=regionLighting(region,12*60000),reducedMotion=false}){
     const rect=canvasEl.getBoundingClientRect(),w=rect.width,h=rect.height;if(!w||!h)return
     const dpr=renderPixelRatio(w,window.devicePixelRatio||1)
     if(canvasEl.width!==Math.round(w*dpr)||canvasEl.height!==Math.round(h*dpr)){canvasEl.width=Math.round(w*dpr);canvasEl.height=Math.round(h*dpr)}
@@ -443,6 +443,7 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     const playerTex=sprite('a:'+ACTOR_ART_VERSION+':'+role+':'+dir+':'+step+':'+action+':'+appearanceKey(appearance)+':'+careerId,()=>actorImage(drawActor,role,dir,step,action,appearance,careerId))
     if(companion){const kind=companion.id,frame=companion.moving?Math.floor(now/150)%4:Math.floor(now/450)%4,flip=!!companion.flip,key='pet:'+kind+':'+(companion.moving?'move':'idle')+':'+frame+':'+flip,tex=sprite(key,()=>sheetFrame(kind,companion.moving?'move':'idle',frame,flip)||mobImage(kind,frame,false));if(companion.mounted)billboard(player.drawX,player.drawY,1.85,1.10,tex);else if(visible(companion,.78,.85))billboard(companion.x,companion.y,.85,.78,tex,0,[.96,1,.91])}
     billboard(player.drawX,player.drawY,1.34,1.52,playerTex,companion?.mounted ? .55 : 0)
+    for(const peer of peers){if(!visible(peer,1.52,1.34))continue;const action=peer.moving?'walk':'idle',step=(peer.role==='warrior'||peer.role==='archer')?actorFrameIndex(action,0,now*.002,now):peer.moving?Math.floor(now/150)%4:Math.floor(now/550)%2;const tex=sprite('peer:'+ACTOR_ART_VERSION+':'+peer.role+':'+peer.face+':'+action+':'+step,()=>actorImage(drawActor,peer.role,peer.face,step,action));billboard(peer.x,peer.y,1.34,1.52,tex,0,[.84,.96,1])}
     for(const a of actors){if(!visible(a,1.52,1.34))continue;const custom=region==='town'&&NPC_IDS.includes(a.id),t=sprite(custom?'npc:'+a.id:'npc',()=>custom?npcImage(a.id):actorImage(drawActor,'npc',0,0,'idle'));billboard(a.x,a.y,1.34,1.52,t)}
     for(const m of [...mobs,...deaths]){
       if(!visible(m,4.2,3.8))continue
