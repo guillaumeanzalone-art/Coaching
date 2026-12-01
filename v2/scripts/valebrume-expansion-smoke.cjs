@@ -5,12 +5,12 @@ const files=["blops.js","progression.js","twins.js","undead.js","jonathan.js","p
 function smoke(src,html){
 const ids=[...html.matchAll(/id="([^"]+)"/g)].map(m=>m[1]);let store={};let passed=[];const check=(v,m)=>{if(!v)throw Error(m);passed.push(m)};
 function boot(){
- const make=()=>({hidden:true,disabled:false,textContent:'',style:{setProperty(){}},dataset:{},children:[],classList:{add(){},remove(){},toggle(){}},addEventListener(){},setAttribute(){},append(...a){this.children.push(...a)},replaceChildren(...a){this.children=a},querySelector(){return make()},getContext(){return new Proxy({},{get:(_,k)=>k==='createRadialGradient'?()=>({addColorStop(){}}):()=>{}})},clientWidth:390,clientHeight:700,width:360,height:500});
+ const make=()=>({hidden:true,disabled:false,textContent:'',style:{setProperty(){}},dataset:{},children:[],classList:{add(){},remove(){},toggle(){}},addEventListener(){},setAttribute(k,v){this[k]=v},insertBefore(a,b){const i=this.children.indexOf(b);if(i<0)this.children.push(a);else this.children.splice(i,0,a)},append(...a){this.children.push(...a)},replaceChildren(...a){this.children=a},querySelector(){return make()},getContext(){return new Proxy({},{get:(_,k)=>k==='createRadialGradient'?()=>({addColorStop(){}}):()=>{}})},clientWidth:390,clientHeight:700,width:360,height:500});
  const el=Object.fromEntries(ids.map(id=>[id,make()]));
  const document={getElementById:id=>{if(!el[id])throw Error("missing "+id);return el[id]},createElement:make,body:make(),hidden:false,addEventListener(){}};
  const localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v};const root={crypto:{randomUUID:()=>"12345678-1234-1234-1234-123456789abc"}};const window={addEventListener(){},confirm:()=>true};class Image{constructor(){this.complete=false}set src(v){}}
  class URLSearchParams{get(k){return k==='test'?'1':null}}
- const game=src.at(-1),i=game.lastIndexOf("})();");if(i<0)throw Error("engine closure missing");const instrumented=game.slice(0,i)+`window.__test={begin,loadFloor,player:()=>p,save:()=>save,run:()=>run,room:()=>room,enemies:()=>enemies,persist,hit,damage:n=>{p.inv=0;p.dash=0;dmgPlayer(n)},activeSkill,ultimateSkill,closeModal,setRole,runMods,draw,town,finish,enterHouse,startTraining,endTraining,choosePower,buildPanel,openJonathanDialogue,interaction,roomCleared,makePlayer,gearDetail,guest:()=>{coop={role:'guest'}},guestReward:applyGuestRewards};\n`+game.slice(i);
+ const game=src.at(-1),i=game.lastIndexOf("})();");if(i<0)throw Error("engine closure missing");const instrumented=game.slice(0,i)+`window.__test={begin,loadFloor,player:()=>p,save:()=>save,run:()=>run,room:()=>room,enemies:()=>enemies,persist,hit,damage:n=>{p.inv=0;p.dash=0;dmgPlayer(n)},activeSkill,ultimateSkill,closeModal,setRole,runMods,draw,town,finish,enterHouse,startTraining,endTraining,choosePower,buildPanel,openJonathanDialogue,interaction,roomCleared,makePlayer,gearDetail,guest:()=>{coop={role:'guest'}},guestReward:applyGuestRewards,gearPanel,creditEssence,bossThink:expansionBossThink,telegraph,cap:P.CAP};\n`+game.slice(i);
  const script=[...src.slice(0,-1),instrumented].join("\n")+"\nreturn {api:window.__vb,test:window.__test,X:globalThis.VBExpansion,B:globalThis.VBBlops,Q:globalThis.VBParagon};";
  return {...new Function("globalThis","window","document","localStorage","Image","location","setInterval","requestAnimationFrame","parent","URLSearchParams",script)(root,window,document,localStorage,Image,{search:"?test=1",origin:"https://test",reload(){}},()=>{},()=>{},window,URLSearchParams),el}
 }
@@ -46,6 +46,23 @@ const legacy=B.normalize({gear:[{id:'b1',kind:'bow',color:'rose',rarity:4,enchan
 v.test.save().blops=g;v.test.setRole('archer');let p=v.test.player();check(p.gearSet==='Rouge'&&p.bossDamage>.2&&p.haste>=.06&&p.max>129,"equipment stats applied to engine");
 v.test.gearDetail(w.id,0);check(v.el.modal.children[1].textContent.includes('Ensemble Rouge')&&v.el.modal.children[1].textContent.includes('Frappe astrale'),"gear details show unique and set");v.test.closeModal();
 v.test.begin();v.test.loadFloor(35);const boss=v.test.enemies().find(e=>e.type==='boss');const hp=boss.hp;v.test.player().crit=0;v.test.hit(boss,100,false);check(Math.abs(hp-boss.hp-123)<.02,"boss trait applied to damage");
+
+// Boss geometry, rewards and inventory regression.
+store={};let w2=boot();w2.test.begin();for(const e of w2.test.enemies())if(e.hp>0)w2.test.hit(e,1000);
+check(w2.api.state().clear&&w2.test.save().paragonV3.rooms===1,"last kill commits room instantly");
+let saved=boot();check(saved.api.state().clear&&saved.test.save().paragonV3.rooms===1,"last kill snapshot includes conquest");
+check(saved.test.run().findCount>=1&&saved.test.run().finds.length>=1,"loot recap survives reload");
+saved.test.closeModal();saved.test.finish(false);check(saved.el.modal.children[1].textContent.includes('1 conquête(s)')&&saved.el.modal.children[1].textContent.includes('objet(s) trouvé(s)'),"result shows actual expedition totals");
+saved.test.town();let s2=saved.test.save();s2.essence=saved.test.cap-1;saved.test.begin();check(saved.test.creditEssence(7,180,200)===1&&s2.essence===saved.test.cap,"capped essence returns actual amount");check(saved.test.creditEssence(1,180,200)===0,"full wallet awards zero to host");
+const X=saved.X,patterns=[];for(const f of [35,40,45,50,55,60]){saved.test.loadFloor(f);const e=saved.test.enemies().find(e=>e.type==='boss');const list=[];for(let i=0;i<X.bossPatterns[f].length;i++){e.cast=null;e.cd=0;saved.test.bossThink(e,.01);if(!e.cast||!e.cast.label)throw Error('missing boss cast '+f);list.push(e.cast.id);saved.test.telegraph(e.cast)}patterns.push(list.join(','));}
+check(new Set(patterns).size===6,"six boss-specific attack sequences through engine");
+const ann={kind:'annulus',x:180,y:200,inner:46,outer:115};check(!X.zoneHits({x:180,y:200,r:9},ann)&&X.zoneHits({x:180,y:270,r:9},ann)&&!X.zoneHits({x:180,y:350,r:9},ann),"annulus safe center and outside");
+saved.test.loadFloor(50);let e50=saved.test.enemies().find(e=>e.type==='boss'),p50=saved.test.player();e50.cast={...ann,time:.001,max:1};p50.x=180;p50.y=200;p50.inv=0;p50.dash=0;let h50=p50.hp;saved.test.bossThink(e50,.01);check(p50.hp===h50,"safe center does not deal damage in engine");e50.cast={...ann,time:.001,max:1};p50.x=180;p50.y=270;p50.inv=0;saved.test.bossThink(e50,.01);check(p50.hp<h50,"annulus dangerous ring deals damage");
+saved.test.finish(false);saved.test.town();let gs=saved.test.save().blops;const B2=saved.B;B2.grant(gs,{kind:'sword',color:'rouge',rarity:3});const bow2=B2.grant(gs,{kind:'bow',color:'cyan',rarity:2});B2.equip(gs,bow2.id);saved.test.gearPanel();
+const filters=()=>saved.el.modal.children.find(x=>x.className==='gear-filters');check(filters()?.children.length===4,"four inventory filters rendered");
+filters().children[1].onclick();check(saved.el.modal.children.filter(x=>x.children?.[0]?.textContent?.includes('Épée')).length===0,"class filter excludes swords for archer");
+filters().children[2].onclick();check(saved.el.modal.children[0].textContent.includes('1/'),"equipped filter selects active item");
+filters().children[3].onclick();check(saved.el.modal.children[0].textContent.includes('2/'),"rare filter selects rare and above");
 return passed;
 }
 const checks=smoke(files.slice(0,-1).map(f=>fs.readFileSync(path.join(base,f),'utf8')),fs.readFileSync(path.join(base,'index.html'),'utf8'));
