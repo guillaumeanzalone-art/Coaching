@@ -752,3 +752,6 @@
 /* Cloud state remains outside the WebGL canvas and does not intercept game input. */
 .vb-cloud-status{font-size:11px;color:#b8c8a9;padding:5px 8px;text-align:right;font-variant-numeric:tabular-nums}
 .vb-cloud-conflict{display:grid;gap:12px;padding:18px;border:1px solid #aa9564;background:#263e34;border-radius:8px;color:#eddfbc}.vb-cloud-conflict h3,.vb-cloud-conflict p{margin:0}.vb-cloud-conflict button{padding:10px;border:1px solid #bca16b;background:#455a44;color:#f2dfb6;border-radius:5px;min-height:44px}.vb-cloud-conflict button:disabled{opacity:.5}
+
+/* Opt-in presence controls, separate from the canvas and combat HUD. */
+.vb-presence-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 8px;font-size:12px;color:#b8d7ce}.vb-presence-controls button{min-height:36px;border:1px solid #8da78f;border-radius:6px;background:#233e35;color:#e4eedf;padding:6px 10px;cursor:pointer}.vb-presence-controls button[aria-pressed=true]{border-color:#9bd2cd;background:#34574b}.vb-presence-controls span{font-size:11px}
