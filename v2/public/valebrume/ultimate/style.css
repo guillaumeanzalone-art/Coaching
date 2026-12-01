@@ -145,3 +145,10 @@ footer{flex-wrap:wrap;gap:4px}footer>div{flex:1;min-width:72px}footer button{pad
 #modal.refuge-menu button[data-action="hub-start"] strong{font-size:16px}
 #modal.refuge-menu button.secondary{min-height:37px;text-align:center;background:#24372f}
 @media(max-width:300px){#modal.refuge-menu{grid-template-columns:1fr}}
+
+/* Story encounters and nightmare selection. */
+#modal button[data-action="nightmare-start"]{border-color:#b585a8;background:linear-gradient(115deg,#533043,#292536)}
+#modal button[data-action="nightmare-start"] strong{color:#f3c7e7}
+#modal button[data-action="route-biome-event"]{border-color:#b7aa76;background:linear-gradient(115deg,#414636,#2b3b32)}
+#modal button[data-action^="biome-"]{border-left:3px solid #d5bd85}
+#modal button[data-action="quest-accept"],#modal button[data-action="quest-claim"]{border-color:#d4b37a;background:linear-gradient(115deg,#5b4b34,#354438)}
