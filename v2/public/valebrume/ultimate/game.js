@@ -41,7 +41,7 @@ function owned(id){return !!run?.powers.has(id)}
 function rank(id){return run?.ranks[id]||0}
 const upgradeDesc={ricochet:'Rebond plus puissant (+10 % de dégâts de base).',pierce:'Une cible supplémentaire traversée / frappée.',shock:'Onde plus large de 8 px et plus puissante.',shield:'Recharge du bouclier réduite de 2 s.',split:'Projectiles ou frappes secondaires plus puissants.',frost:'Ralentissement plus long de 0,5 s.',execute:'Seuil d’exécution augmenté de 2,5 points.',heal:'Récupère 2 PV de plus après chaque salle.'}
 let modalEpoch=0;
-function showModal(title,desc,buttons){const epoch=++modalEpoch;disposeParagon?.();disposeParagon=null;jonathanDialogue=0;$('jonathan-dialogue').hidden=true;$('paragonPage').hidden=true;modal=true;resetInput();$('overlay').hidden=false;const m=$('modal');m.replaceChildren();let h=document.createElement('h2');h.textContent=title;m.append(h);let d=document.createElement('p');d.textContent=desc;m.append(d);for(const b of buttons){let btn=document.createElement('button');if(b.id)btn.dataset.action=b.id;btn.disabled=!!b.disabled;if(b.tone){btn.style.borderLeft='4px solid '+b.tone;btn.style.setProperty('--rarity',b.tone)}if(b.secondary)btn.className='secondary';let strong=document.createElement('strong');strong.textContent=b.title;btn.append(strong);if(b.desc){let small=document.createElement('small');small.textContent=b.desc;btn.append(small)}btn.onclick=()=>{if(!btn.disabled&&modal&&epoch===modalEpoch)b.fn()};m.append(btn)}}
+function showModal(title,desc,buttons){const epoch=++modalEpoch;disposeParagon?.();disposeParagon=null;jonathanDialogue=0;$('jonathan-dialogue').hidden=true;$('paragonPage').hidden=true;modal=true;resetInput();$('overlay').hidden=false;const m=$('modal');m.classList.remove('refuge-menu');m.replaceChildren();let h=document.createElement('h2');h.textContent=title;m.append(h);let d=document.createElement('p');d.textContent=desc;m.append(d);for(const b of buttons){let btn=document.createElement('button');if(b.id)btn.dataset.action=b.id;btn.disabled=!!b.disabled;if(b.tone){btn.style.borderLeft='4px solid '+b.tone;btn.style.setProperty('--rarity',b.tone)}if(b.secondary)btn.className='secondary';let strong=document.createElement('strong');strong.textContent=b.title;btn.append(strong);if(b.desc){let small=document.createElement('small');small.textContent=b.desc;btn.append(small)}btn.onclick=()=>{if(!btn.disabled&&modal&&epoch===modalEpoch)b.fn()};m.append(btn)}}
 function closeModal(){modalEpoch++;disposeParagon?.();disposeParagon=null;jonathanDialogue=0;$('jonathan-dialogue').hidden=true;$('paragonPage').hidden=true;modal=false;$('overlay').hidden=true;resetInput()}
 function openJonathanDialogue(e,stage,guest=false){
  jonathanDialogue=stage;modal=true;resetInput();$('overlay').hidden=true;$('paragonPage').hidden=true;
@@ -94,17 +94,25 @@ function paragon(){
 }
 function hubMenu(){
  if(mode!=='town'||coop?.role==='guest'||modal)return;
- showModal('Maison de Lou · Parc de Saint Cyr','Ton refuge entre les runs. Prépare ton héros puis retourne dans le Donjon Ultime.',[
- {title:'Visiter la maison',desc:'Explorer les ateliers et rencontrer les personnages',disabled:!!coop,fn:enterHouse},{title:'Entrer dans le Donjon Ultime',desc:'Commencer à l’étage 1',fn:()=>{closeModal();begin()}},
- {title:'Lucine Bétune · Parangon',desc:Q.earned(save.paragonV3)?'Améliorations permanentes · '+Q.points(save.paragonV3)+' point(s) disponible(s)':'Éveille le Parangon en terminant ta première salle de combat.',disabled:!Q.earned(save.paragonV3),fn:()=>{closeModal();lucine()}},
- {title:'Forge de Borin',desc:'Enchanter les équipements',fn:forge},
- {title:'Sac des Blops',fn:gearPanel},{title:'Familiers',desc:'Compagnons évolutifs · un bonus permanent au choix',disabled:!!coop,fn:petPanel},{title:'Codex des monstres',desc:'Collection et récompenses de maîtrise',fn:codexPanel},
- {title:'Lou la tricheuse',desc:'Repartir après un palier déjà vaincu',fn:louPanel},
- {title:'Magicarpe · Réincarnation',desc:'Bonus permanents d’expérience et de drop',fn:magicarpePanel},
- {title:'Mannequin d’entraînement',desc:'Tester ton équipement et tes dégâts',fn:trainingPanel},
- {title:'Défi du jour',desc:'Une contrainte et un parcours quotidien',disabled:!!coop,fn:challengePanel},{title:'Journal des expéditions',desc:'Records et statistiques',fn:journalPanel},{title:'Sauvegarde cloud',desc:'Sauvegarder ou retrouver ton héros sur un autre appareil',fn:cloudPanel},
+ const available=X.achievements.filter(a=>!save.expansion.achievements.includes(a.id)&&X.achievementProgress(save,a)>=a.goal).length;
+ showModal('Maison de Lou · Parc de Saint Cyr','Ton refuge entre les expéditions. Choisis une activité.',[
+ {id:'hub-start',title:'⚔ Entrer dans le Donjon Ultime',desc:'Commencer une nouvelle expédition',fn:()=>{closeModal();begin()}},
+ {id:'hub-house',title:'⌂ Visiter la maison',desc:'Explorer les ateliers et rencontrer les personnages',disabled:!!coop,fn:enterHouse},
+ {id:'hub-hero',title:'✦ Héros et équipement',desc:'Classe, Parangon, forge et familiers',fn:heroHub},
+ {id:'hub-adventure',title:'◆ Expéditions et défis',desc:'Lou, défi du jour et entraînement',fn:adventureHub},
+ {id:'hub-collection',title:'▤ Collection et succès',desc:'Codex, reliques et journal'+(available?' · '+available+' récompense(s) disponible(s)':''),fn:collectionHub},
+ {id:'hub-settings',title:'⚙ Progression et sauvegarde',desc:'Magicarpe, sauvegarde cloud',fn:settingsHub},
  {title:'Retour au parc',secondary:true,fn:closeModal}]);
+ $('modal').classList.add('refuge-menu');
 }
+function heroHub(){showModal('Héros et équipement','Améliore ton personnage avant de repartir.',[
+ {id:'hub-paragon',title:'Lucine Bétune · Parangon',desc:Q.earned(save.paragonV3)?Q.points(save.paragonV3)+' point(s) disponible(s) · 8 voies':'Termine ta première salle de combat.',disabled:!Q.earned(save.paragonV3),fn:()=>{closeModal();lucine()}},
+ {title:'Forge de Borin',desc:'Enchanter, fabriquer et recycler',fn:forge},{title:'Sac des Blops',fn:gearPanel},
+ {title:'Familiers',desc:'Compagnon évolutif',disabled:!!coop,fn:petPanel},{title:'Retour',secondary:true,fn:backHub}]);$('modal').classList.add('refuge-menu')}
+function adventureHub(){showModal('Expéditions et défis','Prépare ta prochaine aventure.',[{title:'Lou la tricheuse',desc:'Repartir après un palier déjà vaincu',fn:louPanel},{title:'Défi du jour',disabled:!!coop,fn:challengePanel},{title:'Mannequin d’entraînement',disabled:!!coop,fn:trainingPanel},{title:'Retour',secondary:true,fn:backHub}]);$('modal').classList.add('refuge-menu')}
+function collectionHub(){showModal('Collection et succès','Des objectifs permanents à accomplir à ton rythme.',[{title:'Codex des monstres',desc:Object.keys(save.expansion.codex).length+'/'+Object.keys(X.codex).length+' découverts',fn:codexPanel},{title:'Succès permanents',desc:save.expansion.achievements.length+'/'+X.achievements.length+' récompenses réclamées',fn:achievementPanel},{title:'Journal des expéditions',fn:journalPanel},{title:'Retour',secondary:true,fn:backHub}]);$('modal').classList.add('refuge-menu')}
+function settingsHub(){showModal('Progression et sauvegarde','Gère ta progression permanente.',[{title:'Magicarpe · Réincarnation',desc:'Rang '+save.expansion.prestige+'/10',fn:magicarpePanel},{title:'Sauvegarde cloud',desc:'Envoyer ou restaurer une sauvegarde privée',fn:cloudPanel},{title:'Retour',secondary:true,fn:backHub}]);$('modal').classList.add('refuge-menu')}
+function achievementPanel(){if(mode!=='town'||coop?.role==='guest')return;const s=save.expansion;showModal('Succès permanents · '+s.achievements.length+'/'+X.achievements.length,'Les récompenses de succès ne peuvent être réclamées qu’une fois, même après réincarnation.',[...X.achievements.map(a=>{const progress=X.achievementProgress(save,a),done=s.achievements.includes(a.id);return {id:'achievement-'+a.id,title:(done?'✓ ':progress===a.goal?'✦ ':'')+a.name,desc:a.desc+' · '+progress+'/'+a.goal+' · '+a.dust+' poussières'+(a.seals?' + '+a.seals+' sceau(x)':'')+(done?' · Réclamé':progress===a.goal?' · Réclamer':''),disabled:done||progress<a.goal,tone:done?'#80a88b':progress===a.goal?'#e4bc75':undefined,fn:()=>{if(mode==='town'&&coop?.role!=='guest'&&X.claimAchievement(save,a.id)){persist();achievementPanel()}}}}),{title:'Retour',secondary:true,fn:collectionHub}])}
 function enterHouse(){if(mode!=='town'||coop)return;insideHouse=true;p.x=180;p.y=350;closeModal();updateHUD()}
 function leaveHouse(){insideHouse=false;p.x=530;p.y=190;closeModal();updateHUD()}
 function backHub(){closeModal();if(!insideHouse)hubMenu()}
