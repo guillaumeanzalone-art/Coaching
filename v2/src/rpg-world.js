@@ -1,3 +1,4 @@
+import {tickRegionalEvent,eventVictory,regionalEventView,eventTime} from './rpg-world-events.js'
 import {companions,tame,summonPet,mountPet,petVictory,followPet,PETS} from './rpg-world-companions.js'
 import {refineGear,socketGem} from './rpg-world-refinement.js'
 import {DODGE,dodgePath,dodgePosition,comboImpact,ELEMENTS,elementalImpact,elementalDefense,bossPhase} from './rpg-world-advanced-combat.js'
@@ -159,7 +160,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
   let npcs=player.region==='town'?WORLD_NPCS:worldRegion(player.region).npcs||[]
   const announcements=[]
   let lastPopulation=-1000
-  function population(emit){return tickPopulation(ecology,player.region,map,clock(),{templates:templates(player.region),walkable:(x,y)=>isWorldWalkable(x,y,player.region),portals:worldRegion(player.region).portals,player:{x:player.drawX,y:player.drawY},npcs:[...npcs,{x:player.x,y:player.y}],rng:spawnRng,announce:emit})}
+  function population(emit){const now=clock(),changed=tickPopulation(ecology,player.region,map,now,{templates:templates(player.region),walkable:(x,y)=>isWorldWalkable(x,y,player.region),portals:worldRegion(player.region).portals,player:{x:player.drawX,y:player.drawY},npcs:[...npcs,{x:player.x,y:player.y}],rng:spawnRng,announce:emit});const event=p.classConfirmed&&tickRegionalEvent(ecology,player.region,map,now,{templates:templates(player.region),walkable:(x,y)=>isWorldWalkable(x,y,player.region)&&!worldSafeArrival(player.region,{x,y},worldRegion(player.region).portals),portals:worldRegion(player.region).portals,player:{x:player.drawX,y:player.drawY},npcs,announce:emit});if(event)progressUI?.refresh();return changed||event}
   population(message=>announcements.push(message))
   const walkable=(x,y)=>isWorldWalkable(x,y,player.region)
   const pathTo=(a,b)=>findWorldPath(a,b,player.region)
@@ -217,7 +218,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     const evade=ui('[data-world-dodge]'),remaining=Math.max(0,DODGE.cooldown-(now-dodgeAt));evade.disabled=!p.classConfirmed||!!dodge||!!pendingHit||now<player.attackUntil||remaining>0||player.sp<DODGE.cost;evade.querySelector('small').textContent=remaining?Math.ceil(remaining/1000)+' s':'Esquive';evade.title='Esquive · 10 PM · E'
     const nearby=nearbyLoot(),take=ui('[data-world-collect-nearby]');take.hidden=!nearby||!p.classConfirmed;take.disabled=now<player.attackUntil;take.textContent=nearby?'Ramasser · '+((nearby.items?.length||0)+(nearby.coins?1:0)):'Ramasser'
     const quest=ui('[data-world-quest]')
-    const q=questView(player),dungeon=dungeonObjective(p,player.region,creatures);quest.hidden=!dungeon&&(p.questPinned===false||q.completed);quest.textContent=dungeon||q.objective;quest.title=quest.textContent
+    const q=questView(player),dungeon=dungeonObjective(p,player.region,creatures),event=regionalEventView(player.region,map,clock()),invasion=event?.status==='active';quest.hidden=!invasion&&!dungeon&&(p.questPinned===false||q.completed);quest.textContent=invasion?'⚑ '+event.killed+'/'+event.total+' · '+eventTime(event.seconds):dungeon||q.objective;quest.title=invasion?event.name+' · '+quest.textContent:quest.textContent
     const mob=creatures.find(c=>c.id===combatTarget&&c.hp>0&&now<combatTargetUntil),panel=ui('[data-world-target]')
     panel.hidden=!mob
     if(mob){const mark=elemental.get(mob.id),phase=bossPhase(mob);panel.textContent=mob.name+' · '+mob.hp+'/'+mob.maxHp+' PV'+(mark?.until>now?' · '+ELEMENTS[mark.element].name:'')+(phase?.enraged?' · Enragé':'')+(combo?.target===mob.id&&now-combo.at<=2400&&combo.count>1?' · Combo ×'+combo.count:'')}
@@ -359,7 +360,8 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       elemental.delete(mob.id);if(combo?.target===mob.id)combo=null;
       addEffect('death',mob.drawX,mob.drawY,'','#d8c99a',now)
       deaths.push({...mob,x:mob.drawX,y:mob.drawY,deathAt:now,cast:null,move:null});removeActor(map,player.region,mob,clock(),spawnRng)
-      if(mob.dungeonActor){
+      if(mob.dynamicEvent){const result=eventVictory(player.region,map,mob,clock());if(result?.finished){player.xp+=result.xp;player.coins+=result.coins;addItem(p,result.item);audio.play('rare');addEffect('damage',player.drawX,player.drawY,'INVASION REPOUSSÉE','#ffdb83',now);announce('Invasion repoussée ! +'+result.xp+' XP · +'+result.coins+' or · Insigne de défenseur.')}else if(result)announce('Invasion · '+result.killed+'/4 vaincus.')}
+      else if(mob.dungeonActor){
         const result=clearDungeonRoom(p,player.region,map)
         if(result?.finished){player.xp+=result.xp;player.coins+=result.coins;if(result.item)addItem(p,result.item);syncPoints(p,player.xp);audio.play('rare');addEffect('damage',player.drawX,player.drawY,'VICTOIRE !','#ffdb83',now);announce('Sanctuaire d’Arkane terminé ! +'+result.xp+' XP · +'+result.coins+' or'+(result.item?' · '+ITEMS[result.item].name+' dans le sac.':''))}
         else if(result){audio.play('portal');announce('Salle libérée ! Le portail suivant est ouvert.')}
