@@ -10,7 +10,7 @@ function boot(){
  const document={getElementById:id=>{if(!el[id])throw Error("missing "+id);return el[id]},createElement:make,body:make(),hidden:false,addEventListener(){}};
  const localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v};const root={crypto:{randomUUID:()=>"12345678-1234-1234-1234-123456789abc"}};const window={addEventListener(){},confirm:()=>true};class Image{constructor(){this.complete=false}set src(v){}}
  class URLSearchParams{get(k){return k==='test'?'1':null}}
- const game=src.at(-1),i=game.lastIndexOf("})();");if(i<0)throw Error("engine closure missing");const instrumented=game.slice(0,i)+`window.__test={begin,loadFloor,player:()=>p,save:()=>save,run:()=>run,room:()=>room,enemies:()=>enemies,persist,hit,damage:n=>{p.inv=0;p.dash=0;dmgPlayer(n)},activeSkill,ultimateSkill,closeModal,setRole,runMods,draw,town,finish,enterHouse,startTraining,endTraining,choosePower,buildPanel,openJonathanDialogue,interaction,roomCleared,makePlayer,gearDetail,guest:()=>{coop={role:'guest'}},guestReward:applyGuestRewards,gearPanel,creditEssence,bossThink:expansionBossThink,telegraph,cap:P.CAP};\n`+game.slice(i);
+ const game=src.at(-1),i=game.lastIndexOf("})();");if(i<0)throw Error("engine closure missing");const instrumented=game.slice(0,i)+`window.__test={begin,loadFloor,player:()=>p,save:()=>save,run:()=>run,room:()=>room,enemies:()=>enemies,persist,hit,damage:n=>{p.inv=0;p.dash=0;dmgPlayer(n)},activeSkill,ultimateSkill,closeModal,setRole,runMods,draw,town,finish,enterHouse,startTraining,endTraining,choosePower,buildPanel,openJonathanDialogue,interaction,roomCleared,makePlayer,gearDetail,guest:()=>{coop={role:'guest'}},guestReward:applyGuestRewards,gearPanel,creditEssence,bossThink:expansionBossThink,telegraph,cap:P.CAP,healPlayer};\n`+game.slice(i);
  const script=[...src.slice(0,-1),instrumented].join("\n")+"\nreturn {api:window.__vb,test:window.__test,X:globalThis.VBExpansion,B:globalThis.VBBlops,Q:globalThis.VBParagon};";
  return {...new Function("globalThis","window","document","localStorage","Image","location","setInterval","requestAnimationFrame","parent","URLSearchParams",script)(root,window,document,localStorage,Image,{search:"?test=1",origin:"https://test",reload(){}},()=>{},()=>{},window,URLSearchParams),el}
 }
@@ -63,6 +63,33 @@ const filters=()=>saved.el.modal.children.find(x=>x.className==='gear-filters');
 filters().children[1].onclick();check(saved.el.modal.children.filter(x=>x.children?.[0]?.textContent?.includes('Épée')).length===0,"class filter excludes swords for archer");
 filters().children[2].onclick();check(saved.el.modal.children[0].textContent.includes('1/'),"equipped filter selects active item");
 filters().children[3].onclick();check(saved.el.modal.children[0].textContent.includes('2/'),"rare filter selects rare and above");
+
+// Rare encounters and optional curses.
+store={};let rare=boot();const xr=rare.X;let seen=new Set();for(let i=0;i<1000;i++)for(const r of xr.routeOptions(7,i*92821,{solo:true}))seen.add(r.id);check(seen.has('secret')&&seen.has('pact'),"rare routes appear in seeded offers");
+check(!xr.routeOptions(7,123,{solo:false}).some(r=>['secret','pact'].includes(r.id)),"rare routes restricted to solo");
+check(!xr.routeOptions(7,123,{solo:true,secretSeen:true,pactSeen:true}).some(r=>['secret','pact'].includes(r.id)),"rare route once per run");
+rare.test.begin();rare.test.loadFloor(3,'pact');check(rare.api.state().clear&&rare.test.save().paragonV3.rooms===0,"pact room grants no conquest");
+rare=boot();check(rare.el.modal.children[0].textContent==='Sanctuaire interdit',"unresolved pact restores");
+rare.el.modal.children.find(b=>b.dataset.action==='accept-pact').onclick();check(rare.test.run().curse.remaining===3,"acceptance starts exactly three battles");let cur=rare.test.run().curse.id;
+rare=boot();check(rare.test.run().curse.remaining===3&&rare.test.run().curse.id===cur,"curse state survives reload");rare.test.closeModal();
+const p0=rare.test.player();rare.test.run().curse.id='frailty';p0.armor=0;p0.reduce=0;p0.hp=80;rare.test.damage(10);check(Math.abs(p0.hp-68)<.01,"frailty applies real incoming damage");
+rare.test.run().curse.id='thirst';p0.hp=40;rare.test.healPlayer(10);check(Math.abs(p0.hp-47)<.01,"thirst applies real healing penalty");
+rare.test.loadFloor(4,'rest');rare.el.modal.children.find(b=>b.children?.[0]?.textContent?.includes('Se reposer')).onclick();check(rare.test.run().curse.remaining===3,"noncombat room does not advance curse");
+for(const floor of [6,7,9]){rare.test.closeModal();rare.test.loadFloor(floor);for(const e of rare.test.enemies())if(e.hp>0)rare.test.hit(e,10000);check(rare.api.state().clear,"cursed combat completed "+floor)}
+check(rare.test.run().curse.remaining===0&&!rare.X.activeCurse(rare.test.run()),"curse expires after three battles");
+check(rare.test.save().blops.gear.some(e=>e.rarity>=3),"completed curse awards epic or better");
+let count=rare.test.save().blops.gear.length;rare=boot();check(rare.test.save().blops.gear.length===count,"curse reward not duplicated on reload");
+rare.test.closeModal();rare.test.loadFloor(11,'secret');let se=rare.test.enemies()[0];check(se.secret==='sentinel'&&rare.test.enemies().length===1,"hidden sentinel encounter");rare.test.draw();se.cd=0;rare.test.bossThink(se,.01);check(se.cast.id==='cross',"secret boss actual attack");
+const q0=rare.test.save().paragonV3.rooms;rare.test.hit(se,10000);check(rare.test.save().paragonV3.rooms===q0+1,"secret fight grants one conquest");
+const relic=rare.test.save().blops.gear.find(e=>e.unique==='forgottenGuard');check(relic?.rarity===4&&rare.test.save().expansion.secrets.includes('sentinel'),"exclusive armor and discovery");
+check(rare.B.itemBonus(relic).reduce===.12,"exclusive armor effect");
+rare=boot();check(rare.test.save().blops.gear.filter(e=>e.unique==='forgottenGuard').length===1,"exclusive relic survives reload once");
+rare.test.closeModal();rare.test.finish(false);rare.test.town();rare.test.begin();rare.test.loadFloor(11,'secret');rare.test.hit(rare.test.enemies()[0],10000);check(rare.test.save().blops.gear.filter(e=>e.unique==='forgottenGuard').length===1,"repeat secret victory cannot farm first relic");
+rare.test.closeModal();rare.test.finish(false);rare.test.town();rare.test.begin();rare.test.loadFloor(17,'secret');se=rare.test.enemies()[0];check(se.secret==='oracle',"hidden oracle encounter");rare.test.draw();rare.test.hit(se,10000);check(rare.test.save().blops.gear.some(e=>e.unique==='oracleEdge'&&e.kind==='bow'&&rare.B.itemBonus(e).haste>=.12),"exclusive class weapon with cadence");
+rare.test.closeModal();rare.test.finish(false);rare.test.town();rare.test.begin();rare.test.loadFloor(3,'pact');rare.el.modal.children.find(b=>b.dataset.action==='decline-pact').onclick();check(!rare.X.activeCurse(rare.test.run()),"decline pact no curse");
+rare.test.loadFloor(4,'pact');check(rare.test.run().route==='combat',"second pact prevented in engine");
+rare.test.loadFloor(8,'secret');check(rare.test.enemies()[0].blop==='violet',"mandatory boss cannot be replaced by secret");
+const normal=rare.B.normalize();for(let i=0;i<50;i++)rare.B.grant(normal,{kind:'armor',color:'ambre',rarity:4},()=>i/50);check(normal.gear.every(e=>e.unique!=='forgottenGuard'),"exclusive relic excluded from ordinary loot");
 return passed;
 }
 const checks=smoke(files.slice(0,-1).map(f=>fs.readFileSync(path.join(base,f),'utf8')),fs.readFileSync(path.join(base,'index.html'),'utf8'));
