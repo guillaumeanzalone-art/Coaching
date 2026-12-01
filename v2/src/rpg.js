@@ -16,6 +16,7 @@ import {
 ﻿import { supabase } from './supabase.js'
 import { xpProgressFromTotal } from './xp.js'
 import { mountRpgWorld } from './rpg-world.js'
+import { mountCloudWorld } from './rpg-world-cloud-mount.js'
 import './rpg-world.css'
 import { loadRpgInventory, renderRpgEquipment, handleRpgEquipmentAction, updateRpgEquipmentUi } from './rpg-equipment.js'
 import { createRpgCaseState, setRpgCaseLevel, loadRpgCasePrices, renderRpgCases, handleRpgCaseAction } from './rpg-cases.js'
@@ -1468,12 +1469,16 @@ export async function mountRpg(
     `
 
     if (activeTab === 'world') {
-      disposeWorld = mountRpgWorld(root.querySelector('[data-rpg-world]'), {
+      const worldHost = root.querySelector('[data-rpg-world]')
+      const worldOptions = {
         athleteSlug: selectedSlug,
         athleteName: name,
         classKey: progress?.rpg_class,
         guildRpc: (name,args) => supabase.rpc(name,args),
-      })
+      }
+      disposeWorld = !options.allowAthleteSelection && canEdit()
+        ? mountCloudWorld(worldHost, worldOptions, (name,args) => supabase.rpc(name,args))
+        : mountRpgWorld(worldHost, worldOptions)
     }
     revealActiveRpgTab()
   }
