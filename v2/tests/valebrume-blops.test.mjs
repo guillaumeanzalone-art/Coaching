@@ -12,9 +12,10 @@ function setup(){
  vm.runInContext(read('progression.js'),sandbox)
  vm.runInContext(read('twins.js'),sandbox)
  vm.runInContext(read('undead.js'),sandbox)
- const hook='window.__test={begin,loadFloor,blopBossThink,enemyThink,hit,tick,draw,roomCleared,gearPanel,town,lucine,paragon,forge,enchantPanel,advanceSouls,state:()=>({p,mode,floor,enemies,shots,run,modal,save,room,effects,hazards,shownEssence,souls}),closeModal};'
+ vm.runInContext(read('jonathan.js'),sandbox)
+ const hook='window.__test={begin,loadFloor,blopBossThink,enemyThink,hit,tick,draw,jonathanSpawn,jonathanSafe,roomCleared,gearPanel,town,lucine,paragon,forge,enchantPanel,advanceSouls,state:()=>({p,mode,floor,enemies,shots,run,modal,save,room,effects,hazards,shownEssence,souls,jonathanDialogue,clear,clock}),closeModal};'
  vm.runInContext(read('game.js').replace(/\}\)\(\);\s*$/,hook+'})();'),sandbox)
- return {B:sandbox.VBBlops,P:sandbox.VBProgression,T:sandbox.VBTwins,U:sandbox.VBUndead,t:window.__test}
+ return {B:sandbox.VBBlops,P:sandbox.VBProgression,T:sandbox.VBTwins,U:sandbox.VBUndead,J:sandbox.VBJonathan,els,t:window.__test}
 }
 test('Blop drop odds and independent rarity roll',()=>{
  const {B}=setup(),rng=values=>()=>values.shift()??.99
@@ -154,8 +155,8 @@ test('crypt waves use four new species, retain twins, bosses and endless floors'
   assert.ok(t.state().enemies.every(e=>e.hp>0))
  }
  t.loadFloor(20);assert.equal(t.state().enemies.map(e=>e.twin).join(),'jole,noan')
- for(const n of [25,30]){t.loadFloor(n);assert.ok(t.state().enemies.some(e=>e.type==='boss'));assert.ok(t.state().enemies.some(e=>e.undead==='revenant'))}
- t.loadFloor(31);assert.ok(t.state().enemies.length>0)
+ for(const n of [25]){t.loadFloor(n);assert.ok(t.state().enemies.some(e=>e.type==='boss'));assert.ok(t.state().enemies.some(e=>e.undead==='revenant'))}
+ t.loadFloor(30);assert.ok(t.state().enemies.some(e=>e.jonathan));t.loadFloor(31);assert.ok(t.state().enemies.length>0)
 })
 test('undead atlas grid uses both rows; attack holds pose without inventing frames',()=>{
  const {U}=setup()
@@ -170,4 +171,43 @@ test('revenant telegraph is fixed and damages on release',()=>{
  e.x=180;e.y=250;s.p.x=180;s.p.y=300;s.p.inv=0;e.cd=0
  t.enemyThink(e,.016);assert.equal(e.cast.kind,'circle');assert.equal(e.cast.time,1.15);assert.equal(e.cast.y,300)
  const hp=s.p.hp;s.p.x=245;t.enemyThink(e,1.16);assert.equal(s.p.hp,hp);assert.equal(e.cast,null)
+})
+
+test('Jonathan dialogue pauses both phases and threshold hit never rolls',()=>{
+ const {J,t,els}=setup();t.begin();t.loadFloor(30);let s=t.state(),e=s.enemies[0]
+ assert.equal(e.jonathan,true);assert.equal(s.enemies.length,1);assert.equal(s.jonathanDialogue,1);assert.equal(s.modal,true)
+ assert.equal(els.get('jonathan-line').textContent,J.DIALOGUES[0]);const time=s.clock;t.tick(.05);assert.equal(t.state().clock,time)
+ t.hit(e,100,false);assert.equal(e.hp,e.max)
+ els.get('jonathan-continue').onclick();assert.equal(e.active,true);assert.equal(t.state().modal,false)
+ e.cast=J.cast(e,s.p);t.hit(e,e.max/2,false);assert.equal(e.hp,e.max/2);assert.equal(e.cast,null);assert.equal(e.pending,null);assert.equal(t.state().jonathanDialogue,2)
+ assert.equal(els.get('jonathan-line').textContent,J.DIALOGUES[1]);t.hit(e,1,false);assert.equal(e.hp,e.max/2)
+ els.get('jonathan-continue').onclick();assert.equal(e.active,true);assert.equal(e.stage,2);assert.equal(e.transitioned,true)
+ assert.equal(J.phaseAfterHit(e),false)
+})
+test('Jonathan probabilities, direct-only, successful cooldown and two population caps',()=>{
+ const {J}=setup(),e=J.create(1,180,254),spot=()=>({x:60,y:160});e.stage=2;e.active=true
+ assert.equal(J.roll(e,0,[],spot,()=>.9),null)
+ assert.equal(J.roll(e,0,[],spot,()=>.1,true,false),null)
+ assert.equal(J.roll(e,0,[],spot,()=>.20).summon,'mini');assert.equal(e.pending.color,'violet')
+ assert.equal(J.complete(e,.5,()=>true),true);assert.equal(J.roll(e,2.49,[],spot,()=>.1),null)
+ assert.equal(J.roll(e,2.5,Array.from({length:4},()=>({hp:1,jonathanSummon:'normal'})),spot,()=>.1),null)
+ assert.equal(J.roll(e,2.5,[{hp:1,jonathanSummon:'mini'}],spot,()=>.21),null)
+ assert.equal(J.roll(e,2.5,[],spot,()=>.21,false),null)
+ assert.equal(J.roll(e,2.5,[],spot,()=>.22),null)
+ const q=J.roll(e,2.5,[],spot,()=>.1);assert.equal(q.time,.5);assert.equal(J.complete(e,3,()=>false),false);assert.equal(e.lastSummon,.5)
+})
+test('Jonathan shuffled colors exhaust all eight once before reshuffle',()=>{
+ const {J}=setup(),e=J.create(1,180,254),colors=[];e.stage=2;e.active=true
+ for(let i=0;i<8;i++){const q=J.roll(e,i*3,[],()=>({x:60,y:160}),()=>.1);colors.push(q.color);assert.ok(J.complete(e,i*3+.5,()=>true))}
+ assert.equal(new Set(colors).size,8);assert.ok(J.COLORS.every(k=>colors.includes(k)));assert.equal(e.bag.length,0)
+})
+test('Jonathan palm and stomp geometry, normal red/violet distinct from mini, safe spawn and death cleanup',()=>{
+ const {J,t,els}=setup();t.begin();t.loadFloor(30);let s=t.state(),e=s.enemies[0]
+ els.get('jonathan-continue').onclick();const c=J.cast(e,{x:e.x,y:e.y+70});assert.equal(c.kind,'jonathan-cone');assert.ok(J.hits({x:e.x,y:e.y+70,r:9},c));assert.equal(J.hits({x:e.x,y:e.y-70,r:9},c),false)
+ assert.equal(J.cast(e,s.p).kind,'circle');assert.equal(t.jonathanSafe(s.p.x,s.p.y,17),false)
+ t.hit(e,e.max/2,false);els.get('jonathan-continue').onclick()
+ assert.ok(t.jonathanSpawn({summon:'normal',color:'rouge',x:60,y:160,radius:17}));assert.ok(t.jonathanSpawn({summon:'normal',color:'violet',x:300,y:160,radius:17}))
+ assert.ok(t.jonathanSpawn({summon:'mini',color:'violet',x:60,y:330,radius:23}))
+ s=t.state();assert.equal(s.enemies.filter(a=>a.jonathanSummon==='normal'&&a.type==='boss').length,0);assert.equal(s.enemies.filter(a=>a.jonathanSummon==='mini'&&a.type==='boss').length,1)
+ e.pending={time:.2};t.hit(e,10000,false);assert.equal(e.pending,null);assert.equal(t.state().enemies.length,0);assert.equal(t.state().clear,true);assert.ok(t.state().run.loot>0)
 })
