@@ -1483,7 +1483,30 @@ export async function mountRpg(
       if(frame&&full){
         full.onclick=()=>{const on=wrap.classList.toggle('is-fullscreen');full.textContent=on?'✕ Quitter le plein écran':'⛶ Plein écran';document.body.classList.toggle('vb-ultimate-lock',on)};
         const listener=async e=>{
-          if(e.origin!==location.origin||e.source!==frame.contentWindow||e.data?.type!=='vb-ultimate-rpc')return;
+          if(e.origin!==location.origin||e.source!==frame.contentWindow)return;
+          if(e.data?.type==='vb-ultimate-save'){
+            const {id,action,expected,payload}=e.data;
+            if(!Number.isSafeInteger(id)||!['get','put'].includes(action))return;
+            let result={status:'unavailable'};
+            if(!options.allowAthleteSelection&&canEdit()){
+              try{
+                const user=(await supabase.auth.getUser()).data?.user,slug=String(selectedSlug||'').trim().toLowerCase();
+                if(user&&slug){
+                  const table=()=>supabase.from('vb_ultimate_saves_v1');
+                  const read=()=>table().select('revision,payload,updated_at').eq('user_id',user.id).eq('profile_slug',slug).maybeSingle();
+                  if(action==='get'){const q=await read();result=q.error?{status:'error'}:{status:'ok',row:q.data}}
+                  else if(Number.isSafeInteger(expected)&&expected>=0&&payload&&typeof payload==='object'&&!Array.isArray(payload)&&JSON.stringify(payload).length<=500000){
+                    const body={payload,revision:expected+1,updated_at:new Date().toISOString()};
+                    const q=expected===0?await table().insert({...body,user_id:user.id,profile_slug:slug}).select('revision,updated_at').maybeSingle():await table().update(body).eq('user_id',user.id).eq('profile_slug',slug).eq('revision',expected).select('revision,updated_at').maybeSingle();
+                    result=q.error?{status:q.error.code==='23505'?'conflict':'error'}:q.data?{status:'ok',row:q.data}:{status:'conflict'};
+                  }
+                }
+              }catch{result={status:'error'}}
+            }
+            if(frame.isConnected)frame.contentWindow?.postMessage({type:'vb-ultimate-save-response',id,result},location.origin);
+            return;
+          }
+          if(e.data?.type!=='vb-ultimate-rpc')return;
           const {id,action,code,session,data}=e.data;
           if(!['create','join','host','guest','leave'].includes(action)||!Number.isSafeInteger(id)||typeof code!=='string'||typeof session!=='string')return;
           let result={status:'unavailable'};
