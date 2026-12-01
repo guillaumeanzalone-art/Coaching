@@ -24,7 +24,7 @@ export function syncDecision({localExists,localHash,cloudHash,revision,meta}){
  return 'conflict'
 }
 const parse=s=>{try{return JSON.parse(s)}catch{return null}}
-export async function prepareHeroSync({storage,key,slug,rpc,onStatus=()=>{},hash=fingerprint,timeout=6500}){
+export async function prepareHeroSync({storage,key,slug,rpc,onStatus=()=>{},hash=fingerprint,timeout=6500,isActive=()=>true}){
  const metaKey=key+':cloud-v1'
  let revision=0,baseHash=null,enabled=false,busy=false,closed=false,conflict=false
  const status=s=>onStatus(s)
@@ -56,7 +56,7 @@ export async function prepareHeroSync({storage,key,slug,rpc,onStatus=()=>{},hash
   storage.setItem(key,JSON.stringify(remote.payload))
  }
  async function choose(choice){
-  if(closed)return false
+  if(closed||!isActive())return false
   if(choice==='offline'){enabled=false;status('Mode local · cloud non modifié');return true}
   try{
    if(read()!==localRaw)throw Error('local changed')
@@ -80,6 +80,7 @@ export async function prepareHeroSync({storage,key,slug,rpc,onStatus=()=>{},hash
    const result=await call('write',revision,payload)
    if(result.status==='conflict'){conflict=true;status('Conflit de sauvegarde · rouvre le jeu');return false}
    if(result.status!=='ok'||result.revision<1)throw Error('write')
+   const latest=meta();if(latest?.revision!==revision||latest?.hash!==baseHash){conflict=true;status('Conflit de sauvegarde · rouvre le jeu');return false}
    record(result.revision,h);status('Sauvegarde serveur synchronisée');return true
   }catch{status('Connexion interrompue · sauvegarde locale conservée');return false}finally{busy=false}
  }
