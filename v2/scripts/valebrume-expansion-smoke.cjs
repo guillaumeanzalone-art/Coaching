@@ -114,6 +114,10 @@ pet.el.modal.children.find(b=>b.dataset.action==='leave-merchant').onclick();che
 pet.test.loadFloor(9,'merchant');check(pet.test.run().route==='combat',"merchant once per run");
 const zz=pet.X.normalize({});pet.X.codexKill(zz.codex,{blop:'rose',summoned:true},1);pet.X.codexKill(zz.codex,{jonathanSummon:true,blop:'rose'},30);check(!Object.keys(zz.codex).length,"summoned enemies excluded from codex");
 check(!pet.X.routeOptions(7,123,{solo:false}).some(r=>r.id==='merchant'),"merchant solo only");
+pet.test.closeModal();pet.test.loadFloor(11,'treasure');let previousGear=pet.test.save().blops.gear.length;pet.el.modal.children.find(b=>b.children?.[0]?.textContent==='Ouvrir le coffre').onclick();let reveal=pet.el.lootReveal.children[0];
+check(!pet.el.lootReveal.hidden&&reveal.className==='loot-reveal-card'&&reveal.children[1].textContent===pet.B.name(pet.test.save().blops.gear.at(-1)),"chest reveal displays actual awarded item");
+check(pet.test.save().blops.gear.length===previousGear+1&&!pet.api.state().modal,"chest presentation grants once without blocking");
+pet=boot();check(pet.test.save().blops.gear.length===previousGear+1&&pet.el.lootReveal.hidden,"reload keeps chest but not presentation");
 return passed;
 }
 const checks=smoke(files.slice(0,-1).map(f=>fs.readFileSync(path.join(base,f),'utf8')),fs.readFileSync(path.join(base,'index.html'),'utf8'));
