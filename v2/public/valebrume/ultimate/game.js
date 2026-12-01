@@ -67,7 +67,7 @@ function lucine(){if(mode!=='town'||coop?.role==='guest')return;paragon()}
 function paragon(){
  if(modal||!save.paragonV3.total)return;
  modal=true;resetInput();$('overlay').hidden=true;const page=$('paragonPage');page.hidden=false;
- disposeParagon=Q.mount(page,save.paragonV3,{editable:mode==='town'&&coop?.role!=='guest',onClose:closeModal,onBuy:id=>{if(mode!=='town'||coop?.role==='guest'||!Q.buy(save.paragonV3,id))return false;p=makePlayer(p.x,p.y);persist();return true},onReset:()=>{if(mode!=='town'||coop?.role==='guest')return false;const cost=Q.resetCost(save.paragonV3);if(cost&&save.blops.seals<cost)return false;if(!window.confirm('Réinitialiser les runes ? '+(cost?'Coût : '+cost+' sceau(x) royal(aux).':'Premier reset gratuit.')))return false;if(!Q.reset(save.paragonV3,save.blops))return false;p=makePlayer(p.x,p.y);persist();return true}});
+ disposeParagon=Q.mount(page,save.paragonV3,{editable:mode==='town'&&coop?.role!=='guest',canReset:()=>save.blops.seals>=Q.resetCost(save.paragonV3),onClose:closeModal,onBuy:id=>{if(mode!=='town'||coop?.role==='guest'||!Q.buy(save.paragonV3,id))return false;p=makePlayer(p.x,p.y);persist();return true},onReset:()=>{if(mode!=='town'||coop?.role==='guest')return false;const cost=Q.resetCost(save.paragonV3);if(cost&&save.blops.seals<cost)return false;if(!window.confirm('Réinitialiser les runes ? '+(cost?'Coût : '+cost+' sceau(x) royal(aux).':'Premier reset gratuit.')))return false;if(!Q.reset(save.paragonV3,save.blops))return false;p=makePlayer(p.x,p.y);persist();return true}});
 }
 function hubMenu(){
  if(mode!=='town'||coop?.role==='guest'||modal)return;
