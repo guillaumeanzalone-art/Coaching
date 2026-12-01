@@ -1,3 +1,4 @@
+import {preloadAnzalone,anzaloneFrame,anzaloneArtKey,supportsAnzalone} from './rpg-world-anzalone.js'
 import {equipmentProfile} from './rpg-world-gear-visuals.js'
 import {createTextureCache} from './rpg-world-render-budget.js'
 import {CAREER_BY_ID} from './rpg-world-careers.js'
@@ -96,6 +97,32 @@ function newFrame(role,dir,step,action,a,career){
 }
 export function makeActorFrame(role,dir,step,action,appearance={},careerId=null){
   const career=CAREER_BY_ID[careerId]
+  if(supportsAnzalone(role,appearance,careerId)){
+    void preloadAnzalone()
+    const frame=anzaloneFrame(dir,step,action)
+    if(frame){
+      const ids=appearance.items||{},weapon=equipmentProfile(ids.weapon),armor=equipmentProfile(ids.armor),g=frame.getContext('2d')
+      // Recolour only the two steel and burgundy swatches when actual gear changes.
+      const recolor=weapon&&!weapon.starter||armor&&!armor.starter||career?.rank>=2
+      if(recolor){
+        const image=g.getImageData(0,0,64,80),px=image.data
+        const parse=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16))
+        const steel=weapon&&!weapon.starter?[parse(weapon.mid),parse(weapon.light)]:null
+        const cloth=armor&&!armor.starter?[parse(armor.dark),parse(armor.mid)]:career?.rank>=2?[parse(tint(career.color,.65)),parse(career.color)]:null
+        for(let i=0;i<px.length;i+=4){if(!px[i+3])continue
+          const k=(px[i]<<16)|(px[i+1]<<8)|px[i+2],color=k===0x5f7a94?steel?.[0]:k===0xa9bed0?steel?.[1]:k===0x7a2230?cloth?.[0]:k===0xa8384a?cloth?.[1]:null
+          if(color)px.set(color,i)
+        }
+        g.putImageData(image,0,0)
+      }
+      if(action!=='dead'&&action!=='sit'){
+        if(appearance.accessory==='crown')drawEquipmentPiece(g,'crown',32,20,{sx:.65,sy:.65,anchorY:15,itemId:ids.accessory})
+        else if(appearance.accessory==='charm'&&!(dir>=3&&dir<=5))drawEquipmentPiece(g,'charm',32,43,{sx:.35,sy:.35,itemId:ids.accessory})
+      }
+      return frame
+    }
+  }
+  if(!['idle','walk','attack'].includes(action)){action='idle';step=0}
   if(role==='archer'||role==='warrior')return newFrame(role,dir,step,action,appearance,career)
   const canvas=document.createElement('canvas');canvas.width=64;canvas.height=80
   const composite=canvas.getContext('2d'),pal=careerPalette(role,career),pose=actorPose(dir,step,action)
@@ -162,7 +189,7 @@ export function makeActorFrame(role,dir,step,action,appearance={},careerId=null)
   return canvas
 }
 export function drawWorldActor(ctx,x,y,{role='warrior',dir=0,step=0,action='idle',scale=1.5,appearance={},careerId=null}={}){
-  const key=[ACTOR_ART_VERSION,role,dir,step,action,appearanceKey(appearance),careerId].join(':')
+  const key=[ACTOR_ART_VERSION,anzaloneArtKey(),role,dir,step,action,appearanceKey(appearance),careerId].join(':')
   const img=cache.get(key,()=>makeActorFrame(role,dir,step,action,appearance,careerId))
   const factor=scale*.64
   ctx.save();ctx.imageSmoothingEnabled=false

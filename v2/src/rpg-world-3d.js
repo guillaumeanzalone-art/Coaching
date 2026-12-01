@@ -1,3 +1,4 @@
+import {preloadAnzalone,anzaloneArtKey,anzaloneReady,supportsAnzalone} from './rpg-world-anzalone.js'
 import {environmentSites,environmentMotion,chimneyPuffs,lanternFlicker,smokeImage} from './rpg-world-environment-motion.js'
 import {MONSTER_ART_VERSION,CUSTOM_MONSTERS,customMonsterKey,customMonsterFrame} from './rpg-world-monster-art.js'
 import {paintMaterial,regionStyle,paintGroundDetails,houseTrim} from './rpg-world-environment-art.js'
@@ -320,7 +321,7 @@ function iconImage(kind){
   return c
 }
 export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
-  preloadMonsterSheets()
+  preloadMonsterSheets();void preloadAnzalone()
   const gl=canvasEl.getContext('webgl',{alpha:false,antialias:true,depth:true})
   if(!gl)throw Error('WebGL indisponible sur cet appareil.')
   const vs=shader(gl,gl.VERTEX_SHADER,VS),fs=shader(gl,gl.FRAGMENT_SHADER,FS),program=gl.createProgram()
@@ -438,9 +439,10 @@ export function createWorld3D(canvasEl,{drawActor,trees,cottages,regionTrees}){
     immediate(floor,material.flat)
     // Keep silhouettes readable even at midnight; terrain retains the full night tint.
     gl.uniform3fv(unis.light,lighting.light.map(v=>.28+.72*v))
-    const action=now<player.attackUntil?'attack':walking?'walk':'idle',step=(role==='warrior'||role==='archer')?actorFrameIndex(action,now-player.attackStarted,player.walkDistance||0,now):action==='attack'?Math.min(3,Math.floor((now-(player.attackStarted||now))/105)):walking?Math.floor((player.walkDistance||0)*2.8)%4:Math.floor(now/550)%2,dir=player.face||0
     const appearance=equipmentAppearance(player.valebrume,role,{details:true}),careerId=careerFor(player.valebrume).id
-    const playerTex=sprite('a:'+ACTOR_ART_VERSION+':'+role+':'+dir+':'+step+':'+action+':'+appearanceKey(appearance)+':'+careerId,()=>actorImage(drawActor,role,dir,step,action,appearance,careerId))
+    const hurt=anzaloneReady()&&supportsAnzalone(role,appearance,careerId)&&Number.isFinite(player.hitAt)&&now-player.hitAt>=0&&now-player.hitAt<240
+    const action=now<player.attackUntil?'attack':hurt?'hit':walking?'walk':'idle',step=action==='hit'?Math.min(1,Math.floor((now-player.hitAt)/120)):(role==='warrior'||role==='archer')?actorFrameIndex(action,now-player.attackStarted,player.walkDistance||0,now):action==='attack'?Math.min(3,Math.floor((now-(player.attackStarted||now))/105)):walking?Math.floor((player.walkDistance||0)*2.8)%4:Math.floor(now/550)%2,dir=player.face||0
+    const playerTex=sprite('a:'+ACTOR_ART_VERSION+':'+anzaloneArtKey()+':'+role+':'+dir+':'+step+':'+action+':'+appearanceKey(appearance)+':'+careerId,()=>actorImage(drawActor,role,dir,step,action,appearance,careerId))
     if(companion){const kind=companion.id,frame=companion.moving?Math.floor(now/150)%4:Math.floor(now/450)%4,flip=!!companion.flip,key='pet:'+kind+':'+(companion.moving?'move':'idle')+':'+frame+':'+flip,tex=sprite(key,()=>sheetFrame(kind,companion.moving?'move':'idle',frame,flip)||mobImage(kind,frame,false));if(companion.mounted)billboard(player.drawX,player.drawY,1.85,1.10,tex);else if(visible(companion,.78,.85))billboard(companion.x,companion.y,.85,.78,tex,0,[.96,1,.91])}
     billboard(player.drawX,player.drawY,1.34,1.52,playerTex,companion?.mounted ? .55 : 0)
     for(const peer of peers){if(!visible(peer,1.52,1.34))continue;const action=peer.moving?'walk':'idle',step=(peer.role==='warrior'||peer.role==='archer')?actorFrameIndex(action,0,now*.002,now):peer.moving?Math.floor(now/150)%4:Math.floor(now/550)%2;const tex=sprite('peer:'+ACTOR_ART_VERSION+':'+peer.role+':'+peer.face+':'+action+':'+step,()=>actorImage(drawActor,peer.role,peer.face,step,action));billboard(peer.x,peer.y,1.34,1.52,tex,0,[.84,.96,1])}

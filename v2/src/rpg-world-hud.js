@@ -1,3 +1,4 @@
+import {anzaloneArtKey} from './rpg-world-anzalone.js'
 import {audioHtml} from './rpg-world-audio.js'
 import {makeActorFrame,worldLevel,worldLevelThreshold} from './rpg-world-actors.js'
 import {equipmentAppearance,appearanceKey} from './rpg-world-equipment.js'
@@ -40,7 +41,7 @@ export function createWorldHud(host,{focusGame=()=>{}}={}){
  }
  function update(player,p,role){
   const values=hudValues(player),career=careerFor(p),appearance=equipmentAppearance(p,role,{details:true})
-  const key=[role,career.id,appearanceKey(appearance)].join(':')
+  const key=[role,career.id,appearanceKey(appearance),anzaloneArtKey()].join(':')
   if(ctx&&lastPortrait!==key){
    const frame=makeActorFrame(role,0,0,'idle',appearance,career.id)
    ctx.clearRect(0,0,44,44);ctx.imageSmoothingEnabled=false;ctx.drawImage(frame,10,0,44,44,0,0,44,44)

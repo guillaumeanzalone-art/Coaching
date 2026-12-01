@@ -1,3 +1,4 @@
+import {preloadAnzalone} from './rpg-world-anzalone.js'
 import {
   createRpgLeaderboardState,
   loadRpgLeaderboard,
@@ -1087,6 +1088,7 @@ export async function mountRpg(
   root,
   options = {}
 ) {
+  void preloadAnzalone()
   installRpgAudioControls()
   installRpgBestiarySpriteEnhancer(root)
   const combatState =
