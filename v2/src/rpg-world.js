@@ -130,7 +130,7 @@ function clamp(v,min,max) { return Math.max(min,Math.min(max,v)) }
 function distance(a,b) { return Math.hypot(a.x-b.x,a.y-b.y) }
 
 /** Mount the live world into a dedicated tab; return a full event/RAF cleanup. */
-export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey='',onFrame,clock=Date.now,spawnRng=Math.random,craftRng,guildRpc,attackKey='a'}={}) {
+export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey='',onFrame,clock=Date.now,spawnRng=Math.random,craftRng,guildRpc,presence,attackKey='a'}={}) {
   if (!host || typeof document === 'undefined') return () => {}
   attackKey=validAttackKey(attackKey)
   const save = readSave(athleteSlug)
@@ -494,7 +494,9 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     const lighting=regionLighting(player.region,clock())
     audio.tick(player.region,mobs.some(m=>monsterRank(m)==='boss'&&Math.hypot(m.x-player.drawX,m.y-player.drawY)<7),lighting.phase==='Nuit')
     const pet=companions(p),companion=pet.active?(pet.mounted?{id:pet.active,mounted:true,x:player.drawX,y:player.drawY,flip:player.aim.x-player.aim.y<0,moving:stickWalking||route.length>0}:petPosition?{...petPosition,id:pet.active}:null):null
-    scene.render({companion,lighting,reducedMotion:reducedCombatMotion.matches,player,region:player.region,actors:npcs,mobs,loot,deaths,portals,destination:route.length?destination:null,hazards:creatures.filter(c=>c.cast).map(c=>c.cast),plots:player.region==='farm'?PLOTS.map((a,i)=>({...a,...p.farm.plots[i],ready:!!p.farm.plots[i]?.watered&&clock()>=p.farm.plots[i].readyAt})):[],now,role:classKey||'warrior',walking:stickWalking||route.length>0,moveDirection:stickWalking?stickDirection:route.length?{x:route[0].x-(from?.x??player.x),y:route[0].y-(from?.y??player.y)}:null})
+    presence?.update({region:player.region,x:player.drawX,y:player.drawY,face:player.face||0,role:classKey||'warrior',moving:stickWalking||route.length>0,confirmed:p.classConfirmed,walkable})
+    const peers=presence?.render()||[]
+    scene.render({peers,companion,lighting,reducedMotion:reducedCombatMotion.matches,player,region:player.region,actors:npcs,mobs,loot,deaths,portals,destination:route.length?destination:null,hazards:creatures.filter(c=>c.cast).map(c=>c.cast),plots:player.region==='farm'?PLOTS.map((a,i)=>({...a,...p.farm.plots[i],ready:!!p.farm.plots[i]?.watered&&clock()>=p.farm.plots[i].readyAt})):[],now,role:classKey||'warrior',walking:stickWalking||route.length>0,moveDirection:stickWalking?stickDirection:route.length?{x:route[0].x-(from?.x??player.x),y:route[0].y-(from?.y??player.y)}:null})
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);hitBoxes=[]
     if(aiming){const d=player.aim,len=Math.min(attackRange(),wallDistance({x:player.drawX,y:player.drawY},d,attackRange(),walkable)),a=scene.project(player.drawX,player.drawY,.06),b=scene.project(player.drawX+d.x*len,player.drawY+d.y*len,.06);if(a.depth>0&&b.depth>0){ctx.save();ctx.strokeStyle='#f6e3a3';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(b.x,b.y,4,0,Math.PI*2);ctx.stroke();ctx.restore()}}
     const labels=[],questMarkers=[],monsterLabels=[]
@@ -502,6 +504,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
     for(const m of mobs)labels.push({...m,kind:'mob',height:m.species==='king'?2.5:m.species==='wolf-chief'?2.2:m.boss?1.7:1.2,color:m.color})
     for(const item of loot)labels.push({...item,kind:'loot',item,...lootLabel(item),height:.72})
     for(const p of portals)labels.push({...p,kind:'portal',name:'→ '+p.label,height:1.2,color:'#e9c9ff'})
+    for(const peer of peers)labels.push({...peer,kind:'peer',height:1.55,color:'#b9e5ee'})
     labels.push({kind:'player',x:player.drawX,y:player.drawY,name:athleteName||'Toi',height:1.45,color:'#fff'})
     for(const l of labels){
       const foot=scene.project(l.x,l.y,0),head=scene.project(l.x,l.y,l.height)
@@ -517,7 +520,7 @@ export function mountRpgWorld(host, {athleteSlug='', athleteName='', classKey=''
       if(l.kind==='mob')monsterLabels.push({id:l.id,rank,health})
       if(l.kind==='npc'&&l.id==='guide'){const mark=questView(player).marker;if(mark&&head.x>=0&&head.x<=w&&head.y>=26&&head.y<=h&&!scene.occluded(l.x,l.y,l.height)){ctx.save();ctx.font='bold 19px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#493821';ctx.strokeText(mark,head.x,head.y-23);ctx.fillStyle='#ffe18b';ctx.fillText(mark,head.x,head.y-23);ctx.restore();questMarkers.push({npc:l.id,mark})}}
       if(health){const bw=rank==='boss'?76:rank==='mini'?62:52,by=head.y-9;ctx.fillStyle='#182829';ctx.fillRect(head.x-bw/2-1,by-1,bw+2,7);ctx.fillStyle='#bd554a';ctx.fillRect(head.x-bw/2,by,bw*health.ratio,5);if(health.numeric)tag(health.hp+' / '+health.max+' PV',head.x,by-5,'#fff2db') }
-      if(l.kind!=='player'){const half=Math.max(l.kind==='loot'?23:17,Math.abs(foot.y-head.y)*.40);hitBoxes.push({kind:l.kind,x:l.cellX??l.x,y:l.cellY??l.y,item:l.item,l:foot.x-half,r:foot.x+half,t:head.y-18,b:foot.y+(l.kind==='loot'?15:9)})}
+      if(l.kind!=='player'&&l.kind!=='peer'){const half=Math.max(l.kind==='loot'?23:17,Math.abs(foot.y-head.y)*.40);hitBoxes.push({kind:l.kind,x:l.cellX??l.x,y:l.cellY??l.y,item:l.item,l:foot.x-half,r:foot.x+half,t:head.y-18,b:foot.y+(l.kind==='loot'?15:9)})}
     }
     if(player.region==='town')for(const m of PRAIRIE_MARKS){if(m.id==='king'||Math.hypot(m.x-player.drawX,m.y-player.drawY)>12)continue;const q=scene.project(m.x,m.y-2.5,1.7);if(q.depth>0&&q.x>0&&q.x<w&&q.y>0&&q.y<h&&!scene.occluded(m.x,m.y-2.5,1.6))tag(m.label,q.x,q.y,'#ffe3a3')}
     if(typeof onFrame==='function')onFrame({player:{...player},route:route.map(p=>({...p})),destination,loot:loot.map(p=>({...p,items:p.items.map(d=>({...d}))})),pickupEffects:activePickups(pickups,now).map(e=>({...e})),lighting,audio:audio.status(),mobs:mobs.map(m=>({...m})),npcs,questMarkers,monsterLabels,advancedCombat:{dodge:!!dodge,combo:combo?{...combo}:null,elements:[...elemental]},attackReady:!dodge&&!pendingHit&&now>=player.attackUntil&&now-attackAt>=statsFor(p).attackDelay&&!progressUI?.isOpen()&&!localMap.isOpen(),projectiles:projectiles.map(s=>({...s})),view:scene.viewState(),project:(x,y,z=0)=>scene.project(x,y,z)})
