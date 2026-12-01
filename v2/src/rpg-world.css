@@ -758,3 +758,5 @@
 
 /* Isolated portrait roguelite; legacy world remains available. */
 .rpg-ultimate-mount{width:100%;min-width:0;display:grid;gap:6px}.rpg-ultimate-frame{display:block;width:100%;height:max(540px,calc(100dvh - 180px));min-width:0;border:0;border-radius:12px;background:#101b18}.rpg-ultimate-note{font-size:11px;color:inherit;opacity:.72;text-align:center;margin:0;padding:4px 8px}
+
+.rpg-ultimate-frame{height:max(560px,calc(100dvh - 155px))}.rpg-ultimate-full{min-height:38px;justify-self:end;padding:6px 12px;border:1px solid #aa9564;background:#263e34;color:#ead3a1;border-radius:8px;font-size:12px}.rpg-ultimate-mount.is-fullscreen{position:fixed;inset:0;z-index:99999;background:#101b18;display:flex;flex-direction:column;gap:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);height:100dvh}.rpg-ultimate-mount.is-fullscreen .rpg-ultimate-frame{flex:1;height:0;min-height:0;border-radius:0}.rpg-ultimate-mount.is-fullscreen .rpg-ultimate-note{display:none}.rpg-ultimate-mount.is-fullscreen .rpg-ultimate-full{align-self:flex-end;margin:3px 6px}.vb-ultimate-lock{overflow:hidden!important}

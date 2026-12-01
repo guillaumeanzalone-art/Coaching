@@ -1351,7 +1351,7 @@ export async function mountRpg(
     if (activeTab === 'ultimate') {
       const url = (import.meta.env?.BASE_URL || '/') + 'valebrume/ultimate/index.html?profile=' + encodeURIComponent(selectedSlug)
       content = canEdit()
-        ? '<div class="rpg-ultimate-mount"><iframe title="Valebrume – Le Donjon Ultime" src="' + esc(url) + '" class="rpg-ultimate-frame" allow="fullscreen"></iframe><p class="rpg-ultimate-note">Progression locale distincte de Valebrume classique. Termine ta run avant de changer d’onglet.</p></div>'
+        ? '<div class="rpg-ultimate-mount"><button type="button" class="rpg-ultimate-full" data-ultimate-full>⛶ Plein écran</button><iframe title="Valebrume – Le Donjon Ultime" src="' + esc(url) + '" class="rpg-ultimate-frame" allow="fullscreen"></iframe><p class="rpg-ultimate-note">Progression locale distincte de Valebrume classique. Termine ta run avant de changer d’onglet.</p></div>'
         : placeholderHtml('🔒', 'Donjon Ultime', 'Ce profil ne peut pas être modifié.')
     }
 
@@ -1478,6 +1478,26 @@ export async function mountRpg(
       </main>
     `
 
+    if(activeTab==='ultimate'){
+      const wrap=root.querySelector('.rpg-ultimate-mount'),frame=wrap?.querySelector('iframe'),full=wrap?.querySelector('[data-ultimate-full]');
+      if(frame&&full){
+        full.onclick=()=>{const on=wrap.classList.toggle('is-fullscreen');full.textContent=on?'✕ Quitter le plein écran':'⛶ Plein écran';document.body.classList.toggle('vb-ultimate-lock',on)};
+        const listener=async e=>{
+          if(e.origin!==location.origin||e.source!==frame.contentWindow||e.data?.type!=='vb-ultimate-rpc')return;
+          const {id,action,code,session,data}=e.data;
+          if(!['create','join','host','guest','leave'].includes(action)||!Number.isSafeInteger(id)||typeof code!=='string'||typeof session!=='string')return;
+          let result={status:'unavailable'};
+          if(!options.allowAthleteSelection&&canEdit()){
+            try{const r=await supabase.rpc('vb_ultimate_coop_v1',{p_action:action,p_code:code,p_session:session,p_data:data||{}});result=r.error?{status:'error'}:r.data}catch{}
+          }
+          if(frame.isConnected)frame.contentWindow?.postMessage({type:'vb-ultimate-response',id,result},location.origin);
+        };
+        window.addEventListener('message',listener);
+        const observer=new MutationObserver(()=>{if(!wrap.isConnected)dispose()});observer.observe(root,{childList:true});
+        function dispose(){observer.disconnect();window.removeEventListener('message',listener);document.body.classList.remove('vb-ultimate-lock')}
+        disposeWorld=dispose;
+      }
+    }
     if (activeTab === 'world') {
       const worldHost = root.querySelector('[data-rpg-world]')
       const worldOptions = {
