@@ -77,3 +77,15 @@ footer{flex-wrap:wrap;gap:4px}footer>div{flex:1;min-width:72px}footer button{pad
 #ultimateSkill:not(:disabled){box-shadow:0 0 15px #e6b96899;border-color:#ffe6a4}
 @media(max-width:390px){#ultimateSkill,#activeSkill,#dodge{width:53px;height:53px;font-size:20px}#combatActions{gap:4px}}
 @media(max-height:500px){#ultimateSkill{width:48px;height:48px}}
+
+/* Build details and clearer action hierarchy. */
+#buildBtn{grid-column:1/-1;justify-self:start;pointer-events:auto;font-size:10px;line-height:1.2;min-height:25px;padding:4px 8px;border-color:#a88b60;background:#1d2929e8;color:#f4d6a5}
+#buildBtn[hidden]{display:none}
+#powers{max-height:28px;overflow:hidden}
+#modal button:disabled:not(.secondary){opacity:.82}
+#modal button:disabled strong{color:#d8d1bf}
+#modal button:disabled small{color:#b2b8a9}
+#modal button[data-action="reroll"]{border-color:#ad976e}
+#hud{gap:4px}
+#touch{align-items:flex-end}
+@media(max-height:500px){#buildBtn{font-size:9px;min-height:20px;padding:2px 6px}#powers{max-height:20px}}
