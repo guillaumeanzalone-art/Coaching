@@ -164,3 +164,6 @@ footer{flex-wrap:wrap;gap:4px}footer>div{flex:1;min-width:72px}footer button{pad
 .equipment-stats b{font-size:14px;color:#f1dfb8}
 .equipment-set{color:#d9c68d;font-size:11px}
 @media(max-width:350px){.equipment-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#potionBtn[hidden]{display:none}#combatActions #potionBtn{background:#324e42;border-color:#94bd90;color:#d4efbc}#combatActions #potionBtn:disabled{opacity:.55}
+#modal button[data-action^="side-"]{border-left:3px solid #bba67c}#modal button[data-action^="brew-"],#modal button[data-action^="drink-"]{border-left:3px solid #8eaf91}
