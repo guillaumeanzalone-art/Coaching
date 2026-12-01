@@ -13,7 +13,7 @@ export function preloadAnzalone(){
   const image=new Image()
   image.onload=()=>{if(image.naturalWidth===960&&image.naturalHeight===256)atlas=image;resolve(!!atlas)}
   image.onerror=()=>resolve(false)
-  image.src=new URL('../public/valebrume/actors/anzalone-atlas.png',import.meta.url).href
+  image.src=(import.meta.env?.BASE_URL||'/')+'valebrume/actors/anzalone-atlas.png'
  })
  return loading
 }
