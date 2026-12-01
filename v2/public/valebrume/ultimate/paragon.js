@@ -1,14 +1,18 @@
 /* Permanent Parangon — independent of spendable essence and legacy ranks. */
 (function createParagon(root){
 'use strict';
-const thresholds=[1,33,65,110,175,260,375,530,730,990,1320,1740,2270,2930,3750,4800];
+const thresholds=[1,5,12,22,35,50,70,95,125,160,200,245,295,350,410,480];
+const legacyThresholds=[1,33,65,110,175,260,375,530,730,990,1320,1740,2270,2930,3750,4800];
+const safeInt=(n,cap=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)?Math.min(cap,Math.max(0,n)):0;
+const offset=s=>thresholds[s.legacyPoints-1]||0;
+const nextTarget=s=>{const t=thresholds[earned(s)];return t===undefined?null:t-offset(s)};
 const branches=[
 ['braise','Braise · Attaque','✷','damage','Contrecoup','Première attaque réussie après une esquive : +20 % de dégâts. Recharge 8 s.'],
 ['roche','Roche · Défense','⬟','hp','Dernier Rempart','Une fois par salle, réduit de moitié le premier coup qui ferait passer sous 30 % de PV.'],
 ['brume','Brume · Mobilité','≋','speed','Pas fantôme','Après un coup subi : +20 % de vitesse pendant 1,5 s. Recharge 10 s.'],
 ['lanterne','Lanterne · Survie','✧','heal','Répit','Récupère 3 % des PV max après chaque salle de combat vidée.']
 ];
-const nodes=[{id:'core',name:'Cœur des essences',x:400,y:400,cost:0,links:[],symbol:'✦',desc:'Point de départ gratuit.'}];
+const nodes=[{id:'core',name:'Cœur des conquêtes',x:400,y:400,cost:0,links:[],symbol:'✦',desc:'Point de départ gratuit.'}];
 for(const [k,b] of branches.entries()){
 const [id,label,symbol,stat,major,desc]=b;
 const coords=[[0,102],[-78,175],[78,175],[-78,245],[78,245],[0,310]];
@@ -17,13 +21,13 @@ const links=[['core'],[id+'0'],[id+'0'],[id+'1'],[id+'2'],[id+'3',id+'4']];
 for(let i=0;i<6;i++){const [x,y]=coords[i],ang=k*Math.PI/2;nodes.push({id:id+i,branch:label,name:i===5?major:label.split(' · ')[0]+' — '+names[i],x:400+x*Math.cos(ang)+y*Math.sin(ang),y:400+x*Math.sin(ang)-y*Math.cos(ang),cost:i===5?2:1,major:i===5,links:links[i],symbol:i===5?['⟐','⛨','⟡','✺'][k]:symbol,stat:i===5?null:stat,value:i===0||i===3||i===4?.02:.01,desc:i===5?desc:'+'+(i===0||i===3||i===4?2:1)+' % '+({damage:'dégâts',hp:'PV max',speed:'vitesse',heal:'soins reçus'}[stat])});}
 }
 const byId=id=>nodes.find(n=>n.id===id);
-const earned=s=>thresholds.filter(t=>s.total>=t).length;
+const earned=s=>thresholds.filter(t=>offset(s)+s.rooms>=t).length;
 const spent=s=>s.owned.reduce((v,id)=>v+(byId(id)?.cost||0),0);
 const points=s=>earned(s)-spent(s);
 const neighbors=n=>[...new Set([...n.links,...nodes.filter(v=>v.links.includes(n.id)).map(v=>v.id)])];
 const canBuy=(s,id)=>{const n=byId(id);return !!n&&n.cost>0&&!s.owned.includes(id)&&neighbors(n).some(x=>x==='core'||s.owned.includes(x))&&points(s)>=n.cost};
-function normalize(raw){let s={total:Number.isSafeInteger(raw?.total)?Math.max(0,raw.total):0,owned:[],resets:Number.isSafeInteger(raw?.resets)?Math.max(0,raw.resets):0};let pending=Array.isArray(raw?.owned)?raw.owned.filter(id=>typeof id==='string'):[];for(let i=0;i<25;i++){let before=s.owned.length;for(const id of pending)if(canBuy(s,id))s.owned.push(id);if(s.owned.length===before)break}return s}
-function gain(s,n){if(!Number.isSafeInteger(n)||n<=0)return false;const first=s.total===0;s.total=Math.min(Number.MAX_SAFE_INTEGER,s.total+n);return first}
+function normalize(raw){const legacyPoints=raw?.version===4?safeInt(raw.legacyPoints,16):legacyThresholds.filter(t=>safeInt(raw?.total)>=t).length;let s={version:4,rooms:raw?.version===4?safeInt(raw.rooms):0,legacyPoints,owned:[],resets:safeInt(raw?.resets)};let pending=Array.isArray(raw?.owned)?raw.owned.filter(id=>typeof id==='string'):[];for(let i=0;i<25;i++){let before=s.owned.length;for(const id of pending)if(canBuy(s,id))s.owned.push(id);if(s.owned.length===before)break}return s}
+function gain(s,n=1){if(!Number.isSafeInteger(n)||n<=0)return 0;const before=earned(s);s.rooms=Math.min(Number.MAX_SAFE_INTEGER,s.rooms+n);return earned(s)-before}
 function buy(s,id){if(!canBuy(s,id))return false;s.owned.push(id);return true}
 const resetCost=s=>Math.min(5,s.resets);
 function reset(s,wallet){const price=resetCost(s);if(!s.owned.length||(price>0&&(!wallet||!Number.isFinite(wallet.seals)||wallet.seals<price)))return false;if(price)wallet.seals-=price;s.owned=[];s.resets++;return true}
@@ -40,7 +44,7 @@ let selected='core',zoom=1,tx=0,ty=0;const buttons=new Map();
 for(const n of nodes){const b=el('button','pg-node',n.symbol);b.style.left=n.x/8+'%';b.style.top=n.y/8+'%';b.dataset.rune=n.id;b.onclick=e=>{if(e.detail===0){selected=n.id;refresh()}};board.append(b);buttons.set(n.id,b)}
 const owned=id=>id==='core'||s.owned.includes(id),linked=n=>neighbors(n).some(owned);
 function refresh(){
-balance.textContent=points(s)+' point(s) disponible(s) · '+earned(s)+'/16';const next=thresholds[earned(s)];progress.textContent='Essence gagnée dans le donjon : '+s.total.toLocaleString('fr-FR')+(next?' / '+next.toLocaleString('fr-FR'):' · maximum atteint');
+balance.textContent=points(s)+' point(s) disponible(s) · '+earned(s)+'/16';const next=nextTarget(s);progress.textContent='Salles de combat conquises : '+s.rooms.toLocaleString('fr-FR')+(next!==null?' / '+next.toLocaleString('fr-FR'):' · maximum atteint')+(s.legacyPoints?' · '+s.legacyPoints+' point(s) historique(s) conservé(s)':'');
 svg.innerHTML='<svg viewBox="0 0 800 800" aria-hidden="true"><defs><radialGradient id="disk"><stop stop-color="#402023"/><stop offset=".65" stop-color="#241a1c"/><stop offset="1" stop-color="#120e12"/></radialGradient></defs><circle cx="400" cy="400" r="382" fill="url(#disk)" stroke="#916039" stroke-width="2"/><circle cx="400" cy="400" r="349" fill="none" stroke="#57302b" stroke-dasharray="3 8"/><circle cx="400" cy="400" r="270" fill="none" stroke="#633830" stroke-width="1"/><circle cx="400" cy="400" r="185" fill="none" stroke="#633830" stroke-dasharray="2 8"/>'+Array.from({length:36},(_,i)=>{const a=i*2.39996323,r=120+(i*53%238);return '<circle class="pg-ember" cx="'+(400+Math.cos(a)*r)+'" cy="'+(400+Math.sin(a)*r)+'" r="'+(i%3+1)+'" fill="#d15b3d" opacity=".55"/>'}).join('')+nodes.flatMap(n=>n.links.map(id=>{const a=byId(id);return '<path d="M'+a.x+' '+a.y+' L'+n.x+' '+n.y+'" fill="none" stroke="'+(owned(id)&&owned(n.id)?'#edaa63':linked(n)?'#b6553f':'#59332d')+'" stroke-width="'+(owned(id)&&owned(n.id)?5:3)+'"/>'})).join('')+'<g font-family="Georgia" font-size="16" letter-spacing="3" fill="#d9b786" text-anchor="middle"><text x="400" y="46">BRAISE</text><text x="400" y="766">BRUME</text><text x="400" y="46" transform="rotate(90 400 400)">ROCHE</text><text x="400" y="46" transform="rotate(-90 400 400)">LANTERNE</text></g></svg>';
 for(const n of nodes){const b=buttons.get(n.id);b.className='pg-node '+(n.major?'major ':'')+(n.id==='core'?'heart ':'')+(owned(n.id)?'acquired':linked(n)?'available':'locked')+(selected===n.id?' selected':'');b.setAttribute('aria-label',n.name+(owned(n.id)?' · acquise':linked(n)?' · reliée':' · verrouillée'));b.setAttribute('aria-pressed',String(selected===n.id))}
 const n=byId(selected);title.textContent=n.name;desc.textContent=n.desc+(n.cost?' · Coût : '+n.cost+' point(s) · Prérequis : '+neighbors(n).map(id=>byId(id).name).join(' ou '):'');buyBtn.disabled=!editable||!canBuy(s,n.id);buyBtn.textContent=owned(n.id)?'Rune acquise':!editable?'Lecture seule pendant la run':!linked(n)?'Prérequis non acquis':points(s)<n.cost?'Points insuffisants':'Débloquer · '+n.cost+' point(s)';resetBtn.textContent='Reset · '+(resetCost(s)?resetCost(s)+' sceau(x)':'gratuit');resetBtn.disabled=!s.owned.length||!canReset();resetBtn.title=canReset()?'Réinitialiser les points':'Sceaux royaux insuffisants';
@@ -57,5 +61,5 @@ function end(e){if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);if(!ptr.
 view.onpointerup=end;view.onpointercancel=end;view.onlostpointercapture=end;view.onwheel=e=>{e.preventDefault();zoom=Math.max(1,Math.min(5,zoom+(e.deltaY<0?.25:-.25)));paint()};
 const ro=typeof ResizeObserver==='function'?new ResizeObserver(paint):null;ro?.observe(view);center();refresh();return()=>ro?.disconnect();
 }
-root.VBParagon={thresholds,nodes,normalize,gain,buy,reset,resetCost,points,earned,spent,stats,canBuy,mount};
+root.VBParagon={thresholds,nextTarget,nodes,normalize,gain,buy,reset,resetCost,points,earned,spent,stats,canBuy,mount};
 })(globalThis);
