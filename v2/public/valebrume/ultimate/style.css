@@ -133,3 +133,15 @@ footer{flex-wrap:wrap;gap:4px}footer>div{flex:1;min-width:72px}footer button{pad
 .vb-constellation .pg-node.selected{outline-offset:1px}
 .vb-constellation .pg-board{container-type:inline-size}
 .vb-constellation .pg-node{font-size:2.1cqw}.vb-constellation .pg-node.major{font-size:2.9cqw}.vb-constellation .pg-node.heart{font-size:3.4cqw}
+
+/* Refuge category menu: clear entry points, no long single list. */
+#modal.refuge-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;background:radial-gradient(ellipse at 50% 0,#454735,#24352d 60%,#1b2b26);border:1px solid #c1a577;padding:13px}
+#modal.refuge-menu h2,#modal.refuge-menu p,#modal.refuge-menu button.secondary,#modal.refuge-menu button[data-action="hub-start"]{grid-column:1/-1}
+#modal.refuge-menu h2{margin-bottom:0;font-size:clamp(20px,5vw,28px)}
+#modal.refuge-menu p{margin:0 0 5px}
+#modal.refuge-menu button{min-width:0;margin:0;min-height:64px;background:linear-gradient(145deg,#425443,#2d3e35);border-color:#8f8867}
+#modal.refuge-menu button strong{font-size:13px}
+#modal.refuge-menu button[data-action="hub-start"]{background:linear-gradient(110deg,#72513a,#3a4938);border-color:#d4ad70;min-height:58px}
+#modal.refuge-menu button[data-action="hub-start"] strong{font-size:16px}
+#modal.refuge-menu button.secondary{min-height:37px;text-align:center;background:#24372f}
+@media(max-width:300px){#modal.refuge-menu{grid-template-columns:1fr}}
