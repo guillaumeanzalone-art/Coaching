@@ -21,6 +21,7 @@ for(const [id,name,role,icon] of EXPANSION_RECIPES)for(let r=0;r<6;r++)forged['f
 const catalogue={
   ...Object.fromEntries(EXPANSION_LOOT.map(([,name,id,,price])=>[id,item(name,0,'◆',null,{},[],price)])),
   ...forged,
+  regional_insignia:item('Insigne de défenseur',3,'✦',null,{},[],0,'Trophée obtenu exclusivement lors de la réussite d’une invasion régionale.'),
   arkane_seal:item('Sceau de l’Archonte',4,'❋','accessory',{hp:18,defense:3,damage:3},[],0,'Récompense exclusive de la première victoire au Sanctuaire d’Arkane.'),
   alpha_fang:item('Croc du chef de meute',2,'◇',null,{},[],30),
   alpha_charm:item('Serment de la meute',6,'❋','accessory',{damage:5,range:.5},[],155,'Signature du Chef de meute : +5 dégâts et +0,5 portée.'),
