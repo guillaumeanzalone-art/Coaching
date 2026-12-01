@@ -19,7 +19,7 @@ export function syncDecision({localExists,localHash,cloudHash,revision,meta}){
  if(revision===0)return meta?.revision>0?'conflict':'local'
  if(!localExists)return 'cloud'
  if(localHash&&localHash===cloudHash)return 'equal'
- if(meta?.revision===revision&&meta?.hash===cloudHash)return 'local'
+ if(localHash&&meta?.revision===revision&&meta?.hash===cloudHash)return 'local'
  if(localHash&&meta?.hash===localHash&&meta?.revision<revision)return 'cloud'
  return 'conflict'
 }
@@ -61,6 +61,7 @@ export async function prepareHeroSync({storage,key,slug,rpc,onStatus=()=>{},hash
   try{
    if(read()!==localRaw)throw Error('local changed')
    if(choice==='cloud')replaceLocal()
+   if(choice==='local'&&decision==='conflict'&&remote?.payload)storage.setItem(key+':recovery-cloud:'+Date.now(),JSON.stringify(remote.payload))
    if(!remote)throw Error('no server')
    record(remote.revision,cloudHash);enabled=true;conflict=false
    status(choice==='local'&&localHash!==cloudHash?'En attente de synchronisation':'Sauvegarde serveur prête')
