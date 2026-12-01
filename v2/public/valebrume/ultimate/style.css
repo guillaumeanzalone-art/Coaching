@@ -167,3 +167,6 @@ footer{flex-wrap:wrap;gap:4px}footer>div{flex:1;min-width:72px}footer button{pad
 
 #potionBtn[hidden]{display:none}#combatActions #potionBtn{background:#324e42;border-color:#94bd90;color:#d4efbc}#combatActions #potionBtn:disabled{opacity:.55}
 #modal button[data-action^="side-"]{border-left:3px solid #bba67c}#modal button[data-action^="brew-"],#modal button[data-action^="drink-"]{border-left:3px solid #8eaf91}
+
+/* Keep the fourth action reachable without overlapping the joystick. */
+#potionBtn{pointer-events:auto;min-width:0;width:54px;height:54px;padding:0;border-radius:50%;display:grid;place-content:center;gap:4px;line-height:1;font-size:22px}#potionBtn small{font-size:10px}#combatActions:has(#potionBtn:not([hidden])){display:grid;grid-template-columns:repeat(2,54px);gap:5px;align-items:end;justify-items:center}#combatActions:has(#potionBtn:not([hidden])) button{width:54px;height:54px;min-height:44px;font-size:20px}#combatActions:has(#potionBtn:not([hidden])) #dodge{grid-column:2;grid-row:2}@media(max-height:500px){#combatActions:has(#potionBtn:not([hidden])){grid-template-columns:repeat(2,48px);gap:3px}#combatActions:has(#potionBtn:not([hidden])) button{width:48px;height:48px}}
