@@ -1,0 +1,32 @@
+{
+  "boss": {
+    "cell": [
+      72,
+      72
+    ],
+    "rows": [
+      "normal",
+      "enrage"
+    ],
+    "columns": [
+      "garde",
+      "preparation",
+      "lancer"
+    ],
+    "baseline_y": 66
+  },
+  "projectiles": {
+    "cell": [
+      18,
+      18
+    ],
+    "rows": [
+      "avion_jole",
+      "burger_noan"
+    ],
+    "columns": [
+      "normal",
+      "enrage"
+    ]
+  }
+}
