@@ -152,3 +152,15 @@ footer{flex-wrap:wrap;gap:4px}footer>div{flex:1;min-width:72px}footer button{pad
 #modal button[data-action="route-biome-event"]{border-color:#b7aa76;background:linear-gradient(115deg,#414636,#2b3b32)}
 #modal button[data-action^="biome-"]{border-left:3px solid #d5bd85}
 #modal button[data-action="quest-accept"],#modal button[data-action="quest-claim"]{border-color:#d4b37a;background:linear-gradient(115deg,#5b4b34,#354438)}
+
+/* Readable equipped slots and comparable base attack metrics. */
+.equipment-overview{display:grid;gap:7px;padding:10px;border:1px solid #82795e;border-radius:8px;background:linear-gradient(145deg,#344238,#202f29);margin:2px 0 6px}
+.equipment-overview>strong{font-size:13px;color:#e3c991;letter-spacing:.03em}
+.equipment-slot{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:6px;min-height:20px}
+.equipment-slot small,.equipment-stats small{font-size:10px;color:#bdc8b7}
+.equipment-slot span{font-size:12px;overflow-wrap:anywhere}
+.equipment-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.equipment-stats>div{display:grid;gap:2px;border-radius:5px;background:#1a2a24;padding:5px 3px;text-align:center}
+.equipment-stats b{font-size:14px;color:#f1dfb8}
+.equipment-set{color:#d9c68d;font-size:11px}
+@media(max-width:350px){.equipment-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
