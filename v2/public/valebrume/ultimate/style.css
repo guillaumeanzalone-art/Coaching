@@ -121,3 +121,15 @@ footer{flex-wrap:wrap;gap:4px}footer>div{flex:1;min-width:72px}footer button{pad
 @media(prefers-reduced-motion:reduce){.loot-reveal-card{animation:loot-fade 3.2s both}.loot-lid,.loot-glow{animation:none}.loot-lid{transform:translateY(-6px)}}
 @keyframes loot-fade{0%,90%{opacity:1}100%{opacity:0}}
 #modal button[data-action="route-merchant"]{background:linear-gradient(110deg,#4c402c,#283b32);border-color:#b9a169}
+
+/* Expanded eight-way constellation: overview fits, zoom exposes touch-sized runes. */
+.vb-constellation .pg-node{width:3.85%;font-size:clamp(7px,1.8vw,15px);border-color:var(--rune-tone);color:var(--rune-tone);border-radius:24%}
+.vb-constellation .pg-node.major{width:5.25%;font-size:clamp(9px,2.1vw,18px)}
+.vb-constellation .pg-node.heart{width:6.5%;font-size:clamp(10px,2.5vw,21px)}
+.vb-constellation .pg-node.locked{opacity:.74}
+.vb-constellation .pg-node.available{border:2px solid var(--rune-tone);box-shadow:0 0 9px var(--rune-tone)}
+.vb-constellation .pg-node.acquired:not(.heart){background:var(--rune-tone);color:#281d20;border-color:#ffe8b9;box-shadow:0 0 10px var(--rune-tone)}
+.vb-constellation .pg-node.major.acquired{background:#a57436;color:#fff4ce;box-shadow:0 0 17px #e8b36c}
+.vb-constellation .pg-node.selected{outline-offset:1px}
+.vb-constellation .pg-board{container-type:inline-size}
+.vb-constellation .pg-node{font-size:2.1cqw}.vb-constellation .pg-node.major{font-size:2.9cqw}.vb-constellation .pg-node.heart{font-size:3.4cqw}
