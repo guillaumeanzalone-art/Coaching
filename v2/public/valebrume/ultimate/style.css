@@ -2,3 +2,5 @@
 
 /* Fill the mobile viewport, instead of centering a small fixed-aspect game. */
 html,body{width:100%;height:100%;overflow:hidden}body{display:block;min-height:0}#app{width:100%;max-width:760px;height:100dvh;margin:0 auto;padding:max(6px,env(safe-area-inset-top)) 6px max(6px,env(safe-area-inset-bottom));gap:5px}#stage{flex:1;min-height:0;max-height:none;aspect-ratio:auto;border-radius:8px}canvas{object-fit:fill}header,footer{flex-shrink:0}.hint{display:none}#coopbar{display:flex;align-items:center;gap:8px;flex-shrink:0}#coopbar button{font-size:12px;min-height:32px;padding:4px 8px}#coopStatus{font-size:11px;color:#d4dfc8;overflow-wrap:anywhere}#modal{max-width:480px}#stick{width:clamp(86px,24vw,110px);height:clamp(86px,24vw,110px)}#dodge{width:clamp(68px,19vw,84px);height:clamp(68px,19vw,84px)}#interaction{bottom:118px}
+
+#modal{max-height:calc(100% - 24px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}#modal button{flex-shrink:0}canvas{image-rendering:pixelated}
