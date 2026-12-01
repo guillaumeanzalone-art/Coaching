@@ -89,3 +89,10 @@ footer{flex-wrap:wrap;gap:4px}footer>div{flex:1;min-width:72px}footer button{pad
 #hud{gap:4px}
 #touch{align-items:flex-end}
 @media(max-height:500px){#buildBtn{font-size:9px;min-height:20px;padding:2px 6px}#powers{max-height:20px}}
+
+/* Inventory filters and clearer named boss attacks. */
+#modal .gear-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:2px 0 7px}
+#modal .gear-filters button{min-width:0;min-height:37px;padding:5px 3px;text-align:center;font-size:11px;border:1px solid #6c7662;background:#243b32;color:#e3ddc6}
+#modal .gear-filters button[aria-pressed="true"]{border:2px solid #e1bc7b;background:#584b35;color:#fff0c8}
+#bossname{font-size:clamp(10px,2.7vw,12px);overflow-wrap:anywhere;line-height:1.15}
+@media(max-width:350px){#modal .gear-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
