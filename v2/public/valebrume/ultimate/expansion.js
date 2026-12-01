@@ -1,0 +1,68 @@
+/* Valebrume expansion: seeded layouts, builds, biomes and local audio. */
+(function expansion(root){
+'use strict';
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),seeded=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296},int=(n,max=1e8)=>Number.isFinite(n)?clamp(Math.floor(n),0,max):0;
+const biome=f=>f<=15?0:f<=30?1:f<=45?2:3;
+const biomes=[
+ {name:'Royaume des Blops',floor:['#35483b','#3e5341'],line:'#293d33',wall:'#1f3029',accent:'#8ab96d',light:'#b8e889',names:['Galerie moussue','Source des Blops','Jardin de sève']},
+ {name:'Crypte des morts-vivants',floor:['#373845','#3e3d4c'],line:'#2e2e38',wall:'#242430',accent:'#8d76b0',light:'#c4a4ef',names:['Ossuaire','Cloître des ombres','Autel oublié']},
+ {name:'Terres de Cendre',floor:['#44302d','#50362f'],line:'#302320',wall:'#241b1b',accent:'#c95f3a',light:'#ffb05d',names:['Forges englouties','Galerie du magma','Temple calciné']},
+ {name:'Le Néant',floor:['#262c44','#30364e'],line:'#1d2439',wall:'#171a2c',accent:'#8378d2',light:'#b9b3ff',names:['Faille astrale','Observatoire brisé','Sanctuaire du vide']}
+];
+const slots=[[52,148],[112,148],[180,148],[248,148],[308,148],[52,205],[308,205],[52,260],[308,260],[52,315],[308,315],[112,318],[248,318],[180,265],[180,205],[112,260],[248,260]];
+const cells=[[110,205],[250,205],[110,278],[250,278],[180,235],[78,236],[282,236],[180,295]];
+const patterns=[[0,1],[2,3],[0,3],[1,2],[4,7],[5,6],[0,1,7],[2,3,4],[0,3,6],[1,2,5]];
+const templates=Array.from({length:30},(_,i)=>({id:i,blocks:patterns[i%10].map((k,j)=>{const [x,y]=cells[k],w=[24,32,40][Math.floor(i/10)],h=j%2?32:24;return {x:x-w/2,y:y-h/2,w,h}})}));
+function layout(f,seed,previous=-1){let i=Math.floor(seeded((seed+Math.imul(f,2654435761))>>>0)()*templates.length);if(i===previous)i=(i+1)%templates.length;const b=biomes[biome(f)];return {...templates[i],blocks:templates[i].blocks.map(o=>({...o})),name:b.names[i%3]}}
+const routes=[{id:'combat',name:'⚔ Combat',desc:'Rencontre standard'},{id:'elite',name:'♛ Élite',desc:'Ennemis plus puissants · coffre amélioré'},{id:'rest',name:'♥ Repos',desc:'Récupère 22 % des PV · pas de gain fictif'},{id:'treasure',name:'◆ Trésor',desc:'Un objet ou une carte · pas de gain fictif'},{id:'event',name:'? Événement',desc:'Pacte : risque ou répit'}];
+function routeOptions(next,seed){const r=seeded((seed+next*29371)>>>0),pool=routes.slice(1),a=pool.splice(Math.floor(r()*pool.length),1)[0],b=pool.splice(Math.floor(r()*pool.length),1)[0];return [routes[0],a,b]}
+const power=(id,name,icon,desc,mods,requires)=>({id,name,icon,desc,mods,requires});
+const powers=[
+power('ember','Braises voraces','✹','Brûlure : 8 % des dégâts de base par seconde.',{burn:.08}),
+power('inferno','Fournaise','♨','+12 % dégâts.',{damage:.12}),
+power('combust','Combustion','✷','Les ennemis vaincus explosent (18 % des dégâts).',{explode:.18}),
+power('flameheart','Cœur ardent','♦','+8 points de critique.',{crit:.08}),
+power('meteor','Météore','☄','+25 % dégâts de compétence active.',{active:.25}),
+power('rime','Morsure blanche','❄','Ralentit les ennemis touchés 2 s.',{slow:2}),
+power('shatter','Fracture du givre','◇','+18 % dégâts contre les ennemis ralentis.',{frozen:.18}),
+power('icearmor','Armure de givre','⬡','+2 armure.',{armor:2}),
+power('iceveil','Voile de glace','◈','−12 % dégâts reçus.',{reduce:.12}),
+power('winter','Hiver éternel','✧','+0,8 s durée des altérations.',{duration:.8}),
+power('surge','Surtension','ϟ','+14 % cadence.',{haste:.14}),
+power('chain','Chaîne d’éclairs','↯','Frappe une cible proche à 22 % des dégâts.',{chain:.22}),
+power('velocity','Flèche vive','➶','+20 % vitesse des projectiles.',{projectile:.2}),
+power('blink','Pas fulgurant','➤','−12 % recharge d’esquive.',{dodge:.12}),
+power('stormeye','Œil de l’orage','◎','+6 points de critique.',{crit:.06}),
+power('fang','Crocs de sang','♠','+3 % vol de vie.',{steal:.03}),
+power('bloodwell','Source rouge','♥','+18 % soins reçus.',{heal:.18}),
+power('harvest','Moisson de vie','✚','+1 PV par ennemi vaincu.',{killHeal:1}),
+power('desperate','Dernier souffle','†','+20 % dégâts sous 40 % PV.',{low:.2}),
+power('vessel','Vaisseau de vie','❤','+12 % PV maximum.',{hp:.12}),
+power('venom','Venin latent','☠','Poison : 6 % des dégâts de base par seconde.',{poison:.06}),
+power('corrosion','Corrosion','♧','+14 % dégâts contre les cibles empoisonnées.',{toxic:.14}),
+power('spores','Spores funestes','✿','Les morts propagent le poison aux voisins.',{spread:.07}),
+power('acid','Acide concentré','◉','+10 % dégâts.',{damage:.1}),
+power('rot','Putréfaction','☽','+1,2 s durée des altérations.',{duration:1.2}),
+power('granite','Peau de granit','▣','+3 armure.',{armor:3}),
+power('colossus','Colosse','⬟','+15 % PV maximum.',{hp:.15}),
+power('fortress','Forteresse','⛨','−10 % dégâts reçus.',{reduce:.1}),
+power('crusher','Brise-roche','⚒','+15 % dégâts à moins de 65 px.',{close:.15}),
+power('quake','Résonance','⊙','+25 % portée de la compétence active.',{radius:.25}),
+power('polar','Tempête polaire','❅','Fusion : impact de givre en chaîne et dégâts amplifiés.',{chain:.3,slow:3,frozen:.25},['frost','split','pierce']),
+power('wildfire','Phénix de cendre','✵','Fusion : brûlures et explosions renforcées.',{burn:.16,explode:.35},['ember','combust','inferno'])
+];
+function mods(run){const out={};for(const p of powers){const r=run?.ranks?.[p.id]||0;if(r)for(const [k,v] of Object.entries(p.mods))out[k]=(out[k]||0)+v*r}return out}
+function offers(all,run,rng=Math.random){const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};const eligible=all.filter(p=>(run.ranks[p.id]||0)<(p.requires?1:2)&&(!p.requires||p.requires.every(k=>run.powers.has(k))));return [...shuffle(eligible.filter(p=>p.requires)),...shuffle(eligible.filter(p=>!p.requires))].slice(0,3)}
+function normalize(raw){return {starter:!!raw?.starter,cleared:int(raw?.cleared),prestige:int(raw?.prestige,10),dust:int(raw?.dust),kills:int(raw?.kills),wins:int(raw?.wins),bestTime:int(raw?.bestTime),bosses:Array.isArray(raw?.bosses)?[...new Set(raw.bosses.filter(n=>Number.isSafeInteger(n)&&n>0))].slice(0,200):[],audio:raw?.audio!==false}}
+const weapon=role=>role==='warrior'?'sword':role==='mage'?'staff':'bow';
+function prestige(s){if(s.expansion.cleared<30||s.expansion.prestige>=10||s.essence<100)return false;s.essence-=100;s.expansion.prestige++;s.expansion.cleared=0;s.expansion.bosses=[];return true}
+function recycle(s,id){const e=s.blops.gear.find(e=>e.id===id);if(!e||Object.values(s.blops.equipped).includes(id)||e.cards.length)return false;s.blops.gear=s.blops.gear.filter(v=>v!==e);s.expansion.dust+=3+e.rarity*3+e.enchant;return true}
+const enemies={cinder:{name:'Golem de braise',type:'slime',hp:155,speed:30,r:17,damage:24,color:'#c85a38'},demon:{name:'Diablotin',type:'wolf',hp:110,speed:76,r:12,damage:22,color:'#e08c51'},flare:{name:'Feu follet de cendre',type:'wisp',hp:95,speed:40,r:11,damage:20,color:'#f0a76b'},hollow:{name:'Sentinelle du vide',type:'slime',hp:210,speed:36,r:17,damage:30,color:'#7979bb'},shade:{name:'Ombre fracturée',type:'wolf',hp:145,speed:70,r:13,damage:28,color:'#a997e6'},prism:{name:'Prisme astral',type:'wisp',hp:130,speed:42,r:12,damage:26,color:'#a1d0ef'}};
+const bosses={35:['Titan de Cendre','#dc7950',660],40:['Mère des Flammes','#ee9754',790],45:['Roi des Cendres','#f4bd6d',950],50:['Veilleur Astral','#9990ef',1120],55:['Dévoreur du Vide','#8cc3e9',1320],60:['Le Sans-Nom','#c6a9ff',1600]};
+function drawFloor(g,f,room,clock,clear){const b=biomes[biome(f)];g.fillStyle=b.wall;g.fillRect(0,0,360,500);for(let y=108;y<400;y+=16)for(let x=22;x<338;x+=16){let k=((Math.imul(x+711,374761393)^Math.imul(y+57,668265263))>>>0)%97;g.fillStyle=b.floor[k%2];g.fillRect(x,y,16,16);g.fillStyle=b.line;g.fillRect(x,y,16,1);g.fillRect(x,y,1,16);if(k<11){g.fillStyle=b.accent;g.globalAlpha=.25;g.fillRect(x+4,y+7,4,2);g.globalAlpha=1}}for(const x of [10,350])for(let y=108;y<400;y+=22){g.fillStyle=b.line;g.fillRect(x-9,y,18,20);g.fillStyle=b.floor[1];g.fillRect(x-7,y+1,14,3)}for(const o of room?.blocks||[]){g.fillStyle=b.line;g.fillRect(o.x+3,o.y+5,o.w,o.h);g.fillStyle=b.floor[1];g.fillRect(o.x,o.y-5,o.w,o.h);g.fillStyle=b.accent;g.globalAlpha=.65;g.fillRect(o.x+2,o.y-3,o.w-4,2);g.globalAlpha=1}for(const [x,y] of [[35,130],[325,130],[35,378],[325,378]]){let r=26+Math.sin(clock*4+x)*3;const grad=g.createRadialGradient(x,y,2,x,y,r);grad.addColorStop(0,b.light+'75');grad.addColorStop(1,b.light+'00');g.fillStyle=grad;g.fillRect(x-r,y-r,r*2,r*2);g.fillStyle=b.light;g.fillRect(x-2,y-8,4,10)}g.strokeStyle=b.accent+'80';g.lineWidth=1;g.beginPath();g.arc(180,250,57,0,Math.PI*2);g.stroke();if(clear){g.fillStyle=b.light;g.fillRect(160,115,40,4)}}
+let context=null,enabled=true,lastMusic=-10,lastSound=-10;
+function audioEnabled(v){enabled=v}
+function tone(type,clock=0){if(!enabled)return;try{const AC=root.AudioContext||root.webkitAudioContext;if(!AC)return;if(!context)context=new AC();if(context.state==='suspended')void context.resume().catch(()=>{});if(context.state!=='running')return;const notes={hit:[210,.06,.035],crit:[520,.12,.06],kill:[130,.16,.045],dodge:[350,.11,.04],loot:[740,.22,.055],active:[420,.24,.055],death:[95,.45,.06],room:[620,.23,.05]};const [hz,dur,vol]=notes[type]||notes.hit;if(type==='hit'&&clock-lastSound<.09)return;if(type==='hit')lastSound=clock;const o=context.createOscillator(),gain=context.createGain(),t=context.currentTime;o.type=type==='hit'?'triangle':'sine';o.frequency.setValueAtTime(hz,t);o.frequency.exponentialRampToValueAtTime(hz*(type==='death'?.5:1.25),t+dur);gain.gain.setValueAtTime(vol,t);gain.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(gain);gain.connect(context.destination);o.start(t);o.stop(t+dur)}catch{}}
+function music(f,clock){if(!enabled||!context||context.state!=='running'||clock-lastMusic<2.8)return;lastMusic=clock;try{const notes=[[196,247,294],[146,174,220],[110,131,165],[164,196,233]][biome(f)];for(const [i,n] of notes.entries()){const o=context.createOscillator(),g=context.createGain(),t=context.currentTime+i*.14;o.type='sine';o.frequency.value=n;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.012,t+.35);g.gain.exponentialRampToValueAtTime(.0001,t+2.3);o.connect(g).connect(context.destination);o.start(t);o.stop(t+2.4)}}catch{}}
+root.VBExpansion={biomes,biome,templates,slots,layout,routes,routeOptions,powers,mods,offers,normalize,weapon,prestige,recycle,enemies,bosses,drawFloor,audioEnabled,tone,music};
+})(globalThis);
