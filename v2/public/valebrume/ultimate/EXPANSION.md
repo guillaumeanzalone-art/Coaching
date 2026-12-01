@@ -7,7 +7,7 @@ Menu RPG > Donjon Ultime. Traverse le pont de Saint Cyr et ouvre la maison. Les 
 - Archer, guerrier et mage. Coopération existante : archer et guerrier. Le mage reste solo.
 - 40 pouvoirs (8 historiques, 32 nouveaux dont deux fusions). Les effets et coefficients sont dans expansion.js, les événements de combat dans game.js.
 - 30 configurations de salles, sélectionnées par graine de run. Choix de routes avant les étages non obligatoires : combat, élite, repos, trésor, événement. Les paliers et boss sont obligatoires. Les salles non combattues ne créditent pas d'essence artificielle.
-- Blops 1–15 ; Crypte 16–30 ; Cendre 31–45 ; Néant 46–60. Les Jumeaux et Jonathan sont préservés. Six boss supplémentaires, avec variantes de salves, cercles, lignes et attaques radiales. Les nouveaux ennemis réutilisent des silhouettes du moteur et des couleurs spécifiques ; l'Ombre fracturée se téléporte. Au-delà de 60, mode infini avec rencontres génériques.
+- Blops 1–15 ; Crypte 16–30 ; Cendre 31–45 ; Néant 46–60. Les Jumeaux et Jonathan sont préservés. Six boss supplémentaires, avec variantes de salves, cercles, lignes et attaques radiales. Les six nouveaux ennemis et six boss disposent de silhouettes pixel-art procédurales originales, dessinées dans art.js ; l'Ombre fracturée se téléporte. Au-delà de 60, mode infini avec rencontres génériques.
 - Audio synthétisé localement (pas de ressources externes), impacts, critiques, particules, secousses désactivables via préférence système.
 
 ## Économie
@@ -21,8 +21,16 @@ La clé locale historique est conservée. Le jeu enregistre un instantané solo 
 L'invité reçoit les essences réellement relayées par le chef et les coffres de premier palier. Le registre par ID de run empêche le double crédit des mêmes instantanés ; le butin sécurisé ne recompte pas le Parangon. Le serveur existant contrôle la session et les membres mais ne simule pas les combats. Ce système n'est donc pas un classement compétitif anti-triche. Il faut un test réel à deux appareils, notamment si le chef ferme l'application avant la livraison du résultat. Les drops aléatoires individuels ne sont pas tous partagés.
 
 ## Défis et tests
-Défi du jour : contrainte et graine de salles/itinéraire quotidienne, objectif étage 8, historique local des 20 dernières runs. Les combats et tirages restent aléatoires ; pas de classement mondial. Le mannequin fournit une simulation statistique de 10 frappes, pas un combat physique.
+Défi du jour : contrainte et graine de salles/itinéraire quotidienne, objectif étage 8, historique local des 20 dernières runs. Les combats et tirages restent aléatoires ; pas de classement mondial. Le mannequin est désormais jouable en arène, pendant 30 secondes ou en mode libre, avec le moteur de combat réel, le DPS mesuré, les critiques et le nombre d'impacts. Aucune récompense permanente.
 
 Contrôles effectués avec le moteur réel dans un environnement JS à DOM/canvas simulés : 30 configurations uniques et accès sortie, 60 étages peuplés, anciens et nouveaux boss, premier loot, reprise sans duplication, mort et Parangon, repos et trésor, mage, compétences, Lou, Magicarpe et registre coop. Tests RLS avec deux profils existants dans une transaction annulée : accès propriétaire, isolation inter-athlètes, contrôle de révision. Aucun compte de test ni donnée de sauvegarde factice n'a été conservé. La compilation native, le rendu et les gestes tactiles sur téléphone physique, l'audio réel et la coopération réseau restent à tester.
 
 Le fichier v2/valebrume-ultimate-private-backup-v1.sql documente la migration déjà appliquée sur le projet Coaching. Ne pas l'exécuter à nouveau sur cette base.
+
+## Itération suivante — Art, entraînement et builds
+- 12 silhouettes distinctes dans art.js ; personnages originaux et accessoires interactifs dans la maison de Lou, triés en profondeur avec le héros. Les sprites historiques sont conservés.
+- Mannequin indestructible avec collision, attaques automatiques et techniques réelles ; ultime disponible au départ. Retour au point de départ après le bilan. L'entraînement ne modifie ni la progression, ni la sauvegarde de run.
+- Premier niveau à 24 XP au lieu de 36. Les propositions de pouvoirs incluent une affinité avec les écoles déjà acquises et favorisent les fusions disponibles. Une relance par nouvelle expédition, sans répéter les trois choix si le catalogue le permet. Choix et relance sauvegardés ; anciens boutons désactivés logiquement pour éviter un double achat. Anciennes runs conservent leurs paramètres existants.
+- Bouton Build pendant les runs solo ou chef de groupe : détail des pouvoirs, rangs et bonus temporaires. Orbes de mage différenciés visuellement.
+- Reprise des dialogues Jonathan : sauvegarde de l'introduction et de l'activation après dialogue. Les anciens états avec Jonathan inactif sont récupérés.
+- Tests reproductibles (depuis la racine du dépôt) : `node v2/scripts/valebrume-expansion-smoke.cjs`. 24 contrôles réussis avec DOM/canvas simulés, notamment entraînement archer/guerrier, zéro récompense, rechargement des choix, double clic, dialogue et rendu des étages 31–60. Pas de test physique ni de nouvelle compilation native.
