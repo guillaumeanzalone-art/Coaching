@@ -20,7 +20,7 @@ try{
   assert.equal(await nav.isVisible(),false)
   await tap(toggle);await nav.waitFor({state:'visible'})
   assert.equal(await toggle.getAttribute('aria-expanded'),'true')
-  assert.equal(await nav.locator('button').count(),8)
+  assert.equal(await nav.locator('button').count(),9)
   await page.waitForTimeout(200)
   assert.deepEqual(await canvas.boundingBox(),rect)
   assert.deepEqual(await state(),before)
@@ -33,7 +33,7 @@ try{
   assert.deepEqual(geometry,{inside:true,controls:true,hit:true})
   await stage.screenshot({path:'valebrume-test-results/menu-open-'+width+'.png'})
   await page.keyboard.press('Escape');assert.equal(await nav.isVisible(),false)
-  for(const tab of ['inventory','skills','quests','bestiary','world','forge','farm']){
+  for(const tab of ['inventory','skills','quests','bestiary','world','forge','farm','companions']){
    await openWorldTab(page,tab,tap);await panel.waitFor({state:'visible'})
    assert.equal(await nav.isVisible(),false)
    assert.equal(await nav.locator('[data-vb-tab="'+tab+'"]').getAttribute('aria-selected'),'true')
