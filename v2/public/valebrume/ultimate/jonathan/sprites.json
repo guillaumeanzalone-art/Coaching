@@ -1,0 +1,44 @@
+{
+  "boss": {
+    "cell": [
+      144,
+      144
+    ],
+    "columns": [
+      "garde",
+      "frappe",
+      "incantation"
+    ],
+    "rows": [
+      "phase1",
+      "phase2"
+    ],
+    "image": "jonathan-boss.png",
+    "baseline_y": 142
+  },
+  "dialogue": {
+    "image": "dialogue-cadre.png",
+    "size": [
+      720,
+      144
+    ],
+    "portrait_rect": [
+      25,
+      24,
+      88,
+      88
+    ],
+    "name_anchor": [
+      140,
+      17
+    ],
+    "text_anchor": [
+      140,
+      57
+    ],
+    "portraits": [
+      "jonathan-portrait-calme.png",
+      "jonathan-portrait-phase2.png"
+    ]
+  }
+}
