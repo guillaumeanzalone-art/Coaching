@@ -11,9 +11,10 @@ function setup(){
  vm.runInContext(read('blops.js'),sandbox)
  vm.runInContext(read('progression.js'),sandbox)
  vm.runInContext(read('twins.js'),sandbox)
+ vm.runInContext(read('undead.js'),sandbox)
  const hook='window.__test={begin,loadFloor,blopBossThink,enemyThink,hit,tick,draw,roomCleared,gearPanel,town,lucine,paragon,forge,enchantPanel,advanceSouls,state:()=>({p,mode,floor,enemies,shots,run,modal,save,room,effects,hazards,shownEssence,souls}),closeModal};'
  vm.runInContext(read('game.js').replace(/\}\)\(\);\s*$/,hook+'})();'),sandbox)
- return {B:sandbox.VBBlops,P:sandbox.VBProgression,T:sandbox.VBTwins,t:window.__test}
+ return {B:sandbox.VBBlops,P:sandbox.VBProgression,T:sandbox.VBTwins,U:sandbox.VBUndead,t:window.__test}
 }
 test('Blop drop odds and independent rarity roll',()=>{
  const {B}=setup(),rng=values=>()=>values.shift()??.99
@@ -135,4 +136,38 @@ test('live plane collision consumes projectile on first contact; burger target i
  p.inv=0;b.cast=T.prepare(b,p,()=>true);const targetX=b.cast.x;p.x=targetX-60
  t.enemyThink(b,.86);assert.equal(p.hp,hp-8);assert.equal(b.cast,null)
  assert.ok(t.state().effects.some(x=>x.kind==='twin-impact'&&x.x===targetX))
+})
+
+test('radial paragon retains original ranks and extends to 72 non-overlapping nodes',()=>{
+ const {P}=setup(),s={essence:50000,paragon:P.normalize({ranks:{force:2,agility:6}})},l=P.layout()
+ assert.equal(l.nodes.length,72);assert.equal(l.links.length,72);assert.equal(P.paths.length,12)
+ assert.equal(s.paragon.ranks.agility,6);assert.equal(P.stats(s.paragon).damage,2)
+ assert.equal(P.buyNode(s,'force-impact',0),false)
+ assert.ok(P.buyNode(s,'force',2));assert.ok(P.buyNode(s,'force-impact',0));assert.equal(P.buyNode(s,'force-impact',2),false)
+ assert.equal(P.stats(s.paragon).damage,4);assert.equal(P.normalize(JSON.parse(JSON.stringify(s.paragon))).ranks['force-impact'],1)
+ for(let i=0;i<l.nodes.length;i++)for(let j=i+1;j<l.nodes.length;j++)assert.ok(Math.hypot(l.nodes[i].x-l.nodes[j].x,l.nodes[i].y-l.nodes[j].y)>51)
+})
+test('crypt waves use four new species, retain twins, bosses and endless floors',()=>{
+ const {U,t}=setup();t.begin()
+ for(const [floor,wave] of Object.entries(U.waves)){
+  t.loadFloor(Number(floor));assert.equal(t.state().enemies.map(e=>e.undead).join(),wave.join())
+  assert.ok(t.state().enemies.every(e=>e.hp>0))
+ }
+ t.loadFloor(20);assert.equal(t.state().enemies.map(e=>e.twin).join(),'jole,noan')
+ for(const n of [25,30]){t.loadFloor(n);assert.ok(t.state().enemies.some(e=>e.type==='boss'));assert.ok(t.state().enemies.some(e=>e.undead==='revenant'))}
+ t.loadFloor(31);assert.ok(t.state().enemies.length>0)
+})
+test('undead atlas grid uses both rows; attack holds pose without inventing frames',()=>{
+ const {U}=setup()
+ for(const [kind,d] of Object.entries(U.catalogue)){
+  const e=U.create(kind,1,100,180,16);e.walk=3;e.back=true
+  let f=U.frame(e);assert.equal(f.sx,144);assert.equal(f.sy,(d.row*2+1)*48)
+  e.cast={kind:'circle'};assert.equal(U.frame(e).sx,0)
+ }
+})
+test('revenant telegraph is fixed and damages on release',()=>{
+ const {t}=setup();t.begin();t.loadFloor(19);const s=t.state(),e=s.enemies.find(e=>e.undead==='revenant')
+ e.x=180;e.y=250;s.p.x=180;s.p.y=300;s.p.inv=0;e.cd=0
+ t.enemyThink(e,.016);assert.equal(e.cast.kind,'circle');assert.equal(e.cast.time,1.15);assert.equal(e.cast.y,300)
+ const hp=s.p.hp;s.p.x=245;t.enemyThink(e,1.16);assert.equal(s.p.hp,hp);assert.equal(e.cast,null)
 })
