@@ -221,6 +221,14 @@ ps.essence=1000;const variant8=PB.grant(ps.blops,{kind:'crossbow',color:'rose',r
 for(let i=0;i<5;i++)check(prof.test.enchant(variant8.id,i,()=>0)?.success,"enchant operation "+i);
 check(ps.expansion.enchanted===5&&PX.chooseProfession(ps,'enchant','precise'),"enchantment mastery unlocked");check(Math.abs(prof.test.quote(variant8).chance-.29)<.00001,"precision increases odds");
 prof.test.persist();prof=boot();check(prof.test.save().expansion.professions.enchant==='precise'&&prof.test.save().expansion.contracts.done.includes('blops'),"contracts and professions reload");
+
+// Alternate profession branches and economy sanity checks.
+store={};let alt=boot(),as=alt.test.save();as.expansion.crafted=5;as.expansion.brewed=5;as.expansion.enchanted=5;as.expansion.dust=100;as.essence=1000;
+check(alt.X.chooseProfession(as,'forge','salvage')&&alt.X.chooseProfession(as,'alchemy','quick')&&alt.X.chooseProfession(as,'enchant','cheap'),"alternate profession branches");
+let aitem=alt.X.craftItem(as,'bow',1,'rose');check(alt.X.recycle(as,aitem.id)&&as.expansion.dust===95,"salvage bonus and no dust arbitrage");
+const aweapon=alt.B.grant(as.blops,{kind:'crossbow',color:'rose',rarity:1});check(alt.test.quote(aweapon).cost===27&&alt.test.enchant(aweapon.id,0,()=>0).cost===27&&as.essence===973,"enchantment discount shown and charged");
+check(alt.X.brew(as,'heal'),"brew with quick specialization");alt.test.begin();alt.test.player().hp=20;check(alt.test.usePotion('heal')&&Math.abs(alt.test.run().potionAt-alt.test.clock()-15)<.01,"quick specialization applies actual cooldown");
+for(const r of alt.X.craftRanks){for(const choice of ['frugal','salvage']){as.expansion.professions.forge=choice;check(alt.X.craftPrice(as.expansion,r)>alt.X.recycleValue(as.expansion,{rarity:r.rank,enchant:0}),"craft recycling cannot generate dust "+r.rank+" "+choice)}}
 return passed;
 }
 const checks=smoke(files.slice(0,-1).map(f=>fs.readFileSync(path.join(base,f),'utf8')),fs.readFileSync(path.join(base,'index.html'),'utf8'));
