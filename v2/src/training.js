@@ -1,5 +1,5 @@
 import { supabase } from './supabase.js'
-import { QUICK_RPE_VALUES, plannedLoadForAthlete, formatPlannedLoad, nextPendingSet, progressPercent } from './training-ux.js'
+import { QUICK_RPE_VALUES, recoveryLoadForAthlete, formatPlannedLoad, nextPendingSet, progressPercent } from './training-ux.js'
 
 import {
   getTimotheeVisitVerse,
@@ -9962,7 +9962,7 @@ export function mountTraining(
         exercise
       )
 
-    const planned = plannedLoadForAthlete(exercise, sourceSet, sbdPrs)
+    const planned = recoveryLoadForAthlete(exercise, sourceSet, sbdPrs, recoveryState)
     const plannedKg = planned?.loadKg ?? null
     const isPrBased = planned?.source === 'pr' || planned?.source === 'pr-estime'
     const prReference = planned?.reference || null
@@ -9990,7 +9990,9 @@ export function mountTraining(
         sourceSet.loadRange
       )
 
-    if (isPrBased) {
+    if (planned?.interval) {
+      meta.push(`${formatPlannedLoad(planned.interval.minKg)} – ${formatPlannedLoad(planned.interval.maxKg)} kg`)
+    } else if (isPrBased) {
       meta.push(
         `${formatPlannedLoad(plannedKg)} kg · ${prBasisLabel}`
       )
@@ -10012,11 +10014,18 @@ export function mountTraining(
 
     const placeholder =
       plannedKg !== null ? formatPlannedLoad(plannedKg) + ' kg' : loadRange || 'kg'
-    const usePlanned = canEdit && plannedKg !== null && !String(set.load || '').trim()
-    const plannedButtonLabel = isPrBased
+    const usePlanned = canEdit && !isDone && !isFailed && plannedKg !== null && !String(set.load || '').trim()
+    const recoveryLabel = planned?.interval
+      ? planned.recoveryHp === null ? 'HP indisponibles · borne basse' : `HP ${Math.round(planned.recoveryHp)}/100`
+      : ''
+    const plannedButtonLabel = planned?.interval
+      ? `Saisir ${formatPlannedLoad(plannedKg)} kg`
+      : isPrBased
       ? formatPlannedLoad(plannedKg) + ' kg · ' + (prReference.estimated ? 'e1RM' : 'PR ×1')
       : formatPlannedLoad(plannedKg) + ' kg · programme'
-    const plannedExplanation = isPrBased
+    const plannedExplanation = planned?.interval
+      ? `Charge conseillée dans la fourchette du coach · ${recoveryLabel}. Adapte selon tes sensations et le RPE.`
+      : isPrBased
       ? 'Charge calculée : ' + planned.percent + ' % de ' + prBasisLabel
         + ' (arrondi à 2,5 kg)'
       : 'Charge indicative issue du programme'
@@ -10065,6 +10074,7 @@ export function mountTraining(
                 : 'Charge libre'
             }
           </span>
+        ${planned?.interval && !isDone && !isFailed ? `<span class="set-recovery-advice">${escapeHtml('Conseil : ' + formatPlannedLoad(plannedKg) + ' kg · ' + recoveryLabel)}</span>` : ''}
         </div>
 
         <input
@@ -11225,9 +11235,9 @@ export function mountTraining(
       )
 
     if (actionName === 'training-use-load') {
-      if (!canEdit || String(set.load || '').trim()) return
-      // Recalculer depuis les PR actuellement chargés, jamais depuis le DOM.
-      const planned = plannedLoadForAthlete(exercise, sourceSet, sbdPrs)
+      if (!canEdit || set.status === 'done' || set.status === 'failed' || String(set.load || '').trim()) return
+      // Recalculer depuis la programmation, les PR et les HP actuels, jamais depuis le DOM.
+      const planned = recoveryLoadForAthlete(exercise, sourceSet, sbdPrs, recoveryState)
       if (!planned) return
       const plannedKg = planned.loadKg
       saveLoadWithoutRender(sourceSet, formatPlannedLoad(plannedKg), true)

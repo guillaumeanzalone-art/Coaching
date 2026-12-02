@@ -5,6 +5,8 @@ import {
   QUICK_RPE_VALUES,
   plannedLoadSuggestion,
   plannedLoadForAthlete,
+  programmedLoadInterval,
+  recoveryLoadForAthlete,
   athletePrReference,
   formatPlannedLoad,
   nextPendingSet,
@@ -126,10 +128,54 @@ test('sans PR, sans % ou sur exercice accessoire : garder la valeur programmée'
 
 test('interface recalculée au clic depuis les records, sans données PR inscrites dans le DOM', async () => {
   const code = await readFile(new URL('../src/training.js', import.meta.url), 'utf8')
-  assert.match(code, /const planned = plannedLoadForAthlete\(exercise, sourceSet, sbdPrs\)/)
+  assert.match(code, /const planned = recoveryLoadForAthlete\(exercise, sourceSet, sbdPrs, recoveryState\)/)
   assert.match(code, /const isPrBased = planned\?\.source/)
   assert.match(code, /const plannedKg = planned\.loadKg/)
   assert.match(code, /formatPlannedLoad\(plannedKg\)/)
   assert.match(code, /const prBasisLabel =/)
   assert.match(code, /Renseigner la charge prévue|Charge calculée/)
+})
+
+test('fourchette du coach et HP sans écrasement par le PR', () => {
+  const set = Object.freeze({ percent: 78, loadRange: '102,5 – 110' })
+  const prs = { squat: { 1: { load_kg: 132 } } }
+  const plan = score => recoveryLoadForAthlete({ type: 'SQ' }, set, prs, { enabled: true, score, confidence: 90 })
+  for (const [hp, kg] of [[35,102.5],[55,102.5],[70,107.5],[85,110],[100,110]]) assert.equal(plan(hp).loadKg,kg)
+  assert.deepEqual(plan(70).interval, { minKg: 102.5, maxKg: 110 })
+  assert.equal(plan(70).recoveryHp, 70)
+  assert.equal(set.loadRange, '102,5 – 110')
+})
+test('HP absents ou peu fiables : borne basse sans inventer de score', () => {
+  for (const recovery of [null, { enabled: false, score: 95, confidence: 90 },
+    { enabled: true, loading: true, score: 95, confidence: 90 },
+    { enabled: true, error: 'offline', score: 95, confidence: 90 },
+    { enabled: true, score: 95, confidence: 35 },
+    { enabled: true, score: null, confidence: 90 }]) {
+    const plan = recoveryLoadForAthlete({ type: 'SQ' }, { loadRange: '100-110' }, {}, recovery)
+    assert.equal(plan.loadKg, 100)
+    assert.equal(plan.recoveryHp, null)
+  }
+})
+test('bornes valides, arrondi intérieur et maintien des charges uniques', () => {
+  assert.deepEqual(programmedLoadInterval('62,5 kg — 65 kg'), { minKg: 62.5, maxKg: 65 })
+  for (const invalid of ['75', '100-90', '100-100', '100-1200', 'RPE 7', null]) assert.equal(programmedLoadInterval(invalid), null)
+  for (const loadRange of ['102-103', '102.6-109.9', '102.5-105', '7.5-8']) {
+    const interval = programmedLoadInterval(loadRange)
+    let previous = interval.minKg
+    for (let score = 0; score <= 100; score++) {
+      const plan = recoveryLoadForAthlete({ type: 'SQ' }, { loadRange }, {}, { enabled: true, score, confidence: 100 })
+      assert.ok(plan.loadKg >= interval.minKg && plan.loadKg <= interval.maxKg)
+      assert.ok(plan.loadKg >= previous)
+      previous = plan.loadKg
+    }
+  }
+  assert.equal(recoveryLoadForAthlete({ type: 'SQ' }, { percent: 78 }, { squat: { 1: { load_kg: 132 } } }, { enabled: true, score: 100, confidence: 100 }).loadKg, 102.5)
+})
+test('rendu et clic utilisent les mêmes HP sans modifier une série validée', async () => {
+  const code = await readFile(new URL('../src/training.js', import.meta.url), 'utf8')
+  assert.equal((code.match(/recoveryLoadForAthlete\(exercise, sourceSet, sbdPrs, recoveryState\)/g) || []).length, 2)
+  assert.match(code, /planned\.interval\.minKg/)
+  assert.match(code, /planned\.interval\.maxKg/)
+  assert.match(code, /set-recovery-advice/)
+  assert.match(code, /!isDone && !isFailed && plannedKg !== null/)
 })

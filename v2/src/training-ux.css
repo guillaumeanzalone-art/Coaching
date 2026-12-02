@@ -321,3 +321,10 @@
 @media(max-width: 650px) {
   .home-christmas > .cards > .card.home-quick-session { min-height: 78px; }
 }
+
+.training-page .training-set .set-prescription .set-recovery-advice {
+  display: block; margin-top: 4px; color: #a6e5cf; font-weight: 750; line-height: 1.3;
+}
+.training-page .training-set .training-ux-planned {
+  max-width: 100%; white-space: normal; text-align: left; overflow-wrap: anywhere;
+}

@@ -96,6 +96,33 @@ export function plannedLoadForAthlete(exercise, sourceSet, sbdPrs, stepKg = 2.5)
   }
 }
 
+/** La fourchette du coach prime ; les HP choisissent une charge à l'intérieur. */
+export function programmedLoadInterval(rawRange) {
+  const match = String(rawRange ?? '').trim().match(/^(\d+(?:[.,]\d+)?)\s*(?:kg\s*)?[-–—]\s*(\d+(?:[.,]\d+)?)\s*(?:kg)?$/i)
+  if (!match) return null
+  const minKg = finitePositive(match[1]), maxKg = finitePositive(match[2])
+  return minKg !== null && maxKg !== null && minKg < maxKg ? { minKg, maxKg } : null
+}
+
+export function recoveryLoadForAthlete(exercise, sourceSet, sbdPrs, recovery) {
+  const interval = programmedLoadInterval(sourceSet?.loadRange)
+  if (!interval) return plannedLoadForAthlete(exercise, sourceSet, sbdPrs)
+  const { minKg, maxKg } = interval
+  const hp = recovery?.score
+  const reliable = recovery?.enabled === true && !recovery.loading && !recovery.error &&
+    Number.isFinite(hp) && hp >= 0 && hp <= 100 &&
+    Number.isFinite(recovery.confidence) && recovery.confidence >= 50
+  const fraction = reliable ? Math.max(0, Math.min(1, (hp - 55) / 30)) : 0
+  const step = SBD_LIFTS[String(exercise?.type || '').toLowerCase().trim()] ? 2.5 : 0.5
+  const target = minKg + (maxKg - minKg) * fraction
+  const first = Math.ceil(minKg / step) * step, last = Math.floor(maxKg / step) * step
+  const loadKg = fraction === 0 ? minKg : fraction === 1 ? maxKg :
+    first <= last ? Math.max(first, Math.min(last, roundedToStep(target, step))) :
+    target - minKg <= maxKg - target ? minKg : maxKg
+  return { loadKg, source: reliable ? 'recovery' : 'programme', percent: null,
+    reference: null, interval, recoveryHp: reliable ? hp : null }
+}
+
 export function nextPendingSet(day, getStatus) {
   if (!day || !Array.isArray(day.exercises)) return null
   for (const exercise of day.exercises) {
