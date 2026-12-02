@@ -170,3 +170,9 @@ footer{flex-wrap:wrap;gap:4px}footer>div{flex:1;min-width:72px}footer button{pad
 
 /* Keep the fourth action reachable without overlapping the joystick. */
 #potionBtn{pointer-events:auto;min-width:0;width:54px;height:54px;padding:0;border-radius:50%;display:grid;place-content:center;gap:4px;line-height:1;font-size:22px}#potionBtn small{font-size:10px}#combatActions:has(#potionBtn:not([hidden])){display:grid;grid-template-columns:repeat(2,54px);gap:5px;align-items:end;justify-items:center}#combatActions:has(#potionBtn:not([hidden])) button{width:54px;height:54px;min-height:44px;font-size:20px}#combatActions:has(#potionBtn:not([hidden])) #dodge{grid-column:2;grid-row:2}@media(max-height:500px){#combatActions:has(#potionBtn:not([hidden])){grid-template-columns:repeat(2,48px);gap:3px}#combatActions:has(#potionBtn:not([hidden])) button{width:48px;height:48px}}
+
+/* Three readable HP stages, independent from attack geometry. */
+#bossbar.phased .meter::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,transparent 24.7%,#f8e4be 24.7%,#f8e4be 25.3%,transparent 25.3%,transparent 49.7%,#f8e4be 49.7%,#f8e4be 50.3%,transparent 50.3%)}
+#bossbar.phased[data-phase="2"] #bossfill{background:linear-gradient(90deg,#9b5279,#da829a)}
+#bossbar.phased[data-phase="3"] #bossfill{background:linear-gradient(90deg,#a84d35,#f6a367)}
+#bossbar.phased[data-phase="3"] #bossname{color:#ffd2a3}
