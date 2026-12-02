@@ -187,3 +187,8 @@ footer{flex-wrap:wrap;gap:4px}footer>div{flex:1;min-width:72px}footer button{pad
 #modal button[data-action^="power-"]{background:linear-gradient(120deg,#35473b,#24352d);border-left-width:4px;min-height:64px}
 #modal button[data-action^="power-"] strong{color:var(--rarity,#f3e2be);font-size:15px}
 @media(prefers-reduced-motion:reduce){.room-entrance-card{animation:room-arrival-reduced 1.65s both}@keyframes room-arrival-reduced{0%,60%{opacity:1}100%{opacity:0}}}
+
+/* Combat readability: power list, synergy entry and elite route. */
+#modal button[data-action="build-synergies"]{border:1px solid #d5bd85;background:linear-gradient(115deg,#514535,#2f4037)}
+#modal button[data-action="route-elite"]{border-left:4px solid #e8ab77;background:linear-gradient(115deg,#51382e,#2e3932)}
+#powers{max-height:48px;overflow:hidden}#powers .power-chip{display:inline-flex;align-items:center;justify-content:center;min-width:22px;border-width:1px;border-style:solid;border-radius:4px;background:#17241fda;padding:2px 4px}
