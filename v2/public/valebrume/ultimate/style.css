@@ -213,3 +213,15 @@ body:not(.saint-cyr-hub) #buildBtn{justify-self:end;min-height:25px;padding:3px 
 #combatActions button::before{content:'';position:absolute;inset:auto 0 0;height:var(--ready,0%);background:#d6e6c11f;z-index:-1;pointer-events:none}
 #combatActions #ultimateSkill.charged{border-color:#f5d485;box-shadow:0 0 10px #d8b15a90;color:#ffe1a0}
 @media(max-height:570px){body:not(.saint-cyr-hub) #hud{padding:4px;gap:2px}body:not(.saint-cyr-hub) #touch{bottom:28px}body:not(.saint-cyr-hub) #powers{display:none}}
+
+/* Read-only live prerequisite diagrams; disabled cards are intentionally legible. */
+#modal .synergy-card:disabled{opacity:1;cursor:default;background:linear-gradient(145deg,#28362e,#202e29)}
+#modal .synergy-card[data-active="yes"]{border-color:#b9d1a2;box-shadow:inset 0 0 0 1px #b9d1a255}
+.synergy-graph{display:grid;grid-template-columns:repeat(var(--parts),minmax(0,1fr));gap:5px;margin:9px 0 13px}
+.synergy-node{position:relative;min-width:0;background:#1a2924;border:1px solid #6c7666;border-radius:5px;padding:5px 3px;text-align:center}
+.synergy-node::after{content:'';position:absolute;top:100%;left:50%;height:10px;width:1px;background:var(--synergy-tone)}
+#modal .synergy-node strong{font-size:10px;color:#d3d8c8;overflow-wrap:anywhere}
+#modal .synergy-node small{font-size:9px;color:#aab8a7}
+.synergy-node[data-ready="yes"]{border-color:var(--synergy-tone);background:#334838}
+#modal .synergy-node[data-ready="yes"] small{color:#d7e9bc}
+.synergy-result{border-top:1px solid #819078;padding:4px;text-align:center;font-size:10px;color:#e4d8b8}
