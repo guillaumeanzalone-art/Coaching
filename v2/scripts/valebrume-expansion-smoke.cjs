@@ -248,6 +248,19 @@ const auditRows=[];const scan=seed=>{tune.test.run().seed=seed;let rows=[];for(l
 const sA=scan(17),sB=scan(17);check(JSON.stringify(sA)===JSON.stringify(sB),"same seed yields same 75-floor spawn placement");for(const seed of [1,99,2026])scan(seed);check(true,"375 floor loads across four seeds validate spawns and bosses");
 check(sA[30].length===5&&sA[45].length===6,"gradual biome opening waves");check(sA[64].find(e=>e[0]==='boss')[4]===1750&&sA[69].find(e=>e[0]==='boss')[4]===1900&&sA[74].find(e=>e[0]==='boss')[4]===2050,"late normal guardians keep HP progression");
 check(tune.X.powerSchool('ember').name==='Braise'&&tune.X.powerSchool('frost').name==='Givre'&&tune.X.powerSchool('fang').name==='Vitalité',"power categories");
+
+// Weapon techniques, advanced ranks, fusions and entrance presentation.
+store={};let tech=boot();const TX=tech.X,TB=tech.B;check(Object.keys(TB.skills).length===7,"seven active technique profiles");
+for(const [id,role,cd,mult] of [['dagger','warrior',6,3.1],['axe','warrior',9,2.7],['spear','warrior',9,2.8],['crossbow','archer',10,3.3]]){
+ tech.test.setRole(role);let ts=tech.test.save();const item=TB.grant(ts.blops,{kind:id,color:'rose',rarity:0});TB.equip(ts.blops,item.id);tech.test.setRole(role);tech.test.startTraining(0);
+ let tp=tech.test.player(),e=tech.test.enemies()[0];tp.x=e.x;tp.y=e.y+30;tp.crit=0;tp.inv=0;const now=tech.test.clock();tech.test.activeSkill();check(Math.abs(tp.skillAt-now-cd)<.001&&Math.abs(tech.test.run().damage-tp.damage*mult)<.01,"actual weapon technique "+id);if(id==='dagger')check(tp.inv>=.55,"dagger technique brief invulnerability");tech.test.endTraining();tech.test.closeModal();
+}
+tech.test.begin();check(!tech.el.roomEntrance.hidden&&tech.el.roomEntrance.children[0].children[1].textContent==='Étage 1',"new room title displayed");check(!tech.api.state().modal,"entrance does not pause combat");
+let tr=tech.test.run();tr.powers.add('inferno');tr.ranks.inferno=4;tr.pending=1;tr.offerIds=['inferno'];tech.test.choosePower();tech.el.modal.children.find(b=>b.dataset.action==='power-inferno').onclick();check(tr.ranks.inferno===5&&Math.abs(TX.mods(tr).damage-.42)<.00001,"fifth rank purchased and diminishing modifier");check(!TX.offers(TX.powers.filter(p=>p.id==='inferno'),tr).length,"rank five capped");
+for(const [id,requires] of [['venomstorm',['venom','corrosion','chain']],['bloodstone',['fang','vessel','granite']],['frostfire',['ember','rime','shatter']]]){
+ const v=TX.powers.find(p=>p.id===id);check(!TX.offers([v],{powers:new Set(requires.slice(0,2)),ranks:{}}).length,"fusion needs all ingredients "+id);check(TX.offers([v],{powers:new Set(requires),ranks:{}})[0].id===id,"fusion offered when eligible "+id);check(!TX.offers([v],{powers:new Set(requires),ranks:{[id]:1}}).length,"fusion capped "+id);
+}
+tech.test.persist();tech=boot();check(tech.test.run().ranks.inferno===5&&Math.abs(tech.test.runMods().damage-.42)<.00001,"rank five survives reload");tech.test.closeModal();tech.test.finish(false);tech.test.town();check(tech.el.roomEntrance.hidden,"entrance removed at return");
 return passed;
 }
 const checks=smoke(files.slice(0,-1).map(f=>fs.readFileSync(path.join(base,f),'utf8')),fs.readFileSync(path.join(base,'index.html'),'utf8'));
