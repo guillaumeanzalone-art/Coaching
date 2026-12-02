@@ -10,7 +10,7 @@ function boot(){
  const document={getElementById:id=>{if(!el[id])throw Error("missing "+id);return el[id]},createElement:make,body:make(),hidden:false,addEventListener(){}};
  const localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>{if(blockStorage)throw Error('Storage unavailable');store[k]=v}};const root={crypto:{randomUUID:()=>"12345678-1234-1234-1234-123456789abc"}};const window={addEventListener(){},confirm:()=>true};class Image{constructor(){this.complete=false}set src(v){}}
  class URLSearchParams{get(k){return k==='test'?'1':null}}
- const game=src.at(-1),i=game.lastIndexOf("})();");if(i<0)throw Error("engine closure missing");const instrumented=game.slice(0,i)+`window.__test={begin,loadFloor,player:()=>p,save:()=>save,run:()=>run,room:()=>room,enemies:()=>enemies,persist,hit,damage:n=>{p.inv=0;p.dash=0;dmgPlayer(n)},activeSkill,ultimateSkill,closeModal,setRole,runMods,draw,town,finish,enterHouse,startTraining,endTraining,choosePower,buildPanel,openJonathanDialogue,interaction,roomCleared,makePlayer,gearDetail,guest:()=>{coop={role:'guest'}},guestReward:applyGuestRewards,gearPanel,creditEssence,bossThink:expansionBossThink,telegraph,cap:P.CAP,healPlayer,petPanel,codexPanel,merchantPanel,achievementPanel,hubMenu,heroHub,collectionHub,petSupport,questPanel,nightmarePanel,craftPanel,attack,shots:()=>shots,clock:()=>clock,host:(role='warrior')=>{coop={role:'host'};partnerRole=role;partner={...makePlayer(205,365),role,damage:role==='warrior'?19:15,max:100,hp:100,crit:0,steal:0,inv:0,pet:null,paragon:null}},ally:()=>partner,reviveTick,hurtPartner,coopCombo,equipmentProfile,sidePanel,alchemyPanel,potionPanel,usePotion,professionPanel,contractPanel,quote:e=>P.quote(e,save),enchant:(id,level,rng)=>P.enchant(save,id,level,false,rng),layerBuilds:()=>floorLayerBuilds,free,synergyPanel,effects:()=>effects,updateHUD,codexPanel,enemyStatus};\n`+game.slice(i);
+ const game=src.at(-1),i=game.lastIndexOf("})();");if(i<0)throw Error("engine closure missing");const instrumented=game.slice(0,i)+`window.__test={begin,loadFloor,player:()=>p,save:()=>save,run:()=>run,room:()=>room,enemies:()=>enemies,persist,hit,damage:n=>{p.inv=0;p.dash=0;dmgPlayer(n)},incoming:dmgPlayer,activeSkill,ultimateSkill,closeModal,setRole,runMods,draw,town,finish,enterHouse,startTraining,endTraining,choosePower,buildPanel,openJonathanDialogue,interaction,roomCleared,makePlayer,gearDetail,guest:()=>{coop={role:'guest'}},guestReward:applyGuestRewards,gearPanel,creditEssence,bossThink:expansionBossThink,telegraph,cap:P.CAP,healPlayer,petPanel,codexPanel,merchantPanel,achievementPanel,hubMenu,heroHub,collectionHub,petSupport,questPanel,nightmarePanel,craftPanel,attack,shots:()=>shots,clock:()=>clock,host:(role='warrior')=>{coop={role:'host'};partnerRole=role;partner={...makePlayer(205,365),role,damage:role==='warrior'?19:15,max:100,hp:100,crit:0,steal:0,inv:0,pet:null,paragon:null}},ally:()=>partner,reviveTick,hurtPartner,coopCombo,equipmentProfile,sidePanel,alchemyPanel,potionPanel,usePotion,professionPanel,contractPanel,quote:e=>P.quote(e,save),enchant:(id,level,rng)=>P.enchant(save,id,level,false,rng),layerBuilds:()=>floorLayerBuilds,free,synergyPanel,effects:()=>effects,updateHUD,codexPanel,enemyStatus};\n`+game.slice(i);
  const script=[...src.slice(0,-1),instrumented].join("\n")+"\nreturn {api:window.__vb,test:window.__test,X:globalThis.VBExpansion,B:globalThis.VBBlops,Q:globalThis.VBParagon};";
  return {...new Function("globalThis","window","document","localStorage","Image","location","setInterval","requestAnimationFrame","parent","URLSearchParams",script)(root,window,document,localStorage,Image,{search:"?test=1",origin:"https://test",reload(){}},()=>{},()=>{},window,URLSearchParams),el}
 }
@@ -330,6 +330,30 @@ const recovered=boot();check(recovered.api.state().mode==='town'&&recovered.test
 check(JSON.stringify(JSON.parse(store[key+'-invalid-resume']))===JSON.stringify(data.resume),"keep diagnostic snapshot "+name);
 }
 store={};safe=boot();safe.test.begin();const persisted=store[key];blockStorage=true;safe.test.save().essence=55;safe.test.persist();check(!safe.api.state().storageOK&&store[key]===persisted,"storage failure preserves previous disk save");blockStorage=false;safe.test.persist();check(safe.api.state().storageOK&&JSON.parse(store[key]).essence===55,"storage recovers and commits pending progress");
+}
+
+// Combat feedback and skillful dodging, exercised with the real engine.
+{
+store={};let combat=boot();combat.test.setRole('warrior');combat.test.begin();combat.test.closeModal();
+let p=combat.test.player(),r=combat.test.run();r.ultimateCharge=20;p.inv=0;const hp=p.hp,ess=combat.test.save().essence,rooms=combat.test.save().paragonV3.rooms;
+combat.api.dodge();check(r.ultimateCharge===20,"empty dodge earns no ultimate charge");
+combat.test.incoming(10);check(p.hp===hp&&r.ultimateCharge===28,"actual avoided hit grants eight charge");
+combat.test.incoming(10);check(r.ultimateCharge===28,"only one reward per dash");
+check(combat.test.effects().some(e=>e.text?.includes('ESQUIVE PARFAITE')),"perfect dodge combat feedback");
+combat.test.updateHUD();check(combat.el.combatStatus.textContent.includes('Esquive parfaite'),"perfect dodge HUD feedback");
+check(combat.test.save().essence===ess&&combat.test.save().paragonV3.rooms===rooms,"perfect dodge cannot grant permanent rewards");
+combat.test.persist();combat=boot();p=combat.test.player();r=combat.test.run();combat.test.closeModal();combat.test.incoming(10);check(r.ultimateCharge===28,"reload during dodge cannot duplicate reward");
+p.dash=0;p.inv=.1;combat.test.incoming(10);check(r.ultimateCharge===28,"generic invulnerability gives no dodge charge");
+p.inv=0;p.dodge=0;r.ultimateCharge=98;combat.api.dodge();combat.test.incoming(10);check(r.ultimateCharge===100,"perfect dodge charge capped at 100");
+p.dash=0;p.inv=0;p.dodge=0;combat.test.incoming(10);check(p.hp<hp,"unavoided attack still hurts");
+combat.test.loadFloor(2);combat.test.closeModal();p=combat.test.player();r=combat.test.run();check(!p.perfectDodgeUntil&&!p.combatHintUntil&&!p.attackTargetUntil,"combat feedback clears at next room");
+combat.test.room().blocks=[];p.x=180;p.y=365;p.inv=0;for(const e of combat.test.enemies()){e.x=180;e.y=120;e.hp=e.max=10000}
+const cd=p.skillAt||0;r.ultimateCharge=100;combat.test.activeSkill();combat.test.updateHUD();check((p.skillAt||0)===cd&&combat.el.combatStatus.textContent.includes('Technique · aucune cible'),"out of range technique explains failure without cooldown");
+combat.test.ultimateSkill();combat.test.updateHUD();check(r.ultimateCharge===100&&combat.el.combatStatus.textContent.includes('Ultime · aucune cible'),"out of range ultimate preserves charge and explains failure");
+const target=combat.test.enemies()[0];target.x=p.x;target.y=p.y-25;p.attack=0;combat.test.attack();check(p.attackTarget===target.id&&p.attackTargetUntil>combat.test.clock(),"real basic attack selects visible target");
+combat.test.draw();check(true,"target indicator renders with real combat draw");
+combat.test.activeSkill();check(p.skillAt>combat.test.clock()&&!p.combatHintUntil,"valid technique consumes cooldown and clears hint");
+combat.test.host();p.dash=0;p.dodge=0;p.inv=0;r.ultimateCharge=10;combat.api.dodge();combat.test.incoming(10);check(r.ultimateCharge===10,"coop combat balance unchanged");
 }
 
 return passed;
