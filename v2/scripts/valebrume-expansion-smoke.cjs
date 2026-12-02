@@ -3,12 +3,12 @@ const fs=require('node:fs'),path=require('node:path');
 const base=path.join(__dirname,'..','public','valebrume','ultimate');
 const files=["blops.js","progression.js","twins.js","undead.js","jonathan.js","paragon.js","saint-cyr.js","expansion.js","art.js","game.js","index.html"];
 function smoke(src,html){
-const ids=[...html.matchAll(/id="([^"]+)"/g)].map(m=>m[1]);let store={};let passed=[];const check=(v,m)=>{if(!v)throw Error(m);passed.push(m)};
+const ids=[...html.matchAll(/id="([^"]+)"/g)].map(m=>m[1]);let store={},blockStorage=false;let passed=[];const check=(v,m)=>{if(!v)throw Error(m);passed.push(m)};
 function boot(){
  const make=()=>({hidden:true,disabled:false,textContent:'',style:{setProperty(k,v){this[k]=v}},dataset:{},children:[],classList:{add(){},remove(){},toggle(){}},addEventListener(){},setAttribute(k,v){this[k]=v},insertBefore(a,b){const i=this.children.indexOf(b);if(i<0)this.children.push(a);else this.children.splice(i,0,a)},append(...a){this.children.push(...a)},replaceChildren(...a){this.children=a},querySelector(){return make()},getContext(){return new Proxy({},{get:(_,k)=>k==='createRadialGradient'?()=>({addColorStop(){}}):()=>{}})},clientWidth:390,clientHeight:700,width:360,height:500});
  const el=Object.fromEntries(ids.map(id=>[id,make()]));
  const document={getElementById:id=>{if(!el[id])throw Error("missing "+id);return el[id]},createElement:make,body:make(),hidden:false,addEventListener(){}};
- const localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v};const root={crypto:{randomUUID:()=>"12345678-1234-1234-1234-123456789abc"}};const window={addEventListener(){},confirm:()=>true};class Image{constructor(){this.complete=false}set src(v){}}
+ const localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>{if(blockStorage)throw Error('Storage unavailable');store[k]=v}};const root={crypto:{randomUUID:()=>"12345678-1234-1234-1234-123456789abc"}};const window={addEventListener(){},confirm:()=>true};class Image{constructor(){this.complete=false}set src(v){}}
  class URLSearchParams{get(k){return k==='test'?'1':null}}
  const game=src.at(-1),i=game.lastIndexOf("})();");if(i<0)throw Error("engine closure missing");const instrumented=game.slice(0,i)+`window.__test={begin,loadFloor,player:()=>p,save:()=>save,run:()=>run,room:()=>room,enemies:()=>enemies,persist,hit,damage:n=>{p.inv=0;p.dash=0;dmgPlayer(n)},activeSkill,ultimateSkill,closeModal,setRole,runMods,draw,town,finish,enterHouse,startTraining,endTraining,choosePower,buildPanel,openJonathanDialogue,interaction,roomCleared,makePlayer,gearDetail,guest:()=>{coop={role:'guest'}},guestReward:applyGuestRewards,gearPanel,creditEssence,bossThink:expansionBossThink,telegraph,cap:P.CAP,healPlayer,petPanel,codexPanel,merchantPanel,achievementPanel,hubMenu,heroHub,collectionHub,petSupport,questPanel,nightmarePanel,craftPanel,attack,shots:()=>shots,clock:()=>clock,host:(role='warrior')=>{coop={role:'host'};partnerRole=role;partner={...makePlayer(205,365),role,damage:role==='warrior'?19:15,max:100,hp:100,crit:0,steal:0,inv:0,pet:null,paragon:null}},ally:()=>partner,reviveTick,hurtPartner,coopCombo,equipmentProfile,sidePanel,alchemyPanel,potionPanel,usePotion,professionPanel,contractPanel,quote:e=>P.quote(e,save),enchant:(id,level,rng)=>P.enchant(save,id,level,false,rng),layerBuilds:()=>floorLayerBuilds,free,synergyPanel,effects:()=>effects,updateHUD,codexPanel,enemyStatus};\n`+game.slice(i);
  const script=[...src.slice(0,-1),instrumented].join("\n")+"\nreturn {api:window.__vb,test:window.__test,X:globalThis.VBExpansion,B:globalThis.VBBlops,Q:globalThis.VBParagon};";
@@ -312,6 +312,26 @@ evo.test.setRole('warrior');evo.test.begin();evo.test.closeModal();let r=evo.tes
 evo.test.buildPanel();const map=evo.el.modal.children.find(b=>b.dataset.action==='build-map');map.onclick();let vp=evo.el.modal.children.find(b=>b.className==='power-map-viewport'),board=vp.children[0].children[0];check(board.children.filter(b=>b.className==='power-map-node').length===46,"all 43 powers and three synergies mapped");check(board.children.filter(b=>b.className==='power-map-school').length===7,"seven map columns");const node=board.children.find(b=>b.dataset.power==='granite');node.onclick();check(node.dataset.active==='yes'&&evo.el.modal.children.find(b=>b.className==='power-map-detail').textContent.includes('5/5'),"map node displays actual rank");const tools=evo.el.modal.children.find(b=>b.className==='power-map-tools');const oldWidth=vp.children[0].style.width;tools.children[1].onclick();check(vp.children[0].style.width!==oldWidth,"map zoom works");tools.children[2].onclick();check(vp.children[0].style.width===oldWidth,"map recenters");evo.el.modal.children.find(b=>b.dataset.action==='map-back').onclick();check(evo.el.modal.children.some(b=>b.dataset.action==='build-map'),"map returns to build");evo.test.closeModal();
 evo.test.room().blocks=[];let target=evo.test.enemies()[0];target.hp=target.max=10000;p.x=target.x;p.y=target.y+30;p.crit=0;r.ultimateCharge=100;const now=evo.test.clock(),base=evo.test.runMods().reduce||0;evo.test.ultimateSkill();check(r.ultimateCharge===0&&r.awakenedUntil===now+6&&r.awakenedRole==='warrior',"rank three activates actual six second awakening");check(Math.abs(evo.test.runMods().reduce-base-.10)<.00001,"awakening applies actual combat reduction");evo.test.updateHUD();check(evo.el.combatStatus.textContent.includes('Avatar de granit'),"awakening shown in HUD");evo.test.draw();evo.test.persist();evo=boot();r=evo.test.run();check(r.awakenedUntil===now+6&&Math.abs(evo.test.runMods().reduce-base-.10)<.00001,"awakening survives resume");check(!EX.awakenedMods(r,'warrior',now+6).reduce,"awakening expires at six seconds");check(!EX.awakenedMods(r,'mage',now).damage,"awakening class isolated");
 }
+// Local save resilience: reload through the real engine, without production data.
+{
+const key='valebrume-ultimate-roguelite-v1';
+store={};let safe=boot();safe.test.begin();safe.test.save().essence=42;safe.test.persist();
+const clean=store[key];check(boot().api.state().mode==='dungeon',"valid run still resumes");
+for(const [name,damage] of [
+['missing room blocks',s=>delete s.room.blocks],
+['malformed enemy',s=>s.enemies.push(null)],
+['invalid projectile hit list',s=>s.shots.push({x:1,y:2,vx:3,vy:4,ttl:1,d:2,hit:{bad:true}})],
+['invalid hero position',s=>s.p.x=null],
+['invalid hazards',s=>s.hazards={}],
+['invalid run powers',s=>s.run.powers=[null]]
+]){
+store={ [key]:clean };const data=JSON.parse(clean);damage(data.resume);store[key]=JSON.stringify(data);
+const recovered=boot();check(recovered.api.state().mode==='town'&&recovered.test.save().essence===42&&recovered.test.save().resume===null,"recover "+name+" without losing permanent essence");
+check(JSON.stringify(JSON.parse(store[key+'-invalid-resume']))===JSON.stringify(data.resume),"keep diagnostic snapshot "+name);
+}
+store={};safe=boot();safe.test.begin();const persisted=store[key];blockStorage=true;safe.test.save().essence=55;safe.test.persist();check(!safe.api.state().storageOK&&store[key]===persisted,"storage failure preserves previous disk save");blockStorage=false;safe.test.persist();check(safe.api.state().storageOK&&JSON.parse(store[key]).essence===55,"storage recovers and commits pending progress");
+}
+
 return passed;
 }
 const checks=smoke(files.slice(0,-1).map(f=>fs.readFileSync(path.join(base,f),'utf8')),fs.readFileSync(path.join(base,'index.html'),'utf8'));
