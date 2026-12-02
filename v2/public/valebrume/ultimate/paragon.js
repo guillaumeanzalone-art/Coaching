@@ -35,7 +35,7 @@ function normalize(raw){const legacyPoints=raw?.version===4?safeInt(raw.legacyPo
 function gain(s,n=1){if(!Number.isSafeInteger(n)||n<=0)return 0;const before=earned(s);s.rooms=Math.min(Number.MAX_SAFE_INTEGER,s.rooms+n);return earned(s)-before}
 function buy(s,id){if(!canBuy(s,id))return false;s.owned.push(id);return true}
 const resetCost=s=>Math.min(5,s.resets);
-function reset(s,wallet){const price=resetCost(s);if(!s.owned.length||(price>0&&(!wallet||!Number.isFinite(wallet.seals)||wallet.seals<price)))return false;if(price)wallet.seals-=price;s.owned=[];s.resets++;return true}
+function reset(s,wallet){const price=resetCost(s);if(!s.owned.length||(price>0&&(!wallet||!Number.isSafeInteger(wallet.seals)||wallet.seals<price)))return false;if(price)wallet.seals-=price;s.owned=[];s.resets=Math.min(Number.MAX_SAFE_INTEGER,s.resets+1);return true}
 function stats(s){const out={damage:0,hp:0,speed:0,heal:0,crit:0,haste:0,reduce:0,steal:0,counter:false,rempart:false,ghost:false,rest:false};for(const id of s.owned){const n=byId(id);if(n?.stat)out[n.stat]+=n.value}for(const [key,id] of [['counter','braise5'],['rempart','roche5'],['ghost','brume5'],['rest','lanterne5']])out[key]=s.owned.includes(id);return out}
 function mount(page,s,{editable,onClose,onBuy,onReset,canReset=()=>true}){
 page.replaceChildren();page.classList.add('vb-constellation');
