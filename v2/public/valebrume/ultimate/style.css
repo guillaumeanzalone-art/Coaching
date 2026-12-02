@@ -192,3 +192,24 @@ footer{flex-wrap:wrap;gap:4px}footer>div{flex:1;min-width:72px}footer button{pad
 #modal button[data-action="build-synergies"]{border:1px solid #d5bd85;background:linear-gradient(115deg,#514535,#2f4037)}
 #modal button[data-action="route-elite"]{border-left:4px solid #e8ab77;background:linear-gradient(115deg,#51382e,#2e3932)}
 #powers{max-height:48px;overflow:hidden}#powers .power-chip{display:inline-flex;align-items:center;justify-content:center;min-width:22px;border-width:1px;border-style:solid;border-radius:4px;background:#17241fda;padding:2px 4px}
+
+/* Refined combat HUD: high contrast, compact bars and real cooldown fill. */
+body:not(.saint-cyr-hub) #hud{top:7px;left:8px;right:8px;gap:4px;grid-template-columns:minmax(0,1fr) 36px;padding:7px;border:1px solid #827356;border-radius:9px;background:linear-gradient(140deg,#172720e8,#17201bdd);box-shadow:0 3px 8px #1119}
+body:not(.saint-cyr-hub) #essenceBadge{top:auto;bottom:8px;left:8px;z-index:2;min-width:0;font-size:10px;padding:3px 6px}
+body:not(.saint-cyr-hub) #touch{bottom:38px}
+body:not(.saint-cyr-hub) .location strong{font-size:clamp(12px,3.8vw,16px);overflow-wrap:anywhere}
+body:not(.saint-cyr-hub) .location small{font-size:10px;line-height:1.2}
+body:not(.saint-cyr-hub) .meter.hp{height:19px;border-radius:5px;border-color:#c49c84}
+body:not(.saint-cyr-hub) .meter.hp i{background:linear-gradient(90deg,#9b413f,#cf7866)}
+body:not(.saint-cyr-hub) .meter.hp.low i{background:linear-gradient(90deg,#9f342c,#e36a4c)}
+body:not(.saint-cyr-hub) .meter.hp span{line-height:17px;font-size:11px}
+body:not(.saint-cyr-hub) .meter.xp{height:13px;border-color:#a29e76}
+body:not(.saint-cyr-hub) .meter.xp i{background:linear-gradient(90deg,#728b57,#b8ca80)}
+body:not(.saint-cyr-hub) .meter.xp span{line-height:11px}
+#combatStatus{grid-column:1/-1;color:#f2d9a2;font-size:10px;line-height:1.2;background:#28352b;border-radius:4px;padding:3px 5px}
+body:not(.saint-cyr-hub) #powers{max-height:24px;flex-wrap:nowrap;overflow:hidden}
+body:not(.saint-cyr-hub) #buildBtn{justify-self:end;min-height:25px;padding:3px 7px;font-size:10px}
+#combatActions button{position:relative;overflow:hidden;isolation:isolate}
+#combatActions button::before{content:'';position:absolute;inset:auto 0 0;height:var(--ready,0%);background:#d6e6c11f;z-index:-1;pointer-events:none}
+#combatActions #ultimateSkill.charged{border-color:#f5d485;box-shadow:0 0 10px #d8b15a90;color:#ffe1a0}
+@media(max-height:570px){body:not(.saint-cyr-hub) #hud{padding:4px;gap:2px}body:not(.saint-cyr-hub) #touch{bottom:28px}body:not(.saint-cyr-hub) #powers{display:none}}
