@@ -361,8 +361,9 @@ store={};let lou=boot();lou.test.enterHouse();lou.test.player().x=75;lou.test.pl
 const descendants=node=>[node,...(node.children||[]).flatMap(descendants)],louNodes=()=>descendants(lou.el.modal),action=id=>louNodes().find(e=>e.dataset?.action===id);
 check(louNodes().some(e=>e.textContent?.includes('Lou · Souffle'))&&louNodes().some(e=>e.src==='lou/portrait.webp'),"Lou interactable in house with supplied portrait");
 check(lou.el.modal.children[0].className==='npc-choices'&&lou.el.modal.children[0].hidden&&lou.el.modal.children[1].className==='npc-dialogue-scene',"cinematic dock and hidden empty choices");
-check(lou.el.modal.children[1].children[0].src==='lou/portrait.webp'&&lou.el.modal.children[1].children[1].className==='npc-dialogue-copy',"portrait beside dialogue copy");
+check(lou.el.modal.children[1].children[0].src==='lou/portrait.webp'&&lou.el.modal.children[1].children[1].className==='npc-dialogue-copy',"portrait underneath dialogue copy");
 check(louNodes().some(e=>e.className==='npc-continue'),"single exit lives in dialogue footer");
+check(louNodes().some(e=>e.className==='npc-name')&&louNodes().some(e=>e.className==='npc-line'&&e.textContent.includes('Envie d’un raccourci')),"speaker and readable dialogue line separated");
 check(!louNodes().some(e=>e.dataset?.action?.startsWith('lou-floor-')),"Lou starts locked");
 lou.test.save().expansion.cleared=5;lou.test.save().essence=4;lou.test.louPanel();
 check(action('lou-floor-6').disabled,"insufficient essence disables passage");
