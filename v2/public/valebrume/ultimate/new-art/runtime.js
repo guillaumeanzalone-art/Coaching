@@ -63,6 +63,31 @@ const caveBlocks=Object.freeze([{x:29,y:132,w:57,h:20},{x:263,y:111,w:67,h:17},{
 function caveRoom(room){return {...room,mapArt:'cave-v1',blocks:caveBlocks.map(b=>({...b}))}}
 function caveFree(x,y,r){if(x-r<22||x+r>338||y-r<108||y+r>400)return false;return caveBlocks.every(b=>Math.hypot(x-Math.max(b.x,Math.min(x,b.x+b.w)),y-Math.max(b.y,Math.min(y,b.y+b.h)))>=r)}
 const caveSlots=Object.freeze(Array.from({length:6},(_,j)=>Array.from({length:7},(_,i)=>[60+i*40,158+j*36])).flat().filter(([x,y])=>Math.hypot(x-180,y-365)>55&&caveFree(x,y,18)));
+const doorKinds=Object.freeze({combat:{icon:'⚔',color:'#e4e9f1',name:'Combat normal'},elite:{icon:'♛',color:'#f59a58',name:'Élite'},rest:{icon:'✚',color:'#8cf0aa',name:'Fontaine de soin'},treasure:{icon:'◆',color:'#ffd36d',name:'Trésor'},merchant:{icon:'¤',color:'#ffdc80',name:'Boutique'},secret:{icon:'?',color:'#ba9bf8',name:'Salle secrète'},event:{icon:'!',color:'#9bd8f6',name:'Événement'},'biome-event':{icon:'✧',color:'#9bd8f6',name:'Événement'},pact:{icon:'☽',color:'#e28ba9',name:'Pacte'},boss:{icon:'☠',color:'#f27878',name:'Boss / palier obligatoire'},return:{icon:'⌂',color:'#c6ecdc',name:'Retour au village'}});
+const doorPositions=Object.freeze([123.75,213.75]);
+function chooseDoors(options,seed,floor,nextRequired,canReturn){
+ const normal={id:'combat'},rare=options.filter(v=>['secret','merchant','pact'].includes(v.id)),other=options.filter(v=>v.id!=='combat'),n=(((seed>>>0)^Math.imul(floor,0x9e3779b1))>>>0);
+ const pick=pool=>pool.length?pool[n%pool.length]:normal;
+ const advance=nextRequired?{id:'boss'}:canReturn?pick(rare.length?rare:options):normal;
+ let pair=canReturn?[{id:'return'},advance]:nextRequired?[{id:'boss'},{id:'boss'}]:[normal,pick(rare.length?rare:other)];
+ if(n&1)pair.reverse();
+ return pair.map((d,i)=>({...doorKinds[d.id],route:d.id==='boss'?'combat':d.id,id:d.id,x:doorPositions[i],y:125}));
+}
+function doorAt(doors,p){return doors.find(d=>Math.abs(p.x-d.x)<=11&&p.y<=130&&p.y>=105)||null}
+function drawDoors(g,doors,clock){
+ if(!ready(images.cave))return;
+ g.save();g.imageSmoothingEnabled=false;
+ for(const d of doors){
+ const x=d.x-11.25;
+ g.fillStyle='#141221';g.fillRect(x,30,22.5,76.6);
+ for(let y=56;y<107;y+=25)g.drawImage(images.cave,80,80,16,16,x,y,22.5,25);
+ const shade=g.createLinearGradient(0,30,0,85);shade.addColorStop(0,'#141221');shade.addColorStop(1,'#14122100');g.fillStyle=shade;g.fillRect(x,30,22.5,55);
+ g.fillStyle='#4b405e';g.fillRect(x-2,33,2,73);g.fillRect(x+22.5,33,2,73);
+ g.fillStyle='#211c30';g.fillRect(d.x-12,112,24,24);g.strokeStyle=d.color;g.lineWidth=1.5;g.strokeRect(d.x-11.5,112.5,23,23);
+ g.fillStyle=d.color;g.font='bold 17px system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(d.icon,d.x,124);
+ }
+ g.restore();
+}
 function drawCave(g){if(!ready(images.cave))return false;g.save();g.imageSmoothingEnabled=false;g.fillStyle='#191626';g.fillRect(0,0,360,500);g.drawImage(images.cave,0,30,360,400);g.restore();return true}
 function drawForge(g,x,y){if(!ready(images.forge))return false;g.save();g.imageSmoothingEnabled=false;g.drawImage(images.forge,12,20,121,105,x-78.5,y-136,157,136);g.restore();return true}
 function drawFountain(g,s,t){if(!ready(images.fountain))return false;const f=reduced()?0:Math.floor(Math.max(0,t)/.12)%16;g.save();g.imageSmoothingEnabled=false;g.drawImage(images.fountain,f*48,0,48,48,s.x-48,s.y-90,96,96);g.restore();return true}
@@ -93,5 +118,5 @@ function drawIslandBase(g,floor,seed,room){
  g.restore();return true;
 }
 function drawWater(g,floor,seed,t){if(reduced())return;const a=island(floor,seed);g.save();g.fillStyle='#a1d6ce';for(const r of a.ripples){const alpha=.05+.055*(1+Math.sin(t*1.35+r.phase))/2;g.globalAlpha=alpha;g.fillRect(Math.round(r.x+Math.sin(t*.7+r.phase)*2),Math.round(r.y),4,1)}g.restore()}
-root.VBNewArt={direction,frameAt,readyWarrior:()=>ready(images.warrior),usesCombo,drawWarrior,drawLucine,drawCelia,drawFlop,flopPose,caveRoom,caveFree,caveSlots,drawCave,caveReady:()=>ready(images.cave),drawForge,drawFountain,island,freeIsland,drawIslandBase,drawWater,shoreReady:()=>ready(images.shore)};
+root.VBNewArt={direction,frameAt,readyWarrior:()=>ready(images.warrior),usesCombo,drawWarrior,drawLucine,drawCelia,drawFlop,flopPose,caveRoom,caveFree,caveSlots,drawCave,chooseDoors,doorAt,drawDoors,doorKinds,caveReady:()=>ready(images.cave),drawForge,drawFountain,island,freeIsland,drawIslandBase,drawWater,shoreReady:()=>ready(images.shore)};
 })(globalThis);
