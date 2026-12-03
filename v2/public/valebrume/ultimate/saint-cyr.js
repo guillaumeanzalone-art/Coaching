@@ -1,11 +1,12 @@
 (function createHub(root){
 'use strict';
 const W=1504,H=1003,land=[[20,130],[220,130],[220,411],[405,418],[420,434],[438,418],[516,418],[518,162],[1007,162],[1007,305],[978,318],[978,416],[1100,416],[1100,266],[1470,266],[1470,600],[1100,600],[1100,535],[977,535],[977,685],[810,692],[804,910],[672,910],[672,694],[568,688],[550,668],[543,643],[517,637],[517,520],[258,520],[250,501],[196,501],[183,516],[20,516]];
-const blocks=[[55,145,180,254],[1193,290,1350,400],[712,169,778,215]];
+const lucineHouse=Object.freeze({x:118,y:320,w:142,h:190});
+const blocks=[[47,130,189,320],[1193,290,1350,400],[712,169,778,215]];
 const stations=Object.freeze([
  {id:'portal',name:'Donjon Ultime',x:745,y:225,r:15,color:'#a8e8d7',approach:{x:745,y:260}},
  {id:'lou',name:'Lou',x:842,y:246,r:12,color:'#e4c08a',approach:{x:842,y:276}},
- {id:'lucine',name:'Maison de Lucine',x:118,y:267,r:0,color:'#e0c3ff',approach:{x:118,y:282}},
+ {id:'lucine',name:'Maison de Lucine',x:76,y:332,r:0,color:'#e0c3ff',approach:{x:76,y:350}},
  {id:'forge',name:'Hugo',x:1295,y:507,r:16,color:'#f2c78e',approach:{x:1295,y:542}},
  {id:'magicarpe',name:'Magicarpe · Rebirth',x:736,y:880,r:25,color:'#b3e9ee',approach:{x:736,y:840}}
 ]);
@@ -19,8 +20,8 @@ function allySpawn(p){for(const [dx,dy] of [[22,0],[-22,0],[0,22],[0,-22]])if(fr
 function zoneAt(p){return p.x>=0&&p.x<W&&p.y>=0&&p.y<H?'island':null}
 function name(){return 'Saint Cyr · Village'}
 function camera(w,h,p){const scale=Math.max(.6,Math.min(1.25,w/430,h/490));return {id:'island',scale,x:W*scale<=w?(W*scale-w)/2:clamp(p.x*scale-w/2,0,W*scale-w),y:H*scale<=h?(H*scale-h)/2:clamp(p.y*scale-h*.52,0,H*scale-h)}}
-let map,hugo,hugoIdle;
-function assets(){if(!map){map=new Image();map.src='town/saint-cyr-new.png';hugo=new Image();hugo.src='town/hugo-town.png';hugoIdle=new Image();hugoIdle.src='town/hugo-idle.png'}}
+let map,hugo,hugoIdle,lucineArt;
+function assets(){if(!map){map=new Image();map.src='town/saint-cyr-new.png';hugo=new Image();hugo.src='town/hugo-town.png';hugoIdle=new Image();hugoIdle.src='town/hugo-idle.png';lucineArt=new Image();lucineArt.src='town/lucine-house.png'}}
  // Nine original frames, 200 ms each. A fixed source crop keeps the feet anchored.
 function hugoFrame(clock,reduced=false){return reduced||!Number.isFinite(clock)?0:Math.floor(Math.max(0,clock)*5+1e-8)%9}
 function drawHugoIdle(g,img,s,clock,reduced=false){
@@ -29,6 +30,11 @@ function drawHugoIdle(g,img,s,clock,reduced=false){
  g.drawImage(img,hugoFrame(clock,reduced)*62,0,62,60,s.x-25,s.y-60,62,60);g.restore();return true;
 }
 function label(g,x,y,text){g.font='bold 12px system-ui';g.textAlign='center';g.fillStyle='#13242bdd';g.fillRect(x-text.length*3.4-5,y-14,text.length*6.8+10,18);g.fillStyle='#f6e5bb';g.fillText(text,x,y)}
+function drawLucineHouse(g,img){
+ const {x,y,w,h}=lucineHouse;
+ if(!img?.complete||img.naturalWidth!==71||img.naturalHeight!==95)return false;
+ g.save();g.imageSmoothingEnabled=false;g.drawImage(img,x-w/2,y-h,w,h);g.restore();return true;
+}
 function building(g,x,y,w,h,kind){
  const forge=kind==='forge',roof=forge?'#67463b':'#514363',edge=forge?'#382b2b':'#312c46';
  const rect=(a,b,c,d,k)=>{g.fillStyle=k;g.fillRect(Math.round(a),Math.round(b),Math.round(c),Math.round(d))};
@@ -50,7 +56,7 @@ function draw(canvas,g,p,actors,heroArt,clock){
  const c=camera(w,h,p);g.save();g.translate(-c.x,-c.y);g.scale(c.scale,c.scale);g.imageSmoothingEnabled=false;
  if(map.complete&&map.naturalWidth>0)g.drawImage(map,0,0,W,H);else{g.fillStyle='#7e8748';g.beginPath();land.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()}
  const visible=actors.map(a=>({y:a.actor.y,draw:()=>heroArt(a.actor,a.role)}));
- visible.push({y:254,draw:()=>building(g,118,254,125,89,'lucine')},{y:400,draw:()=>building(g,1272,400,155,100,'forge')});
+ visible.push({y:lucineHouse.y,draw:()=>{if(drawLucineHouse(g,lucineArt))label(g,lucineHouse.x,lucineHouse.y-lucineHouse.h-8,'Maison de Lucine');else building(g,118,320,125,89,'lucine')}},{y:400,draw:()=>building(g,1272,400,155,100,'forge')});
  for(const s of stations){
   if(s.id==='lucine')continue;
   visible.push({y:s.y,draw:()=>{
@@ -62,5 +68,5 @@ function draw(canvas,g,p,actors,heroArt,clock){
  }
  visible.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());g.restore();g.setTransform(1,0,0,1,0,0);
 }
-root.VBSaintCyr={free,stationNear,nearLou,lou,stations,spawn,houseExit,allySpawn,name,zoneAt,point,camera,draw,hugoFrame,drawHugoIdle};
+root.VBSaintCyr={free,stationNear,nearLou,lou,stations,spawn,houseExit,allySpawn,name,zoneAt,point,camera,draw,hugoFrame,drawHugoIdle,drawLucineHouse,lucineHouse};
 })(globalThis);

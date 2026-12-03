@@ -410,6 +410,12 @@ go('portal');city.el.modal.children.find(e=>e.dataset.action==='portal-start').o
  check(calls[0][1]===0&&calls[1][1]===310&&calls[0].slice(5).join(',')===calls[1].slice(5).join(','),"Hugo frame selection preserves fixed anchor");
  check(!S.drawHugoIdle(g,{complete:false},s,0)&&!S.drawHugoIdle(g,{...img,naturalWidth:42},s,0),"Hugo static fallback for missing or invalid animation");
 }
+{
+ const S=boot().S,calls=[],g={save(){},restore(){},drawImage(...a){calls.push(a)}},img={complete:true,naturalWidth:71,naturalHeight:95};
+ check(S.drawLucineHouse(g,img)&&calls[0].slice(1).join(',')==='47,130,142,190'&&g.imageSmoothingEnabled===false,"Lucine original building uses exact double-scale pixel rendering");
+ check(!S.drawLucineHouse(g,{complete:false})&&!S.drawLucineHouse(g,{...img,naturalWidth:70}),"Lucine fallback for unavailable building art");
+ const s=S.stations.find(s=>s.id==='lucine');check(!S.free(118,210)&&!S.free(76,315)&&S.free(s.approach.x,s.approach.y)&&S.stationNear(s.approach)?.id==='lucine',"Lucine building collision and accessible left doorway");
+}
 return passed;
 }
 const checks=smoke(files.slice(0,-1).map(f=>fs.readFileSync(path.join(base,f),'utf8')),fs.readFileSync(path.join(base,'index.html'),'utf8'));
