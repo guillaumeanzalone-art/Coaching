@@ -6,7 +6,7 @@ const blocks=[[47,130,189,320],[1193,290,1350,400],[710,264,780,294]];
 const stations=Object.freeze([
  {id:'portal',name:'Donjon Ultime',x:745,y:300,r:25,color:'#a8e8d7',approach:{x:745,y:339}},
  {id:'lou',name:'Lou',x:824,y:319,r:12,color:'#e4c08a',approach:{x:824,y:349}},
- {id:'lucine',name:'Maison de Lucine',x:76,y:332,r:0,color:'#e0c3ff',approach:{x:76,y:350}},
+ {id:'lucine',name:'Maison de Lucine',x:76,y:353,r:13,color:'#e0c3ff',approach:{x:76,y:385}},
  {id:'forge',name:'Hugo',x:1295,y:507,r:16,color:'#f2c78e',approach:{x:1295,y:542}},
  {id:'magicarpe',name:'Magicarpe · Rebirth',x:736,y:880,r:25,color:'#b3e9ee',approach:{x:736,y:840}}
 ]);
@@ -20,8 +20,8 @@ function allySpawn(p){for(const [dx,dy] of [[22,0],[-22,0],[0,22],[0,-22]])if(fr
 function zoneAt(p){return p.x>=0&&p.x<W&&p.y>=0&&p.y<H?'island':null}
 function name(){return 'Saint Cyr · Village'}
 function camera(w,h,p){const scale=Math.max(.6,Math.min(1.25,w/430,h/490));return {id:'island',scale,x:W*scale<=w?(W*scale-w)/2:clamp(p.x*scale-w/2,0,W*scale-w),y:H*scale<=h?(H*scale-h)/2:clamp(p.y*scale-h*.52,0,H*scale-h)}}
-let map,hugo,hugoIdle,lucineArt,portalArt;
-function assets(){if(!map){map=new Image();map.src='town/saint-cyr-new.png';hugo=new Image();hugo.src='town/hugo-town.png';hugoIdle=new Image();hugoIdle.src='town/hugo-idle.png';lucineArt=new Image();lucineArt.src='town/lucine-house.png';portalArt=new Image();portalArt.src='town/portal-animated.png'}}
+let map,hugo,hugoIdle,lucineArt,portalArt,lucineNpc;
+function assets(){if(!map){map=new Image();map.src='town/saint-cyr-new.png';hugo=new Image();hugo.src='town/hugo-town.png';hugoIdle=new Image();hugoIdle.src='town/hugo-idle.png';lucineArt=new Image();lucineArt.src='town/lucine-house.png';portalArt=new Image();portalArt.src='town/portal-animated.png';lucineNpc=new Image();lucineNpc.src='town/lucine-npc.png'}}
  // Nine original frames, 200 ms each. A fixed source crop keeps the feet anchored.
 function hugoFrame(clock,reduced=false){return reduced||!Number.isFinite(clock)?0:Math.floor(Math.max(0,clock)*5+1e-8)%9}
 function drawHugoIdle(g,img,s,clock,reduced=false){
@@ -36,6 +36,14 @@ function drawPortal(g,img,s,clock,reduced=false){
  if(!img?.complete||img.naturalWidth!==651||img.naturalHeight!==864)return false;
  const f=portalFrame(clock,reduced);g.save();g.imageSmoothingEnabled=false;
  g.drawImage(img,(f%7)*93,Math.floor(f/7)*144,93,144,s.x-46.5,s.y-144,93,144);g.restore();return true;
+}
+// The supplied GIF is a turntable of eight directions, not an idle cycle.
+function guideForRole(role){return role==='mage'?{name:'Guillaume Anzalone',role:'warrior'}:{name:'Lucine Béthune',role:'mage'}}
+function guideFace(s,p){const dx=p.x-s.x,dy=p.y-s.y;return Math.hypot(dx,dy)>115||Math.hypot(dx,dy)<1?0:(Math.round(Math.atan2(dx,dy)/(Math.PI/4))+8)%8}
+function drawLucineNpc(g,img,s,p){
+ if(!img?.complete||img.naturalWidth!==384||img.naturalHeight!==48)return false;
+ const f=guideFace(s,p);g.save();g.imageSmoothingEnabled=false;
+ g.drawImage(img,f*48,0,48,48,s.x-36,s.y-69,72,72);g.restore();return true;
 }
 function drawLucineHouse(g,img){
  const {x,y,w,h}=lucineHouse;
@@ -65,8 +73,12 @@ function draw(canvas,g,p,actors,heroArt,clock){
  const visible=actors.map(a=>({y:a.actor.y,draw:()=>heroArt(a.actor,a.role)}));
  visible.push({y:lucineHouse.y,draw:()=>{if(drawLucineHouse(g,lucineArt))label(g,lucineHouse.x,lucineHouse.y-lucineHouse.h-8,'Maison de Lucine');else building(g,118,320,125,89,'lucine')}},{y:400,draw:()=>building(g,1272,400,155,100,'forge')});
  for(const s of stations){
-  if(s.id==='lucine')continue;
   visible.push({y:s.y,draw:()=>{
+   if(s.id==='lucine'){
+    const guide=guideForRole(actors.some(a=>a.role==='mage')?'mage':actors[0]?.role),face=(8-guideFace(s,p))%8;
+    if(guide.role==='warrior'||!drawLucineNpc(g,lucineNpc,s,p))heroArt({x:s.x,y:s.y,face,walk:0,moving:false,weaponKind:guide.role==='warrior'?'sword':'staff',weaponRarity:0,armorRarity:0},guide.role);
+    label(g,s.x,s.y-76,guide.name);return;
+   }
    if(s.id==='forge'&&drawHugoIdle(g,hugoIdle,s,clock,!!root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)){label(g,s.x,s.y-72,'Hugo');return}
    if(s.id==='forge'&&hugo.complete&&hugo.naturalWidth){const h=64,w=h*hugo.naturalWidth/hugo.naturalHeight;g.drawImage(hugo,s.x-w/2,s.y-h,w,h);label(g,s.x,s.y-h-9,'Hugo');return}
    if(s.id==='portal'){if(drawPortal(g,portalArt,s,clock,!!root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)){label(g,s.x,s.y-148,'Donjon Ultime');return}g.save();g.translate(s.x,s.y);g.scale(1.65,1.65);root.VBArt.drawStation(g,{...s,x:0,y:0},clock,stationNear(p)?.id===s.id);g.restore();return}
@@ -75,5 +87,5 @@ function draw(canvas,g,p,actors,heroArt,clock){
  }
  visible.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());g.restore();g.setTransform(1,0,0,1,0,0);
 }
-root.VBSaintCyr={free,stationNear,nearLou,lou,stations,spawn,houseExit,allySpawn,name,zoneAt,point,camera,draw,hugoFrame,drawHugoIdle,drawLucineHouse,lucineHouse,portalFrame,drawPortal};
+root.VBSaintCyr={free,stationNear,nearLou,lou,stations,spawn,houseExit,allySpawn,name,zoneAt,point,camera,draw,hugoFrame,drawHugoIdle,drawLucineHouse,lucineHouse,portalFrame,drawPortal,guideForRole,guideFace,drawLucineNpc};
 })(globalThis);

@@ -255,3 +255,16 @@ body:not(.saint-cyr-hub) #buildBtn{justify-self:end;min-height:25px;padding:3px 
 #modal .npc-continue button strong::after{content:'  ▾';color:#b4d8ee}
 @media(max-width:430px){#modal.npc-dialogue{gap:7px}#modal .npc-dialogue-scene{--portrait-width:38%;padding-top:35px;max-height:62%}#modal .npc-dialogue-copy{padding:9px 10px 8px max(72px,25%)}#modal .npc-dialogue-copy .npc-line{font-size:13px;line-height:1.45}#modal .npc-choices{max-height:32%;width:94%}}
 @media(max-height:500px){#modal.npc-dialogue{gap:4px}#modal .npc-dialogue-scene{padding-top:10px;max-height:62%}#modal .npc-portrait{max-height:45dvh}#modal .npc-dialogue-copy{padding-top:5px;padding-bottom:5px}#modal .npc-dialogue-copy .npc-line{font-size:12px;line-height:1.4}#modal .npc-choices{max-height:33%}#modal .npc-choices button{min-height:34px;padding:4px}}
+
+/* Separate basic attack and skill controls. Two rows keep the left thumb clear. */
+#combatActions,#combatActions:has(#potionBtn:not([hidden])){display:grid;grid-template-columns:repeat(3,clamp(42px,12vw,60px));gap:5px;align-items:end;justify-items:center}
+#combatActions button,#combatActions:has(#potionBtn:not([hidden])) button{width:clamp(42px,12vw,60px);height:clamp(42px,12vw,60px);min-height:0;font-size:20px}
+#combatActions #ultimateSkill{grid-column:1;grid-row:1}
+#combatActions #activeSkill{grid-column:2;grid-row:1}
+#combatActions #potionBtn{grid-column:1;grid-row:2}
+#combatActions #basicAttack{grid-column:3;grid-row:2;pointer-events:auto;border-radius:50%;width:clamp(48px,14vw,68px);height:clamp(48px,14vw,68px);display:grid;place-content:center;gap:3px;padding:0;line-height:1;font-size:23px;background:radial-gradient(circle at 30% 20%,#956754,#4c3031 72%);color:#fff1ce;border:2px solid #e6ba82;box-shadow:0 3px 8px #1119;touch-action:none;user-select:none;-webkit-user-select:none}
+#combatActions #basicAttack small{font-size:8px;letter-spacing:.3px}
+#combatActions #basicAttack.cooling{filter:saturate(.6);opacity:.75}
+#combatActions #basicAttack:disabled{opacity:.42}
+#combatActions #basicAttack[hidden]{display:none}
+#combatActions #dodge,#combatActions:has(#potionBtn:not([hidden])) #dodge{grid-column:2;grid-row:2}
