@@ -65,6 +65,7 @@ jobs:
         run: |
           echo "Republication de GA Coaching ${{ env.RELEASE_VERSION }}"
           echo "Code source : ${{ github.sha }}"
+          echo "Mise à jour : fourchettes de charge, HP récupération et Valebrume"
           echo "Exécution : ${{ github.run_id }}"
 
       - name: Installer les dépendances
@@ -73,7 +74,7 @@ jobs:
       - name: Verify RPG replacement and archived TCG
         run: npm run test:rpg-transition
 
-      - name: Verify PR-based workout loads and mobile ergonomics
+      - name: Verify recovery HP load intervals and mobile ergonomics
         run: npm run test:training-ux
 
       - name: Verify Coach HQ dashboard and RPE security
