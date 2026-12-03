@@ -358,21 +358,25 @@ combat.test.host();p.dash=0;p.dodge=0;p.inv=0;r.ultimateCharge=10;combat.api.dod
 
 {
 store={};let lou=boot();lou.test.enterHouse();lou.test.player().x=75;lou.test.player().y=320;lou.test.interaction();lou.test.interact();
-check(lou.el.modal.children[0].textContent.includes('Lou')&&lou.el.modal.children.some(e=>e.src==='lou/portrait.webp'),"Lou interactable in house with supplied portrait");
-check(!lou.el.modal.children.some(e=>e.dataset.action?.startsWith('lou-floor-')),"Lou starts locked");
+const descendants=node=>[node,...(node.children||[]).flatMap(descendants)],louNodes=()=>descendants(lou.el.modal),action=id=>louNodes().find(e=>e.dataset?.action===id);
+check(louNodes().some(e=>e.textContent?.includes('Lou · Souffle'))&&louNodes().some(e=>e.src==='lou/portrait.webp'),"Lou interactable in house with supplied portrait");
+check(lou.el.modal.children[0].className==='npc-choices'&&lou.el.modal.children[0].hidden&&lou.el.modal.children[1].className==='npc-dialogue-scene',"cinematic dock and hidden empty choices");
+check(lou.el.modal.children[1].children[0].src==='lou/portrait.webp'&&lou.el.modal.children[1].children[1].className==='npc-dialogue-copy',"portrait beside dialogue copy");
+check(louNodes().some(e=>e.className==='npc-continue'),"single exit lives in dialogue footer");
+check(!louNodes().some(e=>e.dataset?.action?.startsWith('lou-floor-')),"Lou starts locked");
 lou.test.save().expansion.cleared=5;lou.test.save().essence=4;lou.test.louPanel();
-check(lou.el.modal.children.find(e=>e.dataset.action==='lou-floor-6').disabled,"insufficient essence disables passage");
+check(action('lou-floor-6').disabled,"insufficient essence disables passage");
 lou.test.begin(6);check(lou.api.state().mode==='town'&&lou.test.save().essence===4,"direct unpaid entry rejected");
-lou.test.save().essence=12;lou.test.louPanel();const passage=()=>lou.el.modal.children.find(e=>e.dataset.action==='lou-floor-6');
+lou.test.save().essence=12;lou.test.louPanel();const passage=()=>action('lou-floor-6');check(!lou.el.modal.children[0].hidden&&lou.el.modal.children[0].children.includes(passage()),"choices separated above portrait and dialogue");
 passage().onclick();check(lou.test.save().essence===12&&lou.api.state().mode==='town',"confirmation does not charge");
-lou.el.modal.children.find(e=>e.dataset.action==='lou-back').onclick();check(lou.test.save().essence===12,"cancel free");
-passage().onclick();const pay=lou.el.modal.children.find(e=>e.dataset.action==='lou-pay');const rooms=lou.test.save().paragonV3.rooms;pay.onclick();
+action('lou-back').onclick();check(lou.test.save().essence===12,"cancel free");
+passage().onclick();const pay=action('lou-pay');const rooms=lou.test.save().paragonV3.rooms;pay.onclick();
 check(lou.api.state().floor===6&&lou.test.save().essence===7&&lou.test.run().level===1&&lou.test.run().powers.size===0&&lou.test.run().loot===0&&lou.test.save().paragonV3.rooms===rooms,"paid skip starts correct floor without artificial rewards");
 pay.onclick();check(lou.test.save().essence===7,"stale pay cannot charge twice");
 lou=boot();check(lou.api.state().floor===6&&lou.test.save().essence===7,"payment and expedition persist together");
 store={};lou=boot();lou.test.save().expansion.cleared=5;lou.test.save().essence=10;lou.test.enterHouse();lou.test.persist();blockStorage=true;lou.test.begin(6);blockStorage=false;
 check(lou.api.state().mode==='town'&&lou.test.save().essence===10&&lou.test.save().runs===0,"failed persistence cancels paid entry");
-lou.test.host();lou.test.begin(6);check(lou.api.state().mode==='town'&&lou.test.save().essence===10,"coop cannot pay for shortcut");
+lou.test.host();lou.test.begin(6);check(lou.api.state().mode==='town'&&lou.test.save().essence===10,"coop cannot pay for shortcut");lou.test.closeModal();lou.test.gearPanel();check(!lou.el.modal.children.some(e=>e.className==='npc-dialogue-scene'),"normal menus remain normal after dialogue");
 }
 return passed;
 }
