@@ -1,50 +1,58 @@
 (function createHub(root){
 'use strict';
-// Native art coordinates. Three world units per source pixel; district offsets
-// are included in the existing player position, including coop snapshots.
-const UNIT=3, zones={
- square:{name:'Saint Cyr · Place du village',file:'square.png',ox:0,w:320,h:320,
-  land:[[0,0],[198,0],[198,42],[207,55],[222,59],[230,72],[230,251],[224,263],[214,268],[119,268],[113,260],[110,240],[105,220],[0,220]],
-  blocks:[[0,0,124,27],[0,27,34,40],[39,4,118,98],[0,64,62,153],[149,135,172,157],[201,188,222,204],[6,185,20,199]],
-  links:[{x:176,y:10,to:'lou',arrival:[157,292],name:'Maison de Lou'},{x:9,y:164,to:'quay',arrival:[176,109],name:'Quartier des maisons'}]},
- lou:{name:'Saint Cyr · Jardin de Lou',file:'lou-garden.png',ox:1200,w:320,h:320,
-  land:[[110,36],[259,36],[270,53],[270,225],[277,245],[289,253],[320,261],[320,320],[56,320],[56,115],[64,100],[93,91],[104,75]],
-  blocks:[[202,126,276,213],[143,123,167,154],[63,136,82,151],[83,151,98,162],[181,204,196,219]],
-  links:[{x:157,y:309,to:'square',arrival:[176,27],name:'Place du village'}],door:[239,220]},
- quay:{name:'Saint Cyr · Quartier des maisons',file:'quay.png',ox:2400,w:192,h:144,
-  land:[[0,89],[192,89],[192,117],[153,117],[146,112],[102,112],[94,116],[63,116],[58,120],[0,120]],
-  blocks:[[30,91,41,98],[51,98,60,101],[126,91,146,98],[164,84,175,99]],
-  links:[{x:182,y:106,to:'square',arrival:[25,164],name:'Place du village'}]}
-};
+const W=1504,H=1003,land=[[20,130],[220,130],[220,411],[405,418],[420,434],[438,418],[516,418],[518,162],[1007,162],[1007,305],[978,318],[978,416],[1100,416],[1100,266],[1470,266],[1470,600],[1100,600],[1100,535],[977,535],[977,685],[810,692],[804,910],[672,910],[672,694],[568,688],[550,668],[543,643],[517,637],[517,520],[258,520],[250,501],[196,501],[183,516],[20,516]];
+const blocks=[[55,145,180,254],[1193,290,1350,400],[712,169,778,215]];
+const stations=Object.freeze([
+ {id:'portal',name:'Donjon Ultime',x:745,y:225,r:15,color:'#a8e8d7',approach:{x:745,y:260}},
+ {id:'lou',name:'Lou',x:842,y:246,r:12,color:'#e4c08a',approach:{x:842,y:276}},
+ {id:'lucine',name:'Maison de Lucine',x:118,y:267,r:0,color:'#e0c3ff',approach:{x:118,y:282}},
+ {id:'forge',name:'Hugo',x:1295,y:507,r:16,color:'#f2c78e',approach:{x:1295,y:542}},
+ {id:'magicarpe',name:'Magicarpe · Rebirth',x:736,y:880,r:25,color:'#b3e9ee',approach:{x:736,y:840}}
+]);
+const lou=stations[1],spawn=()=>({x:744,y:480}),houseExit=()=>({x:745,y:285}),point=(_id,x,y)=>({x,y});
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-const point=(id,x,y)=>({x:zones[id].ox+x*UNIT,y:y*UNIT});
-function zoneAt(p){return Object.entries(zones).find(([,z])=>p.x>=z.ox&&p.x<z.ox+z.w*UNIT&&p.y>=0&&p.y<z.h*UNIT)?.[0]||null}
-function local(p,id=zoneAt(p)){return id?{x:(p.x-zones[id].ox)/UNIT,y:p.y/UNIT}:null}
-function inPoly(x,y,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [ax,ay]=poly[i],[bx,by]=poly[j];if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)inside=!inside}return inside}
-function free(x,y,r=9){const id=zoneAt({x,y});if(!id)return false;const z=zones[id],q=local({x,y},id),rad=Math.min(4,Math.max(1,r/UNIT));if(id==='lou'&&Math.hypot(q.x-218,q.y-230)<rad+4)return false;return [[0,0],[rad,0],[-rad,0],[0,rad],[0,-rad],[rad*.707,rad*.707],[-rad*.707,rad*.707],[rad*.707,-rad*.707],[-rad*.707,-rad*.707]].every(([dx,dy])=>{const a=q.x+dx,b=q.y+dy;return inPoly(a,b,z.land)&&!z.blocks.some(([x1,y1,x2,y2])=>a>=x1&&a<=x2&&b>=y1&&b<=y2)})}
-const spawn=()=>point('square',165,181), houseExit=()=>point('lou',239,220);
-const lou=Object.freeze({...point('lou',218,230),id:'lou',name:'Lou',symbol:'◆',color:'#e4c08a'});
-const refuge=point('square',160,169);
-function near(p){return zoneAt(p)==='square'&&Math.hypot(p.x-refuge.x,p.y-refuge.y)<=34}
-function nearLou(p){return zoneAt(p)==='lou'&&Math.hypot(p.x-lou.x,p.y-lou.y)<=35}
-function nearHouse(p){return zoneAt(p)==='lou'&&Math.hypot(p.x-houseExit().x,p.y-houseExit().y)<=27}
-function link(p){const id=zoneAt(p);if(!id)return null;const q=local(p,id);return zones[id].links.find(l=>Math.hypot(q.x-l.x,q.y-l.y)<=9)||null}
-function travel(p){const l=link(p);if(!l)return null;const q=point(l.to,...l.arrival);return free(q.x,q.y)?q:null}
-function allySpawn(p){for(const [dx,dy] of [[15,0],[-15,0],[0,15],[0,-15]])if(free(p.x+dx,p.y+dy))return {x:p.x+dx,y:p.y+dy};return {x:p.x,y:p.y}}
-function name(p){return zones[zoneAt(p)]?.name||zones.square.name}
-function camera(w,h,p){const id=zoneAt(p)||'square',z=zones[id],mw=z.w*UNIT,mh=z.h*UNIT,scale=Math.max(.65,Math.min(1.35,w/(150*UNIT),h/(160*UNIT))),q=zoneAt(p)?p:spawn();return {id,scale,x:mw*scale<=w?(mw*scale-w)/2:clamp((q.x-z.ox)*scale-w/2,0,mw*scale-w),y:mh*scale<=h?(mh*scale-h)/2:clamp(q.y*scale-h*.53,0,mh*scale-h)}}
-const images={};function art(id){if(!images[id]){const img=new Image();img.src='town/'+zones[id].file;images[id]=img}return images[id]}
-function draw(canvas,g,p,actors,heroArt,clock){
- const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight),dpr=Math.min(root.devicePixelRatio||1,2),cw=Math.round(w*dpr),ch=Math.round(h*dpr);if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#21465a';g.fillRect(0,0,w,h);
- const c=camera(w,h,p),z=zones[c.id],img=art(c.id);g.save();g.translate(-c.x,-c.y);g.scale(c.scale,c.scale);g.imageSmoothingEnabled=false;
- if(img.complete&&img.naturalWidth===z.w&&img.naturalHeight===z.h)g.drawImage(img,0,0,z.w*UNIT,z.h*UNIT);else{g.fillStyle='#658953';g.beginPath();z.land.forEach(([x,y],i)=>i?g.lineTo(x*UNIT,y*UNIT):g.moveTo(x*UNIT,y*UNIT));g.closePath();g.fill()}
- function marker(x,y,label){g.fillStyle='#10232dcc';g.fillRect(x*UNIT-8,y*UNIT-4,16,8);g.fillStyle='#f4ddaa';g.font='bold 11px system-ui';g.textAlign='center';g.fillText(label,x*UNIT,y*UNIT-12)}
- for(const l of z.links)marker(l.x,l.y,l.name);if(z.door)marker(...z.door,'Maison');if(c.id==='square')marker(160,169,'Services du village');
- g.translate(-z.ox,0);
- const visible=actors.filter(a=>zoneAt(a.actor)===c.id).map(a=>({y:a.actor.y,draw:()=>heroArt(a.actor,a.role)}));
- if(c.id==='lou')visible.push({y:lou.y,draw:()=>root.VBArt.drawStation(g,lou,clock,nearLou(p))});
- visible.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());
- g.restore();g.setTransform(1,0,0,1,0,0);
+function inPoly(x,y){let inside=false;for(let i=0,j=land.length-1;i<land.length;j=i++){const [ax,ay]=land[i],[bx,by]=land[j];if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)inside=!inside}return inside}
+function free(x,y,r=9){if(!Number.isFinite(x)||!Number.isFinite(y))return false;const rad=Math.max(1,Math.min(24,r));if(stations.some(s=>s.r&&Math.hypot(s.x-x,s.y-y)<s.r+rad))return false;return [[0,0],[rad,0],[-rad,0],[0,rad],[0,-rad],[rad*.707,rad*.707],[-rad*.707,rad*.707],[rad*.707,-rad*.707],[-rad*.707,-rad*.707]].every(([dx,dy])=>{const a=x+dx,b=y+dy;return inPoly(a,b)&&!blocks.some(([x1,y1,x2,y2])=>a>=x1&&a<=x2&&b>=y1&&b<=y2)})}
+function stationNear(p){return stations.map(s=>({s,d:Math.hypot(s.x-p.x,s.y-p.y)})).filter(a=>a.d<=52).sort((a,b)=>a.d-b.d)[0]?.s||null}
+function nearLou(p){return stationNear(p)?.id==='lou'}
+function allySpawn(p){for(const [dx,dy] of [[22,0],[-22,0],[0,22],[0,-22]])if(free(p.x+dx,p.y+dy))return {x:p.x+dx,y:p.y+dy};return spawn()}
+function zoneAt(p){return p.x>=0&&p.x<W&&p.y>=0&&p.y<H?'island':null}
+function name(){return 'Saint Cyr · Village'}
+function camera(w,h,p){const scale=Math.max(.6,Math.min(1.25,w/430,h/490));return {id:'island',scale,x:W*scale<=w?(W*scale-w)/2:clamp(p.x*scale-w/2,0,W*scale-w),y:H*scale<=h?(H*scale-h)/2:clamp(p.y*scale-h*.52,0,H*scale-h)}}
+let map,hugo;
+function assets(){if(!map){map=new Image();map.src='town/saint-cyr-new.png';hugo=new Image();hugo.src='town/hugo-town.png'}}
+function label(g,x,y,text){g.font='bold 12px system-ui';g.textAlign='center';g.fillStyle='#13242bdd';g.fillRect(x-text.length*3.4-5,y-14,text.length*6.8+10,18);g.fillStyle='#f6e5bb';g.fillText(text,x,y)}
+function building(g,x,y,w,h,kind){
+ const forge=kind==='forge',roof=forge?'#67463b':'#514363',edge=forge?'#382b2b':'#312c46';
+ const rect=(a,b,c,d,k)=>{g.fillStyle=k;g.fillRect(Math.round(a),Math.round(b),Math.round(c),Math.round(d))};
+ const poly=(pts,k)=>{g.fillStyle=k;g.beginPath();pts.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.closePath();g.fill()};
+ rect(x-w/2-5,y-7,w+10,12,'#29352766');
+ rect(x-w/2,y-h*.62,w,h*.62,'#584838');rect(x-w/2+4,y-h*.62+3,w-8,h*.62-6,forge?'#b18b5d':'#bb9c91');
+ for(let i=0;i<4;i++){rect(x-w/2+5,y-h*.58+i*12,w-10,2,'#765c53')}
+ poly([[x-w/2-8,y-h*.58],[x,y-h-15],[x+w/2+8,y-h*.58]],edge);
+ poly([[x-w/2-3,y-h*.61],[x,y-h-9],[x+w/2+3,y-h*.61]],roof);
+ for(let i=1;i<5;i++){const f=i/5,yy=y-h-9+(h*.39+9)*f,ww=(w/2+3)*f;rect(x-ww,yy,ww*2,2,forge?'#95664a':'#827398')}
+ rect(x-12,y-39,24,39,'#3a3031');rect(x-8,y-35,16,35,'#684d40');rect(x+4,y-15,3,3,'#e4c584');
+ for(const off of [-w*.32,w*.32]){rect(x+off-10,y-45,20,20,'#41333b');rect(x+off-7,y-42,14,14,forge?'#e7a24a':'#c3a7e8');rect(x+off-1,y-42,2,14,'#5d4850')}
+ if(forge){rect(x+w*.29,y-h-6,16,30,'#52423d');rect(x+w*.27,y-h-9,22,6,'#806257')}
+ label(g,x,y-h-24,forge?'Forge de Hugo':'Maison de Lucine');
 }
-root.VBSaintCyr={free,near,nearLou,nearHouse,lou,link,travel,spawn,houseExit,allySpawn,name,zoneAt,point,camera,draw};
+function draw(canvas,g,p,actors,heroArt,clock){
+ assets();const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight),dpr=Math.min(root.devicePixelRatio||1,2),cw=Math.round(w*dpr),ch=Math.round(h*dpr);
+ if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#377069';g.fillRect(0,0,w,h);
+ const c=camera(w,h,p);g.save();g.translate(-c.x,-c.y);g.scale(c.scale,c.scale);g.imageSmoothingEnabled=false;
+ if(map.complete&&map.naturalWidth>0)g.drawImage(map,0,0,W,H);else{g.fillStyle='#7e8748';g.beginPath();land.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()}
+ const visible=actors.map(a=>({y:a.actor.y,draw:()=>heroArt(a.actor,a.role)}));
+ visible.push({y:254,draw:()=>building(g,118,254,125,89,'lucine')},{y:400,draw:()=>building(g,1272,400,155,100,'forge')});
+ for(const s of stations){
+  if(s.id==='lucine')continue;
+  visible.push({y:s.y,draw:()=>{
+   if(s.id==='forge'&&hugo.complete&&hugo.naturalWidth){const h=64,w=h*hugo.naturalWidth/hugo.naturalHeight;g.drawImage(hugo,s.x-w/2,s.y-h,w,h);label(g,s.x,s.y-h-9,'Hugo');return}
+   if(s.id==='portal'){g.save();g.translate(s.x,s.y);g.scale(1.65,1.65);root.VBArt.drawStation(g,{...s,x:0,y:0},clock,stationNear(p)?.id===s.id);g.restore();return}
+   root.VBArt.drawStation(g,s,clock,stationNear(p)?.id===s.id);
+  }});
+ }
+ visible.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());g.restore();g.setTransform(1,0,0,1,0,0);
+}
+root.VBSaintCyr={free,stationNear,nearLou,lou,stations,spawn,houseExit,allySpawn,name,zoneAt,point,camera,draw};
 })(globalThis);

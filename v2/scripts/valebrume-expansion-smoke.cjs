@@ -357,7 +357,7 @@ combat.test.host();p.dash=0;p.dodge=0;p.inv=0;r.ultimateCharge=10;combat.api.dod
 }
 
 {
-store={};let lou=boot();Object.assign(lou.test.player(),lou.S.point('lou',218,239));lou.test.interaction();lou.test.interact();
+store={};let lou=boot();Object.assign(lou.test.player(),lou.S.lou.approach);lou.test.interaction();lou.test.interact();
 const descendants=node=>[node,...(node.children||[]).flatMap(descendants)],louNodes=()=>descendants(lou.el.modal),action=id=>louNodes().find(e=>e.dataset?.action===id);
 check(louNodes().some(e=>e.textContent?.includes('Lou · Souffle'))&&louNodes().some(e=>e.src==='lou/portrait.webp'),"Lou interactable outside house with supplied portrait");
 check(lou.el.modal.children[0].className==='npc-choices'&&lou.el.modal.children[0].hidden&&lou.el.modal.children[1].className==='npc-dialogue-scene',"cinematic dock and hidden empty choices");
@@ -387,28 +387,20 @@ check(Math.abs(aspect({clientWidth:360,clientHeight:750,width:360,height:500})-1
 check(aspect({width:0,height:0})===1,"Lou safe aspect fallback");
 }
 {
-store={};const city=boot(),S=city.S,walk=(id,x,y)=>{const a=S.point(id,x,y);return S.free(a.x,a.y)};
-check(S.zoneAt(city.test.player())==='square'&&S.free(city.test.player().x,city.test.player().y),"new game starts on walkable village square");
-check(!walk('square',270,160)&&!walk('square',80,60)&&!walk('square',160,146),"village water, house and fountain block movement");
-check(!walk('lou',240,165)&&!walk('lou',155,140)&&!walk('lou',10,170),"garden house, well and water block movement");
-check(!walk('quay',80,45)&&!walk('quay',80,137),"quay roofs and water block movement");
-const connected=(id,start,end)=>{const queue=[start],seen=new Set([start.join(',')]);for(let i=0;i<queue.length;i++){const [x,y]=queue[i];if(Math.hypot(x-end[0],y-end[1])<3)return true;for(const [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){const a=[x+dx,y+dy],key=a.join(',');if(!seen.has(key)&&walk(id,...a)){seen.add(key);queue.push(a)}}}return false};
-check(connected('square',[165,181],[176,10]),"square spawn reaches Lou garden exit");
-check(connected('square',[165,181],[9,164]),"square spawn reaches quay exit");
-check(connected('lou',[157,292],[239,220])&&connected('lou',[157,292],[157,309]),"garden arrival reaches house and return");
-check(connected('quay',[176,109],[182,106])&&connected('quay',[176,109],[13,109]),"quay corridor connected");
-const go=(id,x,y)=>{Object.assign(city.test.player(),S.point(id,x,y));city.test.interaction();city.test.interact()};
-go('square',176,10);check(S.zoneAt(city.test.player())==='lou'&&S.free(city.test.player().x,city.test.player().y),"actual interaction enters garden");
-go('lou',218,239);check(city.el.modal.children.some(e=>e.className==='npc-dialogue-scene'),"Lou speaks outdoors");city.test.closeModal();go('lou',239,220);check(city.X.indoorStations.length===1&&city.X.indoorStations[0].id==='exit',"house is empty except exit");
-city.test.draw();city.test.player().x=180;city.test.player().y=380;city.test.interaction();city.test.interact();
-check(S.zoneAt(city.test.player())==='lou'&&S.nearHouse(city.test.player()),"house exit returns to correct garden door");
-go('lou',157,309);check(S.zoneAt(city.test.player())==='square',"garden return to square");
-go('square',9,164);check(S.zoneAt(city.test.player())==='quay',"actual quay transition");
-go('quay',182,106);check(S.zoneAt(city.test.player())==='square',"quay return to square");
-go('square',160,169);check(city.el.modal.children.some(e=>e.dataset.action==='hub-start')&&city.el.modal.children.some(e=>e.dataset.action==='hub-hero')&&!city.el.modal.children.some(e=>e.dataset.action==='hub-house'),"village services accessible outside Lou house");city.test.closeModal();
-check(!S.free(S.lou.x,S.lou.y)&&connected('lou',[157,292],[218,239]),"Lou has collision and reachable interaction");
-for(const id of ['square','lou','quay']){const pos=id==='square'?S.spawn():id==='lou'?S.houseExit():S.point('quay',176,109);Object.assign(city.test.player(),pos);city.test.draw();const cam=S.camera(390,700,pos);check(cam.id===id&&Number.isFinite(cam.scale)&&cam.scale>0,"camera "+id)}
+store={};const city=boot(),S=city.S;
+const p=city.test.player();check(S.zoneAt(p)==='island'&&S.free(p.x,p.y),"single island spawn walkable");
+check(!S.free(300,300)&&!S.free(1050,350)&&!S.free(1150,850),"water and isolated islets blocked");
+check(!S.free(118,210)&&!S.free(1272,360),"both buildings solid");
+check(!S.free(S.lou.x,S.lou.y),"Lou collision");
+const seen=new Set(),queue=[[744,480]];seen.add('744,480');for(let i=0;i<queue.length;i++){const [x,y]=queue[i];for(const [dx,dy] of [[8,0],[-8,0],[0,8],[0,-8]]){const a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&S.free(a,b)){seen.add(k);queue.push([a,b])}}}
+for(const s of S.stations){check(S.free(s.approach.x,s.approach.y)&&queue.some(([x,y])=>Math.hypot(x-s.approach.x,y-s.approach.y)<=12),"walkable route to "+s.id);check(S.stationNear(s.approach)?.id===s.id,"correct interaction "+s.id)}
+const go=id=>{Object.assign(p,S.stations.find(s=>s.id===id).approach);city.test.interaction();city.test.interact()};
+for(const [id,title] of [['forge','Forge de Hugo'],['lucine','Maison de Lucine'],['magicarpe','Magicarpe'],['portal','Portail du Donjon Ultime']]){go(id);check(city.el.modal.children[0].textContent.includes(title),"actual menu "+id);city.test.closeModal()}
+go('lou');check(city.el.modal.children.some(e=>e.className==='npc-dialogue-scene'),"Lou cinematic dialogue next to portal");city.test.closeModal();
+for(const s of S.stations){Object.assign(p,s.approach);city.test.draw();const cam=S.camera(390,700,p);check(cam.id==='island'&&Number.isFinite(cam.scale),"camera "+s.id)}
+go('portal');city.el.modal.children.find(e=>e.dataset.action==='portal-start').onclick();check(city.api.state().mode==='dungeon'&&city.api.state().floor===1,"portal starts actual expedition");
 }
+
 return passed;
 }
 const checks=smoke(files.slice(0,-1).map(f=>fs.readFileSync(path.join(base,f),'utf8')),fs.readFileSync(path.join(base,'index.html'),'utf8'));
