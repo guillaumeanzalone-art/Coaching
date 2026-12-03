@@ -1,0 +1,85 @@
+(function(root){
+'use strict';
+const metadata=root.VBNewArtMetadata;
+const ready=img=>!!(img?.complete&&img.naturalWidth>0);
+const load=src=>{if(typeof root.Image!=='function')return null;const img=new root.Image();img.src=src;return img};
+const images={warrior:load('new-art/anzalone.png'),lucine:load('new-art/lucine.png'),forge:load('new-art/forge.png'),fountain:load('new-art/fountain.png'),celia:load('new-art/celia.png'),flop:load('jonathan/blop-vert.png'),shore:load('new-art/shore.png')};
+const reduced=()=>!!root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+const directions=['south','south-east','east','north-east','north','north-west','west','south-west'];
+const direction=face=>directions[(8-((Math.round(face||0)%8+8)%8))%8];
+function frameAt(frames,ms,loop){
+ if(!frames?.length)return null;
+ const total=frames.reduce((n,f)=>n+f.durationMs,0);
+ if(!Number.isFinite(ms))ms=0;
+ let t=loop?((ms%total)+total)%total:Math.max(0,Math.min(total-1,ms));
+ for(const f of frames){if(t<f.durationMs)return f;t-=f.durationMs}
+ return frames[frames.length-1];
+}
+function drawFrames(g,id,kind,dir,ms,x,y,scale=1,frames=null){
+ const m=metadata?.[id],img=images[id==='anzalone'?'warrior':'lucine'],info=m?.animations?.[kind]?.[dir];
+ if(!info||!ready(img))return false;
+ const f=frameAt(frames||info.frames,ms,info.loop&&!frames);
+ if(!f)return false;
+ g.save();g.imageSmoothingEnabled=false;
+ g.drawImage(img,f.x,f.y,f.w,f.h,Math.round(x-m.originPx.x*scale),Math.round(y-m.originPx.y*scale),f.w*scale,f.h*scale);
+ g.restore();return true;
+}
+const isSword=p=>!p.weaponKind||p.weaponKind==='sword';
+const comboFrames=Object.freeze([[0,13],[13,22],[22,36]]);
+function comboInfo(p,t){
+ const c=p.combo;
+ if(!c||!Number.isInteger(c.stage)||c.stage<0||c.stage>2||!(c.duration>0)||t<c.at||t>=c.at+c.duration)return null;
+ return c;
+}
+function usesCombo(p,t){const c=comboInfo(p,t);return ready(images.warrior)&&isSword(p)&&!!c&&direction(c.face)==='south'}
+function drawWarrior(g,p,x,y,t){
+ if(!ready(images.warrior)||!isSword(p)||!metadata?.anzalone)return false;
+ const still=reduced(),dir=direction(p.face);
+ if(p.hit>0){return drawFrames(g,'anzalone','hit',dir,still?0:(.265-p.hit)*1000,x,y,1.12)}
+ if(p.dash>0){const d=Number.isFinite(p.dx)&&Number.isFinite(p.dy)&&Math.hypot(p.dx,p.dy)>.1?directions[(Math.round(Math.atan2(p.dx,p.dy)/(Math.PI/4))+8)%8]:dir;return drawFrames(g,'anzalone','dash',d,still?0:(.265-p.dash)*1000,x,y,1.12)}
+ const sk=p.skillArt;
+ if(sk&&t>=sk.at&&t<sk.at+sk.duration&&direction(sk.face)==='south'){
+   if(drawFrames(g,'anzalone',sk.kind,'south',still?Math.min(350,sk.duration*500):(t-sk.at)*1000,x,y,1.12))return true;
+ }
+ const c=comboInfo(p,t);
+ if(c&&direction(c.face)==='south'){
+  const info=metadata.anzalone.animations['combo-long'].south;
+  const [a,b]=comboFrames[c.stage],fs=info.frames.slice(a,b),ms=fs.reduce((n,f)=>n+f.durationMs,0);
+  if(drawFrames(g,'anzalone','combo-long','south',still?ms*.5:ms*(t-c.at)/c.duration,x,y,1.12,fs))return true;
+ }
+ const anim=p.moving?'walk':'idle';return drawFrames(g,'anzalone',anim,dir,still?0:t*1000,x,y,1.12);
+}
+function drawLucine(g,s,p,t=0){const dx=p.x-s.x,dy=p.y-s.y,face=Math.hypot(dx,dy)>115||Math.hypot(dx,dy)<1?0:(Math.round(Math.atan2(dx,dy)/(Math.PI/4))+8)%8;return drawFrames(g,'lucine','idle',directions[face],reduced()?0:t*1000,s.x,s.y,1.12)}
+function drawCelia(g,s,p){if(!ready(images.celia))return false;const dx=p.x-s.x,dy=p.y-s.y,i=Math.hypot(dx,dy)>115||Math.hypot(dx,dy)<1?0:(Math.round(Math.atan2(dx,dy)/(Math.PI/4))+8)%8;g.save();g.imageSmoothingEnabled=false;g.drawImage(images.celia,i*48,0,48,48,s.x-36,s.y-69,72,72);g.restore();return true}
+function drawFlop(g,s,t){if(!ready(images.flop))return false;g.save();g.imageSmoothingEnabled=false;const f=reduced()?0:Math.floor(t*5)%4;g.drawImage(images.flop,f*64,0,64,64,s.x-24,s.y-45,48,48);g.restore();return true}
+function drawForge(g,x,y){if(!ready(images.forge))return false;g.save();g.imageSmoothingEnabled=false;g.drawImage(images.forge,12,20,121,105,x-78.5,y-136,157,136);g.restore();return true}
+function drawFountain(g,s,t){if(!ready(images.fountain))return false;const f=reduced()?0:Math.floor(Math.max(0,t)/.12)%16;g.save();g.imageSmoothingEnabled=false;g.drawImage(images.fountain,f*48,0,48,48,s.x-48,s.y-90,96,96);g.restore();return true}
+// PixelLab Wang tile mapping: TL=1, TR=2, BL=4, BR=8.
+// Central arena is always contiguous and preserves existing portal, wave and boss spawn slots.
+const wang=Object.freeze([6,5,2,3,10,1,4,13,7,14,11,0,9,8,15,12]);
+let cacheKey='',cache=null;
+function island(floor,seed){
+ const key=floor+'|'+(seed>>>0);if(cacheKey===key&&cache)return cache;
+ let state=((seed>>>0)^Math.imul(floor,0x9e3779b1))>>>0;
+ const rng=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296};
+ const phase=Array.from({length:8},()=>rng()*Math.PI*2);
+ const wave=(v,a,b)=>.65*Math.sin(v/39+phase[a])+.35*Math.sin(v/19+phase[b]);
+ const left=y=>16+15*wave(y,0,1),right=y=>344+8*wave(y,2,3);
+ const top=x=>96+15*wave(x,4,5),bottom=x=>416+15*wave(x,6,7);
+ const cols=23,rows=32,vertices=Array.from({length:rows+1},(_,j)=>Array.from({length:cols+1},(_,i)=>{const x=i*16,y=j*16;return +(x>=left(y)&&x<=right(y)&&y>=top(x)&&y<=bottom(x))}));
+ const masks=Array.from({length:rows},(_,j)=>Array.from({length:cols},(_,i)=>vertices[j][i]+2*vertices[j][i+1]+4*vertices[j+1][i]+8*vertices[j+1][i+1]));
+ const ripples=[];for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)if(masks[j][i]===0&&rng()<.28)ripples.push({x:i*16+3+rng()*6,y:j*16+3+rng()*8,phase:rng()*Math.PI*2});
+ cacheKey=key;return cache={key,vertices,masks,ripples,cols,rows};
+}
+function groundAt(a,x,y){const i=Math.floor(x/16),j=Math.floor(y/16);if(i<0||j<0||i>=a.cols||j>=a.rows)return false;const u=x/16-i,v=y/16-j,q=a.vertices;return q[j][i]*(1-u)*(1-v)+q[j][i+1]*u*(1-v)+q[j+1][i]*(1-u)*v+q[j+1][i+1]*u*v>=.5}
+function freeIsland(floor,seed,x,y,r){const a=island(floor,seed);return [[0,0],[1,0],[-1,0],[0,1],[0,-1],[.707,.707],[-.707,.707],[.707,-.707],[-.707,-.707]].every(([dx,dy])=>groundAt(a,x+dx*r,y+dy*r))}
+function drawIslandBase(g,floor,seed,room){
+ if(!ready(images.shore))return false;const a=island(floor,seed);g.save();g.imageSmoothingEnabled=false;
+ for(let j=0;j<a.rows;j++)for(let i=0;i<a.cols;i++){const f=wang[a.masks[j][i]];g.drawImage(images.shore,f%4*16,Math.floor(f/4)*16,16,16,i*16,j*16,16,16)}
+ // The existing solid obstacles are kept visible and collision-compatible, including resumed runs.
+ for(const b of room?.blocks||[]){g.fillStyle='#414b37';g.fillRect(b.x+2,b.y+3,b.w,b.h);g.fillStyle='#657451';g.fillRect(b.x,b.y,b.w,b.h);g.fillStyle='#9da374';g.fillRect(b.x+2,b.y+2,b.w-4,4);g.fillStyle='#505c45';g.fillRect(b.x+2,b.y+b.h-5,b.w-4,3)}
+ g.restore();return true;
+}
+function drawWater(g,floor,seed,t){if(reduced())return;const a=island(floor,seed);g.save();g.fillStyle='#a1d6ce';for(const r of a.ripples){const alpha=.05+.055*(1+Math.sin(t*1.35+r.phase))/2;g.globalAlpha=alpha;g.fillRect(Math.round(r.x+Math.sin(t*.7+r.phase)*2),Math.round(r.y),4,1)}g.restore()}
+root.VBNewArt={direction,frameAt,readyWarrior:()=>ready(images.warrior),usesCombo,drawWarrior,drawLucine,drawCelia,drawFlop,drawForge,drawFountain,island,freeIsland,drawIslandBase,drawWater,shoreReady:()=>ready(images.shore)};
+})(globalThis);
