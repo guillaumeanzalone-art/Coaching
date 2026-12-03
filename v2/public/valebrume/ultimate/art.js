@@ -47,5 +47,34 @@ g.fillStyle=s.color;g.font='bold 9px system-ui';g.textAlign='center';g.fillText(
 function drawPet(g,p,clock,d){if(!d)return;const x=Math.round(Math.max(28,Math.min(332,p.x+17))),y=Math.round(Math.max(120,Math.min(390,p.y+9))),b=Math.round(Math.sin(clock*6)*2);g.save();g.translate(x,y);const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},poly=(pts,c)=>{g.fillStyle=c;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()};g.fillStyle='#151a1d99';g.beginPath();g.ellipse(0,0,9,3,0,0,Math.PI*2);g.fill();g.translate(0,b);if(p.petRank>=3){g.strokeStyle=d.color;g.lineWidth=1;g.globalAlpha=.6;g.beginPath();g.ellipse(0,-6,12,10,0,0,Math.PI*2);g.stroke();g.globalAlpha=1}if(p.petRank>=5){g.scale(1.25,1.25);r(-2,-24,4,4,'#ffe9a4');r(-10,-19,2,2,d.color);r(9,-19,2,2,d.color)}if(d.stat==='heal'){poly([[-8,-2],[-8,-9],[-4,-13],[4,-13],[8,-9],[8,-2]],'#334a32');poly([[-6,-3],[-6,-8],[-3,-11],[3,-11],[6,-8],[6,-3]],d.color);r(-3,-8,2,3,'#28382a');r(2,-8,2,3,'#28382a');r(-1,-16,3,5,'#c2de96')}else if(d.stat==='damage'){poly([[-7,-1],[-9,-9],[-4,-15],[-1,-10],[3,-20],[8,-10],[7,-2]],'#813c36');poly([[-5,-2],[-5,-9],[2,-16],[5,-8],[5,-2]],d.color);r(-3,-6,6,3,'#fff0af')}else{poly([[0,-22],[9,-11],[0,-2],[-9,-11]],'#604986');poly([[0,-19],[6,-11],[0,-5],[-6,-11]],d.color);r(-1,-15,2,6,'#f3eaff')}g.restore()}
 function drawWeapon(g,p,x,y){const k=p.weaponKind,angle=Math.atan2(p.fy||0,p.fx||0),swing=p.attackAnim>0?Math.sin(p.attackAnim/.32*Math.PI):0;g.save();g.translate(x+Math.cos(angle)*9,y-20+Math.sin(angle)*5);g.rotate(angle+(k==='axe'?-.8+swing*1.6:k==='dagger'?.3*swing:0));const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},poly=(pts,c)=>{g.fillStyle=c;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()};if(k==='dagger'){for(const off of [-5,5]){r(-4,off-1,8,3,'#79573d');poly([[3,off-3],[15,off],[3,off+3]],'#cbdce9');r(1,off-4,2,8,'#9b7955')}}else if(k==='axe'){r(-10,-2,31,4,'#78533a');poly([[14,-11],[25,-9],[28,0],[25,9],[14,11],[17,0]],'#c1b6a1');r(22,-6,3,12,'#e1d6be')}else if(k==='spear'){r(-15,-1,43,3,'#9b754e');poly([[25,-5],[38,0],[25,5]],'#d2e0eb');r(25,-2,6,4,'#9daebd')}else if(k==='crossbow'){r(-8,-3,25,6,'#916b4a');r(1,-13,4,26,'#b8c5c6');g.strokeStyle='#e2d2b2';g.lineWidth=1;g.beginPath();g.moveTo(3,-13);g.lineTo(-5,0);g.lineTo(3,13);g.stroke();r(9,-1,14,2,'#dbe8f0')}g.restore()}
 function drawGearAura(g,p,x,y,clock){const rarity=Math.max(p.weaponRarity||0,p.armorRarity||0),color=root.VBBlops?.rarity[rarity]?.color;if(!color||rarity<2)return;const t=root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?0:clock;g.save();if(p.armorRarity>=2){g.strokeStyle=root.VBBlops.rarity[p.armorRarity].color;g.globalAlpha=.5;g.lineWidth=1;g.beginPath();g.ellipse(x,y+1,13+(p.armorRarity>=4?3:0),4,0,0,Math.PI*2);g.stroke();if(p.armorRarity>=4){g.fillStyle=g.strokeStyle;g.fillRect(x-11,y-26,3,3);g.fillRect(x+8,y-26,3,3)}}if(p.weaponRarity>=2){const a=Math.atan2(p.fy||0,p.fx||0),wx=x+Math.cos(a)*15,wy=y-20+Math.sin(a)*8;g.fillStyle=root.VBBlops.rarity[p.weaponRarity].color;g.globalAlpha=.75;for(let i=0;i<Math.min(5,p.weaponRarity);i++){const angle=t*3+i*6.283/p.weaponRarity;g.fillRect(Math.round(wx+Math.cos(angle)*8),Math.round(wy+Math.sin(angle)*9),p.weaponRarity>=4?2:1,2)}}if(rarity===5){g.strokeStyle=color;g.globalAlpha=.65;g.beginPath();g.ellipse(x,y,18,6,0,0,Math.PI*2);g.stroke()}g.restore()}
-root.VBArt={drawEnemy,drawStation,drawPet,drawWeapon,drawGearAura,bossKinds,louPixelAspect};
+// Cosmetic three-strike combo: never changes attack damage, range, cooldown or position.
+const warriorIdle=new Image(),warriorCombo=new Image();
+warriorIdle.src='heroes/anzalone-idle.png';warriorCombo.src='heroes/anzalone-combo.png';
+const validIdle=img=>img?.complete&&img.naturalWidth===476&&img.naturalHeight===408;
+const validCombo=img=>img?.complete&&img.naturalWidth===360&&img.naturalHeight===270;
+function swordHero(p){return !p.weaponKind||p.weaponKind==='sword'}
+function startWarriorCombo(p,clock,duration){
+ const prior=p.combo,continuous=prior&&clock>=prior.at&&clock<=prior.at+prior.duration+.12;
+ p.combo={stage:continuous?(prior.stage+1)%3:0,at:clock,duration:Math.max(.05,Number.isFinite(duration)?duration:.69),face:p.face||0};
+ return p.combo.stage;
+}
+function warriorComboFrame(p,clock,reduced=false){
+ const q=p.combo;if(!q||!Number.isFinite(q.at)||!Number.isFinite(q.duration)||q.duration<=0||!Number.isInteger(q.stage)||q.stage<0||q.stage>2||!Number.isFinite(clock))return null;
+ const t=(clock-q.at)/q.duration;if(t<0||t>=1||q.stage===2&&t>=.86)return null;
+ if(reduced)return [2,5,10][q.stage];
+ const frames=[[0,1,2,3],[4,5,6,6],[7,8,9,10,11]][q.stage];
+ return frames[Math.min(frames.length-1,Math.floor(t/(q.stage===2?.86:1)*frames.length))];
+}
+function drawNewWarrior(g,p,x,y,clock,idle=warriorIdle,combo=warriorCombo,reduced=!!root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){
+ if(!swordHero(p))return false;
+ const frame=validCombo(combo)?warriorComboFrame(p,clock,reduced):null;
+ if(frame===null&&!validIdle(idle)&&!validCombo(combo))return false;
+ const face=frame!==null?p.combo.face:p.face,flip=face>=1&&face<=3;
+ g.save();g.translate(x,y);if(flip)g.scale(-1,1);g.imageSmoothingEnabled=false;
+ if(frame!==null){g.drawImage(combo,(frame%4)*90,Math.floor(frame/4)*90,90,90,-40.5,-69.3,81,81)}
+ else if(validIdle(idle)){const f=reduced?0:Math.floor(Math.max(0,clock)*5+1e-8)%41,bob=p.moving&&!reduced?Math.round(Math.sin((p.walk||0)*Math.PI/2)*1.5):0;g.drawImage(idle,(f%7)*68,Math.floor(f/7)*68,68,68,-39.1,-65.55+bob,78.2,78.2)}
+ else g.drawImage(combo,0,0,90,90,-40.5,-69.3,81,81);
+ g.restore();return true;
+}
+root.VBArt={drawEnemy,drawStation,drawPet,drawWeapon,drawGearAura,bossKinds,louPixelAspect,startWarriorCombo,warriorComboFrame,drawNewWarrior,comboReady:()=>validCombo(warriorCombo)};
 })(globalThis);

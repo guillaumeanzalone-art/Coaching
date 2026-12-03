@@ -416,6 +416,24 @@ go('portal');city.el.modal.children.find(e=>e.dataset.action==='portal-start').o
  check(!S.drawLucineHouse(g,{complete:false})&&!S.drawLucineHouse(g,{...img,naturalWidth:70}),"Lucine fallback for unavailable building art");
  const s=S.stations.find(s=>s.id==='lucine');check(!S.free(118,210)&&!S.free(76,315)&&S.free(s.approach.x,s.approach.y)&&S.stationNear(s.approach)?.id==='lucine',"Lucine building collision and accessible left doorway");
 }
+{
+store={};const v=boot(),A=v.Art,S=v.S;const actor={face:6,weaponKind:'sword'},duration=.69;
+check(A.startWarriorCombo(actor,0,duration)===0&&A.warriorComboFrame(actor,.35)===2,"Anzalone first forehand contact");
+check(A.startWarriorCombo(actor,.69,duration)===1&&A.warriorComboFrame(actor,.9)===5,"Anzalone backhand without idle reset");
+check(A.startWarriorCombo(actor,1.38,duration)===2,"Anzalone third strike spins");
+check([7,8,9,10,11].every((f,i)=>A.warriorComboFrame(actor,1.38+.86*duration*(i+.1)/5)===f),"all spin poses including back and opposite side");
+check(A.warriorComboFrame(actor,2.0)===null&&A.startWarriorCombo(actor,3,duration)===0,"combo returns to idle and resets after interruption");
+const calls=[],g={save(){},restore(){},translate(){},scale(){},drawImage(...a){calls.push(a)}};
+const combo={complete:true,naturalWidth:360,naturalHeight:270},idle={complete:true,naturalWidth:476,naturalHeight:408};
+A.drawNewWarrior(g,actor,100,200,3.35,idle,combo,false);A.drawNewWarrior(g,actor,100,200,3.55,idle,combo,false);
+check(calls[0].slice(5).join(',')===calls[1].slice(5).join(',')&&g.imageSmoothingEnabled===false,"new attack frames share foot anchor and disable smoothing");
+check(!A.drawNewWarrior(g,{weaponKind:'axe'},0,0,0,idle,combo,false),"alternative weapon visual remains supported");
+check(S.portalFrame(0)===0&&S.portalFrame(.15)===1&&S.portalFrame(6.15)===0&&S.portalFrame(2,true)===0,"portal original frame timing and reduced motion");
+const portal={complete:true,naturalWidth:651,naturalHeight:864},station=S.stations.find(s=>s.id==='portal');check(S.drawPortal(g,portal,station,0)&&S.drawPortal(g,portal,station,1.2),"portal renders original transparent animation");
+check(!S.drawPortal(g,{complete:false},station,0),"portal fallback if image missing");
+check(S.free(station.approach.x,station.approach.y)&&S.free(S.houseExit().x,S.houseExit().y)&&S.stationNear(station.approach)?.id==='portal',"portal access and return remain walkable");
+v.test.setRole('warrior');v.test.startTraining(0);const p=v.test.player(),e=v.test.enemies()[0];p.x=e.x;p.y=e.y+25;p.crit=0;const pos=[p.x,p.y];v.test.attack();check(p.combo?.stage===0&&v.test.run().hits===1&&p.x===pos[0]&&p.y===pos[1],"real attack starts animation without extra damage or movement");
+}
 return passed;
 }
 const checks=smoke(files.slice(0,-1).map(f=>fs.readFileSync(path.join(base,f),'utf8')),fs.readFileSync(path.join(base,'index.html'),'utf8'));
