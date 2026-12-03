@@ -15,10 +15,11 @@ test('six slots reuse Tir précis and its original definition',()=>{
 })
 test('passive, locked and foreign talents and invented potions are rejected',()=>{
  const p=archer()
- assert.deepEqual(shortcutSkills(p).map(s=>s.id),['starter','a_snare'])
+ assert.deepEqual(shortcutSkills(p).map(s=>s.id),['starter','career','a_snare'])
  for(const id of ['a_range','a_double','w_cleave'])assert.equal(setShortcut(p,'skills',1,id),false)
  assert.equal(setShortcut(p,'potions',1,'mana'),false)
  assert.equal(setShortcut(p,'skills',4,'starter'),false)
+ assert.ok(shortcutAbility(p,'career'))
  assert.equal(setShortcut(p,'skills',1,'a_snare'),true)
 })
 test('reassign, remove, persist through migration, invalidate foreign talents',()=>{

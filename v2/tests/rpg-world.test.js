@@ -21,7 +21,7 @@ test('Valebrume has a safe spawn, reachable NPCs and distinct creatures', () => 
   for(const mob of WORLD_CREATURES)assert.ok(findWorldPath(WORLD_SPAWN,mob).length>0,mob.id)
 })
 test('A* moves one tile at a time and never crosses obstacles', () => {
-  for(const target of [{x:5,y:10},{x:17,y:14},{x:3,y:16}]) {
+  for(const target of [{x:5,y:10},{x:17,y:14},{x:3,y:15}]) {
     const path=findWorldPath(WORLD_SPAWN,target)
     assert.ok(path.length>0)
     let prev=WORLD_SPAWN
@@ -34,6 +34,7 @@ test('A* moves one tile at a time and never crosses obstacles', () => {
     }
     assert.deepEqual(prev,target)
   }
+  assert.deepEqual(findWorldPath(WORLD_SPAWN,{x:3,y:16}),[]) // tree trunk
   assert.deepEqual(findWorldPath(WORLD_SPAWN,{x:7,y:5}),[])
   assert.deepEqual(findWorldPath(WORLD_SPAWN,{x:-1,y:11}),[])
   assert.deepEqual(findWorldPath(WORLD_SPAWN,WORLD_SPAWN),[])
@@ -68,7 +69,15 @@ test('every connected region has walkable arrivals, reachable portals and monste
       assert.equal(worldPortalAt(id,p.x,p.y),p)
       assert.equal(isWorldWalkable(p.arrival.x,p.arrival.y,p.to),true)
     }
-    for(const m of zone.creatures||[])assert.ok(findWorldPath(zone.spawn,m,id).length>0,m.id)
+    // Modern creatures are species templates; coordinates belong to the actual spawned actors.
+    const templates=id==='town'?WORLD_CREATURES:zone.creatures||[]
+    const root={next:1,maps:{}},now=1000,map=enterMap(root,id,now,templates)
+    tickPopulation(root,id,map,now,{templates,walkable:(x,y)=>isWorldWalkable(x,y,id),portals:zone.portals,player:zone.spawn,npcs:zone.npcs||[],rng:()=>.5})
+    for(const [species,cfg] of Object.entries(SPAWN_CONFIG[id]||{})){
+      const actors=map.actors.filter(a=>a.species===species)
+      assert.equal(actors.length,cfg.min,id+' '+species+' population')
+      for(const actor of actors)assert.ok(findWorldPath(zone.spawn,actor,id).length>0,id+' '+actor.id)
+    }
     for(const n of zone.npcs||[])assert.ok(findWorldPath(zone.spawn,n,id).length>0,n.id)
   }
   assert.ok(REGION_MAPS.ruins.creatures.some(c=>c.boss))
@@ -89,7 +98,7 @@ test('clicker is accessible only as its own mode, Valebrume opens directly witho
   assert.match(rpg,/renderRpgCombatLauncher/)
   assert.match(rpg,/startRpgCombat/)
   assert.doesNotMatch(world,/data-world-combats|onOpenCombats|data-world-assets|data-ro-import|drawRoActor|drawRoTexture/)
-  assert.match(rpg,/function savedTab\(\) \{ return 'world' \}/)
+  assert.match(rpg,/function savedTab\(\) \{ return 'ultimate' \}/)
   assert.match(world,/createWorld3D/)
   assert.match(scene,/getContext\('webgl'/)
   assert.match(scene,/gl\.enable\(gl\.DEPTH_TEST\)/)
@@ -163,7 +172,7 @@ test('impact clock and movement marker are present, and old saves preserve extra
   const world=await source('../src/rpg-world.js')
   assert.match(world,/function routeTo\(point\)/)
   assert.match(world,/destination=goal/)
-  assert.match(world,/pendingHit=\{origin,dir,role:classKey,special,at:now\+210,range,/)
+  assert.match(world,/pendingHit=\{id:\+\+attackSequence,origin,dir,role:classKey,special,at:now\+210,range,/)
   assert.match(world,/resolveHit\(now\)/)
   assert.match(world,/\{\.\.\.old,region:player\.region/)
   assert.match(await source('../src/rpg-world-hud.js'),/data-world-journal/);assert.match(world,/hud.message\(message\)/)
