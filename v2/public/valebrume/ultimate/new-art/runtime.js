@@ -3,7 +3,7 @@
 const metadata=root.VBNewArtMetadata;
 const ready=img=>!!(img?.complete&&img.naturalWidth>0);
 const load=src=>{if(typeof root.Image!=='function')return null;const img=new root.Image();img.src=src;return img};
-const images={warrior:load('new-art/anzalone.png'),lucine:load('new-art/lucine.png'),forge:load('new-art/forge.png'),fountain:load('new-art/fountain.png'),celia:load('new-art/celia.png'),flop:load('jonathan/blop-vert.png'),shore:load('new-art/shore.png')};
+const images={warrior:load('new-art/anzalone.png'),lucine:load('new-art/lucine.png'),forge:load('new-art/forge.png'),fountain:load('new-art/fountain.png'),celia:load('new-art/celia.png'),flop:load('new-art/flop-idle.png'),flopCoin:load('new-art/flop-coin.png'),cave:load('new-art/room/1-10-room.png'),shore:load('new-art/shore.png')};
 const reduced=()=>!!root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 const directions=['south','south-east','east','north-east','north','north-west','west','south-west'];
 const direction=face=>directions[(8-((Math.round(face||0)%8+8)%8))%8];
@@ -51,7 +51,19 @@ function drawWarrior(g,p,x,y,t){
 }
 function drawLucine(g,s,p,t=0){const dx=p.x-s.x,dy=p.y-s.y,face=Math.hypot(dx,dy)>115||Math.hypot(dx,dy)<1?0:(Math.round(Math.atan2(dx,dy)/(Math.PI/4))+8)%8;return drawFrames(g,'lucine','idle',directions[face],reduced()?0:t*1000,s.x,s.y,1.12)}
 function drawCelia(g,s,p){if(!ready(images.celia))return false;const dx=p.x-s.x,dy=p.y-s.y,i=Math.hypot(dx,dy)>115||Math.hypot(dx,dy)<1?0:(Math.round(Math.atan2(dx,dy)/(Math.PI/4))+8)%8;g.save();g.imageSmoothingEnabled=false;g.drawImage(images.celia,i*48,0,48,48,s.x-36,s.y-69,72,72);g.restore();return true}
-function drawFlop(g,s,t){if(!ready(images.flop))return false;g.save();g.imageSmoothingEnabled=false;const f=reduced()?0:Math.floor(t*5)%4;g.drawImage(images.flop,f*64,0,64,64,s.x-24,s.y-45,48,48);g.restore();return true}
+function flopPose(s,p,t,reduce=false){
+ const dx=(p?.x??s.x)-s.x,dy=(p?.y??s.y+100)-s.y,d=Math.hypot(dx,dy),face=d>115||d<1?0:(Math.round(Math.atan2(dx,dy)/(Math.PI/4))+8)%8;
+ const phase=((Math.max(0,Number(t)||0)%12)+12)%12;
+ return !reduce&&phase<8.2&&(d>70||face===0)?{coin:true,index:Math.min(40,Math.floor(phase*5+1e-8))}:{coin:false,index:face};
+}
+function drawFlop(g,s,t,p){if(!ready(images.flop))return false;const pose=flopPose(s,p,t,reduced()),coin=pose.coin&&ready(images.flopCoin);g.save();g.imageSmoothingEnabled=false;
+ if(coin){const f=pose.index;g.drawImage(images.flopCoin,(f%7)*68,Math.floor(f/7)*68,68,68,s.x-51,s.y-85.5,102,102)}
+ else {g.drawImage(images.flop,(pose.coin?0:pose.index)*48,0,48,48,s.x-36,s.y-70.5,72,72)}g.restore();return true}
+const caveBlocks=Object.freeze([{x:29,y:132,w:57,h:20},{x:263,y:111,w:67,h:17},{x:27,y:249,w:59,h:31},{x:284,y:246,w:49,h:31},{x:253,y:369,w:75,h:29}].map(Object.freeze));
+function caveRoom(room){return {...room,mapArt:'cave-v1',blocks:caveBlocks.map(b=>({...b}))}}
+function caveFree(x,y,r){if(x-r<22||x+r>338||y-r<108||y+r>400)return false;return caveBlocks.every(b=>Math.hypot(x-Math.max(b.x,Math.min(x,b.x+b.w)),y-Math.max(b.y,Math.min(y,b.y+b.h)))>=r)}
+const caveSlots=Object.freeze(Array.from({length:6},(_,j)=>Array.from({length:7},(_,i)=>[60+i*40,158+j*36])).flat().filter(([x,y])=>Math.hypot(x-180,y-365)>55&&caveFree(x,y,18)));
+function drawCave(g){if(!ready(images.cave))return false;g.save();g.imageSmoothingEnabled=false;g.fillStyle='#191626';g.fillRect(0,0,360,500);g.drawImage(images.cave,0,30,360,400);g.restore();return true}
 function drawForge(g,x,y){if(!ready(images.forge))return false;g.save();g.imageSmoothingEnabled=false;g.drawImage(images.forge,12,20,121,105,x-78.5,y-136,157,136);g.restore();return true}
 function drawFountain(g,s,t){if(!ready(images.fountain))return false;const f=reduced()?0:Math.floor(Math.max(0,t)/.12)%16;g.save();g.imageSmoothingEnabled=false;g.drawImage(images.fountain,f*48,0,48,48,s.x-48,s.y-90,96,96);g.restore();return true}
 // PixelLab Wang tile mapping: TL=1, TR=2, BL=4, BR=8.
@@ -81,5 +93,5 @@ function drawIslandBase(g,floor,seed,room){
  g.restore();return true;
 }
 function drawWater(g,floor,seed,t){if(reduced())return;const a=island(floor,seed);g.save();g.fillStyle='#a1d6ce';for(const r of a.ripples){const alpha=.05+.055*(1+Math.sin(t*1.35+r.phase))/2;g.globalAlpha=alpha;g.fillRect(Math.round(r.x+Math.sin(t*.7+r.phase)*2),Math.round(r.y),4,1)}g.restore()}
-root.VBNewArt={direction,frameAt,readyWarrior:()=>ready(images.warrior),usesCombo,drawWarrior,drawLucine,drawCelia,drawFlop,drawForge,drawFountain,island,freeIsland,drawIslandBase,drawWater,shoreReady:()=>ready(images.shore)};
+root.VBNewArt={direction,frameAt,readyWarrior:()=>ready(images.warrior),usesCombo,drawWarrior,drawLucine,drawCelia,drawFlop,flopPose,caveRoom,caveFree,caveSlots,drawCave,caveReady:()=>ready(images.cave),drawForge,drawFountain,island,freeIsland,drawIslandBase,drawWater,shoreReady:()=>ready(images.shore)};
 })(globalThis);

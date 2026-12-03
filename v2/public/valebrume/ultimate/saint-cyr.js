@@ -3,7 +3,7 @@
 const W=1504,H=1003,land=[[20,130],[220,130],[220,411],[405,418],[420,434],[438,418],[516,418],[518,162],[1007,162],[1007,305],[978,318],[978,416],[1100,416],[1100,266],[1470,266],[1470,600],[1100,600],[1100,535],[977,535],[977,685],[810,692],[804,910],[672,910],[672,694],[568,688],[550,668],[543,643],[517,637],[517,520],[258,520],[250,501],[196,501],[183,516],[20,516]];
 const lucineHouse=Object.freeze({x:118,y:320,w:142,h:190});
 const blocks=[[47,130,189,320],[1193,290,1350,400],[710,264,780,294]];
-const fountain=Object.freeze({x:744,y:485}),celia=Object.freeze({x:676,y:480,r:11}),flop=Object.freeze({x:812,y:480,r:10});
+const fountain=Object.freeze({x:744,y:485}),celia=Object.freeze({id:'celia',name:'Célia',x:676,y:480,r:11,approach:{x:676,y:517}}),flop=Object.freeze({id:'flop',name:'Flop',x:812,y:480,r:10,approach:{x:812,y:517}});
 const stations=Object.freeze([
  {id:'portal',name:'Donjon Ultime',x:745,y:300,r:25,color:'#a8e8d7',approach:{x:745,y:339}},
  {id:'lou',name:'Lou',x:824,y:319,r:12,color:'#e4c08a',approach:{x:824,y:349}},
@@ -15,7 +15,7 @@ const lou=stations[1],spawn=()=>({x:744,y:550}),houseExit=()=>({x:745,y:365}),po
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 function inPoly(x,y){let inside=false;for(let i=0,j=land.length-1;i<land.length;j=i++){const [ax,ay]=land[i],[bx,by]=land[j];if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)inside=!inside}return inside}
 function free(x,y,r=9){if(!Number.isFinite(x)||!Number.isFinite(y))return false;const rad=Math.max(1,Math.min(24,r));if(stations.some(s=>s.r&&Math.hypot(s.x-x,s.y-y)<s.r+rad)||[celia,flop].some(s=>Math.hypot(s.x-x,s.y-y)<s.r+rad))return false;if(((x-fountain.x)/(42+rad))**2+((y-(fountain.y-31))/(31+rad))**2<1)return false;return [[0,0],[rad,0],[-rad,0],[0,rad],[0,-rad],[rad*.707,rad*.707],[-rad*.707,rad*.707],[rad*.707,-rad*.707],[-rad*.707,-rad*.707]].every(([dx,dy])=>{const a=x+dx,b=y+dy;return inPoly(a,b)&&!blocks.some(([x1,y1,x2,y2])=>a>=x1&&a<=x2&&b>=y1&&b<=y2)})}
-function stationNear(p){return stations.map(s=>({s,d:Math.hypot(s.x-p.x,s.y-p.y)})).filter(a=>a.d<=52).sort((a,b)=>a.d-b.d)[0]?.s||null}
+function stationNear(p){return [...stations,celia,flop].map(s=>({s,d:Math.hypot(s.x-p.x,s.y-p.y)})).filter(a=>a.d<=52).sort((a,b)=>a.d-b.d)[0]?.s||null}
 function nearLou(p){return stationNear(p)?.id==='lou'}
 function allySpawn(p){for(const [dx,dy] of [[22,0],[-22,0],[0,22],[0,-22]])if(free(p.x+dx,p.y+dy))return {x:p.x+dx,y:p.y+dy};return spawn()}
 function zoneAt(p){return p.x>=0&&p.x<W&&p.y>=0&&p.y<H?'island':null}
@@ -74,7 +74,7 @@ function draw(canvas,g,p,actors,heroArt,clock){
  if(map.complete&&map.naturalWidth>0)g.drawImage(map,0,0,W,H);else{g.fillStyle='#7e8748';g.beginPath();land.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()}
  const visible=actors.map(a=>({y:a.actor.y,draw:()=>heroArt(a.actor,a.role)}));
  visible.push({y:lucineHouse.y,draw:()=>{if(drawLucineHouse(g,lucineArt))label(g,lucineHouse.x,lucineHouse.y-lucineHouse.h-8,'Maison de Lucine');else building(g,118,320,125,89,'lucine')}},{y:400,draw:()=>{if(root.VBNewArt?.drawForge(g,1272,400))label(g,1272,256,'Forge de Hugo');else building(g,1272,400,155,100,'forge')}});
- visible.push({y:fountain.y,draw:()=>{if(!root.VBNewArt?.drawFountain(g,fountain,clock)){g.fillStyle='#748b82';g.beginPath();g.ellipse(fountain.x,fountain.y-31,42,31,0,0,Math.PI*2);g.fill()}}},{y:celia.y,draw:()=>{if(root.VBNewArt?.drawCelia(g,celia,p))label(g,celia.x,celia.y-76,'Célia')}},{y:flop.y,draw:()=>{if(root.VBNewArt?.drawFlop(g,flop,clock))label(g,flop.x,flop.y-51,'Flop')}});
+ visible.push({y:fountain.y,draw:()=>{if(!root.VBNewArt?.drawFountain(g,fountain,clock)){g.fillStyle='#748b82';g.beginPath();g.ellipse(fountain.x,fountain.y-31,42,31,0,0,Math.PI*2);g.fill()}}},{y:celia.y,draw:()=>{if(root.VBNewArt?.drawCelia(g,celia,p))label(g,celia.x,celia.y-76,'Célia')}},{y:flop.y,draw:()=>{if(root.VBNewArt?.drawFlop(g,flop,clock,p))label(g,flop.x,flop.y-79,'Flop')}});
  for(const s of stations){
   visible.push({y:s.y,draw:()=>{
    if(s.id==='lucine'){
