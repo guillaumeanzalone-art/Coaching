@@ -401,6 +401,15 @@ for(const s of S.stations){Object.assign(p,s.approach);city.test.draw();const ca
 go('portal');city.el.modal.children.find(e=>e.dataset.action==='portal-start').onclick();check(city.api.state().mode==='dungeon'&&city.api.state().floor===1,"portal starts actual expedition");
 }
 
+{
+ const S=boot().S,s=S.stations.find(s=>s.id==='forge'),calls=[],g={save(){},restore(){},beginPath(){},ellipse(){},fill(){},drawImage(...a){calls.push(a)}},img={complete:true,naturalWidth:558,naturalHeight:60};
+ check(Array.from({length:9},(_,i)=>S.hugoFrame(i*.2)).every((n,i)=>n===i),"Hugo uses all nine original frames in order");
+ check(S.hugoFrame(1.8)===0&&S.hugoFrame(3.6)===0,"Hugo original animation loops every 1.8 seconds");
+ check(S.hugoFrame(1,true)===0&&S.hugoFrame(NaN)===0,"Hugo reduced motion and invalid clock fallback");
+ check(S.drawHugoIdle(g,img,s,0)&&S.drawHugoIdle(g,img,s,1),"Hugo animated asset drawn by actual renderer helper");
+ check(calls[0][1]===0&&calls[1][1]===310&&calls[0].slice(5).join(',')===calls[1].slice(5).join(','),"Hugo frame selection preserves fixed anchor");
+ check(!S.drawHugoIdle(g,{complete:false},s,0)&&!S.drawHugoIdle(g,{...img,naturalWidth:42},s,0),"Hugo static fallback for missing or invalid animation");
+}
 return passed;
 }
 const checks=smoke(files.slice(0,-1).map(f=>fs.readFileSync(path.join(base,f),'utf8')),fs.readFileSync(path.join(base,'index.html'),'utf8'));

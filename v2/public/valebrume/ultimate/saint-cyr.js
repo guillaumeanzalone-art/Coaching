@@ -19,8 +19,15 @@ function allySpawn(p){for(const [dx,dy] of [[22,0],[-22,0],[0,22],[0,-22]])if(fr
 function zoneAt(p){return p.x>=0&&p.x<W&&p.y>=0&&p.y<H?'island':null}
 function name(){return 'Saint Cyr · Village'}
 function camera(w,h,p){const scale=Math.max(.6,Math.min(1.25,w/430,h/490));return {id:'island',scale,x:W*scale<=w?(W*scale-w)/2:clamp(p.x*scale-w/2,0,W*scale-w),y:H*scale<=h?(H*scale-h)/2:clamp(p.y*scale-h*.52,0,H*scale-h)}}
-let map,hugo;
-function assets(){if(!map){map=new Image();map.src='town/saint-cyr-new.png';hugo=new Image();hugo.src='town/hugo-town.png'}}
+let map,hugo,hugoIdle;
+function assets(){if(!map){map=new Image();map.src='town/saint-cyr-new.png';hugo=new Image();hugo.src='town/hugo-town.png';hugoIdle=new Image();hugoIdle.src='town/hugo-idle.png'}}
+ // Nine original frames, 200 ms each. A fixed source crop keeps the feet anchored.
+function hugoFrame(clock,reduced=false){return reduced||!Number.isFinite(clock)?0:Math.floor(Math.max(0,clock)*5+1e-8)%9}
+function drawHugoIdle(g,img,s,clock,reduced=false){
+ if(!img?.complete||img.naturalWidth!==558||img.naturalHeight!==60)return false;
+ g.save();g.imageSmoothingEnabled=false;g.fillStyle='#18261c66';g.beginPath();g.ellipse(s.x,s.y,15,4,0,0,Math.PI*2);g.fill();
+ g.drawImage(img,hugoFrame(clock,reduced)*62,0,62,60,s.x-25,s.y-60,62,60);g.restore();return true;
+}
 function label(g,x,y,text){g.font='bold 12px system-ui';g.textAlign='center';g.fillStyle='#13242bdd';g.fillRect(x-text.length*3.4-5,y-14,text.length*6.8+10,18);g.fillStyle='#f6e5bb';g.fillText(text,x,y)}
 function building(g,x,y,w,h,kind){
  const forge=kind==='forge',roof=forge?'#67463b':'#514363',edge=forge?'#382b2b':'#312c46';
@@ -47,6 +54,7 @@ function draw(canvas,g,p,actors,heroArt,clock){
  for(const s of stations){
   if(s.id==='lucine')continue;
   visible.push({y:s.y,draw:()=>{
+   if(s.id==='forge'&&drawHugoIdle(g,hugoIdle,s,clock,!!root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)){label(g,s.x,s.y-72,'Hugo');return}
    if(s.id==='forge'&&hugo.complete&&hugo.naturalWidth){const h=64,w=h*hugo.naturalWidth/hugo.naturalHeight;g.drawImage(hugo,s.x-w/2,s.y-h,w,h);label(g,s.x,s.y-h-9,'Hugo');return}
    if(s.id==='portal'){g.save();g.translate(s.x,s.y);g.scale(1.65,1.65);root.VBArt.drawStation(g,{...s,x:0,y:0},clock,stationNear(p)?.id===s.id);g.restore();return}
    root.VBArt.drawStation(g,s,clock,stationNear(p)?.id===s.id);
@@ -54,5 +62,5 @@ function draw(canvas,g,p,actors,heroArt,clock){
  }
  visible.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());g.restore();g.setTransform(1,0,0,1,0,0);
 }
-root.VBSaintCyr={free,stationNear,nearLou,lou,stations,spawn,houseExit,allySpawn,name,zoneAt,point,camera,draw};
+root.VBSaintCyr={free,stationNear,nearLou,lou,stations,spawn,houseExit,allySpawn,name,zoneAt,point,camera,draw,hugoFrame,drawHugoIdle};
 })(globalThis);
