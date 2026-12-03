@@ -21,9 +21,13 @@ const point=(id,x,y)=>({x:zones[id].ox+x*UNIT,y:y*UNIT});
 function zoneAt(p){return Object.entries(zones).find(([,z])=>p.x>=z.ox&&p.x<z.ox+z.w*UNIT&&p.y>=0&&p.y<z.h*UNIT)?.[0]||null}
 function local(p,id=zoneAt(p)){return id?{x:(p.x-zones[id].ox)/UNIT,y:p.y/UNIT}:null}
 function inPoly(x,y,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [ax,ay]=poly[i],[bx,by]=poly[j];if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)inside=!inside}return inside}
-function free(x,y,r=9){const id=zoneAt({x,y});if(!id)return false;const z=zones[id],q=local({x,y},id),rad=Math.min(4,Math.max(1,r/UNIT));return [[0,0],[rad,0],[-rad,0],[0,rad],[0,-rad],[rad*.707,rad*.707],[-rad*.707,rad*.707],[rad*.707,-rad*.707],[-rad*.707,-rad*.707]].every(([dx,dy])=>{const a=q.x+dx,b=q.y+dy;return inPoly(a,b,z.land)&&!z.blocks.some(([x1,y1,x2,y2])=>a>=x1&&a<=x2&&b>=y1&&b<=y2)})}
+function free(x,y,r=9){const id=zoneAt({x,y});if(!id)return false;const z=zones[id],q=local({x,y},id),rad=Math.min(4,Math.max(1,r/UNIT));if(id==='lou'&&Math.hypot(q.x-218,q.y-230)<rad+4)return false;return [[0,0],[rad,0],[-rad,0],[0,rad],[0,-rad],[rad*.707,rad*.707],[-rad*.707,rad*.707],[rad*.707,-rad*.707],[-rad*.707,-rad*.707]].every(([dx,dy])=>{const a=q.x+dx,b=q.y+dy;return inPoly(a,b,z.land)&&!z.blocks.some(([x1,y1,x2,y2])=>a>=x1&&a<=x2&&b>=y1&&b<=y2)})}
 const spawn=()=>point('square',165,181), houseExit=()=>point('lou',239,220);
-function near(p){return zoneAt(p)==='lou'&&Math.hypot(p.x-houseExit().x,p.y-houseExit().y)<=30}
+const lou=Object.freeze({...point('lou',218,230),id:'lou',name:'Lou',symbol:'◆',color:'#e4c08a'});
+const refuge=point('square',160,169);
+function near(p){return zoneAt(p)==='square'&&Math.hypot(p.x-refuge.x,p.y-refuge.y)<=34}
+function nearLou(p){return zoneAt(p)==='lou'&&Math.hypot(p.x-lou.x,p.y-lou.y)<=35}
+function nearHouse(p){return zoneAt(p)==='lou'&&Math.hypot(p.x-houseExit().x,p.y-houseExit().y)<=27}
 function link(p){const id=zoneAt(p);if(!id)return null;const q=local(p,id);return zones[id].links.find(l=>Math.hypot(q.x-l.x,q.y-l.y)<=9)||null}
 function travel(p){const l=link(p);if(!l)return null;const q=point(l.to,...l.arrival);return free(q.x,q.y)?q:null}
 function allySpawn(p){for(const [dx,dy] of [[15,0],[-15,0],[0,15],[0,-15]])if(free(p.x+dx,p.y+dy))return {x:p.x+dx,y:p.y+dy};return {x:p.x,y:p.y}}
@@ -35,9 +39,12 @@ function draw(canvas,g,p,actors,heroArt,clock){
  const c=camera(w,h,p),z=zones[c.id],img=art(c.id);g.save();g.translate(-c.x,-c.y);g.scale(c.scale,c.scale);g.imageSmoothingEnabled=false;
  if(img.complete&&img.naturalWidth===z.w&&img.naturalHeight===z.h)g.drawImage(img,0,0,z.w*UNIT,z.h*UNIT);else{g.fillStyle='#658953';g.beginPath();z.land.forEach(([x,y],i)=>i?g.lineTo(x*UNIT,y*UNIT):g.moveTo(x*UNIT,y*UNIT));g.closePath();g.fill()}
  function marker(x,y,label){g.fillStyle='#10232dcc';g.fillRect(x*UNIT-8,y*UNIT-4,16,8);g.fillStyle='#f4ddaa';g.font='bold 11px system-ui';g.textAlign='center';g.fillText(label,x*UNIT,y*UNIT-12)}
- for(const l of z.links)marker(l.x,l.y,l.name);if(z.door)marker(...z.door,'Chez Lou');
- g.translate(-z.ox,0);for(const a of actors.filter(a=>zoneAt(a.actor)===c.id).sort((a,b)=>a.actor.y-b.actor.y))heroArt(a.actor,a.role);
+ for(const l of z.links)marker(l.x,l.y,l.name);if(z.door)marker(...z.door,'Maison');if(c.id==='square')marker(160,169,'Services du village');
+ g.translate(-z.ox,0);
+ const visible=actors.filter(a=>zoneAt(a.actor)===c.id).map(a=>({y:a.actor.y,draw:()=>heroArt(a.actor,a.role)}));
+ if(c.id==='lou')visible.push({y:lou.y,draw:()=>root.VBArt.drawStation(g,lou,clock,nearLou(p))});
+ visible.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());
  g.restore();g.setTransform(1,0,0,1,0,0);
 }
-root.VBSaintCyr={free,near,link,travel,spawn,houseExit,allySpawn,name,zoneAt,point,camera,draw};
+root.VBSaintCyr={free,near,nearLou,nearHouse,lou,link,travel,spawn,houseExit,allySpawn,name,zoneAt,point,camera,draw};
 })(globalThis);

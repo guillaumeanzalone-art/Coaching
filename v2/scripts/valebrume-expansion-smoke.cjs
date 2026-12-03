@@ -11,7 +11,7 @@ function boot(){
  const localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>{if(blockStorage)throw Error('Storage unavailable');store[k]=v}};const root={crypto:{randomUUID:()=>"12345678-1234-1234-1234-123456789abc"}};const window={addEventListener(){},confirm:()=>true};class Image{constructor(){this.complete=false}set src(v){}}
  class URLSearchParams{get(k){return k==='test'?'1':null}}
  const game=src.at(-1),i=game.lastIndexOf("})();");if(i<0)throw Error("engine closure missing");const instrumented=game.slice(0,i)+`window.__test={begin,loadFloor,player:()=>p,save:()=>save,run:()=>run,room:()=>room,enemies:()=>enemies,persist,hit,damage:n=>{p.inv=0;p.dash=0;dmgPlayer(n)},incoming:dmgPlayer,activeSkill,ultimateSkill,closeModal,setRole,runMods,draw,town,finish,enterHouse,louPanel,louPrice,interact,startTraining,endTraining,choosePower,buildPanel,openJonathanDialogue,interaction,roomCleared,makePlayer,gearDetail,guest:()=>{coop={role:'guest'}},guestReward:applyGuestRewards,gearPanel,creditEssence,bossThink:expansionBossThink,telegraph,cap:P.CAP,healPlayer,petPanel,codexPanel,merchantPanel,achievementPanel,hubMenu,heroHub,collectionHub,petSupport,questPanel,nightmarePanel,craftPanel,attack,shots:()=>shots,clock:()=>clock,host:(role='warrior')=>{coop={role:'host'};partnerRole=role;partner={...makePlayer(205,365),role,damage:role==='warrior'?19:15,max:100,hp:100,crit:0,steal:0,inv:0,pet:null,paragon:null}},ally:()=>partner,reviveTick,hurtPartner,coopCombo,equipmentProfile,sidePanel,alchemyPanel,potionPanel,usePotion,professionPanel,contractPanel,quote:e=>P.quote(e,save),enchant:(id,level,rng)=>P.enchant(save,id,level,false,rng),layerBuilds:()=>floorLayerBuilds,free,synergyPanel,effects:()=>effects,updateHUD,codexPanel,enemyStatus};\n`+game.slice(i);
- const script=[...src.slice(0,-1),instrumented].join("\n")+"\nreturn {api:window.__vb,test:window.__test,X:globalThis.VBExpansion,B:globalThis.VBBlops,Q:globalThis.VBParagon,Art:globalThis.VBArt,S:globalThis.VBSaintCyr};";
+ const script=[...src.slice(0,-1),instrumented].join("\n")+"\nreturn {api:window.__vb,test:window.__test,X:globalThis.VBExpansion,B:globalThis.VBBlops,Q:globalThis.VBParagon,Art:globalThis.VBArt,S:globalThis.VBSaintCyr,X:globalThis.VBExpansion};";
  return {...new Function("globalThis","window","document","localStorage","Image","location","setInterval","requestAnimationFrame","parent","URLSearchParams",script)(root,window,document,localStorage,Image,{search:"?test=1",origin:"https://test",reload(){}},()=>{},()=>{},window,URLSearchParams),el}
 }
 let a=boot();a.test.enterHouse();a.test.draw();check(a.api.state().mode==='town',"house NPC renderer");let before=JSON.stringify(a.test.save()),raw=JSON.stringify(store);a.test.startTraining(30);check(a.test.run().training&&a.test.run().ultimateCharge===100,"training starts charged");a.api.step(300,false);check(a.test.run().hits>0&&a.test.run().damage>0,"real projectile attacks on dummy");a.test.activeSkill();check(a.test.player().skillAt>0,"active in training");a.test.ultimateSkill();check(a.test.run().ultimateCharge===0,"ultimate in training");a.test.persist();check(JSON.stringify(store)===raw,"training never writes run snapshot");a.api.step(1600,false);check(a.api.state().mode==='town'&&a.api.state().modal,"timed training ends");check(JSON.stringify(a.test.save())===before,"training no permanent rewards");check(a.el.modal.children[0].textContent==="Bilan d’entraînement","training results visible");a.test.closeModal();
@@ -357,9 +357,9 @@ combat.test.host();p.dash=0;p.dodge=0;p.inv=0;r.ultimateCharge=10;combat.api.dod
 }
 
 {
-store={};let lou=boot();lou.test.enterHouse();lou.test.player().x=75;lou.test.player().y=320;lou.test.interaction();lou.test.interact();
+store={};let lou=boot();Object.assign(lou.test.player(),lou.S.point('lou',218,239));lou.test.interaction();lou.test.interact();
 const descendants=node=>[node,...(node.children||[]).flatMap(descendants)],louNodes=()=>descendants(lou.el.modal),action=id=>louNodes().find(e=>e.dataset?.action===id);
-check(louNodes().some(e=>e.textContent?.includes('Lou · Souffle'))&&louNodes().some(e=>e.src==='lou/portrait.webp'),"Lou interactable in house with supplied portrait");
+check(louNodes().some(e=>e.textContent?.includes('Lou · Souffle'))&&louNodes().some(e=>e.src==='lou/portrait.webp'),"Lou interactable outside house with supplied portrait");
 check(lou.el.modal.children[0].className==='npc-choices'&&lou.el.modal.children[0].hidden&&lou.el.modal.children[1].className==='npc-dialogue-scene',"cinematic dock and hidden empty choices");
 check(lou.el.modal.children[1].children[0].src==='lou/portrait.webp'&&lou.el.modal.children[1].children[1].className==='npc-dialogue-copy',"portrait underneath dialogue copy");
 check(louNodes().some(e=>e.className==='npc-continue'),"single exit lives in dialogue footer");
@@ -399,12 +399,14 @@ check(connected('lou',[157,292],[239,220])&&connected('lou',[157,292],[157,309])
 check(connected('quay',[176,109],[182,106])&&connected('quay',[176,109],[13,109]),"quay corridor connected");
 const go=(id,x,y)=>{Object.assign(city.test.player(),S.point(id,x,y));city.test.interaction();city.test.interact()};
 go('square',176,10);check(S.zoneAt(city.test.player())==='lou'&&S.free(city.test.player().x,city.test.player().y),"actual interaction enters garden");
-go('lou',239,220);check(city.el.modal.children.some(e=>e.dataset.action==='hub-house'),"actual Lou house access retained");
-city.el.modal.children.find(e=>e.dataset.action==='hub-house').onclick();city.test.draw();city.test.closeModal();city.test.player().x=180;city.test.player().y=380;city.test.interaction();city.test.interact();
-check(S.zoneAt(city.test.player())==='lou'&&S.near(city.test.player()),"house exit returns to correct garden door");
+go('lou',218,239);check(city.el.modal.children.some(e=>e.className==='npc-dialogue-scene'),"Lou speaks outdoors");city.test.closeModal();go('lou',239,220);check(city.X.indoorStations.length===1&&city.X.indoorStations[0].id==='exit',"house is empty except exit");
+city.test.draw();city.test.player().x=180;city.test.player().y=380;city.test.interaction();city.test.interact();
+check(S.zoneAt(city.test.player())==='lou'&&S.nearHouse(city.test.player()),"house exit returns to correct garden door");
 go('lou',157,309);check(S.zoneAt(city.test.player())==='square',"garden return to square");
 go('square',9,164);check(S.zoneAt(city.test.player())==='quay',"actual quay transition");
 go('quay',182,106);check(S.zoneAt(city.test.player())==='square',"quay return to square");
+go('square',160,169);check(city.el.modal.children.some(e=>e.dataset.action==='hub-start')&&city.el.modal.children.some(e=>e.dataset.action==='hub-hero')&&!city.el.modal.children.some(e=>e.dataset.action==='hub-house'),"village services accessible outside Lou house");city.test.closeModal();
+check(!S.free(S.lou.x,S.lou.y)&&connected('lou',[157,292],[218,239]),"Lou has collision and reachable interaction");
 for(const id of ['square','lou','quay']){const pos=id==='square'?S.spawn():id==='lou'?S.houseExit():S.point('quay',176,109);Object.assign(city.test.player(),pos);city.test.draw();const cam=S.camera(390,700,pos);check(cam.id===id&&Number.isFinite(cam.scale)&&cam.scale>0,"camera "+id)}
 }
 return passed;
