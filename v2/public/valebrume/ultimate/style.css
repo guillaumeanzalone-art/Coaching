@@ -281,3 +281,18 @@ body #playerBadge #essenceBadge{position:static;display:flex;align-items:center;
 #playerBadge #essenceBadge .essence-gem{width:7px;height:7px;flex:none}
 body #stage #touch{bottom:47px}body #stage #hud{top:7px}
 @media(max-height:700px){body #stage #touch{bottom:43px}#playerBadge{bottom:5px}}
+
+/* Interactive compact fountain dialogue; portraits sit beside the speaker name. */
+#overlay.npc-overlay{pointer-events:auto;z-index:20;touch-action:pan-y}
+#modal.npc-dialogue button{pointer-events:auto;touch-action:manipulation;cursor:pointer}
+#modal.npc-dialogue.fountain-dialogue{height:auto;max-height:100%;width:min(100%,760px);gap:6px;pointer-events:none;overflow:visible}
+#modal.fountain-dialogue .npc-dialogue-scene{order:0;display:grid;grid-template-columns:clamp(72px,17vw,124px) minmax(0,1fr);align-items:end;gap:8px;padding:0;max-height:none;min-height:0;background:linear-gradient(115deg,#18364bed,#0a1d30f5);border:1px solid #8fc0db9c;border-radius:6px;box-shadow:0 4px 16px #07111b90;pointer-events:auto;overflow:hidden}
+#modal.fountain-dialogue .npc-portrait{position:relative;left:auto;bottom:auto;display:block;width:100%;height:auto;max-height:none;aspect-ratio:1;object-fit:contain;object-position:center bottom;image-rendering:pixelated;filter:none;padding:4px;align-self:end}
+#modal.fountain-dialogue .npc-dialogue-copy{padding:9px 12px 10px 0;background:none;box-shadow:none;max-height:min(32dvh,180px);overflow:auto;align-self:center;pointer-events:auto}
+#modal.fountain-dialogue .npc-name{font-weight:650;color:#cdeaff;border-bottom:1px solid #8ec2e68c;margin-bottom:6px}
+#modal.fountain-dialogue .npc-line{font-size:clamp(12px,2.4vw,16px);line-height:1.45}
+#modal.fountain-dialogue .npc-choices{order:1;display:flex;align-items:stretch;width:100%;max-height:none;gap:5px;background:#10293ce8;padding:4px;pointer-events:auto;touch-action:manipulation}
+#modal.fountain-dialogue .npc-choices button{flex:1;min-width:0;min-height:44px;margin:0;padding:7px 9px;border:1px solid #7396ac77;border-radius:4px;background:#284963ad}
+#modal.fountain-dialogue .npc-choices button.secondary{flex:0 0 auto;background:#182d3e;color:#b9cfdf}
+#modal.fountain-dialogue .npc-choices button:hover:not(:disabled),#modal.fountain-dialogue .npc-choices button:focus-visible{background:#386785;outline:1px solid #cceafa}
+@media(max-height:500px){#modal.fountain-dialogue .npc-dialogue-scene{grid-template-columns:64px minmax(0,1fr)}#modal.fountain-dialogue .npc-dialogue-copy{max-height:36dvh;padding:5px 8px 5px 0}#modal.fountain-dialogue .npc-choices button{min-height:40px}}
