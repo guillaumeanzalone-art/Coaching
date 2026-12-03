@@ -342,3 +342,5 @@ body.saint-cyr-hub #stage canvas{object-fit:fill}
 body:not(.saint-cyr-hub) #stage #touch{bottom:max(75px,calc(env(safe-area-inset-bottom) + 71px))}
 @media(max-width:350px){#modal.augment-panel .augment-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}#miniMapPanel{width:128px;height:56px}#miniMapPanel #miniMapCanvas{width:58px;height:40px}}
 @media(max-height:500px) and (min-width:500px){#modal.augment-panel .augment-cards{max-width:535px}#modal.augment-panel .augment-heading{min-height:38px;max-width:450px}#modal.augment-panel{gap:4px}#modal.augment-panel .augment-card{max-width:160px}}
+
+#modal.augment-panel .augment-card[data-rarity]{filter:drop-shadow(0 0 3px var(--rarity,#aebac7))}#modal.augment-panel .augment-rarity{font-size:clamp(8px,1.3vw,10px);color:var(--rarity);text-transform:uppercase;letter-spacing:.04em;line-height:1}#modal.augment-panel .augment-card[data-awakening="true"]{filter:drop-shadow(0 0 7px #f3c567)}

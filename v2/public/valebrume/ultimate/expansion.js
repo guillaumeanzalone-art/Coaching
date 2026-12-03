@@ -123,7 +123,7 @@ power('venomstorm','Orage toxique','☣','Fusion : poison +10 % des dégâts de 
 power('bloodstone','Cœur de pierre','◆','Fusion : +15 % PV max, +4 % vol de vie, +2 armure.',{hp:.15,steal:.04,armor:2},['fang','vessel','granite']),
 power('frostfire','Flamme gelée','✺','Fusion : +10 % brûlure, ralentissement 2 s et +15 % dégâts sur cible ralentie.',{burn:.10,slow:2,frozen:.15},['ember','rime','shatter'])
 ];
-function powerCap(p){return p.requires?1:5}
+function powerCap(p){return p.levels?.length|| (p.requires?1:5)}
 function rankWeight(rank){return Math.min(2,Math.max(0,rank))+Math.max(0,Math.min(5,rank)-2)*.5}
 const synergies=[{id:'kindle',name:'Brasier concentré',requires:['ember','inferno'],desc:'+6 % dégâts directs',mods:{damage:.06}},{id:'winterguard',name:'Rempart hivernal',requires:['icearmor','iceveil'],desc:'+1 armure et −4 % dégâts reçus',mods:{armor:1,reduce:.04}},{id:'bloodrush',name:'Pulsation rouge',requires:['fang','surge'],desc:'+5 % cadence et +1 % vol de vie',mods:{haste:.05,steal:.01}}];
 function activeSynergies(run){return synergies.filter(s=>s.requires.every(k=>(run?.ranks?.[k]||0)>=3&&run?.powers?.has(k)))}
