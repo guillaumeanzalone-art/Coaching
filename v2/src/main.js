@@ -9,7 +9,7 @@ import './advent-day19.css'
 import { getAthleteProgress, xpProgressFromTotal } from './xp.js'
 import './style.css'
 import './athlete-sprites.css'
-import { athleteSprite, athleteSpriteHtml, installAthleteSpriteInteractions } from './athlete-sprites.js'
+import { athleteSpriteUrl, athleteSpriteHtml, installAthleteSpriteInteractions } from './athlete-sprites.js'
 installAthleteSpriteInteractions()
 import './theme-spider.css'
 import './theme-camille-abyss.css'
@@ -2058,43 +2058,11 @@ async function renderActivities() {
 }
 
 
+// Only legacy art for profiles with no supplied individual sprite yet.
 const ATHLETE_CHOICE_AVATARS = {
-  rudy: '/avatar-rudy.webp?v=20260921',
-  allan: '/avatar-allan.webp?v=20260921',
-  camille: '/avatar-camille.webp?v=20260921',
-  alexandre: athleteSprite('alexandre').avatar,
-  benjamin: '/avatar-benjamin.webp',
-  benoit: '/avatar-benoit.png',
-  celia: '/avatar-celia.png',
-  charles: '/avatar-charles.png',
-  clemence: '/avatar-clemence.png?v=20260916-v251',
-  clemosaurus: '/avatar-clemosaurus.png',
-  dorian: '/avatar-dorian.png',
-  duane: '/avatar-duane.png',
-  flop: '/avatar-flop.png',
-  gibertini: '/avatar-gibertini.png',
   guillaume: '/avatar-guillaume.png',
-  hugo: '/avatar-hugo.png',
   janel: '/avatar-janel.png',
-  jolan: '/avatar-jolan.png',
-  jonathan: '/avatar-jonathan.png',
-  kaoutar: '/avatar-kaoutar.png',
-  killian: '/avatar-killian.png',
   lou: '/avatar-lou.png',
-  louis: '/avatar-louis.png',
-  lucine: '/avatar-lucine.png',
-  magicarpe: '/avatar-magicapre.png',
-  malo: '/avatar-malo.png',
-  marvin: '/avatar-marvin-v202.png',
-  matthieu: '/avatar-Matthieu.png',
-  maxence: '/avatar-Maxence.png',
-  metaknight: '/avatar-Metaknight.png',
-  noe: '/avatar-Noe.png',
-  sarah: '/avatar-sarah.webp?v=20260921',
-  saya: '/avatar-saya.png',
-  serena: '/avatar-serena.png',
-  tom: '/avatar-tom.png',
-  yann: '/avatar-yann.png',
 }
 
 function athleteChoiceKey(
@@ -2509,8 +2477,8 @@ function renderNoProgramAthlete(
           <div><span class="version">LA BRIGADE DE L’ARAIGNÉE</span><h1>Benjamin</h1></div>
         </header>
         <section class="auth-card benjamin-profile__card">
-          <img class="benjamin-profile__portrait" src="/avatar-benjamin.webp"
-            alt="Portrait illustré de Benjamin" width="256" height="256"
+          <img class="benjamin-profile__portrait" src="${athleteSpriteUrl(athlete)}"
+            alt="Sprite animé de Benjamin" width="256" height="256"
             loading="eager" decoding="async">
           <span class="eyebrow">ATHLÈTE · PROFIL ACTIF</span>
           <h2>Benjamin</h2>

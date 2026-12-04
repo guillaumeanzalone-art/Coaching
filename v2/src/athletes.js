@@ -1,3 +1,5 @@
+import { athleteSpriteUrl } from './athlete-sprites.js'
+
 const athleteList = [
   {
     "id": "rudy",
@@ -372,7 +374,7 @@ const athleteList = [
 ]
 
 export const athletes = athleteList
-  .slice()
+  .map(athlete => ({...athlete, profileImage: athleteSpriteUrl(athlete, {animate:false}) || athlete.profileImage}))
   .sort((a, b) =>
     a.name.localeCompare(
       b.name,

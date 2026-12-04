@@ -1,5 +1,7 @@
 // Single registry for character art across coaching screens.
 const IDS = 'alexandre clemosaurus duane gibertini hugo jolan kaoutar killian louis magicarpe malo marvin matthieu maxence metaknight noe rudy sarah saya serena benoit tom yann dorian clemence charles camille benjamin allan jonathan flop celia lucine'.split(' ')
+// Bump whenever the supplied art changes; native WebViews and browsers may retain old URLs.
+export const ATHLETE_ART_VERSION = '20261204-characters-v2'
 const STATIC_ONLY = new Set(['jonathan', 'celia', 'lucine'])
 const ALIASES = Object.freeze({
   alexandreportier:'alexandre',portier:'alexandre',claramagicarpe:'magicarpe',
@@ -27,11 +29,21 @@ export function athleteSprite(athlete){
   }
   return null
 }
+function assetUrl(path, replay = null){
+  const base = import.meta.env?.BASE_URL || '/'
+  return base.replace(/\/?$/, '/') + path.replace(/^\//, '') +
+    '?v=' + ATHLETE_ART_VERSION + (replay === null ? '' : '&replay=' + replay)
+}
+export function athleteSpriteUrl(athlete, {animate = true, replay = null} = {}){
+  const sprite = athleteSprite(athlete)
+  if(!sprite)return ''
+  return assetUrl((animate && !reducedMotion() && sprite.animation) || sprite.avatar, replay)
+}
 function reducedMotion(){return typeof matchMedia==='function' && matchMedia('(prefers-reduced-motion: reduce)').matches}
 export function athleteSpriteHtml(athlete){
   const sprite=athleteSprite(athlete)
   if(!sprite)return ''
-  const src=(!reducedMotion()&&sprite.animation)||sprite.avatar
+  const src=athleteSpriteUrl(athlete)
   return '<img class="athlete-record-sprite" data-athlete-sprite="'+sprite.id+'" src="'+src+'" alt="" width="44" height="44" loading="lazy" decoding="async">'
 }
 let installed=false, replay=0
@@ -41,12 +53,15 @@ export function installAthleteSpriteInteractions(){
   document.addEventListener('click',event=>{
     const img=event.target?.closest?.('img[data-athlete-sprite]')
     const sprite=img&&athleteSprite(img.dataset.athleteSprite)
-    if(sprite?.animation&&!reducedMotion())img.src=sprite.animation+'?replay='+ ++replay
+    if(sprite?.animation&&!reducedMotion())img.src=athleteSpriteUrl(sprite.id,{replay:++replay})
   })
   document.addEventListener('error',event=>{
     const img=event.target
     if(!img?.matches?.('img[data-athlete-sprite]'))return
     const sprite=athleteSprite(img.dataset.athleteSprite)
-    if(sprite && img.getAttribute('src')!==sprite.avatar)img.src=sprite.avatar
+    if(sprite){
+      const fallback=athleteSpriteUrl(sprite.id,{animate:false})
+      if(img.getAttribute('src')!==fallback)img.src=fallback
+    }
   },true)
 }

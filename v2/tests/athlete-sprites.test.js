@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
-import { athleteSprite, athleteSpriteHtml } from '../src/athlete-sprites.js'
+import { athleteSprite, athleteSpriteHtml, athleteSpriteUrl, ATHLETE_ART_VERSION } from '../src/athlete-sprites.js'
 const ids = 'alexandre clemosaurus duane gibertini hugo jolan kaoutar killian louis magicarpe malo marvin matthieu maxence metaknight noe rudy sarah saya serena benoit tom yann dorian clemence charles camille benjamin allan jonathan flop celia lucine'.split(' ')
 test('every mapped athlete has its own existing idle and signature assets',()=>{
   const seen=new Set()
@@ -23,4 +23,15 @@ test('aliases do not confuse twins, Claras or Toms',()=>{
   assert.equal(athleteSprite('Clara'),null)
   assert.equal(athleteSprite('unknown'),null)
   assert.equal(athleteSpriteHtml('unknown'),'')
+})
+
+test('all new art uses a versioned URL and an explicit static fallback',()=>{
+  for(const id of ids){
+    const sprite=athleteSprite(id)
+    assert.equal(athleteSpriteUrl(id,{animate:false}),sprite.avatar+'?v='+ATHLETE_ART_VERSION)
+    assert.equal(athleteSpriteUrl(id), (sprite.animation||sprite.avatar)+'?v='+ATHLETE_ART_VERSION)
+    assert(athleteSpriteHtml(id).includes(athleteSpriteUrl(id)))
+  }
+  assert.equal(athleteSpriteUrl('unknown'),'')
+  assert(athleteSpriteUrl('allan',{replay:2}).endsWith('&replay=2'))
 })
