@@ -9,7 +9,8 @@ import './advent-day19.css'
 import { getAthleteProgress, xpProgressFromTotal } from './xp.js'
 import './style.css'
 import './athlete-sprites.css'
-import { athleteSprite } from './athlete-sprites.js'
+import { athleteSprite, athleteSpriteHtml, installAthleteSpriteInteractions } from './athlete-sprites.js'
+installAthleteSpriteInteractions()
 import './theme-spider.css'
 import './theme-camille-abyss.css'
 import './theme-noe-skybound.css'
@@ -895,7 +896,7 @@ function renderHome() {
       <section class="cards">
         ${ownSessionAthlete ? `
           <button class="card home-quick-session" data-action="my-session" type="button">
-            <span class="card-icon" aria-hidden="true">⚡</span>
+            <span class="card-icon" aria-hidden="true">${athleteSpriteHtml(ownSessionAthlete) || '⚡'}</span>
             <div>
               <strong>Reprendre ma séance</strong>
               <span>${ownSessionAthlete.name} · Accès direct à ma programmation</span>
@@ -1994,7 +1995,7 @@ async function renderActivities() {
       return `
         <article class="cloud-activity${isPr ? ' cloud-activity-pr' : ''}">
           <div class="cloud-activity-emoji">
-            ${escapeActivityHtml(
+            ${athleteSpriteHtml(activity.athlete_slug || activity.athlete_name) || escapeActivityHtml(
               activity.athlete_emoji || '\u{1F3CB}\uFE0F'
             )}
           </div>
@@ -2126,6 +2127,8 @@ function athleteChoiceAvatar(
 function athleteChoiceAvatarHtml(
   athlete
 ) {
+  const spriteHtml = athleteSpriteHtml(athlete)
+  if (spriteHtml) return spriteHtml
   const src =
     athleteChoiceAvatar(
       athlete
