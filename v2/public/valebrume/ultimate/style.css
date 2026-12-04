@@ -363,3 +363,5 @@ body:not(.saint-cyr-hub) #stage #touch{bottom:max(75px,calc(env(safe-area-inset-
 .forge-panel .forge-inventory-icon{font-size:24px;color:var(--item-color);line-height:1}.forge-panel .forge-inventory-item strong{font-size:11px;line-height:1.15;overflow-wrap:anywhere}.forge-panel .forge-inventory-item small{font-size:9px;color:var(--item-color);margin:0;line-height:1.2}.forge-panel .forge-empty{grid-column:1/-1;font-size:12px;color:#b8c4d0}
 @media(max-width:540px){#modal.forge-panel{padding:7px}.forge-panel .forge-body{grid-template-columns:1fr;gap:6px}.forge-panel .forge-station{gap:4px;padding:6px}.forge-panel .forge-scene{height:80px}.forge-panel .forge-hammer{width:52px;height:60px}.forge-panel .forge-inventory{grid-template-columns:repeat(3,minmax(0,1fr));max-height:30dvh}.forge-panel .forge-header{padding-bottom:6px}.forge-panel .forge-hugo{width:34px;height:34px}}
 @media(prefers-reduced-motion:reduce){.forge-panel .striking .forge-hammer,.forge-panel .striking .forge-sparks i{animation:none}}
+
+#game:focus{outline:none}
