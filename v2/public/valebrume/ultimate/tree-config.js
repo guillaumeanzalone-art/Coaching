@@ -1,0 +1,12 @@
+(function(root){'use strict';
+root.VBTreeConfig={
+ length:40,nodesPerRing:5,costs:[10,25,60,150,300,600,1200,2400],majorEvery:5,bridges:[10,20,30,40],legacyPointEssence:10,resetBase:50,resetStep:25,
+ paths:[
+ {id:'force',name:'Force',tone:'#e68c70',icon:'⚔',pattern:[['damage',.012],['damage',.008],['damage',.012]],skills:{2:['reverse','Revers','Débloque le deuxième coup du combo.'],5:['whirl','Tourbillon','Débloque le troisième coup, circulaire.'],10:['seismic','Frappe sismique','Technique : dégâts de zone ×2,4.']},ultimate:['forceUltimate','Colère du titan','+12 % dégâts ; débloque l’ultime du guerrier.',{damage:.12}]},
+ {id:'precision',name:'Précision',tone:'#e9c76c',icon:'◎',pattern:[['crit',.006],['damage',.008],['crit',.004]],skills:{5:['thrust','Estoc perçant','Technique : frappe en ligne, dégâts ×2,8.'],15:['mark','Marque du chasseur','Technique : cible marquée 6 s, +20 % dégâts subis.']},ultimate:['precisionUltimate','Œil souverain','+8 points de critique.',{crit:.08}]},
+ {id:'vitality',name:'Vitalité',tone:'#84cc8c',icon:'♥',pattern:[['hp',.012],['heal',.008],['hp',.008]],skills:{10:['secondWind','Second souffle','Une résurrection par expédition à 50 % PV.'],20:['warCry','Cri de guerre','Technique : +25 % dégâts durant 6 s.']},ultimate:['vitalityUltimate','Cœur immortel','+15 % PV max.',{hp:.15}]},
+ {id:'guard',name:'Garde',tone:'#9eafda',icon:'⛨',pattern:[['reduce',.004],['hp',.008],['armor',.5]],skills:{5:['parry','Parade au bouclier','Technique : bloque le prochain coup pendant 4 s.'],15:['counter','Contre-attaque','Après un blocage, prochaine attaque +30 % dégâts.']},ultimate:['guardUltimate','Citadelle','−8 points de dégâts reçus.',{reduce:.08}]},
+ {id:'celerity',name:'Célérité',tone:'#80d6d7',icon:'➤',pattern:[['speed',.006],['haste',.007],['speed',.004]],skills:{2:['roll','Roulade','Débloque l’esquive.'],10:['charge','Charge','Technique : ruée et dégâts aux ennemis traversés.']},ultimate:['celerityUltimate','Vent éternel','+12 % cadence et +8 % vitesse.',{haste:.12,speed:.08}]},
+ {id:'soul',name:'Âme',tone:'#c599e9',icon:'♦',pattern:[['steal',.002],['essence',.008],['heal',.008]],skills:{5:['magnet','Aimant à essence','+20 % d’essences en moyenne ; collecte accélérée.'],15:['spectral','Frappe spectrale','Technique : lame spectrale traversante.']},ultimate:['soulUltimate','Âme souveraine','+4 % vol de vie et +20 % essences en moyenne.',{steal:.04,essence:.20}]}
+ ]};
+})(globalThis);

@@ -1,7 +1,7 @@
 (function(root){'use strict';
 const mk=(id,name,icon,levels,rarity=0,extra={})=>({id:'w_'+id,name,icon,desc:levels[0],levels,rarity,role:'warrior',mods:{},...extra});
 const powers=[
-mk('blade','Maîtrise des lames','⚔',['Troisième coup : +40 % dégâts.','Le troisième coup projette une lame d’énergie.','Un quatrième coup supplémentaire conclut le combo.'],0),
+mk('blade','Maîtrise des lames','⚔',['Troisième coup : +40 % dégâts.','Le troisième coup projette une lame d’énergie.','Une frappe supplémentaire conclut le Tourbillon débloqué.'],0),
 mk('rage','Rage du berserker','♨',['Chaque attaque réussie accumule 20 rage. À 100, +20 % cadence pendant 5 s.','Rage maximale : +35 % cadence.','Les éliminations prolongent la rage de 1 s (max 8 s restantes).'],1),
 mk('guard','Rempart vivant','⛨',['Bloque un coup toutes les 12 s.','Le blocage riposte sur un ennemi proche.','Le blocage frappe tous les ennemis proches.'],1),
 mk('quake','Briseur de terre','⊙',['Le troisième coup crée un séisme (35 % dégâts de base).','Le séisme ralentit 2 s.','Trois fissures supplémentaires frappent les alentours.'],0),
@@ -41,7 +41,7 @@ function offers(all,run,role,floor,awakening,ordinary,rng=Math.random){
 }
 function mods(run,role,clock){const out={};if(role!=='warrior')return out;for(const v of powers)if(rank(run,v.id))for(const [k,n] of Object.entries(v.mods))out[k]=(out[k]||0)+n;if(clock<(run.warrior?.rageUntil||0))out.haste=(out.haste||0)+(rank(run,'w_rage')>=2?.35:.20);return out}
 function state(run){return run.warrior||(run.warrior={rage:0,rageUntil:0,combo:0,comboAt:-100,blockAt:0,orbitAt:0,revived:false,executeAt:-100,executeReadyAt:0,afterDash:false,quakes:[]})}
-function strike(run,clock){const s=state(run),max=rank(run,'w_blade')>=3?4:3;s.combo=clock-s.comboAt>2?1:s.combo%max+1;s.comboAt=clock;return s.combo}
+function strike(run,clock,cap=3){const s=state(run),max=Math.max(1,Math.min(cap,rank(run,'w_blade')>=3?4:3));s.combo=clock-s.comboAt>2?1:s.combo%max+1;s.comboAt=clock;return s.combo}
 function rageHit(run,clock,amount=20){if(!rank(run,'w_rage')&&!rank(run,'w_awake_rage'))return false;const s=state(run);if(clock<s.rageUntil)return false;s.rage=Math.min(100,(s.rage||0)+amount);if(s.rage<100)return false;s.rage=0;s.rageUntil=clock+5;return true}
 root.VBWarrior={powers,names,colors,rank,cap,valid,weights,rarity,isAwakening,offers,mods,state,strike,rageHit};
 })(globalThis);

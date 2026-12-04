@@ -53,9 +53,9 @@ warriorIdle.src='heroes/anzalone-idle.png';warriorCombo.src='heroes/anzalone-com
 const validIdle=img=>img?.complete&&img.naturalWidth===476&&img.naturalHeight===408;
 const validCombo=img=>img?.complete&&img.naturalWidth===360&&img.naturalHeight===270;
 function swordHero(p){return !p.weaponKind||p.weaponKind==='sword'}
-function startWarriorCombo(p,clock,duration){
+function startWarriorCombo(p,clock,duration,length=3){
  const prior=p.combo,continuous=prior&&clock>=prior.at&&clock<=prior.at+prior.duration+.12;
- p.combo={stage:continuous?(prior.stage+1)%3:0,at:clock,duration:Math.max(.05,Number.isFinite(duration)?duration:.69),face:p.face||0};
+ p.combo={stage:continuous?(prior.stage+1)%Math.max(1,Math.min(3,length)):0,at:clock,duration:Math.max(.05,Number.isFinite(duration)?duration:.69),face:p.face||0};
  return p.combo.stage;
 }
 function warriorComboFrame(p,clock,reduced=false){
