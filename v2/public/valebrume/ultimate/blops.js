@@ -36,7 +36,22 @@ const floors=[null,['rose','rose','rose'],['rose','rose','rose','orange'],['rose
 const bossFloor=n=>n===8||n===15||n>15&&n%5===0;
 const checkpoint=n=>bossFloor(n)||n===5||n===10;
 function rollRarity(rng=Math.random){let n=rng()*100;for(let i=0;i<rarity.length;i++){n-=rarity[i].weight;if(n<0)return i}return rarity.length-1}
-function rollDrops(color,rng=Math.random,bonus=0,weapon='sword'){if(!Object.hasOwn(colors,color))return [];const drops=[],factor=1+Math.max(0,Math.min(.5,Number(bonus)||0));if(!weapons[weapon])weapon='sword';if(rng()<.025*factor){const rank=rollRarity(rng);drops.push({kind:variant(weapon,rng),color,rarity:rank})};if(rng()<.025*factor)drops.push({kind:'armor',color,rarity:rollRarity(rng)});if(rng()<.04*factor)drops.push({kind:'card',color});if(color==='rouge'&&rng()<.01)drops.push({kind:'seal',color});return drops}
+// Ordinary monster loot. Percentages are absolute, not fractional percentages.
+const monsterDropRates=Object.freeze({card:.0005,weapon:.0025,armor:.025});
+const monsterWeaponWeights=Object.freeze([60,25,10,4,1]);
+function rollMonsterWeaponRarity(rng=Math.random){let n=rng()*100;for(let i=0;i<monsterWeaponWeights.length;i++){n-=monsterWeaponWeights[i];if(n<0)return i}return 4}
+function rollDrops(color,rng=Math.random,bonus=0,weapon='sword'){
+ if(!Object.hasOwn(colors,color))return [];
+ const drops=[],factor=1+Math.max(0,Math.min(.5,Number(bonus)||0));
+ if(!weapons[weapon])weapon='sword';
+ // Independent eligibility rolls; rarity is sampled only after a weapon drops.
+ const card=rng()<monsterDropRates.card,weaponDrop=rng()<monsterDropRates.weapon,armor=rng()<monsterDropRates.armor*factor;
+ if(card)drops.push({kind:'card',color});
+ if(weaponDrop)drops.push({kind:weapons[weapon].role==='warrior'?'sword':variant(weapon,rng),color,rarity:rollMonsterWeaponRarity(rng)});
+ if(armor)drops.push({kind:'armor',color,rarity:rollRarity(rng)});
+ if(color==='rouge'&&rng()<.01)drops.push({kind:'seal',color});
+ return drops
+}
 function normalize(s){
  const cards={};for(const k of Object.keys(colors))cards[k]=Math.max(0,Math.min(99999,Math.floor(Number(s?.cards?.[k])||0)));
  const gear=[],ids=new Set();for(const e of Array.isArray(s?.gear)?s.gear:[]){if(!e||!kinds.includes(e.kind)||!Object.hasOwn(colors,e.color)||!Number.isInteger(e.rarity)||!rarity[e.rarity]||typeof e.id!=='string'||e.id.length>80||ids.has(e.id))continue;ids.add(e.id);gear.push({id:e.id,kind:e.kind,color:e.color,rarity:e.rarity,enchant:Math.max(0,Math.min(15,Math.floor(Number(e.enchant)||0))),cards:(Array.isArray(e.cards)?e.cards:[]).filter(k=>Object.hasOwn(colors,k)).slice(0,rarity[e.rarity].slots),affixes:validAffixes(e),unique:validUnique(e)})}
@@ -49,5 +64,5 @@ function unsocket(s,id,index){const e=s.gear.find(e=>e.id===id);if(!e||!Number.i
 function stats(s,role){const v={damage:0,hp:0,armor:0,crit:0,steal:0,heal:0,haste:0,speed:0,killHeal:0,bossDamage:0,reduce:0,hpPct:0,skillCd:0,dodgeCd:0,set:null};let weaponItem=null,armorItem=null;for(const k of [activeWeapon(s,role)?.kind||defaultWeapon(role),'armor']){const e=s.gear.find(e=>e.id===s.equipped[k]&&e.kind===k);if(!e)continue;if(k==='armor')armorItem=e;else weaponItem=e;for(const [key,n] of Object.entries(itemBonus(e)))v[key]+=n;const rank=Math.max(0,Math.min(15,Math.floor(Number(e.enchant)||0)));if(k!=='armor')v.damage+=rarity[e.rarity].bonus+rank;else{v.hp+=rarity[e.rarity].bonus*2+rank*2;v.armor+=Math.floor(rank/3)}for(const c of e.cards)for(const [key,n] of Object.entries(colors[c].bonus))v[key]+=n}if(weaponItem&&armorItem&&weaponItem.color===armorItem.color){const color=weaponItem.color;v.set=colors[color].name;for(const [k,n] of Object.entries(sets[color]||{}))v[k]+=n}v.crit=Math.min(.5,v.crit);v.steal=Math.min(.25,v.steal);return v}
 function name(e){if(validUnique(e))return uniques[e.unique].name+' · '+(weapons[e.kind]?.name||'Armure')+(e.enchant?' +'+e.enchant:'');if(e.kind==='seal')return 'Sceau royal de sûreté';return (weapons[e.kind]?weapons[e.kind].name+' Blop ':e.kind==='card'?'Carte Blop ':e.kind==='armor'?'Armure Blop ':'Objet Blop ')+colors[e.color].name+(e.enchant?' +'+e.enchant:'')}
 function bonusText(v){return Object.entries(v).filter(([,n])=>n).map(([k,n])=>({damage:'+'+n+' dégâts',hp:'+'+n+' PV',armor:'−'+n+' dégâts reçus',crit:'+'+Math.round(n*100)+' % critique',steal:Math.round(n*100)+' % vol de vie',heal:'+'+n+' PV par salle',haste:'+'+Math.round(n*1000)/10+' % cadence',speed:'+'+Math.round(n*1000)/10+' % vitesse',killHeal:'+'+n+' PV par élimination',bossDamage:'+'+Math.round(n*100)+' % dégâts boss',reduce:'−'+Math.round(n*100)+' % dégâts subis',hpPct:'+'+Math.round(n*100)+' % PV max',skillCd:'−'+Math.round(n*100)+' % recharge technique',dodgeCd:'−'+Math.round(n*100)+' % recharge esquive'}[k])).join(' · ')}
-root.VBBlops={skills,weapons,usable,activeWeapon,defaultWeapon,variant,affixes,uniques,sets,itemBonus,itemDetails,colors,rarity,floors,bossFloor,checkpoint,rollRarity,rollDrops,normalize,grant,equip,socket,unsocket,stats,name,bonusText};
+root.VBBlops={skills,weapons,usable,activeWeapon,defaultWeapon,variant,affixes,uniques,sets,itemBonus,itemDetails,colors,rarity,floors,bossFloor,checkpoint,rollRarity,rollDrops,monsterDropRates,monsterWeaponWeights,rollMonsterWeaponRarity,normalize,grant,equip,socket,unsocket,stats,name,bonusText};
 })(globalThis);
