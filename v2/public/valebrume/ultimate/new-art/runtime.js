@@ -3,7 +3,7 @@
 const metadata=root.VBNewArtMetadata;
 const ready=img=>!!(img?.complete&&img.naturalWidth>0);
 const load=src=>{if(typeof root.Image!=='function')return null;const img=new root.Image();img.src=src;return img};
-const images={warrior:load('new-art/anzalone.png'),lucine:load('new-art/lucine.png'),forge:load('new-art/forge.png'),fountain:load('new-art/fountain.png'),celia:load('new-art/celia.png'),flop:load('new-art/flop-idle.png'),flopCoin:load('new-art/flop-coin.png'),cave:load('new-art/room/1-10-room.png'),shore:load('new-art/shore.png')};
+const images={warriorSkin:load('new-art/anzalone-v2.png'),warrior:load('new-art/anzalone.png'),lucine:load('new-art/lucine.png'),forge:load('new-art/forge.png'),fountain:load('new-art/fountain.png'),celia:load('new-art/celia.png'),flop:load('new-art/flop-idle.png'),flopCoin:load('new-art/flop-coin.png'),cave:load('new-art/room/1-10-room.png'),shore:load('new-art/shore.png')};
 const reduced=()=>!!root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 const directions=['south','south-east','east','north-east','north','north-west','west','south-west'];
 const direction=face=>directions[(8-((Math.round(face||0)%8+8)%8))%8];
@@ -31,8 +31,45 @@ function comboInfo(p,t){
  if(!c||!Number.isInteger(c.stage)||c.stage<0||c.stage>2||!(c.duration>0)||t<c.at||t>=c.at+c.duration)return null;
  return c;
 }
-function usesCombo(p,t){const c=comboInfo(p,t);return ready(images.warrior)&&isSword(p)&&!!c&&direction(c.face)==='south'}
+function usesCombo(p,t){const c=comboInfo(p,t);return (!ready(images.warriorSkin)||p.npcGuide)&&ready(images.warrior)&&isSword(p)&&!!c&&direction(c.face)==='south'}
+// The supplied 4x4 sheet consists of poses, not walk/attack animation frames.
+// Keep the new character visible throughout combat, with a procedural weapon swing.
+const skinDirections=Object.freeze([{frame:0,flip:false},{frame:4,flip:true},{frame:7,flip:false},{frame:10,flip:false},{frame:8,flip:false},{frame:9,flip:false},{frame:6,flip:false},{frame:4,flip:false}]);
+function warriorSkinPose(p,t,still=false){
+ const face=((Math.round(p.face||0)%8)+8)%8,base=skinDirections[face];
+ const c=comboInfo(p,t),sk=p.skillArt,skill=sk&&t>=sk.at&&t<sk.at+sk.duration;
+ const active=!!(c||skill||p.attackAnim>0),stage=c?.stage||0;
+ let frame=base.frame,flip=base.flip,bob=0;
+ if(p.hit>0){if(face===0)frame=15}
+ else if(p.dash>0){if(!still)bob=-2}
+ else if(active){if(face===0)frame=[11,14,12][stage];else if(face===1||face===7)frame=5}
+ else if(p.moving){if(face===1||face===7)frame=Math.floor((p.walk||0)*2)%2?4:5;if(!still)bob=-Math.round((1+Math.sin((p.walk||0)*Math.PI))*1.2)}
+ else if(face===0&&!still&&Math.floor(Math.max(0,t)*5)%31===29)frame=3;
+ const progress=c?Math.min(1,Math.max(0,(t-c.at)/c.duration)):skill?Math.min(1,Math.max(0,(t-sk.at)/sk.duration)):Math.min(1,Math.max(0,1-(p.attackAnim||0)/.32));
+ return {frame,flip,bob,active,stage,progress:still?.55:progress,face};
+}
+function drawSkinSword(g,p,x,y,pose){
+ const angle0=pose.face*Math.PI/4+Math.PI/2,angle=pose.active?angle0+([-1.15,1.15,-2.8][pose.stage]||0)+(pose.stage===1?-1:1)*pose.progress*(pose.stage===2?5.6:2.3):pose.face>=3&&pose.face<=5?-.95:1.04;
+ const side=pose.face>=1&&pose.face<=3?-1:1,handX=side*(pose.face===2||pose.face===6?8:15),handY=-22+pose.bob;
+ const tint=root.VBBlops?.colors?.[p.weaponArt?.color]?.color;
+ g.save();g.translate(Math.round(x+handX),Math.round(y+handY));g.rotate(angle);g.imageSmoothingEnabled=false;
+ const rect=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(a,b,w,h)};
+ rect(-8,-2,10,4,'#352822');rect(-7,-1,8,2,'#9b7955');rect(0,-6,3,12,'#42362b');rect(1,-5,2,10,'#c6a463');
+ g.beginPath();g.moveTo(3,-3);g.lineTo(27,-3);g.lineTo(34,0);g.lineTo(27,3);g.lineTo(3,3);g.closePath();g.fillStyle='#8495a5';g.fill();g.strokeStyle='#303743';g.lineWidth=1;g.stroke();rect(4,-2,23,2,tint||'#dce8ed');
+ if(p.weaponArt?.rank){g.globalAlpha=Math.min(.65,.12+p.weaponArt.rank*.035);rect(4,-4,24,1,tint||'#f1c87b')}
+ g.restore();
+}
+function drawWarriorSkin(g,p,x,y,t){
+ if(p.npcGuide||!ready(images.warriorSkin)||images.warriorSkin.naturalWidth!==256||images.warriorSkin.naturalHeight!==256)return false;
+ const pose=warriorSkinPose(p,t,reduced()),back=pose.face>=3&&pose.face<=5;
+ if(back&&isSword(p))drawSkinSword(g,p,x,y,pose);
+ g.save();g.translate(Math.round(x),Math.round(y+pose.bob));if(pose.flip)g.scale(-1,1);g.imageSmoothingEnabled=false;
+ g.drawImage(images.warriorSkin,(pose.frame%4)*64,Math.floor(pose.frame/4)*64,64,64,-32,-62,64,64);g.restore();
+ if(!back&&isSword(p))drawSkinSword(g,p,x,y,pose);
+ return true;
+}
 function drawWarrior(g,p,x,y,t){
+ if(drawWarriorSkin(g,p,x,y,t))return true;
  if(!ready(images.warrior)||!isSword(p)||!metadata?.anzalone)return false;
  const still=reduced(),dir=direction(p.face);
  if(p.hit>0){return drawFrames(g,'anzalone','hit',dir,still?0:(.265-p.hit)*1000,x,y,1.12)}
@@ -118,5 +155,5 @@ function drawIslandBase(g,floor,seed,room){
  g.restore();return true;
 }
 function drawWater(g,floor,seed,t){if(reduced())return;const a=island(floor,seed);g.save();g.fillStyle='#a1d6ce';for(const r of a.ripples){const alpha=.05+.055*(1+Math.sin(t*1.35+r.phase))/2;g.globalAlpha=alpha;g.fillRect(Math.round(r.x+Math.sin(t*.7+r.phase)*2),Math.round(r.y),4,1)}g.restore()}
-root.VBNewArt={direction,frameAt,readyWarrior:()=>ready(images.warrior),usesCombo,drawWarrior,drawLucine,drawCelia,drawFlop,flopPose,caveRoom,caveFree,caveSlots,drawCave,chooseDoors,doorAt,drawDoors,doorKinds,caveReady:()=>ready(images.cave),drawForge,drawFountain,island,freeIsland,drawIslandBase,drawWater,shoreReady:()=>ready(images.shore)};
+root.VBNewArt={direction,frameAt,readyWarrior:()=>ready(images.warrior),usesCombo,drawWarrior,warriorSkinPose,drawWarriorSkin,drawLucine,drawCelia,drawFlop,flopPose,caveRoom,caveFree,caveSlots,drawCave,chooseDoors,doorAt,drawDoors,doorKinds,caveReady:()=>ready(images.cave),drawForge,drawFountain,island,freeIsland,drawIslandBase,drawWater,shoreReady:()=>ready(images.shore)};
 })(globalThis);

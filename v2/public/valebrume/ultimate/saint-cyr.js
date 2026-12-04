@@ -79,7 +79,7 @@ function draw(canvas,g,p,actors,heroArt,clock){
   visible.push({y:s.y,draw:()=>{
    if(s.id==='lucine'){
     const guide=guideForRole(actors.some(a=>a.role==='mage')?'mage':actors[0]?.role),face=(8-guideFace(s,p))%8;
-    if(guide.role==='warrior'||!drawLucineNpc(g,lucineNpc,s,p,clock))heroArt({x:s.x,y:s.y,face,walk:0,moving:false,weaponKind:guide.role==='warrior'?'sword':'staff',weaponRarity:0,armorRarity:0},guide.role);
+    if(guide.role==='warrior'||!drawLucineNpc(g,lucineNpc,s,p,clock))heroArt({x:s.x,y:s.y,face,walk:0,moving:false,npcGuide:true,weaponKind:guide.role==='warrior'?'sword':'staff',weaponRarity:0,armorRarity:0},guide.role);
     label(g,s.x,s.y-76,guide.name);return;
    }
    if(s.id==='forge'&&drawHugoIdle(g,hugoIdle,s,clock,!!root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)){label(g,s.x,s.y-72,'Hugo');return}
