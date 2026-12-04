@@ -31,8 +31,8 @@ function comboInfo(p,t){
  if(!c||!Number.isInteger(c.stage)||c.stage<0||c.stage>2||!(c.duration>0)||t<c.at||t>=c.at+c.duration)return null;
  return c;
 }
-const animSheets=Object.fromEntries(['idle','walk','dash','punch','sword','kick'].map(k=>[k,load('new-art/anzalone-v3/'+k+'.webp')]));
-const animCounts={idle:1,walk:6,dash:6,punch:6,sword:9,kick:6};
+const animSheets=Object.fromEntries(['idle','walk','run','dash','punch','sword','kick'].map(k=>[k,load('new-art/anzalone-v3/'+k+'.webp')]));
+const animCounts={idle:1,walk:6,run:8,dash:6,punch:6,sword:9,kick:6};
 function hasAnimation(k){const im=animSheets[k];return ready(im)&&im.naturalWidth===96*animCounts[k]&&im.naturalHeight===768}
 const live=(a,t)=>a&&a.duration>0&&t>=a.at&&t<a.at+a.duration;
 function animationPose(p,t,still=false){
@@ -43,18 +43,18 @@ function animationPose(p,t,still=false){
  else if(live(sk,t)){kind=isSword(p)?'sword':p.weaponKind==='gloves'?'punch':'idle';face=sk.face;progress=((t-sk.at)/sk.duration)%1}
  else if(c&&isSword(p)){kind='sword';face=c.face;progress=(t-c.at)/c.duration}
  else if(p.attackAnim>0&&(isSword(p)||p.weaponKind==='gloves')){kind=isSword(p)?'sword':'punch';progress=1-p.attackAnim/.32}
- else if(p.moving){kind='walk';progress=((p.walk||0)*.25)%1}
+ else if(p.moving){kind=p.running&&hasAnimation('run')?'run':'walk';progress=((p.walk||0)*(kind==='run'?.25:.20))%1}
  const row=(8-((Math.round(face||0)%8+8)%8))%8,count=animCounts[kind]||1;
- return {kind,row,frame:still?(kind==='idle'||kind==='walk'?0:Math.floor(count/2)):Math.max(0,Math.min(count-1,Math.floor(progress*count))),face};
+ return {kind,row,frame:still?(kind==='idle'||kind==='walk'||kind==='run'?0:Math.floor(count/2)):Math.max(0,Math.min(count-1,Math.floor(progress*count))),face};
 }
 function drawWarriorAnimation(g,p,x,y,t){
  if(p.npcGuide||!hasAnimation('idle'))return false;
  const a=animationPose(p,t,reduced());if(!hasAnimation(a.kind))return false;
- const back=a.face>=3&&a.face<=5,carry=isSword(p)&&['idle','walk'].includes(a.kind),pose={face:a.face,bob:0,active:false,progress:0,stage:0};
+ const back=a.face>=3&&a.face<=5,carry=isSword(p)&&['idle','walk','run'].includes(a.kind),pose={face:a.face,bob:0,active:false,progress:0,stage:0};
  if(carry&&back)drawSkinSword(g,p,x,y,pose);
  g.save();g.imageSmoothingEnabled=false;g.drawImage(animSheets[a.kind],a.frame*96,a.row*96,96,96,Math.round(x)-48,Math.round(y)-80,96,96);g.restore();
  if(carry&&!back)drawSkinSword(g,p,x,y,pose);
- if(p.weaponKind==='gloves'&&['idle','walk'].includes(a.kind))drawSkinGloves(g,p,x,y,pose);
+ if(p.weaponKind==='gloves'&&['idle','walk','run'].includes(a.kind))drawSkinGloves(g,p,x,y,pose);
  return true;
 }
 function usesCombo(p,t){const a=animationPose(p,t);if(!p.npcGuide&&a.kind==='sword'&&hasAnimation('sword'))return true;const c=comboInfo(p,t);return (!ready(images.warriorSkin)||p.npcGuide)&&ready(images.warrior)&&isSword(p)&&!!c&&direction(c.face)==='south'}
