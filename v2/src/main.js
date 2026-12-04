@@ -2438,6 +2438,7 @@ function renderNoProgramAthlete(
           <button class="back-button" data-action="athletes" type="button">← Athlètes</button>
           <h1>Timothée</h1>
         </header>
+        <div class="program-importer-sprite-preview">${athleteSpriteHtml(athlete)}</div>
         ${renderTimotheeThemeHero()}
         ${renderTimotheeVersePanel(visitVerse)}
         <section class="timothee-covenant__coming-soon">

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { athleteSprite, athleteSpriteHtml, athleteSpriteUrl, ATHLETE_ART_VERSION } from '../src/athlete-sprites.js'
-const ids = 'alexandre clemosaurus duane gibertini hugo jolan kaoutar killian louis magicarpe malo marvin matthieu maxence metaknight noe rudy sarah saya serena benoit tom yann dorian clemence charles camille benjamin allan jonathan flop celia lucine'.split(' ')
+const ids = 'alexandre clemosaurus duane gibertini hugo jolan kaoutar killian louis magicarpe malo marvin matthieu maxence metaknight noe rudy sarah saya serena benoit tom yann dorian clemence charles camille benjamin allan jonathan flop celia lucine guillaume janel lou timothee'.split(' ')
 test('every mapped athlete has its own existing idle and signature assets',()=>{
   const seen=new Set()
   for(const id of ids){
@@ -15,11 +15,11 @@ test('every mapped athlete has its own existing idle and signature assets',()=>{
       assert(existsSync(new URL('../public'+s.animation,import.meta.url)))
       assert(existsSync(new URL('../src/assets'+s.animation,import.meta.url)))
     }
-    else assert(['jonathan','celia','lucine'].includes(id))
+    else assert(['jonathan','celia','timothee'].includes(id))
     assert(athleteSpriteHtml(id).includes('data-athlete-sprite="'+id+'"'))
   }
-  assert.equal(seen.size,33)
-  assert.equal(ids.filter(id=>athleteSprite(id).animation).length,30)
+  assert.equal(seen.size,37)
+  assert.equal(ids.filter(id=>athleteSprite(id).animation).length,34)
 })
 test('aliases do not confuse twins, Claras or Toms',()=>{
   for(const [name,id] of [['Joé','jolan'],['Nolan','noe'],['Noé','noe'],['Clara Magicarpe','magicarpe'],['Clara Metaknight','metaknight'],['Tom Deneuville','tom'],['Tom Gibertini','gibertini'],['Yannick','yann'],['Alexandre Portier','alexandre'],['Benoît','benoit']])assert.equal(athleteSprite(name).id,id)
@@ -68,4 +68,32 @@ test('roster never renders a legacy avatar and identifies the active art build',
   assert(!main.includes('ATHLETE_CHOICE_AVATARS'))
   assert(!main.includes('/avatar-'))
   assert(main.includes('athleteSpriteHtml(athlete)'))
+})
+
+test('all signature animations loop forever and use their assigned individual art',()=>{
+  for(const id of ids){
+    const sprite=athleteSprite(id)
+    if(!sprite.animation)continue
+    const bytes=readFileSync(new URL('../src/assets'+sprite.animation,import.meta.url))
+    if(sprite.animation.endsWith('.svg')){
+      assert.match(bytes.toString('utf8'),/repeatCount="indefinite"/)
+      continue
+    }
+    let count=0,loop=null
+    for(let i=12;i+8<=bytes.length;){
+      const size=bytes.readUInt32LE(i+4),tag=bytes.toString('ascii',i,i+4)
+      if(tag==='ANIM')loop=bytes.readUInt16LE(i+12)
+      if(tag==='ANMF')count++
+      i+=8+size+(size%2)
+    }
+    assert.equal(loop,0,id+' must loop infinitely')
+    assert(count>1,id+' must have multiple frames')
+  }
+  assert.equal(athleteSprite('Anzalone').id,'guillaume')
+  assert.equal(athleteSprite('Lucine Bethune').id,'lucine')
+  assert.equal(athleteSprite('Timothée').id,'timothee')
+  assert(athleteSpriteHtml('timothee').includes('athlete-sprite--idle'))
+  const css=readFileSync(new URL('../src/athlete-sprites.css',import.meta.url),'utf8')
+  assert.match(css,/border-radius:0!important/)
+  assert.match(css,/animation:athlete-sprite-idle 2s steps\(2,end\) infinite/)
 })

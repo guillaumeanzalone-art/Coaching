@@ -1061,8 +1061,9 @@ body .training-page[data-athlete-theme="metaknight"] .day-tab-v2--active {
   width: 78px;
   height: 78px;
   min-width: 78px;
-  border-radius: 18px;
-  overflow: hidden;
+  border-radius: 0;
+  overflow: visible;
+  background:transparent;
   display: grid;
   place-items: center;
 }
@@ -1070,7 +1071,7 @@ body .training-page[data-athlete-theme="metaknight"] .day-tab-v2--active {
 .athlete-list .athlete-choice-avatar img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
   display: block;
 }
@@ -1133,7 +1134,7 @@ body .training-page[data-athlete-theme="metaknight"] .day-tab-v2--active {
     width: 68px;
     height: 68px;
     min-width: 68px;
-    border-radius: 15px;
+    border-radius: 0;
   }
 
   .athlete-card-copy > strong {
@@ -17492,7 +17493,7 @@ body .training-page[data-athlete-theme="kaoutar"] .day-tab-v2--active {
     0 10px 30px rgba(0,0,0,.18);
 }
 .athlete-list .athlete-card--self .athlete-choice-avatar{
-  box-shadow:0 0 0 2px rgba(255,197,66,.35),0 0 22px rgba(255,197,66,.12);
+  box-shadow:none;
 }
 .athlete-self-badge{
   display:inline-flex;

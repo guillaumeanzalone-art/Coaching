@@ -1,0 +1,29 @@
+name: Athlete sprite integration checks
+on:
+  push:
+    branches: [v2-refactor]
+    paths:
+      - 'v2/src/athlete-sprites*'
+      - 'v2/src/assets/athlete-sprites/**'
+      - 'v2/public/athlete-sprites/**'
+      - 'v2/tests/athlete-sprites.test.js'
+      - '.github/workflows/athlete-sprites-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sprite-checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: v2
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: v2/package-lock.json
+      - run: npm ci
+      - run: node --test tests/athlete-sprites.test.js tests/benjamin-profile.test.js
+      - run: npm run build

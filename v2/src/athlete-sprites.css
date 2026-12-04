@@ -12,3 +12,26 @@
 .program-importer-sprite-preview{display:flex;justify-content:center;padding:8px 0}
 .program-importer-sprite-preview:empty{display:none}
 .program-importer-sprite-preview>.athlete-record-sprite{width:96px;height:96px}
+
+/* Bare transparent character silhouettes. Keep borders on cards, not on sprites. */
+.athlete-list .athlete-choice-avatar,
+.athlete-list .athlete-card--self .athlete-choice-avatar,
+.athletes-christmas .athlete-list .athlete-card .athlete-choice-avatar,
+.coach-hq-avatar:has(>.athlete-record-sprite),
+.cloud-activity-emoji:has(>.athlete-record-sprite),
+.card-icon:has(>.athlete-record-sprite),
+.rpg-athlete-avatar:has(img){
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  padding:0!important;
+  overflow:visible!important;
+}
+.athlete-list .athlete-choice-avatar>img.athlete-record-sprite{
+  width:100%;height:100%;object-fit:contain;object-position:center bottom;
+}
+.athlete-record-sprite{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+.athlete-sprite--idle{animation:athlete-sprite-idle 2s steps(2,end) infinite}
+@keyframes athlete-sprite-idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.athlete-sprite--idle{animation:none}}
