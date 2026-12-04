@@ -1,4 +1,3 @@
-import { athleteSpriteHtml } from './athlete-sprites.js'
 import { supabase } from './supabase.js'
 import {
   clearProgramCloudCache,
@@ -353,7 +352,6 @@ export function mountProgramEditor(root, options = {}) {
               <select class="program-importer-select" data-import-athlete ${state.busy ? 'disabled' : ''}>
                 ${athletes.map((athlete) => `<option value="${esc(athlete.id)}" ${athlete.id === state.athlete?.id ? 'selected' : ''}>${esc(athlete.name)}</option>`).join('')}
               </select>
-              <div class="program-importer-sprite-preview">${athleteSpriteHtml(state.athlete)}</div>
             </div>
 
             ${state.loading ? '<div class="program-importer-source">Chargement…</div>' : `

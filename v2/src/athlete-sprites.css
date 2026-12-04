@@ -1,37 +1,5 @@
 .athlete-record-identity:has(>.athlete-record-sprite){display:flex;align-items:center;gap:7px;min-width:0}
 .athlete-record-identity>.athlete-record-sprite{width:44px;height:44px;flex:0 0 44px;object-fit:contain;image-rendering:pixelated}
 .sbd-leaderboard__athlete.athlete-record-identity>.athlete-record-sprite{width:32px;height:32px;flex-basis:32px}
+.athlete-list .athlete-choice-avatar img[src*="avatar-alexandre.png"]{object-fit:contain;image-rendering:pixelated}
 @media(max-width:380px){.sbd-leaderboard__athlete.athlete-record-identity>.athlete-record-sprite{width:25px;height:25px;flex-basis:25px}.athlete-record-identity:has(>.athlete-record-sprite){gap:4px}}
-
-/* Shared full-body athlete art: no portrait cropping. */
-.athlete-record-sprite{width:44px;height:44px;object-fit:contain;image-rendering:pixelated;display:inline-block;vertical-align:middle;border-radius:0}
-.athlete-list .athlete-choice-avatar>img.athlete-record-sprite,.coach-hq-avatar>img.athlete-record-sprite,.cloud-activity-emoji>img.athlete-record-sprite,.card-icon>img.athlete-record-sprite{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;image-rendering:pixelated;border-radius:0}
-.athlete-training-identity{display:flex;align-items:center;gap:8px;min-width:0}
-.athlete-training-identity>div{min-width:0}
-.athlete-training-identity>.athlete-record-sprite{flex:0 0 44px}
-.program-importer-sprite-preview{display:flex;justify-content:center;padding:8px 0}
-.program-importer-sprite-preview:empty{display:none}
-.program-importer-sprite-preview>.athlete-record-sprite{width:96px;height:96px}
-
-/* Bare transparent character silhouettes. Keep borders on cards, not on sprites. */
-.athlete-list .athlete-choice-avatar,
-.athlete-list .athlete-card--self .athlete-choice-avatar,
-.athletes-christmas .athlete-list .athlete-card .athlete-choice-avatar,
-.coach-hq-avatar:has(>.athlete-record-sprite),
-.cloud-activity-emoji:has(>.athlete-record-sprite),
-.card-icon:has(>.athlete-record-sprite),
-.rpg-athlete-avatar:has(img){
-  background:transparent!important;
-  border:0!important;
-  border-radius:0!important;
-  box-shadow:none!important;
-  padding:0!important;
-  overflow:visible!important;
-}
-.athlete-list .athlete-choice-avatar>img.athlete-record-sprite{
-  width:100%;height:100%;object-fit:contain;object-position:center bottom;
-}
-.athlete-record-sprite{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
-.athlete-sprite--idle{animation:athlete-sprite-idle 2s steps(2,end) infinite}
-@keyframes athlete-sprite-idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
-@media(prefers-reduced-motion:reduce){.athlete-sprite--idle{animation:none}}

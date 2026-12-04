@@ -1,4 +1,3 @@
-import { athleteSpriteHtml } from './athlete-sprites.js'
 import { supabase } from './supabase.js'
 import {
   loadLatestGroupSbdPrs,
@@ -412,8 +411,7 @@ export async function loadHomeLiveDashboard({
               </span>
 
               <div>
-                <strong class="athlete-record-identity">
-                  ${athleteSpriteHtml(athlete || {athlete_slug:row.athlete_slug,athlete_name:row.athlete_name})}
+                <strong>
                   ${escapeHtml(name)}
                 </strong>
 

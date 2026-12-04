@@ -1,4 +1,3 @@
-import { athleteSpriteHtml } from './athlete-sprites.js'
 import { supabase } from './supabase.js'
 import { LIFT_META, validStatsRows, statsForLift, observedE1rmRows, chartGeometry, observedSummary } from './pr-stats-model.js'
 function esc(value){return String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')}
@@ -48,7 +47,7 @@ function section(title,description,content){
  return '<section class="pr-stats-section"><header><h3>'+esc(title)+'</h3><p>'+esc(description)+'</p></header>'+content+'</section>'
 }
 function summaryCard(label,value){return '<article><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></article>'}
-export function renderPrStatsPanel({athleteSlug,athleteName,rows,observedRows=[],references={},reps=1,loading=false,error='',observedError=''}){
+export function renderPrStatsPanel({athleteName,rows,observedRows=[],references={},reps=1,loading=false,error='',observedError=''}){
  const n=Math.max(1,Math.min(9,Math.trunc(Number(reps)||1)))
  const historical=validStatsRows(rows),observed=validStatsRows(observedRows,true)
  const recent=historical.filter(r=>r.reps===n).slice().reverse().slice(0,8)
@@ -57,7 +56,7 @@ export function renderPrStatsPanel({athleteSlug,athleteName,rows,observedRows=[]
  const notice=(message)=>'<div class="pr-stats-error" role="status"><strong>'+esc(message)+'</strong>'+refresh+'</div>'
  const initial=loading&&!historical.length&&!observed.length
  const historyList=recent.length?'<div class="pr-stats-history__list">'+recent.map(row=>'<article><span class="lift">'+LIFT_META[row.exercise_code].short+'</span><div><strong>'+LIFT_META[row.exercise_code].label+' ×'+n+'</strong><small>'+esc(date(row.achieved_at))+' · '+esc(row.source_label||'Historique')+'</small></div><div class="load"><strong>'+esc(kg(row.new_load_kg))+' kg</strong></div></article>').join('')+'</div>':'<div class="pr-stats-history__empty">Aucun PR daté ×'+n+' dans l’historique.</div>'
- return '<section class="pr-stats-panel"><header class="pr-stats-hero"><div><span>STATISTIQUES · PROGRESSION</span><h2 class="athlete-record-identity">'+athleteSpriteHtml(athleteSlug || athleteName)+esc(athleteName||'Athlète')+'</h2><p>Performances réellement validées, estimations et records conservés.</p></div>'+refresh+'</header>'+
+ return '<section class="pr-stats-panel"><header class="pr-stats-hero"><div><span>STATISTIQUES · PROGRESSION</span><h2>'+esc(athleteName||'Athlète')+'</h2><p>Performances réellement validées, estimations et records conservés.</p></div>'+refresh+'</header>'+
  '<div class="pr-stats-reps" role="tablist" aria-label="Nombre de répétitions">'+Array.from({length:9},(_,i)=>i+1).map(r=>'<button type="button" role="tab" class="'+(r===n?'active':'')+'" aria-selected="'+(r===n)+'" data-action="select-sbd-reps" data-reps="'+r+'">×'+r+'</button>').join('')+'</div>'+
  (initial?'<div class="pr-stats-loading"><i></i><strong>Chargement des statistiques…</strong></div>':'')+
  (observedError?notice('Performances en séance : '+observedError):'')+

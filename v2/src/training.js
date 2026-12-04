@@ -7298,7 +7298,6 @@ export function mountTraining(
               `
             : activeAthleteInsight === 'stats'
               ? renderPrStatsPanel({
-                  athleteSlug: cloudAthleteSlug,
                   athleteName:
                     program.athlete?.name ||
                     cloudAthleteSlug,
@@ -10406,9 +10405,7 @@ export function mountTraining(
             ← Athlètes
           </button>
 
-          <div class="athlete-training-identity">
-            ${focusMode ? '' : athleteSpriteHtml(cloudAthleteSlug)}
-            <div>
+          <div>
             <span
               class="training-kicker"
             >
@@ -10425,7 +10422,6 @@ export function mountTraining(
                 program.athlete.name
               )}
             </h1>
-            </div>
           </div>
 
           <button

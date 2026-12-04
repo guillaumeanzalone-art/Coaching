@@ -1,4 +1,3 @@
-import { athleteSpriteHtml } from './athlete-sprites.js'
 import { supabase } from './supabase.js'
 
 const STEPS_PERIODS = {
@@ -725,9 +724,7 @@ export function renderStepsLeaderboard({
                   ${index + 1}
                 </span>
 
-                <div class="sbd-leaderboard__athlete athlete-record-identity">
-                  ${athleteSpriteHtml(row.athlete_slug || row.athlete_name)}
-                  <div>
+                <div class="sbd-leaderboard__athlete">
                   <strong>
                     ${esc(
                       row.athlete_name
@@ -740,7 +737,6 @@ export function renderStepsLeaderboard({
                       )
                     )}
                   </small>
-                </div>
                 </div>
 
                 <div class="sbd-leaderboard__load">

@@ -9,8 +9,7 @@ import './advent-day19.css'
 import { getAthleteProgress, xpProgressFromTotal } from './xp.js'
 import './style.css'
 import './athlete-sprites.css'
-import { athleteSpriteUrl, athleteSpriteHtml, installAthleteSpriteInteractions, ATHLETE_ART_VERSION } from './athlete-sprites.js'
-installAthleteSpriteInteractions()
+import { athleteSprite } from './athlete-sprites.js'
 import './theme-spider.css'
 import './theme-camille-abyss.css'
 import './theme-noe-skybound.css'
@@ -896,7 +895,7 @@ function renderHome() {
       <section class="cards">
         ${ownSessionAthlete ? `
           <button class="card home-quick-session" data-action="my-session" type="button">
-            <span class="card-icon" aria-hidden="true">${athleteSpriteHtml(ownSessionAthlete) || '⚡'}</span>
+            <span class="card-icon" aria-hidden="true">⚡</span>
             <div>
               <strong>Reprendre ma séance</strong>
               <span>${ownSessionAthlete.name} · Accès direct à ma programmation</span>
@@ -1995,7 +1994,7 @@ async function renderActivities() {
       return `
         <article class="cloud-activity${isPr ? ' cloud-activity-pr' : ''}">
           <div class="cloud-activity-emoji">
-            ${athleteSpriteHtml(activity.athlete_slug || activity.athlete_name) || escapeActivityHtml(
+            ${escapeActivityHtml(
               activity.athlete_emoji || '\u{1F3CB}\uFE0F'
             )}
           </div>
@@ -2058,10 +2057,97 @@ async function renderActivities() {
 }
 
 
-// No old avatar is allowed in the coaching roster.
-function athleteChoiceAvatarHtml(athlete) {
-  return athleteSpriteHtml(athlete) || '<span class="athlete-choice-fallback" aria-label="Sprite non attribué">'+(athlete?.emoji || '👤')+'</span>'
+const ATHLETE_CHOICE_AVATARS = {
+  rudy: '/avatar-rudy.webp?v=20260921',
+  allan: '/avatar-allan.webp?v=20260921',
+  camille: '/avatar-camille.webp?v=20260921',
+  alexandre: athleteSprite('alexandre').avatar,
+  benjamin: '/avatar-benjamin.webp',
+  benoit: '/avatar-benoit.png',
+  celia: '/avatar-celia.png',
+  charles: '/avatar-charles.png',
+  clemence: '/avatar-clemence.png?v=20260916-v251',
+  clemosaurus: '/avatar-clemosaurus.png',
+  dorian: '/avatar-dorian.png',
+  duane: '/avatar-duane.png',
+  flop: '/avatar-flop.png',
+  gibertini: '/avatar-gibertini.png',
+  guillaume: '/avatar-guillaume.png',
+  hugo: '/avatar-hugo.png',
+  janel: '/avatar-janel.png',
+  jolan: '/avatar-jolan.png',
+  jonathan: '/avatar-jonathan.png',
+  kaoutar: '/avatar-kaoutar.png',
+  killian: '/avatar-killian.png',
+  lou: '/avatar-lou.png',
+  louis: '/avatar-louis.png',
+  lucine: '/avatar-lucine.png',
+  magicarpe: '/avatar-magicapre.png',
+  malo: '/avatar-malo.png',
+  marvin: '/avatar-marvin-v202.png',
+  matthieu: '/avatar-Matthieu.png',
+  maxence: '/avatar-Maxence.png',
+  metaknight: '/avatar-Metaknight.png',
+  noe: '/avatar-Noe.png',
+  sarah: '/avatar-sarah.webp?v=20260921',
+  saya: '/avatar-saya.png',
+  serena: '/avatar-serena.png',
+  tom: '/avatar-tom.png',
+  yann: '/avatar-yann.png',
 }
+
+function athleteChoiceKey(
+  athlete
+) {
+  return String(
+    athlete?.cloudSlug ||
+    athlete?.slug ||
+    athlete?.id ||
+    ''
+  )
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+}
+
+function athleteChoiceAvatar(
+  athlete
+) {
+  return (
+    ATHLETE_CHOICE_AVATARS[
+      athleteChoiceKey(
+        athlete
+      )
+    ] || ''
+  )
+}
+
+function athleteChoiceAvatarHtml(
+  athlete
+) {
+  const src =
+    athleteChoiceAvatar(
+      athlete
+    )
+
+  if (!src) {
+    return `
+      <span class="athlete-choice-fallback">
+        ${athlete?.emoji || '???'}
+      </span>
+    `
+  }
+
+  return `
+    <img
+      src="${src}"
+      alt=""
+      loading="lazy"
+    >
+  `
+}
+
 
 /* ATHLETE PROGRAM CARD META V3 */
 
@@ -2281,7 +2367,6 @@ async function renderAthletes() {
           profil(s) accessible(s)
           avec ce compte.
         </p>
-        <p data-sprite-build="${ATHLETE_ART_VERSION}" style="font-size:11px;opacity:.75">Sprites : ${ATHLETE_ART_VERSION}</p>
       </section>
 
       <section
@@ -2421,8 +2506,8 @@ function renderNoProgramAthlete(
           <div><span class="version">LA BRIGADE DE L’ARAIGNÉE</span><h1>Benjamin</h1></div>
         </header>
         <section class="auth-card benjamin-profile__card">
-          <img class="benjamin-profile__portrait" src="${athleteSpriteUrl(athlete)}"
-            alt="Sprite animé de Benjamin" width="256" height="256"
+          <img class="benjamin-profile__portrait" src="/avatar-benjamin.webp"
+            alt="Portrait illustré de Benjamin" width="256" height="256"
             loading="eager" decoding="async">
           <span class="eyebrow">ATHLÈTE · PROFIL ACTIF</span>
           <h2>Benjamin</h2>
@@ -2438,7 +2523,6 @@ function renderNoProgramAthlete(
           <button class="back-button" data-action="athletes" type="button">← Athlètes</button>
           <h1>Timothée</h1>
         </header>
-        <div class="program-importer-sprite-preview">${athleteSpriteHtml(athlete)}</div>
         ${renderTimotheeThemeHero()}
         ${renderTimotheeVersePanel(visitVerse)}
         <section class="timothee-covenant__coming-soon">

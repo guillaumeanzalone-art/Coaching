@@ -1,4 +1,3 @@
-import { athleteSpriteHtml } from './athlete-sprites.js'
 import { supabase } from './supabase.js'
 import { analyzeTrainingBlock } from './block-analytics.js'
 import { getProgramForAthlete } from './program.js'
@@ -575,9 +574,7 @@ export function renderDifficultyLeaderboard({
                   <article class="sbd-leaderboard__row">
                     <span class="sbd-leaderboard__rank">—</span>
 
-                    <div class="sbd-leaderboard__athlete athlete-record-identity">
-                  ${athleteSpriteHtml(row.athlete_slug || row.athlete_name)}
-                  <div>
+                    <div class="sbd-leaderboard__athlete">
                       <strong>
                         ${esc(
                           row.athlete_name
@@ -590,7 +587,6 @@ export function renderDifficultyLeaderboard({
                         )}
                       </small>
                     </div>
-                </div>
 
                     <div class="sbd-leaderboard__load">
                       <strong>—</strong>
@@ -633,9 +629,7 @@ export function renderDifficultyLeaderboard({
                     ${index + 1}
                   </span>
 
-                  <div class="sbd-leaderboard__athlete athlete-record-identity">
-                  ${athleteSpriteHtml(row.athlete_slug || row.athlete_name)}
-                  <div>
+                  <div class="sbd-leaderboard__athlete">
                     <strong>
                       ${esc(
                         row.athlete_name
@@ -647,7 +641,6 @@ export function renderDifficultyLeaderboard({
                       )}
                     </small>
                   </div>
-                </div>
 
                   <div class="sbd-leaderboard__load">
                     <strong>

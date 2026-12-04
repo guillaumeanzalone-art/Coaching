@@ -123,9 +123,8 @@
   background: linear-gradient(135deg,#351d25,#211b22 60%,#172022);
 }
 :is(.athletes-christmas, .home-christmas) .athlete-list .athlete-card .athlete-choice-avatar {
-  border:0;
-  box-shadow:none;
-  background:transparent;
+  border: 1px solid rgba(245,209,138,.45);
+  box-shadow: 0 0 0 2px rgba(245,209,138,.07);
 }
 :is(.athletes-christmas, .home-christmas) .athlete-list .athlete-card .arrow { color: var(--xmas-gold); }
 :is(.athletes-christmas, .home-christmas) .athlete-card-copy > strong { color: #fff5e7; }
