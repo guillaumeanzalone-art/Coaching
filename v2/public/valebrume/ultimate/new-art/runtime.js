@@ -59,6 +59,15 @@ function drawSkinSword(g,p,x,y,pose){
  if(p.weaponArt?.rank){g.globalAlpha=Math.min(.65,.12+p.weaponArt.rank*.035);rect(4,-4,24,1,tint||'#f1c87b')}
  g.restore();
 }
+function drawSkinGloves(g,p,x,y,pose){
+ const angle=pose.face*Math.PI/4+Math.PI/2,dx=Math.cos(angle),dy=Math.sin(angle),reach=pose.active?Math.sin(pose.progress*Math.PI)*12:0;
+ const tint=root.VBBlops?.rarity?.[p.weaponRarity||0]?.color||'#aaa9a1';
+ g.save();g.imageSmoothingEnabled=false;
+ for(const side of [-1,1]){
+ const xx=Math.round(x-dy*side*15+dx*(6+(side===1?reach:0))),yy=Math.round(y-23+dx*side*4+dy*(4+(side===1?reach:0))+pose.bob);
+ g.fillStyle='#2d2730';g.fillRect(xx-4,yy-3,9,8);g.fillStyle='#725846';g.fillRect(xx-3,yy-2,7,5);g.fillStyle=tint;g.fillRect(xx-3,yy-3,7,3);g.fillStyle='#dad3bd';g.fillRect(xx-2,yy-3,2,2);g.fillRect(xx+1,yy-3,2,2);
+ }g.restore();
+}
 function drawWarriorSkin(g,p,x,y,t){
  if(p.npcGuide||!ready(images.warriorSkin)||images.warriorSkin.naturalWidth!==256||images.warriorSkin.naturalHeight!==256)return false;
  const pose=warriorSkinPose(p,t,reduced()),back=pose.face>=3&&pose.face<=5;
@@ -66,6 +75,7 @@ function drawWarriorSkin(g,p,x,y,t){
  g.save();g.translate(Math.round(x),Math.round(y+pose.bob));if(pose.flip)g.scale(-1,1);g.imageSmoothingEnabled=false;
  g.drawImage(images.warriorSkin,(pose.frame%4)*64,Math.floor(pose.frame/4)*64,64,64,-32,-62,64,64);g.restore();
  if(!back&&isSword(p))drawSkinSword(g,p,x,y,pose);
+ if(p.weaponKind==='gloves')drawSkinGloves(g,p,x,y,pose);
  return true;
 }
 function drawWarrior(g,p,x,y,t){
