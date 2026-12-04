@@ -46,7 +46,7 @@ const athleteList = [
     "name": "Anzalone",
     "emoji": "👑",
     "bodyWeight": 120.0,
-    "profileImage": "avatar-guillaume.png",
+    "profileImage": null,
     "programKey": "guillaume",
     "blockCount": 1,
     "cloudSlug": "guillaume"
@@ -216,7 +216,7 @@ const athleteList = [
     "name": "Lou",
     "emoji": "🐉",
     "bodyWeight": 63.0,
-    "profileImage": "avatar-lou.png",
+    "profileImage": null,
     "programKey": "lou",
     "blockCount": 2,
     "cloudSlug": "lou"

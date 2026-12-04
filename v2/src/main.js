@@ -9,7 +9,7 @@ import './advent-day19.css'
 import { getAthleteProgress, xpProgressFromTotal } from './xp.js'
 import './style.css'
 import './athlete-sprites.css'
-import { athleteSpriteUrl, athleteSpriteHtml, installAthleteSpriteInteractions } from './athlete-sprites.js'
+import { athleteSpriteUrl, athleteSpriteHtml, installAthleteSpriteInteractions, ATHLETE_ART_VERSION } from './athlete-sprites.js'
 installAthleteSpriteInteractions()
 import './theme-spider.css'
 import './theme-camille-abyss.css'
@@ -2058,67 +2058,10 @@ async function renderActivities() {
 }
 
 
-// Only legacy art for profiles with no supplied individual sprite yet.
-const ATHLETE_CHOICE_AVATARS = {
-  guillaume: '/avatar-guillaume.png',
-  janel: '/avatar-janel.png',
-  lou: '/avatar-lou.png',
+// No old avatar is allowed in the coaching roster.
+function athleteChoiceAvatarHtml(athlete) {
+  return athleteSpriteHtml(athlete) || '<span class="athlete-choice-fallback" aria-label="Sprite non attribué">'+(athlete?.emoji || '👤')+'</span>'
 }
-
-function athleteChoiceKey(
-  athlete
-) {
-  return String(
-    athlete?.cloudSlug ||
-    athlete?.slug ||
-    athlete?.id ||
-    ''
-  )
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim()
-}
-
-function athleteChoiceAvatar(
-  athlete
-) {
-  return (
-    ATHLETE_CHOICE_AVATARS[
-      athleteChoiceKey(
-        athlete
-      )
-    ] || ''
-  )
-}
-
-function athleteChoiceAvatarHtml(
-  athlete
-) {
-  const spriteHtml = athleteSpriteHtml(athlete)
-  if (spriteHtml) return spriteHtml
-  const src =
-    athleteChoiceAvatar(
-      athlete
-    )
-
-  if (!src) {
-    return `
-      <span class="athlete-choice-fallback">
-        ${athlete?.emoji || '???'}
-      </span>
-    `
-  }
-
-  return `
-    <img
-      src="${src}"
-      alt=""
-      loading="lazy"
-    >
-  `
-}
-
 
 /* ATHLETE PROGRAM CARD META V3 */
 
@@ -2338,6 +2281,7 @@ async function renderAthletes() {
           profil(s) accessible(s)
           avec ce compte.
         </p>
+        <p data-sprite-build="${ATHLETE_ART_VERSION}" style="font-size:11px;opacity:.75">Sprites : ${ATHLETE_ART_VERSION}</p>
       </section>
 
       <section

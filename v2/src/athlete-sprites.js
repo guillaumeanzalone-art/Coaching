@@ -1,10 +1,10 @@
 // Single registry for character art across coaching screens.
 const IDS = 'alexandre clemosaurus duane gibertini hugo jolan kaoutar killian louis magicarpe malo marvin matthieu maxence metaknight noe rudy sarah saya serena benoit tom yann dorian clemence charles camille benjamin allan jonathan flop celia lucine'.split(' ')
 // Bump whenever the supplied art changes; native WebViews and browsers may retain old URLs.
-export const ATHLETE_ART_VERSION = '20261204-characters-v4'
-// Vite fingerprints these imports and ships the exact bytes with the application.
+export const ATHLETE_ART_VERSION = '20261204-originals-v5'
+// Vite embeds the exact new WebP bytes in the JS. No HTTP image cache or public avatar path.
 const BUNDLED_ART = import.meta.env ? import.meta.glob('./assets/athlete-sprites/*/*.webp', {
-  eager: true, query: '?url&no-inline', import: 'default'
+  eager: true, query: '?inline', import: 'default'
 }) : {}
 const STATIC_ONLY = new Set(['jonathan', 'celia', 'lucine'])
 const ALIASES = Object.freeze({
@@ -33,33 +33,36 @@ export function athleteSprite(athlete){
   }
   return null
 }
-function assetUrl(path, replay = null){
+function assetUrl(path){
   const bundled = BUNDLED_ART['./assets'+path]
-  if(bundled) return bundled + (replay === null ? '' : '?replay='+replay)
-  const base = import.meta.env?.BASE_URL || '/'
-  return base.replace(/\/?$/, '/') + path.replace(/^\//, '') +
-    '?v=' + ATHLETE_ART_VERSION + (replay === null ? '' : '&replay=' + replay)
+  // Node-only metadata for tests; an application build must never use legacy URLs.
+  if (!import.meta.env) return path + '?v=' + ATHLETE_ART_VERSION
+  return typeof bundled === 'string' && bundled.startsWith('data:image/webp') ? bundled : ''
 }
 export function athleteSpriteUrl(athlete, {animate = true, replay = null} = {}){
   const sprite = athleteSprite(athlete)
   if(!sprite)return ''
-  return assetUrl((animate && !reducedMotion() && sprite.animation) || sprite.avatar, replay)
+  return assetUrl((animate && !reducedMotion() && sprite.animation) || sprite.avatar) || assetUrl(sprite.avatar)
 }
 function reducedMotion(){return typeof matchMedia==='function' && matchMedia('(prefers-reduced-motion: reduce)').matches}
 export function athleteSpriteHtml(athlete){
   const sprite=athleteSprite(athlete)
   if(!sprite)return ''
   const src=athleteSpriteUrl(athlete)
-  return '<img class="athlete-record-sprite" data-athlete-sprite="'+sprite.id+'" src="'+src+'" alt="" width="44" height="44" loading="lazy" decoding="async">'
+  if(!src)return ''
+  return '<img class="athlete-record-sprite" data-athlete-sprite="'+sprite.id+'" data-sprite-revision="'+ATHLETE_ART_VERSION+'" src="'+src+'" alt="" width="44" height="44" loading="lazy" decoding="async">'
 }
-let installed=false, replay=0
+let installed=false
 export function installAthleteSpriteInteractions(){
   if(installed||typeof document==='undefined')return
   installed=true
   document.addEventListener('click',event=>{
     const img=event.target?.closest?.('img[data-athlete-sprite]')
     const sprite=img&&athleteSprite(img.dataset.athleteSprite)
-    if(sprite?.animation&&!reducedMotion())img.src=athleteSpriteUrl(sprite.id,{replay:++replay})
+    if(sprite?.animation&&!reducedMotion()){
+      const src=athleteSpriteUrl(sprite.id)
+      if(src){const replacement=img.cloneNode(false);replacement.removeAttribute('src');img.replaceWith(replacement);replacement.src=src}
+    }
   })
   document.addEventListener('error',event=>{
     const img=event.target
@@ -67,7 +70,8 @@ export function installAthleteSpriteInteractions(){
     const sprite=athleteSprite(img.dataset.athleteSprite)
     if(sprite){
       const fallback=athleteSpriteUrl(sprite.id,{animate:false})
-      if(img.getAttribute('src')!==fallback)img.src=fallback
+      if(fallback && img.getAttribute('src')!==fallback)img.src=fallback
+      else img.remove()
     }
   },true)
 }

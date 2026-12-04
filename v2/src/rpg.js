@@ -368,8 +368,7 @@ function progressionDashboardV34(
 function athleteAvatar(athlete) {
   const sprite = athleteSpriteUrl(athlete)
   if (sprite) return sprite
-  const key = String(athlete?.cloudSlug || athlete?.slug || athlete?.id || '').toLowerCase()
-  return ({guillaume:'/avatar-guillaume.png',janel:'/avatar-janel.png',lou:'/avatar-lou.png'})[key] || ''
+  return ''
 }
 
 function athleteSlug(athlete) {

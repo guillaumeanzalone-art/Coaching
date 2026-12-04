@@ -37,7 +37,7 @@ test('all new art uses a versioned URL and an explicit static fallback',()=>{
     assert(athleteSpriteHtml(id).includes(athleteSpriteUrl(id)))
   }
   assert.equal(athleteSpriteUrl('unknown'),'')
-  assert(athleteSpriteUrl('allan',{replay:2}).endsWith('&replay=2'))
+  assert(athleteSpriteHtml('allan').includes('data-sprite-revision="'+ATHLETE_ART_VERSION+'"'))
 })
 
 test('bundled sprites are byte-for-byte identical to the supplied art',()=>{
@@ -60,4 +60,12 @@ test('legacy athlete avatar files are absent and no longer referenced by the ros
     for(const source of [roster,rpg,main]) assert(!source.includes(name),name)
   }
   assert(!roster.includes('data:image/webp;base64,'))
+})
+
+test('roster never renders a legacy avatar and identifies the active art build',()=>{
+  const main=readFileSync(new URL('../src/main.js',import.meta.url),'utf8')
+  assert(main.includes('data-sprite-build'))
+  assert(!main.includes('ATHLETE_CHOICE_AVATARS'))
+  assert(!main.includes('/avatar-'))
+  assert(main.includes('athleteSpriteHtml(athlete)'))
 })
