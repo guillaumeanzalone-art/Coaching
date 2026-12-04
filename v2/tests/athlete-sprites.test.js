@@ -48,3 +48,16 @@ test('bundled sprites are byte-for-byte identical to the supplied art',()=>{
     }
   }
 })
+
+// Prevent the obsolete profile images from silently returning.
+test('legacy athlete avatar files are absent and no longer referenced by the roster or RPG',()=>{
+  const retired=["avatar-Matthieu.png","avatar-Maxence.png","avatar-Metaknight.png","avatar-Noe.png","avatar-alexandre.png","avatar-allan.webp","avatar-benjamin.webp","avatar-benoit.png","avatar-camille.webp","avatar-celia.png","avatar-charles.png","avatar-clemence.png","avatar-clemosaurus.png","avatar-dorian.png","avatar-duane.png","avatar-flop.png","avatar-gibertini.png","avatar-hugo.png","avatar-jolan.png","avatar-jonathan.png","avatar-kaoutar.png","avatar-killian.png","avatar-louis.png","avatar-lucine.png","avatar-magicapre.png","avatar-malo.png","avatar-marvin-v202.png","avatar-marvin.png","avatar-rudy.webp","avatar-sarah.webp","avatar-saya.png","avatar-serena.png","avatar-tom.png","avatar-yann.png"]
+  const roster=readFileSync(new URL('../src/athletes.js',import.meta.url),'utf8')
+  const rpg=readFileSync(new URL('../src/rpg.js',import.meta.url),'utf8')
+  const main=readFileSync(new URL('../src/main.js',import.meta.url),'utf8')
+  for(const name of retired){
+    assert(!existsSync(new URL('../public/'+name,import.meta.url)),name)
+    for(const source of [roster,rpg,main]) assert(!source.includes(name),name)
+  }
+  assert(!roster.includes('data:image/webp;base64,'))
+})

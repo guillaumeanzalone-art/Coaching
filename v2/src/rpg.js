@@ -1,3 +1,4 @@
+import { athleteSpriteUrl } from './athlete-sprites.js'
 import {preloadAnzalone} from './rpg-world-anzalone.js'
 import {
   createRpgLeaderboardState,
@@ -363,88 +364,12 @@ function progressionDashboardV34(
 }
 
 
-const ATHLETE_AVATARS = {
-  rudy: '/avatar-rudy.webp?v=20260921',
-  allan: '/avatar-allan.webp?v=20260921',
-  camille: '/avatar-camille.webp?v=20260921',
-  alexandre: '/avatar-alexandre.png',
-  benoit: '/avatar-benoit.png',
-  celia: '/avatar-celia.png',
-  charles: '/avatar-charles.png',
-  clemence: '/avatar-clemence.png?v=20260916-v251',
-  clemosaurus: '/avatar-clemosaurus.png',
-  dorian: '/avatar-dorian.png',
-  duane: '/avatar-duane.png',
-  flop: '/avatar-flop.png',
-  gibertini: '/avatar-gibertini.png',
-  guillaume: '/avatar-guillaume.png',
-  hugo: '/avatar-hugo.png',
-  janel: '/avatar-janel.png',
-  jolan: '/avatar-jolan.png',
-  jonathan: '/avatar-jonathan.png',
-  kaoutar: '/avatar-kaoutar.png',
-  killian: '/avatar-killian.png',
-  lou: '/avatar-lou.png',
-  louis: '/avatar-louis.png',
-  lucine: '/avatar-lucine.png',
-  magicarpe: '/avatar-magicapre.png',
-  magicapre: '/avatar-magicapre.png',
-  malo: '/avatar-malo.png',
-  marvin: '/avatar-marvin-v202.png',
-  matthieu: '/avatar-Matthieu.png',
-  maxence: '/avatar-Maxence.png',
-  metaknight: '/avatar-Metaknight.png',
-  noe: '/avatar-Noe.png',
-  sarah: '/avatar-sarah.webp?v=20260921',
-  saya: '/avatar-saya.png',
-  serena: '/avatar-serena.png',
-  tom: '/avatar-tom.png',
-  yann: '/avatar-yann.png',
-}
-
-function avatarKey(value) {
-  return String(value || '')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replaceAll(' ', '')
-    .replaceAll('-', '')
-    .replaceAll('_', '')
-}
-
+// No legacy avatar fallback for athletes with newly supplied sprites.
 function athleteAvatar(athlete) {
-  const candidates = [
-    athlete?.id,
-    athlete?.slug,
-    athlete?.cloudSlug,
-    athlete?.name,
-  ]
-
-  for (const candidate of candidates) {
-    const key =
-      avatarKey(candidate)
-
-    if (ATHLETE_AVATARS[key]) {
-      return ATHLETE_AVATARS[key]
-    }
-
-    for (
-      const [name, url] of
-        Object.entries(
-          ATHLETE_AVATARS
-        )
-    ) {
-      if (
-        key.includes(
-          avatarKey(name)
-        )
-      ) {
-        return url
-      }
-    }
-  }
-
-  return ''
+  const sprite = athleteSpriteUrl(athlete)
+  if (sprite) return sprite
+  const key = String(athlete?.cloudSlug || athlete?.slug || athlete?.id || '').toLowerCase()
+  return ({guillaume:'/avatar-guillaume.png',janel:'/avatar-janel.png',lou:'/avatar-lou.png'})[key] || ''
 }
 
 function athleteSlug(athlete) {
