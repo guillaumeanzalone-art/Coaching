@@ -34,7 +34,7 @@ const athleteList = [
     "name": "Alexandre",
     "emoji": "🏋️",
     "bodyWeight": 74.0,
-    "profileImage": "avatar-alexandre.png",
+    "profileImage": "avatar-alexandre.png?v=portier-20261204",
     "programKey": "alexandre",
     "blockCount": 1,
     "cloudSlug": "alexandre"

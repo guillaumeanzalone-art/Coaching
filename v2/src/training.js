@@ -1,3 +1,4 @@
+import { athleteSpriteHtml } from './athlete-sprites.js'
 import { supabase } from './supabase.js'
 import { QUICK_RPE_VALUES, recoveryLoadForAthlete, formatPlannedLoad, nextPendingSet, progressPercent } from './training-ux.js'
 
@@ -7005,7 +7006,9 @@ export function mountTraining(
     return `
       <section class="athlete-pr-panel athlete-pr-panel--v249">
         <div class="athlete-pr-panel__head">
-          <div>
+          <div class="athlete-record-identity">
+            ${athleteSpriteHtml(cloudAthleteSlug)}
+            <div>
             <span>
               RECORDS SBD
             </span>
@@ -7016,6 +7019,7 @@ export function mountTraining(
                 cloudAthleteSlug
               )}
             </strong>
+            </div>
           </div>
 
           <div class="athlete-pr-panel__actions">

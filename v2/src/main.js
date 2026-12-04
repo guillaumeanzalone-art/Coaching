@@ -8,6 +8,8 @@ import { mountAdventDay19 } from './advent-day19.js'
 import './advent-day19.css'
 import { getAthleteProgress, xpProgressFromTotal } from './xp.js'
 import './style.css'
+import './athlete-sprites.css'
+import { athleteSprite } from './athlete-sprites.js'
 import './theme-spider.css'
 import './theme-camille-abyss.css'
 import './theme-noe-skybound.css'
@@ -2059,7 +2061,7 @@ const ATHLETE_CHOICE_AVATARS = {
   rudy: '/avatar-rudy.webp?v=20260921',
   allan: '/avatar-allan.webp?v=20260921',
   camille: '/avatar-camille.webp?v=20260921',
-  alexandre: '/avatar-alexandre.png',
+  alexandre: athleteSprite('alexandre').avatar,
   benjamin: '/avatar-benjamin.webp',
   benoit: '/avatar-benoit.png',
   celia: '/avatar-celia.png',

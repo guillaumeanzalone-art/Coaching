@@ -1,0 +1,5 @@
+.athlete-record-identity:has(>.athlete-record-sprite){display:flex;align-items:center;gap:7px;min-width:0}
+.athlete-record-identity>.athlete-record-sprite{width:44px;height:44px;flex:0 0 44px;object-fit:contain;image-rendering:pixelated}
+.sbd-leaderboard__athlete.athlete-record-identity>.athlete-record-sprite{width:32px;height:32px;flex-basis:32px}
+.athlete-list .athlete-choice-avatar img[src*="avatar-alexandre.png"]{object-fit:contain;image-rendering:pixelated}
+@media(max-width:380px){.sbd-leaderboard__athlete.athlete-record-identity>.athlete-record-sprite{width:25px;height:25px;flex-basis:25px}.athlete-record-identity:has(>.athlete-record-sprite){gap:4px}}

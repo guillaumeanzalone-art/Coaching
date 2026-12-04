@@ -1,3 +1,4 @@
+import { athleteSpriteHtml } from './athlete-sprites.js'
 import { supabase } from './supabase.js'
 import { SBD_PR_SEED } from './sbd-pr-seed.js'
 
@@ -726,7 +727,9 @@ export function renderSbdLeaderboard({ state } = {}) {
                   ${rank || '—'}
                 </span>
 
-                <div class="sbd-leaderboard__athlete">
+                <div class="sbd-leaderboard__athlete athlete-record-identity">
+                  ${athleteSpriteHtml(row.athlete_slug)}
+                  <div>
                   <strong>
                     ${esc(
                       row.athlete_name
@@ -736,6 +739,7 @@ export function renderSbdLeaderboard({ state } = {}) {
                     ${LIFTS[row.lift].label}
                     ×${row.reps}
                   </small>
+                  </div>
                 </div>
 
                 <div class="sbd-leaderboard__load">
