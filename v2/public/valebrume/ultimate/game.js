@@ -66,7 +66,8 @@ function styleAugmentChoices(options){
  const m=$('modal'),[heading,description,...buttons]=Array.from(m.children);
  const cards=document.createElement('div');cards.className='augment-cards';
  const footer=document.createElement('div');footer.className='augment-footer';
- heading.className='augment-heading';description.className='augment-subtitle';
+ const skin=(src,cls)=>{const img=document.createElement('img');img.className=cls;img.alt='';img.setAttribute('aria-hidden','true');img.draggable=false;img.onerror=()=>{img.hidden=true};img.src=src;return img};
+ heading.className='augment-heading';description.className='augment-subtitle';const titleText=document.createElement('span');titleText.className='augment-title-text';titleText.textContent=heading.textContent;heading.replaceChildren(skin('ui/augment-title.png?v=3','augment-skin'),titleText);
  for(const btn of buttons){
   const v=options.find(o=>'power-'+o.id===btn.dataset.action);
   if(!v){footer.append(btn);continue}
@@ -75,7 +76,7 @@ function styleAugmentChoices(options){
   const icon=document.createElement('span');icon.className='augment-icon';icon.textContent=v.icon||'✦';icon.setAttribute('aria-hidden','true');
   if(name.textContent.startsWith((v.icon||'✦')+' '))name.textContent=name.textContent.slice((v.icon||'✦').length+1);
   const copy=document.createElement('span');copy.className='augment-card-copy';copy.append(name);if(v.role){const tag=document.createElement('span');tag.className='augment-rarity';tag.textContent=v.awakening?'ÉVEIL':V.names[v.rarity];copy.append(tag)}if(desc)copy.append(desc);
-  btn.replaceChildren(icon,copy);cards.append(btn);
+  btn.replaceChildren(skin('ui/augment-card.png?v=3','augment-skin'),icon,copy);cards.append(btn);
  }
  m.replaceChildren(heading,description,cards,footer);m.classList.add('augment-panel');
  footer.hidden=!footer.children.length;
