@@ -1,7 +1,11 @@
 // Single registry for character art across coaching screens.
 const IDS = 'alexandre clemosaurus duane gibertini hugo jolan kaoutar killian louis magicarpe malo marvin matthieu maxence metaknight noe rudy sarah saya serena benoit tom yann dorian clemence charles camille benjamin allan jonathan flop celia lucine'.split(' ')
 // Bump whenever the supplied art changes; native WebViews and browsers may retain old URLs.
-export const ATHLETE_ART_VERSION = '20261204-characters-v2'
+export const ATHLETE_ART_VERSION = '20261204-characters-v3'
+// Vite fingerprints these imports and ships the exact bytes with the application.
+const BUNDLED_ART = import.meta.env ? import.meta.glob('./assets/athlete-sprites/*/*.webp', {
+  eager: true, query: '?url&no-inline', import: 'default'
+}) : {}
 const STATIC_ONLY = new Set(['jonathan', 'celia', 'lucine'])
 const ALIASES = Object.freeze({
   alexandreportier:'alexandre',portier:'alexandre',claramagicarpe:'magicarpe',
@@ -30,6 +34,8 @@ export function athleteSprite(athlete){
   return null
 }
 function assetUrl(path, replay = null){
+  const bundled = BUNDLED_ART['./assets'+path]
+  if(bundled) return bundled + (replay === null ? '' : '?replay='+replay)
   const base = import.meta.env?.BASE_URL || '/'
   return base.replace(/\/?$/, '/') + path.replace(/^\//, '') +
     '?v=' + ATHLETE_ART_VERSION + (replay === null ? '' : '&replay=' + replay)

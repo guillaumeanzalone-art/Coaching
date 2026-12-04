@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { athleteSprite, athleteSpriteHtml, athleteSpriteUrl, ATHLETE_ART_VERSION } from '../src/athlete-sprites.js'
 const ids = 'alexandre clemosaurus duane gibertini hugo jolan kaoutar killian louis magicarpe malo marvin matthieu maxence metaknight noe rudy sarah saya serena benoit tom yann dorian clemence charles camille benjamin allan jonathan flop celia lucine'.split(' ')
 test('every mapped athlete has its own existing idle and signature assets',()=>{
@@ -10,7 +10,11 @@ test('every mapped athlete has its own existing idle and signature assets',()=>{
     assert.equal(s.id,id)
     assert(!seen.has(s.avatar));seen.add(s.avatar)
     assert(existsSync(new URL('../public'+s.avatar,import.meta.url)))
-    if(s.animation)assert(existsSync(new URL('../public'+s.animation,import.meta.url)))
+    assert(existsSync(new URL('../src/assets'+s.avatar,import.meta.url)))
+    if(s.animation){
+      assert(existsSync(new URL('../public'+s.animation,import.meta.url)))
+      assert(existsSync(new URL('../src/assets'+s.animation,import.meta.url)))
+    }
     else assert(['jonathan','celia','lucine'].includes(id))
     assert(athleteSpriteHtml(id).includes('data-athlete-sprite="'+id+'"'))
   }
@@ -34,4 +38,13 @@ test('all new art uses a versioned URL and an explicit static fallback',()=>{
   }
   assert.equal(athleteSpriteUrl('unknown'),'')
   assert(athleteSpriteUrl('allan',{replay:2}).endsWith('&replay=2'))
+})
+
+test('bundled sprites are byte-for-byte identical to the supplied art',()=>{
+  for(const id of ids){
+    const sprite=athleteSprite(id)
+    for(const path of [sprite.avatar,sprite.animation].filter(Boolean)){
+      assert.deepEqual(readFileSync(new URL('../src/assets'+path,import.meta.url)),readFileSync(new URL('../public'+path,import.meta.url)))
+    }
+  }
 })
