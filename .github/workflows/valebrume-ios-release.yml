@@ -1,4 +1,4 @@
-name: Valebrume iOS 2.6 Release
+name: Valebrume iOS 2.7 Release
 on:
   push:
     branches:
@@ -66,8 +66,8 @@ jobs:
         run: |
           set -euo pipefail
           ANDROID_VERSION_CODE=$((100000 + GITHUB_RUN_NUMBER))
-          IOS_BUILD_NUMBER="$(date -u +%Y%m%d%H%M)"
-          node scripts/set-store-version.mjs "2.6" "$ANDROID_VERSION_CODE" "$IOS_BUILD_NUMBER"
+          IOS_BUILD_NUMBER="$(date -u +%Y%m%d%H%M%S)"
+          node scripts/set-store-version.mjs "2.7" "$ANDROID_VERSION_CODE" "$IOS_BUILD_NUMBER"
           echo "IOS_BUILD_NUMBER=$IOS_BUILD_NUMBER" >> "$GITHUB_ENV"
 
       - name: Installer la clé API App Store Connect
@@ -148,7 +148,7 @@ jobs:
       - name: Conserver l'IPA
         uses: actions/upload-artifact@v7
         with:
-          name: ga-coaching-ios-2.6-run-${{ github.run_number }}
+          name: ga-coaching-ios-2.7-run-${{ github.run_number }}
           path: ${{ runner.temp }}/ios-export/*.ipa
           if-no-files-found: error
           retention-days: 30
