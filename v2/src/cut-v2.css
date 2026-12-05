@@ -1,0 +1,158 @@
+.cut2 {
+  max-width: 760px;
+  color: #f7efdf;
+}
+.cut2-header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 7px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.cut2-header h1 { margin: 0; color: #f5d894; font-size: 1.65rem; text-align: center; }
+.cut2 button,
+.cut2 input:not([type="checkbox"]),
+.cut2 select,
+.cut2 textarea {
+  min-height: 44px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #736140;
+  border-radius: 8px;
+  background: #232a29;
+  color: #f9f0de;
+  font: inherit;
+}
+.cut2 button { cursor: pointer; font-weight: 650; }
+.cut2 button:hover { border-color: #e6bb72; }
+.cut2 button[aria-current="page"],
+.cut2 form > button,
+.cut2-quick button { background: #eac17b; color: #262221; border-color: #f4d392; }
+.cut2 [data-cut2-action="wellbeing"] {
+  max-width: 128px;
+  border-color: #b78176;
+  color: #ffd7ca;
+  background: #41282b;
+  font-size: .79rem;
+  line-height: 1.15;
+}
+.cut2 :focus-visible { outline: 2px solid #fbe0a4; outline-offset: 3px; }
+.cut2-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.cut2-tabs button { flex: 1 0 auto; padding-inline: 8px; font-size: .84rem; white-space: nowrap; }
+.cut2-card {
+  padding: 12px;
+  margin-bottom: 10px;
+  border: 1px solid #706247;
+  border-radius: 13px;
+  background: linear-gradient(160deg, #27342e, #1a2024 72%);
+}
+.cut2-card h2,
+.cut2-dialog h2 { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; color: #f7d68f; font-size: 1.08rem; }
+.cut2-card p { margin: 8px 0; color: #e4d8c6; }
+.cut2-card label,
+.cut2-form label,
+.cut2-picker { display: grid; gap: 5px; font-size: .83rem; }
+.cut2-card label input,
+.cut2-card label textarea,
+.cut2-card label select { width: 100%; }
+.cut2-countdown { display: flex; gap: 9px; align-items: center; }
+.cut2-countdown > div { display: grid; gap: 3px; font-size: .84rem; }
+.cut2-countdown strong { color: #f6db9d; font-size: 1.3rem; }
+.cut2-icon { display: inline-block; flex: none; object-fit: contain; image-rendering: pixelated; vertical-align: middle; }
+.cut2-water {
+  background: linear-gradient(160deg, #1c3440be, #141e25e8) center / cover,
+    #162630 url('/cut-v2/card.png') center / 100% 100% no-repeat;
+}
+.cut2-water-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cut2-water-heading strong { color: #b9ecff; font-size: 1.8rem; }
+.cut2-glass { min-height: 96px; }
+.cut2.has-glass-sheet .cut2-glass {
+  display: block;
+  width: 96px;
+  height: 96px;
+  flex: none;
+  image-rendering: pixelated;
+  background-image: url('/cut-v2/glass-levels.png');
+  background-repeat: no-repeat;
+  background-size: auto 96px;
+  background-position-x: calc(-96px * var(--cut-glass-level, 0));
+}
+.cut2.has-glass-sheet .cut2-glass img { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .cut2.has-glass-sheet .cut2-glass.is-filling {
+    animation: cut2-fill 280ms steps(var(--cut-glass-steps)) both;
+  }
+}
+@keyframes cut2-fill {
+  from { background-position-x: calc(-96px * var(--cut-glass-previous)); }
+  to { background-position-x: calc(-96px * var(--cut-glass-level)); }
+}
+.cut2-quick { display: flex; gap: 6px; margin-bottom: 8px; }
+.cut2-quick button { flex: 1; }
+.cut2-form, .cut2-range, .cut2-inline { display: grid; gap: 8px; }
+.cut2-form { margin-top: 10px; }
+.cut2-form textarea { min-height: 74px; }
+.cut2-form fieldset { border: 1px solid #675944; border-radius: 8px; padding: 8px; }
+.cut2-form fieldset details { margin-bottom: 7px; }
+.cut2-form fieldset summary { cursor: pointer; padding: 6px; }
+.cut2-range { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 4px; }
+.cut2-inline { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+.cut2-picker { display: block; margin-bottom: 10px; }
+.cut2-picker select { display: block; width: 100%; }
+.cut2-gauge {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(65px, auto);
+  gap: 7px;
+  align-items: center;
+  padding: 7px 0;
+  border-top: 1px solid #7463475e;
+}
+.cut2-gauge > div { display: grid; gap: 3px; }
+.cut2-gauge span, .cut2-gauge small { font-size: .76rem; }
+.cut2-gauge progress { width: 100%; accent-color: #8bd1d7; }
+.cut2-gauge small { text-align: right; }
+.cut2-weight { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.cut2-weight strong { font-size: 1.35rem; }
+.cut2-chart { display: block; width: 100%; max-height: 126px; color: #8de2be; }
+.cut2 .cut2-check {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-block: 5px;
+}
+.cut2 .cut2-check input { width: 20px; height: 20px; accent-color: #d7bb78; }
+.cut2-recovery { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cut2-list, .cut2-coach-list { display: grid; gap: 6px; padding: 0; list-style: none; }
+.cut2-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cut2-coach-list li {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid #655d4a;
+  border-radius: 8px;
+  background: #202827;
+}
+.cut2-coach-list li > button { display: grid; justify-items: start; gap: 3px; }
+.cut2-warning {
+  margin-bottom: 8px;
+  padding: 9px;
+  border: 1px solid #b68267;
+  border-radius: 8px;
+  background: #47302e;
+  color: #ffe3d5;
+}
+.cut2-dialog {
+  width: min(460px, calc(100vw - 24px));
+  padding: 16px;
+  border: 1px solid #bf9a75;
+  border-radius: 13px;
+  background: #232727;
+  color: #fff3e0;
+}
+.cut2-dialog::backdrop { background: #000a; }
+.cut2-dialog form[method="dialog"] { margin-top: 10px; }
+.cut2 footer { margin-top: 14px; }
+@media (max-width: 420px) {
+  .cut2.app-shell { padding-inline: 10px; }
+  .cut2-header > button:first-child { padding-inline: 7px; }
+}

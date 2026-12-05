@@ -36,9 +36,18 @@ function louIdleFrame(clock,reduced=false){return reduced?0:Math.floor(Math.max(
 const npcs={lou:{hair:'#674039',robe:'#ad664d',trim:'#f1ca8f',skin:'#e3ae89'},forge:{hair:'#a77c63',robe:'#665c53',trim:'#cb9c63',skin:'#dcb69b'},paragon:{hair:'#d1c2d7',robe:'#73538c',trim:'#d7b6f6',skin:'#e4c4ae'}};
 // The canvas is stretched to fill the stage. Preserve Lou's native pixel proportions.
 function louPixelAspect(canvas){const sx=canvas?.clientWidth/canvas?.width,sy=canvas?.clientHeight/canvas?.height;return Number.isFinite(sx)&&sx>0&&Number.isFinite(sy)&&sy>0?sy/sx:1}
+function drawLou(g,s,clock,aspect=1){
+ if(!louIdleReady)return false;
+ const reduced=!!root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+ const frame=louIdleFrame(s.moving?clock*1.6:clock,reduced);
+ const lift=s.moving&&!reduced?Math.abs(Math.round(Math.sin(clock*20)*2)):0;
+ g.save();g.translate(Math.round(s.x),Math.round(s.y));g.fillStyle='#21191a88';g.beginPath();g.ellipse(0,0,11,3,0,0,Math.PI*2);g.fill();
+ g.scale(s.direction===-1?-aspect:aspect,1);g.imageSmoothingEnabled=false;
+ g.drawImage(louIdle,(frame%4)*64,Math.floor(frame/4)*64,64,64,-32,-63-lift,64,64);g.restore();return true;
+}
 function drawStation(g,s,clock,near=false){g.save();g.translate(s.x,s.y);const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},poly=(pts,c)=>{g.fillStyle=c;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()},oval=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill()};
 if(near){g.strokeStyle='#e7d0a5';g.lineWidth=1;g.beginPath();g.ellipse(0,0,21,9,0,0,Math.PI*2);g.stroke()}
-if(s.id==='lou'&&louIdleReady){oval(0,0,11,3,'#21191a88');const frame=louIdleFrame(clock,!!root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches),aspect=louPixelAspect(g.canvas);g.save();g.scale(aspect,1);g.imageSmoothingEnabled=false;g.drawImage(louIdle,(frame%4)*64,Math.floor(frame/4)*64,64,64,-32,-63,64,64);g.restore();g.fillStyle=s.color;g.font='bold 9px system-ui';g.textAlign='center';g.fillText(s.name,0,-70);g.restore();return}
+if(s.id==='lou'&&drawLou(g,{x:0,y:0},clock,louPixelAspect(g.canvas))){g.fillStyle=s.color;g.font='bold 9px system-ui';g.textAlign='center';g.fillText(s.name,0,-70);g.restore();return}
 if(npcs[s.id]){const n=npcs[s.id];oval(0,0,12,4,'#271d1c99');r(-7,-8,5,8,'#2e2527');r(2,-8,5,8,'#2e2527');poly([[-11,-8],[-8,-29],[8,-29],[11,-8],[0,-4]],'#382a30');poly([[-8,-9],[-6,-27],[6,-27],[8,-9],[0,-6]],n.robe);r(-3,-27,6,20,n.trim);r(-13,-25,5,12,n.robe);r(8,-25,5,12,n.robe);r(-13,-15,4,4,n.skin);r(9,-15,4,4,n.skin);r(-8,-44,16,15,n.hair);r(-6,-40,12,11,n.skin);r(-5,-36,3,2,'#48333b');r(2,-36,3,2,'#48333b');r(-8,-43,16,4,n.hair);if(s.id==='lou'){poly([[-11,-42],[0,-51],[11,-42]],n.robe);r(-10,-43,20,3,n.trim);r(-12,-19,6,7,'#a37b45')}else if(s.id==='forge'){r(-7,-31,14,7,n.hair);r(15,-32,4,25,'#8e6e4a');r(11,-35,12,7,'#a7a5a0');r(12,-34,10,2,'#dad1c0')}else{r(16,-44,3,43,'#927752');oval(17,-45,5,6,'#ad80db');oval(17,-46,2,3,'#f4dbff')}}
 else if(s.id==='magicarpe'){oval(0,-5,25,11,'#443a35');oval(0,-8,22,10,'#7b9b9f');oval(0,-9,18,7,'#324e5e');let x=Math.sin(clock*1.5)*9;oval(x,-9,8,4,'#e1aa54');poly([[x-6,-9],[x-13,-15],[x-13,-4]],'#b86d48');r(x+4,-11,2,2,'#3c2922')}
 else if(s.id==='training'){r(-3,-28,6,29,'#73513b');r(-14,-3,28,4,'#a17a50');r(-16,-28,32,5,'#aa8459');oval(0,-25,11,13,'#c7aa7a');oval(0,-25,7,9,'#984d3e');oval(0,-25,3,4,'#ead2a0')}
@@ -77,5 +86,5 @@ function drawNewWarrior(g,p,x,y,clock,idle=warriorIdle,combo=warriorCombo,reduce
  else g.drawImage(combo,0,0,90,90,-40.5,-69.3,81,81);
  g.restore();return true;
 }
-root.VBArt={drawEnemy,drawStation,drawPet,drawWeapon,drawGearAura,bossKinds,louPixelAspect,louIdleFrame,startWarriorCombo,warriorComboFrame,drawNewWarrior,comboReady:()=>validCombo(warriorCombo)};
+root.VBArt={drawEnemy,drawStation,drawPet,drawWeapon,drawGearAura,bossKinds,drawLou,louPixelAspect,louIdleFrame,startWarriorCombo,warriorComboFrame,drawNewWarrior,comboReady:()=>validCombo(warriorCombo)};
 })(globalThis);

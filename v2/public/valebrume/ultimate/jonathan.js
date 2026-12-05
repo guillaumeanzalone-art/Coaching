@@ -1,7 +1,7 @@
 /* Jonathan — boss encounter on top of the existing combat simulation. */
 (function(root){
 'use strict';
-const CONFIG={floor:30,hp:720,speed:22,radius:29,palmDamage:22,stompDamage:26,palmTime:.95,stompTime:1.15,palmRange:105,palmHalfAngle:.66,stompRadius:62,cooldown:1.9,normalChance:.20,miniChance:.02,summonCooldown:2,warning:.5,normalCap:4,miniCap:1,miniId:'violet'};
+const CONFIG={floor:30,hp:720,speed:22,radius:24,palmDamage:22,stompDamage:26,palmTime:.95,stompTime:1.15,palmRange:105,palmHalfAngle:.66,stompRadius:62,cooldown:1.9,normalChance:.20,miniChance:.02,summonCooldown:2,warning:.5,normalCap:4,miniCap:1,miniId:'violet'};
 const COLORS=['vert','rose','rouge','orange','ambre','cyan','bleu','violet'];
 const DIALOGUES=["Malo m'a tué et me voilà mort, mon frère blanc à moi, grâce à la magie noire je suis devenu blanc, qui suis-je ?","Aller au Bombay c'est GWER? Je vais tout recracher et devorer vos pieds"];
 function create(id,x,y,coop=false){const hp=Math.round(CONFIG.hp*(coop?1.35:1));return {id,type:'boss',jonathan:true,x,y,r:CONFIG.radius,hp,max:hp,speed:CONFIG.speed,damage:CONFIG.palmDamage,cd:1.3,slow:0,cast:null,phase:0,flash:0,release:0,stage:1,transitioned:false,active:false,bag:[],pending:null,lastSummon:null}}

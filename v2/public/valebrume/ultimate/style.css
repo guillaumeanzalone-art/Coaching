@@ -399,3 +399,309 @@ body:not(.saint-cyr-hub) #stage #touch{bottom:max(75px,calc(env(safe-area-inset-
 #modal.augment-panel .augment-footer[hidden]{display:none!important}
 @media(max-width:480px){#modal.augment-panel .augment-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#modal.augment-panel button.augment-card{max-width:165px}#modal.augment-panel .augment-card-copy{inset:48% 9% 7%}}
 @media(max-height:500px) and (min-width:481px){#modal.augment-panel .augment-cards{max-width:480px}#modal.augment-panel button.augment-card{max-width:150px}#modal.augment-panel .augment-heading{min-height:36px;padding:5px 20px}#modal.augment-panel .augment-icon{font-size:24px}}
+
+.loot-item-icon { font-size: 2rem; line-height: 1; }
+.npc-portrait-frame.twin-dialogue-portrait .npc-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.twin-card-art {
+  display: grid;
+  place-items: center;
+  width: min(164px, 100%);
+  height: 84px;
+  margin: 4px auto;
+  border: 1px solid #d6aa686b;
+  background: radial-gradient(ellipse at bottom, #65503a, #272435 68%);
+  border-radius: 6px;
+  position: relative;
+}
+.twin-card-sprite {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.twin-card-decor {
+  position: absolute;
+  inset: auto 5px 7px;
+  text-align: center;
+  color: #f5cb6c;
+  white-space: pre;
+  text-shadow: 1px 2px #131018;
+}
+/* The dock has its own vertical space below the movement and combat controls. */
+body #stage {
+  --resource-dock: 84px;
+  --dock-safe: max(7px, env(safe-area-inset-bottom));
+}
+body #stage #playerBadge.hero-hud {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  left: 50%;
+  bottom: var(--dock-safe);
+  transform: translateX(-50%);
+  width: min(440px, calc(100% - 24px));
+  max-width: none;
+  min-height: 73px;
+  padding: 5px 9px 5px 5px;
+  border: 2px solid #aa874f;
+  border-radius: 0;
+  background: linear-gradient(160deg, #392d32 1px, #24232b 40%, #171a20 92%);
+  box-shadow: inset 0 0 0 1px #211d27, inset 0 0 0 3px #54473d, 0 4px 8px #101016ab;
+  clip-path: polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px);
+}
+.hero-portrait-frame {
+  display: grid;
+  justify-items: center;
+  position: relative;
+  padding: 2px 2px 0;
+  background: #62475e;
+  border: 1px solid #d3a762;
+  box-shadow: inset 0 0 0 2px #302631, 0 1px 3px #000b;
+}
+body #playerBadge #playerBadgeIcon {
+  display: block;
+  width: 52px;
+  height: 45px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: linear-gradient(140deg,#5b4b69,#302d3e);
+  position: relative;
+  overflow: hidden;
+}
+#playerBadgeIcon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('new-art/anzalone-v3/idle.webp') no-repeat -70px -38px / 192px 1536px;
+  image-rendering: pixelated;
+}
+#playerBadge[data-role="mage"] #playerBadgeIcon::before,
+#playerBadge[data-role="archer"] #playerBadgeIcon::before {
+  display: grid;
+  place-items: center;
+  background: none;
+  color: #ffe3a2;
+  font: 24px Georgia, serif;
+}
+#playerBadge[data-role="mage"] #playerBadgeIcon::before { content: '✦'; }
+#playerBadge[data-role="archer"] #playerBadgeIcon::before { content: '➶'; }
+#heroLevel { color: #f9ddb0; font-size: 10px; line-height: 13px; font-variant-numeric: tabular-nums; }
+body #playerBadge .hero-resources { gap: 4px; }
+body #playerBadge .meter.hp, body #playerBadge .meter.mastery {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0;
+  height: 18px;
+  background: #1b1721;
+  border: 1px solid #79685c;
+  border-radius: 2px;
+  box-shadow: inset 0 2px 3px #000a;
+}
+body #playerBadge .meter.mastery { height: 15px; }
+body #playerBadge .meter.hp i {
+  background: linear-gradient(#e96b64 0 22%,#b33747 24% 72%,#7f293b 76%);
+}
+body #playerBadge .meter.mastery i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(#8edbbb 0 22%,#4a9d8b 24% 72%,#327064 76%);
+}
+body #playerBadge .hero-resources .meter i { transition: width 180ms ease-out, background-color 200ms; }
+body #playerBadge .meter.hp span, body #playerBadge .meter.mastery span {
+  position: absolute;
+  inset: 0 6px 0 auto;
+  width: auto;
+  color: #fff3da;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 15px;
+  text-shadow: 1px 1px #271c23, -1px 0 #271c23;
+  font-variant-numeric: tabular-nums;
+}
+body #playerBadge .meter.mastery span { line-height: 12px; }
+#playerBadge .meter em {
+  position: absolute;
+  left: 6px;
+  top: 0;
+  color: #fff0d4;
+  font: 700 10px/15px Georgia, serif;
+  text-shadow: 1px 1px #241b20;
+}
+#playerBadge .meter.mastery em { line-height: 12px; }
+body #playerBadge .meter.xp[hidden] { display: none; }
+.hero-hud-bottom { display: flex; align-items: center; gap: 7px; height: 16px; }
+body #playerBadge #essenceBadge {
+  min-width: 39px;
+  justify-content: flex-start;
+  font-size: 12px;
+  color: #bce7ff;
+}
+body #playerBadge #essenceBadge .essence-gem {
+  width: 11px;
+  height: 13px;
+  transform: none;
+  border-radius: 0;
+  background: linear-gradient(110deg,#3b86bd 31%,#b9eeff 33% 54%,#64b5e3 56% 72%,#32658f 74%);
+  clip-path: polygon(40% 0,60% 0,60% 15%,80% 15%,80% 31%,100% 31%,100% 69%,80% 69%,80% 85%,60% 85%,60% 100%,40% 100%,40% 85%,20% 85%,20% 69%,0 69%,0 31%,20% 31%,20% 15%,40% 15%);
+}
+#essenceBadge.essence-gain { animation: essence-glint 450ms ease-out; }
+@keyframes essence-glint { 35% { transform: translateY(-2px); filter: brightness(1.7); } }
+#heroEffects { color: #d7d0bc; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#playerBadge.overshoot #heroEffects { color: #ffba78; font-weight: 800; }
+body #playerBadge.overshoot .meter.mastery i { background: linear-gradient(#ffc17d 10%,#b8624a 62%,#8a3541 75%); }
+#playerBadge.overshoot #playerBadgeIcon::before { filter: saturate(.55) sepia(.28) brightness(.77); animation: heavy-breath 1.15s ease-in-out infinite alternate; }
+#playerBadge.overshoot #playerBadgeIcon::after {
+  content: '';
+  position: absolute;
+  left: 36px;
+  top: 30px;
+  width: 3px;
+  height: 2px;
+  background: #d4dfd5;
+  box-shadow: 4px -2px #d4dfd59a, 8px -3px #d4dfd549;
+  animation: breath-pixels 1.15s ease-out infinite;
+}
+@keyframes breath-pixels { 0%,35% { opacity: 0; } 55% { opacity: .8; } 100% { transform: translate(7px,-2px); opacity: 0; } }
+#playerBadge[data-hurt="true"] #playerBadgeIcon { box-shadow: inset 0 0 15px #fd6a5a; }
+@keyframes heavy-breath { to { transform: translateY(2px); } }
+body #stage #touch, body:not(.saint-cyr-hub) #stage #touch { bottom: calc(var(--resource-dock) + var(--dock-safe)); }
+body #stage #interaction { bottom: calc(var(--resource-dock) + var(--dock-safe) + 77px); }
+body #stage #miniMapPanel {
+  bottom: auto;
+  top: max(8px, env(safe-area-inset-top));
+  left: max(7px, env(safe-area-inset-left));
+  right: auto;
+  width: 124px;
+  height: 55px;
+}
+body #stage #miniMapPanel[hidden] { display: none; }
+body #stage #miniMapPanel #miniMapCanvas { width: 56px; height: 40px; }
+#playerBadge:not([data-role="warrior"]) .meter.mastery { visibility: hidden; }
+body.saint-cyr-hub.town-training #combatActions { visibility: visible; }
+body.saint-cyr-hub #dodge { visibility: visible; }
+body.saint-cyr-hub:not(.town-training) #combatActions { visibility: visible; }
+body.saint-cyr-hub:not(.town-training) #combatActions button:not(#dodge) { display: none; }
+body.saint-cyr-hub:not(.town-training) #combatActions { display: flex; justify-content: flex-end; align-items: flex-end; }
+#overshootThought {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  left: 50%;
+  bottom: calc(var(--resource-dock) + var(--dock-safe) + 110px);
+  transform: translateX(-50%);
+  width: min(360px, calc(100% - 28px));
+  background: #211b2bea;
+  border-left: 3px solid #ca9960;
+  box-shadow: 0 3px 8px #100f17a0;
+  padding: 7px 10px;
+  color: #f2dfc0;
+  font-size: 12px;
+}
+#overshootThought b { display: block; color: #e4b979; margin-bottom: 2px; }
+#overshootThought span { font-style: italic; }
+@media (max-height: 500px) {
+  body #stage { --resource-dock: 75px; }
+  body #stage #playerBadge.hero-hud { min-height: 66px; padding-block: 4px; }
+  body #playerBadge #playerBadgeIcon { height: 40px; }
+}
+@media (max-width: 420px) {
+  body #stage #hud #bossbar, body #stage #hud .twinbar { width: min(52%, 190px); margin-left: 52px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body #playerBadge .hero-resources .meter i { transition: none; }
+  #essenceBadge.essence-gain, #playerBadge.overshoot #playerBadgeIcon::before, #playerBadge.overshoot #playerBadgeIcon::after { animation: none; }
+}
+#modal.camille-dialogue { max-width: 624px; }
+body.camille-room #combatActions,body.rescue-scene #combatActions { visibility: hidden; }
+body.sentinel-peace #combatActions { visibility: hidden; }
+#sentinelBlessing { display: grid; place-items: center; padding: 1px 5px; background: #192f4c; border: 1px solid #6396b4; border-radius: 2px; min-height: 22px; min-width: 32px; pointer-events: auto; }
+#sentinelBlessing img { image-rendering: pixelated; }
+#sentinelBlessingInfo { position: absolute; bottom: calc(100% + 6px); right: 0; width: min(275px,80vw); padding: 9px; color: #e0f5ff; background: #182743; border: 1px solid #76a3bf; font: 12px/1.4 system-ui; z-index: 3; }
+#modal.lou-shortcuts .npc-choices { grid-template-columns: repeat(2,minmax(0,1fr)); max-height: 45dvh; }
+#modal.lou-shortcuts button[data-action^="lou-floor-"] { display: grid; grid-template-columns: 36px minmax(0,1fr); grid-template-rows: auto auto; text-align: left; column-gap: 6px; padding: 6px; border: 1px solid #906742; border-radius: 3px 1px 7px 2px; background: linear-gradient(120deg,#705036,#3c2b30); }
+#modal.lou-shortcuts button[data-action^="lou-floor-"] strong { color: #ffdda4; }
+#modal.lou-shortcuts button[data-action^="lou-floor-"] small { color: #f0dfc7; }
+#modal.lou-shortcuts .lou-map-image { grid-row: 1 / 3; width: 36px; height: 28px; object-fit: contain; image-rendering: pixelated; }
+@media (max-width: 360px) { #modal.lou-shortcuts .npc-choices { grid-template-columns: minmax(0,1fr); } }
+.rescue-scene .npc-dialogue-scene { background: linear-gradient(125deg,#2b1f38,#1b192a); border-color: #9c76a9; }
+#modal.rescue-dialogue .rescue-portrait img { object-fit: contain; image-rendering: pixelated; }
+.camille-purse { display: block; margin-top: 6px; color: #e6bb80; font-size: 11px; }
+#modal.camille-dialogue .npc-dialogue-scene {
+  border-color: #b18354;
+  background: linear-gradient(130deg,#593533fa,#2b1d2bfa);
+  box-shadow: inset 0 0 0 2px #251922,0 6px 20px #160e18aa;
+}
+#modal.camille-dialogue .npc-portrait-frame { border-color: #ca975f; background: #754c4b; }
+#modal.camille-dialogue .camille-portrait img {
+  image-rendering: pixelated;
+  object-fit: contain;
+  padding: 3px;
+}
+#modal.camille-dialogue .npc-name { color: #ffe4af; border-color: #af805b; }
+#modal.camille-dialogue .npc-line { color: #fff0d6; }
+#modal.camille-dialogue .npc-choices {
+  background: #3d2930fa;
+  border-color: #a57753;
+}
+#modal.camille-dialogue .npc-choices button {
+  background: linear-gradient(#67463b,#473037);
+  color: #f9e8ca;
+  border-color: #9c744e;
+}
+#modal.camille-dialogue .npc-choices button.secondary { background: #372933; color: #d7bec2; }
+#modal.camille-counter .npc-choices {
+  padding: 7px;
+  max-height: min(52dvh,360px);
+  gap: 5px;
+  background: repeating-linear-gradient(5deg,#4b3031 0 15px,#573733 16px 31px,#412a2d 32px);
+}
+#modal.camille-counter .npc-choices button[data-action^="camille-buy-"] {
+  display: grid;
+  grid-template-columns: 39px minmax(0,1fr);
+  grid-template-rows: auto auto;
+  justify-items: start;
+  align-items: center;
+  gap: 1px 5px;
+  text-align: left;
+  padding: 5px;
+}
+.camille-product-icon { display: block; width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; }
+#modal.camille-counter .camille-product-icon { grid-row: 1 / 3; width: 36px; height: 36px; }
+#modal.camille-counter button[data-action^="camille-buy-"] strong,
+#modal.camille-counter button[data-action^="camille-buy-"] small { text-align: left; }
+#modal.camille-counter button[data-action^="camille-buy-"] strong { color: #ffdda4; font: bold 13px/1.1 Georgia,serif; }
+#modal.camille-counter button[data-action^="camille-buy-"] small { font-size: 10px; }
+#camillePickup {
+  position: absolute;
+  right: max(8px,env(safe-area-inset-right));
+  bottom: calc(var(--resource-dock) + var(--dock-safe) + 8px);
+  z-index: 22;
+  display: flex;
+  align-items: center;
+  padding: 4px 8px;
+  max-width: min(230px,75%);
+  gap: 5px;
+  color: #ffe0aa;
+  border: 1px solid #ca9357;
+  background: #2e2030f5;
+  box-shadow: 0 3px 14px #0009;
+  font: bold 12px Georgia,serif;
+  pointer-events: none;
+  animation: camille-receipt 350ms ease-out both;
+}
+#camillePickup[hidden] { display: none; }
+#camillePickup img { flex: 0 0 34px; width: 34px; height: 34px; }
+@keyframes camille-receipt { from { opacity:0;transform:translateY(12px); } to { opacity:1;transform:translateY(0); } }
+@media(max-width:440px){
+  #modal.camille-counter .npc-choices button[data-action^="camille-buy-"] { grid-template-columns: 28px minmax(0,1fr); gap: 1px 4px; }
+  #modal.camille-counter .camille-product-icon { width: 27px; height: 27px; }
+}
+@media(prefers-reduced-motion:reduce){ #camillePickup { animation:none; } }

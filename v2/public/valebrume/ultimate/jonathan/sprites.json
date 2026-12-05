@@ -1,20 +1,17 @@
 {
   "boss": {
     "cell": [
-      144,
-      144
+      96,
+      96
     ],
     "columns": [
-      "garde",
-      "frappe",
-      "incantation"
+      "south", "south-east", "east", "north-east", "north", "north-west", "west", "south-west"
     ],
     "rows": [
-      "phase1",
-      "phase2"
+      "rotations"
     ],
-    "image": "jonathan-boss.png",
-    "baseline_y": 142
+    "image": "../boss-characters/jonathan.webp",
+    "baseline_y": [92, 94, 94, 92, 91, 92, 94, 94]
   },
   "dialogue": {
     "image": "dialogue-cadre.png",
@@ -37,8 +34,7 @@
       57
     ],
     "portraits": [
-      "jonathan-portrait-calme.png",
-      "jonathan-portrait-phase2.png"
+      "../boss-characters/jonathan-portrait.webp"
     ]
   }
 }

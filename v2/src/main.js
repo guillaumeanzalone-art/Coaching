@@ -1,15 +1,20 @@
 import { mountProgramEditor } from './program-editor.js'
 // The RPG is loaded on demand, outside the coaching startup bundle.
 import { mountCut } from './cut.js'
-import { COURSES, mountCourses } from './courses.js'
+import { mountCutV2 } from './cut-v2.js'
+import { mountCourses } from './courses.js'
 import './courses.css'
 import { mountCoachHQ } from './coach-hq.js'
 import { mountAdventDay19 } from './advent-day19.js'
 import './advent-day19.css'
 import { getAthleteProgress, xpProgressFromTotal } from './xp.js'
 import './style.css'
+import './home-web.css'
+import { loadHomeSinglePr, renderHomeProfile } from './home-profile.js'
+import { mountHomeWeb } from './home-web.js'
 import './athlete-sprites.css'
-import { athleteSprite } from './athlete-sprites.js'
+import './athlete-sprites-motion.css'
+import { athleteSpriteHtml } from './athlete-sprites.js'
 import './theme-spider.css'
 import './theme-camille-abyss.css'
 import './theme-noe-skybound.css'
@@ -23,11 +28,6 @@ import './coach-hq.css'
 import { getRecentActivities, getCurrentActivityUserId, toggleActivityLike } from './activity.js'
 
 import {
-  spiderMenuIcon,
-} from './spider-menu-icons.js'
-
-import {
-  loadHomeLiveDashboard,
   startPresenceHeartbeat,
   stopPresenceHeartbeat,
 } from './home-live.js'
@@ -121,8 +121,14 @@ function setAppBackdrop(
 }
 
 let screenGeneration = 0
+let unmountHomeWeb = null
+let unmountCutV2 = null
 function clearAppHandlers() {
+  unmountCutV2?.()
+  unmountCutV2 = null
   screenGeneration++
+  unmountHomeWeb?.()
+  unmountHomeWeb = null
   setAppBackdrop()
 
   app.onclick = null
@@ -283,6 +289,27 @@ function renderLoading() {
   `
 }
 
+function renderSessionVerificationError(error) {
+  clearAppHandlers()
+  app.innerHTML = `
+    <main class="app-shell auth-shell">
+      <section class="auth-card">
+        <span class="eyebrow">GA COACHING · V2</span>
+        <h1>Connexion interrompue</h1>
+        <p class="auth-copy">La session n’a pas pu être vérifiée. Vérifie ta connexion puis réessaie. Ta session locale est conservée.</p>
+        <p class="auth-message auth-message--error">${String(error?.message || 'Le serveur n’a pas répondu à temps.').replace(/[<>&"']/g, char => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[char]))}</p>
+        <button class="auth-submit" data-action="retry-session" type="button">Réessayer</button>
+        <button class="back-button" data-action="login-session" type="button">Retour à la connexion</button>
+      </section>
+    </main>
+  `
+  app.onclick = event => {
+    const action = event.target.closest('[data-action]')?.dataset.action
+    if (action === 'retry-session') void boot()
+    if (action === 'login-session') renderLogin()
+  }
+}
+
 function renderLogin(
   message = '',
   isError = false
@@ -407,11 +434,27 @@ function renderLogin(
       )
     }
 
-    const result =
-      await signIn(
-        email,
-        password
-      )
+    let result
+    let signInTimeout
+    try {
+      result = await Promise.race([
+        signIn(email, password),
+        new Promise((_, reject) => {
+          signInTimeout = setTimeout(() => reject(new Error('Le serveur de connexion ne répond pas. Réessaie dans un instant.')), 20_000)
+        }),
+      ])
+    } catch (error) {
+      clearTimeout(signInTimeout)
+      button.disabled = false
+      button.textContent = 'Se connecter'
+      if (messageElement) {
+        messageElement.textContent = error?.message || 'Connexion impossible. Vérifie ta connexion puis réessaie.'
+        messageElement.classList.add('auth-message--error')
+      }
+      console.error('Échec de la tentative de connexion', error)
+      return
+    }
+    clearTimeout(signInTimeout)
 
     if (result.error) {
       button.disabled = false
@@ -824,73 +867,25 @@ async function loadHomeProgress() {
   }
 }
 
+function homeCardArt(name) {
+  return `<span class="home-card-art home-card-art--${name}" aria-hidden="true" style="background-image:url('${import.meta.env.BASE_URL}home-icons/${name}-v2.png')"></span>`
+}
+
 function renderHome() {
   clearAppHandlers()
-
-  const displayName =
-    currentMember?.display_name ||
-    currentMember?.email ||
-    'Coach'
+  const homeAthletes = visibleAthletes()
+  const profileAthlete = homeAthletes.find(athlete => isOwnAthlete(athlete))
   const ownSessionAthlete = currentMember?.role === 'athlete'
-    ? visibleAthletes().find(athlete => isOwnAthlete(athlete))
+    ? profileAthlete
     : null
 
   app.innerHTML = `
-    <main class="app-shell home-christmas">
-      <div class="ga-menu-snowfall" aria-hidden="true"></div>
-      <header class="topbar">
-        <div>
-          <span class="version">
-            GA COACHING · V2
-          </span>
-
-          <h1>
-            Coaching
-          </h1>
-        </div>
-
-        <button
-          class="status status-button"
-          data-action="logout"
-          type="button"
-        >
-          <span class="status-dot"></span>
-          ${displayName}
-        </button>
-      </header>
-
-      <section class="hero athletes-hero">
-        <div class="xmas-scene" aria-hidden="true">
-          <svg viewBox="0 0 210 210" fill="none" focusable="false">
-            <defs>
-              <linearGradient id="ga-xmas-tree" x1="104" y1="20" x2="150" y2="185" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#467963"/>
-                <stop offset="1" stop-color="#123b2b"/>
-              </linearGradient>
-            </defs>
-            <circle cx="158" cy="43" r="28" fill="#d4e4d4" opacity=".08"/>
-            <path d="M4 166 39 103 72 166Z M14 182 39 122 66 182Z" fill="#275244" opacity=".55"/>
-            <path d="M154 163 184 95 210 163Z M145 182 184 116 221 182Z" fill="#275244" opacity=".64"/>
-            <path d="M-9 187Q39 174 79 187T219 184V217H-9Z" fill="#b7d2c8" opacity=".25"/>
-            <path d="M103 164H118V193H103Z" fill="#70523a"/>
-            <path d="M110 27 77 81H91L58 130H79L41 179H181L143 130H163L130 81H144Z" fill="url(#ga-xmas-tree)" stroke="#80ad88" stroke-opacity=".46" stroke-linejoin="round"/>
-            <path d="M110 28 77 81H91L110 73 130 81H144Z M58 130H79L109 116 143 130H163L151 112 110 107 70 112Z M41 179H181L170 165 109 172 55 164Z" fill="#e0f0e4" opacity=".72"/>
-            <path d="M88 83Q116 114 148 114M68 132Q115 161 159 146" stroke="#f4d18a" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="1 5"/>
-            <g fill="#e3a95e"><circle cx="109" cy="87" r="4"/><circle cx="132" cy="135" r="4.3"/><circle cx="73" cy="157" r="3.8"/></g>
-            <g fill="#c84a4f"><circle cx="125" cy="104" r="4.8"/><circle cx="93" cy="131" r="5"/><circle cx="148" cy="159" r="4.7"/></g>
-            <path class="xmas-star" d="m110 7 3.8 11.1 11.7.2-9.3 7 3.4 11.2-9.6-6.8-9.6 6.8 3.4-11.2-9.3-7 11.7-.2Z" fill="#ffdc83"/>
-            <rect x="66" y="177" width="29" height="24" rx="3" fill="#b13d46"/>
-            <path d="M80.5 177v24M66 184h29" stroke="#f0c97a" stroke-width="3"/>
-            <path d="M80 177q-12-15-16-7t16 7m1 0q12-15 16-7t-16 7" stroke="#f0c97a" stroke-width="2" stroke-linecap="round"/>
-            <rect x="124" y="184" width="35" height="20" rx="3" fill="#d3a95f"/>
-            <path d="M141 184v20M124 191h35" stroke="#8d3540" stroke-width="3"/>
-            <path d="M141 184q-12-13-15-7t15 7m1 0q12-13 15-7t-15 7" stroke="#b4484c" stroke-width="2" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <span class="eyebrow">ÉDITION DE NOËL</span>
-        <h2>Joyeuses fêtes, la brigade !</h2>
-        <p>Sauf Maxence.</p>
-      </section>
+    <main class="app-shell home-christmas home-game-menu">
+      <header class="home-profile-bar">${renderHomeProfile(currentMember, profileAthlete)}</header>
+      <div class="home-profile-summary">
+        <article class="home-single-pr" data-home-single-pr aria-live="polite" hidden></article>
+        <section class="home-web" data-home-web aria-labelledby="home-web-title"></section>
+      </div>
 
       <section class="cards">
         ${ownSessionAthlete ? `
@@ -904,22 +899,17 @@ function renderHome() {
           </button>
         ` : ''}
         <button
-          class="card"
+          class="card home-card--illustrated"
           data-action="athletes"
         >
-          <span class="card-icon card-icon--spider card-icon--athletes">
-            ${spiderMenuIcon('athletes')}
-          </span>
+          ${homeCardArt('athletes')}
 
           <div>
             <strong>
               Athlètes
             </strong>
 
-            <span>
-              ${visibleAthletes().length}
-              profil(s) accessible(s)
-            </span>
+            <span>Vos programmations</span>
           </div>
 
           <span class="arrow">
@@ -943,37 +933,35 @@ function renderHome() {
         ` : ''}
 
         ${currentMember?.role === 'coach' ? `
-        <button class="card" data-action="coach-hq" type="button">
-          <span class="card-icon" aria-hidden="true">📊</span>
+        <button class="card home-card--illustrated" data-action="coach-hq" type="button">
+          ${homeCardArt('coach-hq')}
           <div>
             <strong>Coach HQ</strong>
-            <span>Alertes RPE · Suivi des blocs · Priorités athlètes</span>
+            <span>La tour d’observation</span>
           </div>
           <span class="arrow" aria-hidden="true">›</span>
         </button>
         ` : ''}
 
         <button
-          class="card"
+          class="card home-card--illustrated"
           data-action="courses"
           type="button"
         >
-          <span class="card-icon" aria-hidden="true">📚</span>
+          ${homeCardArt('courses')}
           <div>
             <strong>Cours</strong>
-            <span>${COURSES.length} fiches · technique · mobilité · yoga</span>
+            <span>Les cours de Guillaume</span>
           </div>
           <span class="arrow" aria-hidden="true">›</span>
         </button>
 
         <button
-          class="card"
+          class="card home-card--illustrated"
           data-action="cut"
           type="button"
         >
-          <span class="card-icon">
-            💧
-          </span>
+          ${homeCardArt('cut')}
 
           <div>
             <strong>
@@ -994,13 +982,11 @@ function renderHome() {
           currentMember?.role === 'coach'
             ? `
         <button
-          class="card"
+          class="card home-card--illustrated"
           data-action="program-editor"
           type="button"
         >
-          <span class="card-icon card-icon--spider card-icon--editor">
-            ${spiderMenuIcon('editor')}
-          </span>
+          ${homeCardArt('importer')}
 
           <div>
             <strong>
@@ -1008,7 +994,7 @@ function renderHome() {
             </strong>
 
             <span>
-              Coller, vérifier et publier les programmations
+              Outil pour passer de Sheets à l’app
             </span>
           </div>
 
@@ -1020,20 +1006,18 @@ function renderHome() {
             : ''
         }
         <button
-          class="card"
+          class="card home-card--illustrated"
           data-action="game"
         >
-          <span class="card-icon card-icon--spider card-icon--rpg">
-            ${spiderMenuIcon('rpg')}
-          </span>
+          ${homeCardArt('game')}
 
           <div>
             <strong>
-              RPG Team GA
+              Jeu
             </strong>
 
             <span>
-              Personnages · classes · équipement · bestiaire · raids
+              Le jeu du groupe de coaching
             </span>
           </div>
 
@@ -1043,13 +1027,11 @@ function renderHome() {
         </button>
 
         <button
-          class="card"
+          class="card home-card--illustrated"
           data-action="leaderboard"
           type="button"
         >
-          <span class="card-icon card-icon--spider card-icon--leaderboard">
-            ${spiderMenuIcon('leaderboard')}
-          </span>
+          ${homeCardArt('leaderboard')}
 
           <div>
             <strong>
@@ -1057,7 +1039,7 @@ function renderHome() {
             </strong>
 
             <span>
-              GL SBD · Steps · Difficulté blocs / semaines
+              Classement du groupe
             </span>
           </div>
 
@@ -1067,20 +1049,12 @@ function renderHome() {
         </button>
       </section>
 
-      <section
-        class="home-live-dashboard home-live-dashboard--bottom"
-        data-home-live
-      >
-        <div class="home-live-loading">
-          Chargement du groupe…
-        </div>
-      </section>
     </main>
   `
 
-  void loadHomeLiveDashboard({
-    athletes:
-      visibleAthletes(),
+  void loadHomeSinglePr(app.querySelector('[data-home-single-pr]'), profileAthlete, homeAthletes)
+  unmountHomeWeb = mountHomeWeb(app.querySelector('[data-home-web]'), homeAthletes, {
+    activeMinutes: import.meta.env.VITE_HOME_WEB_ACTIVE_MINUTES,
   })
 
   app.onclick = async (
@@ -1690,7 +1664,7 @@ async function renderSbdLeaderboardScreen() {
 }
 
 
-async function renderCutScreen() {
+async function renderCutScreen(legacy = false) {
   clearAppHandlers()
 
   const list =
@@ -1717,6 +1691,17 @@ async function renderCutScreen() {
   const isCoach =
     currentMember?.role ===
       'coach'
+
+  if (!legacy) {
+    unmountCutV2 = mountCutV2(app, {
+      athletes: list,
+      initialSlug: ownSlug || (isCoach ? list[0]?.cloudSlug || list[0]?.id || '' : ''),
+      isCoach,
+      onBack: renderHome,
+      onLegacy: () => renderCutScreen(true),
+    })
+    return
+  }
 
   await mountCut(
     app,
@@ -2057,79 +2042,10 @@ async function renderActivities() {
 }
 
 
-const ATHLETE_CHOICE_AVATARS = {
-  rudy: '/avatar-rudy.webp?v=20260921',
-  allan: '/avatar-allan.webp?v=20260921',
-  camille: '/avatar-camille.webp?v=20260921',
-  alexandre: athleteSprite('alexandre').avatar,
-  benjamin: '/avatar-benjamin.webp',
-  benoit: '/avatar-benoit.png',
-  celia: '/avatar-celia.png',
-  charles: '/avatar-charles.png',
-  clemence: '/avatar-clemence.png?v=20260916-v251',
-  clemosaurus: '/avatar-clemosaurus.png',
-  dorian: '/avatar-dorian.png',
-  duane: '/avatar-duane.png',
-  flop: '/avatar-flop.png',
-  gibertini: '/avatar-gibertini.png',
-  guillaume: '/avatar-guillaume.png',
-  hugo: '/avatar-hugo.png',
-  janel: '/avatar-janel.png',
-  jolan: '/avatar-jolan.png',
-  jonathan: '/avatar-jonathan.png',
-  kaoutar: '/avatar-kaoutar.png',
-  killian: '/avatar-killian.png',
-  lou: '/avatar-lou.png',
-  louis: '/avatar-louis.png',
-  lucine: '/avatar-lucine.png',
-  magicarpe: '/avatar-magicapre.png',
-  malo: '/avatar-malo.png',
-  marvin: '/avatar-marvin-v202.png',
-  matthieu: '/avatar-Matthieu.png',
-  maxence: '/avatar-Maxence.png',
-  metaknight: '/avatar-Metaknight.png',
-  noe: '/avatar-Noe.png',
-  sarah: '/avatar-sarah.webp?v=20260921',
-  saya: '/avatar-saya.png',
-  serena: '/avatar-serena.png',
-  tom: '/avatar-tom.png',
-  yann: '/avatar-yann.png',
-}
-
-function athleteChoiceKey(
-  athlete
-) {
-  return String(
-    athlete?.cloudSlug ||
-    athlete?.slug ||
-    athlete?.id ||
-    ''
-  )
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim()
-}
-
-function athleteChoiceAvatar(
-  athlete
-) {
-  return (
-    ATHLETE_CHOICE_AVATARS[
-      athleteChoiceKey(
-        athlete
-      )
-    ] || ''
-  )
-}
-
 function athleteChoiceAvatarHtml(
   athlete
 ) {
-  const src =
-    athleteChoiceAvatar(
-      athlete
-    )
+  const src = athlete?.profileImage
 
   if (!src) {
     return `
@@ -2506,7 +2422,7 @@ function renderNoProgramAthlete(
           <div><span class="version">LA BRIGADE DE L’ARAIGNÉE</span><h1>Benjamin</h1></div>
         </header>
         <section class="auth-card benjamin-profile__card">
-          <img class="benjamin-profile__portrait" src="/avatar-benjamin.webp"
+          <img class="benjamin-profile__portrait" src="${athlete.profileImage}"
             alt="Portrait illustré de Benjamin" width="256" height="256"
             loading="eager" decoding="async">
           <span class="eyebrow">ATHLÈTE · PROFIL ACTIF</span>
@@ -2521,7 +2437,7 @@ function renderNoProgramAthlete(
       <main class="training-page" data-athlete-theme="timothee">
         <header class="training-topbar">
           <button class="back-button" data-action="athletes" type="button">← Athlètes</button>
-          <h1>Timothée</h1>
+          <h1 class="athlete-record-identity">${athleteSpriteHtml(athlete.id)} Timothée</h1>
         </header>
         ${renderTimotheeThemeHero()}
         ${renderTimotheeVersePanel(visitVerse)}
@@ -2668,32 +2584,40 @@ async function openAthlete(
   }
 }
 
+let bootAttempt = 0
 async function boot() {
+  const attempt = ++bootAttempt
   renderLoading()
+  let timeoutId
+  try {
+    const result = await Promise.race([
+      getCurrentAuth(),
+      new Promise((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error('La vérification dépasse 15 secondes.')), 15_000)
+      }),
+    ])
+    clearTimeout(timeoutId)
+    if (attempt !== bootAttempt) return
 
-  const result =
-    await getCurrentAuth()
+    if (result.error && !result.user) {
+      renderLogin()
+      return
+    }
 
-  if (
-    result.error &&
-    !result.user
-  ) {
-    renderLogin()
-    return
+    if (!result.user) {
+      renderLogin()
+      return
+    }
+
+    currentUser = result.user
+    currentMember = result.member
+    routeAuthenticatedUser()
+  } catch (error) {
+    clearTimeout(timeoutId)
+    if (attempt !== bootAttempt) return
+    console.error('Vérification de session impossible', error)
+    renderSessionVerificationError(error)
   }
-
-  if (!result.user) {
-    renderLogin()
-    return
-  }
-
-  currentUser =
-    result.user
-
-  currentMember =
-    result.member
-
-  routeAuthenticatedUser()
 }
 
 boot()

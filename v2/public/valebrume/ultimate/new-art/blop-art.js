@@ -45,7 +45,21 @@ function drawFrame(g,color,row,col,x,y,s){
  const img=sheet(color);if(!img)return false;
  g.save();g.imageSmoothingEnabled=false;g.drawImage(img,col*CELL,row*CELL,CELL,CELL,Math.round(x-s/2),Math.round(y-s*.8),s,s);g.restore();return true;
 }
-function draw(g,e,t){if(!has(e.blop)||!ready())return false;const a=pose(e,t,!!root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);return drawFrame(g,e.blop,a.row,a.col,e.x,e.y,size(e))}
+function draw(g,e,t){
+ if(!has(e.blop)||!ready())return false;
+ const reduced=!!root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches,a=pose(e,t,reduced),c=e.cast;
+ if(!c&&!e.rush||reduced)return drawFrame(g,e.blop,a.row,a.col,e.x,e.y,size(e));
+ const progress=c?clamp(1-c.time/c.max,0,1):1;
+ let x=e.x,y=e.y,sx=1+.22*progress,sy=1-.26*progress;
+ if(e.rush){sx=1.29;sy=.78}
+ else if(c?.kind==='gel-jump'){
+  x=c.fromX+(c.x-c.fromX)*progress;y=c.fromY+(c.y-c.fromY)*progress;
+  g.fillStyle='#1d192b90';g.beginPath();g.ellipse(x,y,18,6,0,0,Math.PI*2);g.fill();
+  y-=Math.sin(progress*Math.PI)*67;sx=.91;sy=1.15;
+ }else if(c?.kind==='gel-wave'&&e.gelMove?.id==='burst'){sx=sy=1+.25*progress}
+ g.save();g.translate(Math.round(x),Math.round(y));g.scale(sx,sy);
+ const drew=drawFrame(g,e.blop,a.row,a.col,0,0,size(e));g.restore();return drew;
+}
 function update(e,oldX,oldY,wasCast,focus,t,dt){
  const dx=e.x-oldX,dy=e.y-oldY;
  e.blopMoving=Math.hypot(dx,dy)>.04;

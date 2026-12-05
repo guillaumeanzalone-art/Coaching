@@ -1,3 +1,4 @@
+import { athleteSpriteHtml } from './athlete-sprites.js'
 import { supabase } from './supabase.js'
 
 export const COACH_HQ_FILTERS = Object.freeze(['all', 'high', 'watch', 'missing'])
@@ -108,7 +109,7 @@ function cardHtml(row, maximum) {
   return [
     '<article class="coach-hq-athlete coach-hq-athlete--' + p + '">',
     '<div class="coach-hq-athlete__head">',
-    '<span class="coach-hq-avatar" aria-hidden="true">' + esc(row.emoji) + '</span>',
+    '<span class="coach-hq-avatar" aria-hidden="true">' + (athleteSpriteHtml(row.slug) || esc(row.emoji)) + '</span>',
     '<div class="coach-hq-name"><h3>' + esc(row.name) + '</h3>',
     '<span>' + esc(row.block) + ' · ' + esc(week) + '</span></div>',
     '<span class="coach-hq-tag coach-hq-tag--' + p + '">' + labels[p] + '</span></div>',

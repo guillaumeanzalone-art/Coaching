@@ -1,19 +1,19 @@
 {
   "boss": {
     "cell": [
-      72,
-      72
+      64,
+      64
     ],
     "rows": [
-      "normal",
-      "enrage"
+      "rotations"
     ],
     "columns": [
-      "garde",
-      "preparation",
-      "lancer"
+      "south", "south-east", "east", "north-east", "north", "north-west", "west", "south-west"
     ],
-    "baseline_y": 66
+    "images": {
+      "jole": "../boss-characters/noe.webp",
+      "noan": "../boss-characters/jolan.webp"
+    }
   },
   "projectiles": {
     "cell": [

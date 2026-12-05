@@ -6,7 +6,7 @@ const source = path => readFile(new URL(path, import.meta.url), 'utf8')
 
 test('menu principal RPG seul, sans TCG ni ancien hub', async () => {
   const main = await source('../src/main.js')
-  assert.match(main, /<strong>\s*RPG Team GA\s*<\/strong>/)
+  assert.match(main, /data-action="game"[^>]*>[\s\S]*?<strong>\s*Jeu\s*<\/strong>/)
   assert.match(main, /action\.dataset\.action === 'game'/)
   assert.match(main, /await renderRpgScreen\(renderHome\)/)
   assert.doesNotMatch(main, /mountTcgGame|renderTcgGameScreen|game-tcg|renderGameHubScreen|Salle d'arcade/)

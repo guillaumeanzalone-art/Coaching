@@ -18119,3 +18119,172 @@ body .training-page[data-athlete-theme="kaoutar"] .day-tab-v2--active {
 .pr-stats-panel .pr-stats-chart footer{gap:4px;flex-wrap:wrap;font-size:.7rem}
 .pr-stats-panel .pr-stats-history__list small{overflow-wrap:anywhere}
 @media(max-width:660px){.pr-stats-panel .pr-stats-hero{flex-wrap:wrap}.pr-stats-panel .pr-stats-charts{grid-template-columns:1fr}.pr-stats-panel .pr-stats-reps{grid-template-columns:repeat(5,minmax(0,1fr))}.pr-stats-panel .pr-stats-summary article{padding:10px 8px}.pr-stats-panel .pr-stats-svg-wrap{height:180px}}
+
+/* Restored pixel-art home menu */
+.home-game-menu {
+  isolation: isolate;
+}
+
+.home-game-menu::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #090d13a8, #090d1330 30%, #090d13b8 72%),
+    url('/home-icons/brigade-menu.png') 62% top / cover no-repeat,
+    #101619;
+  image-rendering: pixelated;
+}
+
+.home-profile-summary {
+  padding-block-start: 16px;
+}
+
+.home-profile-bar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 96px;
+}
+
+.home-profile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 4px 14px 4px 4px;
+  border: 1px solid #6c5e45;
+  border-radius: 14px;
+  background: #10191ce8;
+  color: #fff3da;
+  font: inherit;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.home-profile-avatar {
+  --avatar-width: 64px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--avatar-width);
+  height: var(--avatar-width);
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.home-profile-avatar--initial { background: #293d37; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.home-single-pr {
+  margin-bottom: 12px;
+  padding: 14px;
+  border: 1px solid #806944;
+  border-radius: 14px;
+  background: #171d20f5;
+  color: #e4d7be;
+}
+
+.home-single-pr > header,
+.home-single-pr__results {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.home-single-pr > header strong { color: #ffda8b; }
+.home-single-pr__results { margin-block: 10px; }
+.home-single-pr__results > div {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #ffffff0c;
+}
+
+.home-single-pr__results strong { color: #fff5e3; }
+.home-single-pr__results span { font-size: .85rem; }
+
+.cards > .home-card--illustrated {
+  --icon-size: 120px;
+  grid-template-columns: var(--icon-size) minmax(0, 1fr) auto;
+  min-height: calc(var(--icon-size) + 8px);
+  padding: 8px 16px 8px 12px;
+}
+
+.cards > .home-card--illustrated[data-action="game"] {
+  --icon-size: 136px;
+}
+
+.home-card-art {
+  display: block;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  margin-block: -12px 0;
+  background-repeat: no-repeat;
+  background-size: auto var(--icon-size);
+  image-rendering: pixelated;
+}
+
+.home-card-art--courses,
+.home-card-art--cut {
+  --frame-count: 9;
+  animation: home-card-sprite 3s steps(var(--frame-count)) infinite;
+}
+
+.home-card-art--game {
+  --frame-count: 41;
+  animation: home-card-sprite 8.2s steps(var(--frame-count)) infinite;
+}
+
+@keyframes home-card-sprite {
+  to { background-position-x: calc(-1 * var(--icon-size) * var(--frame-count)); }
+}
+
+@media (max-width: 420px) {
+  .home-game-menu::before {
+    background:
+      linear-gradient(180deg, #090d13a8, #090d1320 27%, #101619 75%),
+      url('/home-icons/brigade-menu.png') 79% top / auto 75vh no-repeat,
+      #101619;
+  }
+
+  .cards > .home-card--illustrated {
+    gap: 8px;
+    padding-inline: 8px 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .cards > .home-card--illustrated {
+    --icon-size: 80px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-card-art,
+  .home-profile-avatar { animation: none; }
+
+
+}

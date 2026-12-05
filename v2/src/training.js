@@ -1,4 +1,4 @@
-import { athleteSpriteHtml } from './athlete-sprites.js'
+import { athleteSprite, athleteSpriteHtml } from './athlete-sprites.js'
 import { supabase } from './supabase.js'
 import { QUICK_RPE_VALUES, recoveryLoadForAthlete, formatPlannedLoad, nextPendingSet, progressPercent } from './training-ux.js'
 
@@ -6577,7 +6577,7 @@ export function mountTraining(
 
       const profileImage =
         String(
-          athleteTheme.profileImage ||
+          athleteSprite(cloudAthleteSlug)?.avatar || athleteTheme.profileImage ||
           ''
         ).trim()
 
@@ -6615,7 +6615,7 @@ export function mountTraining(
                 <div class="dorian-nexus-player-card">
                   <img
                     src="${escapeHtml(profileImage)}"
-                    alt="Photo de profil de Dorian avec son chat et ses compagnons"
+                    alt="Personnage de Dorian"
                     width="900"
                     height="900"
                   >

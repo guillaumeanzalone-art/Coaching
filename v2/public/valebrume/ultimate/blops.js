@@ -2,67 +2,262 @@
 (function(root){
 'use strict';
 const colors={
- rose:{name:'Rose',color:'#ef9d9c',row:0,type:'slime',hp:43,speed:48,r:11,damage:13,card:'Sève rose',bonus:{heal:2}},
- rouge:{name:'Rouge',color:'#e96768',row:1,type:'boss',hp:520,speed:22,r:25,damage:24,card:'Fureur royale',bonus:{damage:6}},
- orange:{name:'Orange',color:'#f5a45f',row:2,type:'wolf',hp:52,speed:65,r:12,damage:16,card:'Frappe orange',bonus:{damage:3}},
- ambre:{name:'Ambre',color:'#eed16c',row:3,type:'slime',hp:80,speed:34,r:14,damage:18,card:'Carapace ambrée',bonus:{armor:2}},
- cyan:{name:'Cyan',color:'#70dce3',row:4,type:'wisp',hp:44,speed:38,r:11,damage:14,card:'Précision cyan',bonus:{crit:.05}},
- bleu:{name:'Bleu',color:'#789bfa',row:5,type:'wisp',hp:58,speed:40,r:12,damage:16,card:'Vampirisme bleu',bonus:{steal:.03}},
- violet:{name:'Violet',color:'#b292e6',row:6,type:'boss',hp:245,speed:25,r:20,damage:18,card:'Cœur violet',bonus:{hp:15}}
+ rose:{name:'Rose',color:'#ef9d9c',row:0,type:'slime',hp:43,speed:48,r:11,damage:13},
+ rouge:{name:'Rouge',color:'#e96768',row:1,type:'boss',hp:520,speed:22,r:25,damage:24},
+ orange:{name:'Orange',color:'#f5a45f',row:2,type:'wolf',hp:52,speed:65,r:12,damage:16},
+ ambre:{name:'Ambre',color:'#eed16c',row:3,type:'slime',hp:80,speed:34,r:14,damage:18},
+ cyan:{name:'Cyan',color:'#70dce3',row:4,type:'wisp',hp:44,speed:38,r:11,damage:14},
+ bleu:{name:'Bleu',color:'#789bfa',row:5,type:'wisp',hp:58,speed:40,r:12,damage:16},
+ violet:{name:'Violet',color:'#b292e6',row:6,type:'boss',hp:245,speed:25,r:20,damage:18}
 };
-const rarity=[
- {name:'Commun',color:'#c6c6bf',weight:60,bonus:3,slots:1},
- {name:'Peu commun',color:'#9bd080',weight:25,bonus:5,slots:1},
- {name:'Rare',color:'#83b5f9',weight:10,bonus:8,slots:2},
- {name:'Épique',color:'#bc92f2',weight:4,bonus:12,slots:2},
- {name:'Légendaire',color:'#f1c265',weight:.9,bonus:17,slots:3},
- {name:'Mythique',color:'#f283a7',weight:.1,bonus:24,slots:3}
-];
-const affixes={sharp:{name:'Acéré',kind:'weapon',stat:'damage',range:[2,4]},swift:{name:'Vif',kind:'weapon',stat:'haste',range:[.04,.08]},precise:{name:'Précis',kind:'weapon',stat:'crit',range:[.03,.06]},leech:{name:'Sanguin',kind:'weapon',stat:'steal',range:[.01,.025]},sturdy:{name:'Robuste',kind:'armor',stat:'hp',range:[6,12]},guard:{name:'Renforcé',kind:'armor',stat:'armor',range:[1,3]},light:{name:'Léger',kind:'armor',stat:'speed',range:[.03,.06]},renew:{name:'Vivifiant',kind:'armor',stat:'heal',range:[1,3]}};
-const uniques={rootHeart:{name:'Cœur des racines',kind:'armor',exclusive:true,desc:'+10 % PV maximum.',stat:'hpPct',value:.10},oathBlade:{name:'Serment éternel',kind:'weapon',exclusive:true,desc:'+20 % dégâts contre les boss.',stat:'bossDamage',value:.20},eternity:{name:'Égide de l’éternité',kind:'armor',exclusive:true,mythic:true,desc:'Réduit de 15 % les dégâts subis.',stat:'reduce',value:.15},timebreaker:{name:'Brise-Temps',kind:'weapon',mythic:true,desc:'Technique active : recharge réduite de 25 %.',stat:'skillCd',value:.25},moonMantle:{name:'Manteau lunaire',kind:'armor',mythic:true,desc:'Esquive : recharge réduite de 20 %.',stat:'dodgeCd',value:.20},forgottenGuard:{name:'Égide de la Sentinelle',kind:'armor',exclusive:true,desc:'Réduit de 12 % les dégâts subis.',stat:'reduce',value:.12},oracleEdge:{name:'Écho de l’Oracle',kind:'weapon',exclusive:true,desc:'+12 % de cadence d’attaque.',stat:'haste',value:.12},emberOath:{name:'Serment de braise',kind:'weapon',desc:'Rend 2 PV par ennemi admissible vaincu.',stat:'killHeal',value:2},starEdge:{name:'Frappe astrale',kind:'weapon',desc:'+15 % dégâts contre les boss.',stat:'bossDamage',value:.15},watcherVeil:{name:'Voile du Veilleur',kind:'armor',desc:'Réduit de 8 % les dégâts subis.',stat:'reduce',value:.08},carapace:{name:'Carapace éternelle',kind:'armor',desc:'+8 % PV maximum.',stat:'hpPct',value:.08}};
-const sets={rose:{heal:2},rouge:{bossDamage:.08},orange:{damage:3},ambre:{armor:2},cyan:{crit:.04},bleu:{steal:.02},violet:{hp:10}};
 const weapons={sword:{name:'Épée',role:'warrior',range:44,period:.69,mult:1,style:'slash'},gloves:{name:'Gants de combat',role:'warrior',range:29,period:.40,mult:.65,style:'punch'},dagger:{name:'Dagues',role:'warrior',range:32,period:.43,mult:.72,style:'stab'},axe:{name:'Hache',role:'warrior',range:48,period:1.04,mult:1.4,style:'cleave'},spear:{name:'Lance',role:'warrior',range:76,period:.86,mult:1.12,style:'thrust'},bow:{name:'Arc',role:'archer',range:245,period:.72,mult:1,style:'arrow'},crossbow:{name:'Arbalète',role:'archer',range:225,period:1.06,mult:1.43,style:'bolt'},staff:{name:'Bâton',role:'mage',range:200,period:.95,mult:1,style:'orb'}};
 const skills={sword:{name:'Séisme',short:'SÉISME',radius:83,cd:9,mult:2.4,limit:20},gloves:{name:'Coup de poing',short:'POING',radius:36,cd:6,mult:2,limit:1},dagger:{name:'Danse des lames',short:'DANSE',radius:48,cd:6,mult:3.1,limit:1,inv:.55},axe:{name:'Fendoir',short:'FENDOIR',radius:96,cd:9,mult:2.7,limit:20},spear:{name:'Empalement',short:'LANCE',radius:125,cd:9,mult:2.8,limit:3,line:true},bow:{name:'Salve',short:'SALVE',radius:190,cd:8,mult:1.75,limit:3},crossbow:{name:'Carreau du siège',short:'SIÈGE',radius:220,cd:10,mult:3.3,limit:2,line:true},staff:{name:'Nova',short:'NOVA',radius:115,cd:11,mult:2,limit:20}};
-const kinds=[...Object.keys(weapons),'armor'],defaultWeapon=role=>role==='warrior'?'sword':role==='mage'?'staff':'bow',usable=(kind,role)=>kind==='armor'||weapons[kind]?.role===role;
-function activeWeapon(s,role){return Object.keys(weapons).filter(k=>weapons[k].role===role).map(k=>s.gear.find(e=>e.kind===k&&e.id===s.equipped[k])).find(Boolean)||null}
-function variant(base,rng=Math.random){const pool=Object.keys(weapons).filter(k=>weapons[k].role===weapons[base]?.role&&k!==base);return pool.length&&rng()<.35?pool[Math.min(pool.length-1,Math.floor(rng()*pool.length))]:base}
-const family=k=>k==='armor'?'armor':'weapon';
-function rollAffixes(kind,rank,rng){const pool=Object.entries(affixes).filter(([,v])=>v.kind===family(kind)),out=[];const count=rank>=3?2:rank>=1?1:0;for(let i=0;i<count&&pool.length;i++){const [id,a]=pool.splice(Math.min(pool.length-1,Math.floor(rng()*pool.length)),1)[0],n=a.range[0]+rng()*(a.range[1]-a.range[0]);out.push({id,value:a.range[1]<1?Math.round(n*1000)/1000:Math.round(n)})}return out}
-function validAffixes(e){const seen=new Set(),max=e.rarity>=3?2:e.rarity>=1?1:0;return (Array.isArray(e.affixes)?e.affixes:[]).filter(a=>{const v=affixes[a?.id];if(!v||v.kind!==family(e.kind)||seen.has(a.id)||!Number.isFinite(a.value)||a.value<v.range[0]||a.value>v.range[1])return false;seen.add(a.id);return true}).slice(0,max).map(a=>({id:a.id,value:a.value}))}
-function validUnique(e){return e.rarity>=4&&uniques[e.unique]?.kind===family(e.kind)&&(!uniques[e.unique].mythic||e.rarity===5)?e.unique:null}
-function itemBonus(e){const v={};for(const a of validAffixes(e)){const k=affixes[a.id].stat;v[k]=(v[k]||0)+a.value}const u=uniques[validUnique(e)];if(u)v[u.stat]=(v[u.stat]||0)+u.value;return v}
-function itemDetails(e){const a=validAffixes(e).map(v=>affixes[v.id].name+' : '+bonusText({[affixes[v.id].stat]:v.value})),u=uniques[validUnique(e)];return [...a,...(u?[u.name+' — '+u.desc]:[])].join(' · ')}
-const floors=[null,['rose','rose','rose'],['rose','rose','rose','orange'],['rose','orange','rose','orange'],['rose','orange','orange'],['ambre','rose','orange'],['ambre','cyan','rose'],['ambre','cyan','orange'],['violet'],['bleu','cyan','orange'],['bleu','ambre','cyan'],['bleu','bleu','orange','rose'],['ambre','cyan','bleu','orange'],['ambre','bleu','cyan','rose','orange'],['bleu','orange','cyan','ambre','rose'],['rouge']];
-const bossFloor=n=>n===8||n===15||n>15&&n%5===0;
-const checkpoint=n=>bossFloor(n)||n===5||n===10;
-function rollRarity(rng=Math.random){let n=rng()*100;for(let i=0;i<rarity.length;i++){n-=rarity[i].weight;if(n<0)return i}return rarity.length-1}
-// Ordinary monster loot. Percentages are absolute, not fractional percentages.
-const monsterDropRates=Object.freeze({card:.0005,weapon:.0025,armor:.025});
-const monsterWeaponWeights=Object.freeze([60,25,10,4,1]);
-function rollMonsterWeaponRarity(rng=Math.random){let n=rng()*100;for(let i=0;i<monsterWeaponWeights.length;i++){n-=monsterWeaponWeights[i];if(n<0)return i}return 4}
-function rollDrops(color,rng=Math.random,bonus=0,weapon='sword'){
- if(!Object.hasOwn(colors,color))return [];
- const drops=[],factor=1+Math.max(0,Math.min(.5,Number(bonus)||0));
- if(!weapons[weapon])weapon='sword';
- // Independent eligibility rolls; rarity is sampled only after a weapon drops.
- const card=rng()<monsterDropRates.card,weaponDrop=rng()<monsterDropRates.weapon,armor=rng()<monsterDropRates.armor*factor;
- if(card)drops.push({kind:'card',color});
- if(weaponDrop)drops.push({kind:weapons[weapon].role==='warrior'?'sword':variant(weapon,rng),color,rarity:rollMonsterWeaponRarity(rng)});
- if(armor)drops.push({kind:'armor',color,rarity:rollRarity(rng)});
- if(color==='rouge'&&rng()<.01)drops.push({kind:'seal',color});
- return drops
+
+colors.vert = {name:'Vert',color:'#86bd72',row:0,type:'slime',hp:50,speed:45,r:11,damage:14};
+
+const rarity = [
+ {name:'Commun',color:'#c6c6bf',weight:6500,bonus:3,slots:1},
+ {name:'Peu commun',color:'#9bd080',weight:2200,bonus:5,slots:1},
+ {name:'Rare',color:'#83b5f9',weight:800,bonus:8,slots:2},
+ {name:'Super rare',color:'#6bd4dc',weight:300,bonus:10,slots:2},
+ {name:'Épique',color:'#bc92f2',weight:89,bonus:12,slots:2},
+ {name:'Légendaire',color:'#f1c265',weight:100,bonus:17,slots:3},
+ {name:'Mythique',color:'#f283a7',weight:10,bonus:24,slots:3},
+ {name:'Abyssal',color:'#9c83ff',weight:1,bonus:32,slots:3},
+];
+
+// Each curve stores fractions for the exact value at each grade.
+const curves = {
+ critDamage:[.02,.04,.06,.08,.10,.12,.15,.20],
+ haste:[.01,.02,.03,.04,.05,.06,.08,.10],
+ hpPct:[.02,.03,.04,.05,.06,.08,.10,.12],
+ speed:[.01,.02,.03,.04,.05,.06,.08,.10],
+ equipmentDrop:[.02,.04,.06,.08,.10,.15,.20,.30],
+ crit:[.005,.01,.015,.02,.025,.03,.04,.05],
+ physicalResist:[.01,.02,.03,.04,.05,.06,.08,.10],
+};
+const piece = (id,name,kind,rate,attrait,icon,color) => ({id,name,kind,rate,attrait,icon,color});
+const equipment = {
+ rose:piece('rose-sword','Épée en mousse de Blop','sword',.004,'critDamage','🗡️','rose'),
+ orange:piece('orange-gloves','Gants en gelée orange','gloves',.004,'haste','🥊','orange'),
+ ambre:piece('ambre-armor','Armure d’Ambre Astruc','armor',.0035,'hpPct','🛡️','ambre'),
+ cyan:piece('cyan-hat','Le Cyan-Hat','hat',.0035,'critDamage','🎩','cyan'),
+ bleu:piece('bleu-boots','Bottes de gelée aquatique','boots',.004,'speed','🥾','bleu'),
+ vert:piece('vert-gloves','Gants de chlorophylle','gloves',.004,'hpPct','🥊','vert'),
+ violet:piece('violet-sword','Lame de la gelée maudite','sword',.003,'critDamage','⚔️','violet'),
+ rouge:piece('rouge-crown','Couronne du roi Blop','hat',.005,'equipmentDrop','👑','rouge'),
+ squelette:piece('bone-sword','Épée en os','sword',.004,'haste','🦴','ambre'),
+ goule:piece('goule-gloves','Gants putréfiés','gloves',.004,'crit','🥊','vert'),
+ spectre:piece('spectral-cape','Cape spectrale','cape',.0035,'equipmentDrop','🧥','cyan'),
+ revenant:piece('revenant-armor','Armure du défunt','armor',.003,'physicalResist','🛡️','violet'),
+};
+const byId = new Map(Object.values(equipment).map(item=>[item.id,item]));
+const hugoRecipes={
+ sword:{id:'hugo-bord-sword',name:'Épée du Bord de l’Eau',kind:'sword',color:'ambre',icon:'🗡️',rarity:1,attrait:'haste',ore:2,dust:10},
+ armor:{id:'hugo-bord-armor',name:'Armure du Bord de l’Eau',kind:'armor',color:'bleu',icon:'🛡️',rarity:1,attrait:'physicalResist',ore:2,dust:12},
+};
+for(const recipe of Object.values(hugoRecipes))byId.set(recipe.id,recipe);
+const twinEquipment={
+ jole:{id:'orangecoca-heirloom',name:'L’Héritage d’Orangecoca',kind:'gloves',color:'ambre',icon:'🥊',rate:.005,
+  bonuses:{damagePct:.20,haste:.10,crit:.10},passive:'Fortune envolée',details:'Un avion tous les 5 coups réussis. Chaque critique a 30 % de chance de donner +5 % de puissance pendant 6 s, cumulable 3 fois.'},
+ noan:{id:'demon-feast',name:'Le Festin du Roi Démon',kind:'amulet',color:'violet',icon:'📿',rate:.005,
+  bonuses:{hpPct:.20,damagePct:.15,healingReceived:.25},passive:'Faim insatiable',details:'Sous 30 % de PV après un coup : récupère 18 % des PV max et gagne +30 % de dégâts pendant 7 s. Recharge : 60 s.'},
+};
+for(const item of Object.values(twinEquipment))byId.set(item.id,item);
+const uniqueGrade={name:'Unique',color:'#f9cb6b',slots:2,bonus:0};
+const grade = e => byId.get(e.templateId)?.passive ? uniqueGrade : rarity[e.rarity];
+const cardRate = .0005;
+const card = (name,bonus) => ({name,bonus,rate:cardRate});
+const cards = {
+ rose:card('Sève rose',{blopDamage:.08}),
+ orange:card('Frappe orange',{punchDamage:.08}),
+ ambre:card('Carapace ambrée',{physicalResist:.06}),
+ cyan:card('Précision cyan',{crit:.05}),
+ bleu:card('Gelée aquatique',{fireResist:.08}),
+ vert:card('Sève de chlorophylle',{healingReceived:.08}),
+ violet:card('Cœur violet',{eliteDamage:.08}),
+ rouge:card('Fureur royale',{bossDamage:.08}),
+ squelette:card('Ossature',{undeadDamage:.08}),
+ goule:card('Morsure putréfiée',{poisonDamage:.10}),
+ spectre:card('Voile spectral',{darkResist:.08}),
+ revenant:card('Cœur du revenant',{hpPct:.06}),
+ jole:{name:'Joé — Le Pilote Fortuné',rate:.03,bonus:{rangedDamage:.12,essenceProc:.08},
+  description:'Une fortune immense, des ambitions démesurées… et un compte bancaire entièrement contrôlé par Orangecoca.'},
+ noan:{name:'Noan — Le Débiteur Affamé',rate:.03,bonus:{potionHeal:.25,potionDamage:.12},
+  description:'Criblé de dettes, il affrontera même le plus puissant des guerriers pour financer le prochain repas de sa bien-aimée.'},
+};
+const accessorySlots = ['hat','boots','cape','amulet'];
+const kinds = [...Object.keys(weapons),'armor',...accessorySlots];
+const defaultWeapon = role=>role==='warrior'?'sword':role==='mage'?'staff':'bow';
+const usable = (kind,role)=>kind==='armor'||accessorySlots.includes(kind)||weapons[kind]?.role===role;
+function activeWeapon(s,role){
+ return s.gear.find(e=>weapons[e.kind]?.role===role&&s.equipped[e.kind]===e.id)||null;
+}
+const floors=[null,['rose','rose','rose'],['rose','rose','rose','orange'],['rose','orange','rose','orange'],['rose','orange','orange'],['ambre','rose','orange'],['ambre','cyan','rose'],['ambre','cyan','orange','vert'],['violet'],['bleu','cyan','orange','vert'],['bleu','ambre','cyan','vert']];
+const bossFloor = n=>n===8||n===15||n>15&&n%5===0;
+const checkpoint = n=>bossFloor(n)||n===5||n===10;
+function rollRarity(rng){
+ const ticket = rng();
+ let upper = 0;
+ for(const [index,grade] of rarity.entries()){
+  upper+=grade.weight;
+  if(ticket<upper/10000)return index;
+ }
+ return rarity.length-1;
+}
+function equipmentRate(base,bonus,multiplier=1){
+ return Math.min(1,base*(1+Math.max(0,Number(bonus)||0))*multiplier);
+}
+function rollEquipment(monster,rng,bonus,multiplier){
+ if(!Object.hasOwn(equipment,monster))return null;
+ const item=equipment[monster];
+ if(rng()>=equipmentRate(item.rate,bonus,multiplier))return null;
+ const grade=rollRarity(rng);
+ return {templateId:item.id,kind:item.kind,color:item.color,rarity:grade,attraitStat:item.attrait,attrait:curves[item.attrait][grade]};
+}
+function rollKillLoot(enemy,floor,bonus=0,rng=Math.random,multiplier=1){
+ if(!enemy||enemy.hp!==0||enemy.lootResolved||enemy.dummy||enemy.summoned||enemy.jonathanSummon||enemy.jonathan)return [];
+ enemy.lootResolved=true;
+ const species=enemy.twin||enemy.blop||enemy.undead;
+ // Higher biomes keep the original orange/cyan card chances for expansions.
+ const cardId=species||(enemy.expansionKind?(floor<=45?'orange':'cyan'):null);
+ const drops=[];
+ if(Object.hasOwn(cards,cardId)&&rng()<Math.min(1,cards[cardId].rate*multiplier))drops.push({kind:'card',cardId});
+ const unique=Object.hasOwn(twinEquipment,species)?twinEquipment[species]:null;
+ const gear=unique
+  ? (rng()<equipmentRate(unique.rate,bonus,multiplier)?{templateId:unique.id,kind:unique.kind,color:unique.color,rarity:5}:null)
+  : rollEquipment(species,rng,bonus,multiplier);
+ if(gear)drops.push(gear);
+ if(species==='rouge'&&rng()<.01)drops.push({kind:'seal'});
+ return drops;
 }
 function normalize(s){
- const cards={};for(const k of Object.keys(colors))cards[k]=Math.max(0,Math.min(99999,Math.floor(Number(s?.cards?.[k])||0)));
- const gear=[],ids=new Set();for(const e of Array.isArray(s?.gear)?s.gear:[]){if(!e||!kinds.includes(e.kind)||!Object.hasOwn(colors,e.color)||!Number.isInteger(e.rarity)||!rarity[e.rarity]||typeof e.id!=='string'||e.id.length>80||ids.has(e.id))continue;ids.add(e.id);gear.push({id:e.id,kind:e.kind,color:e.color,rarity:e.rarity,enchant:Math.max(0,Math.min(15,Math.floor(Number(e.enchant)||0))),cards:(Array.isArray(e.cards)?e.cards:[]).filter(k=>Object.hasOwn(colors,k)).slice(0,rarity[e.rarity].slots),affixes:validAffixes(e),unique:validUnique(e)})}
- const equipped=Object.fromEntries(kinds.map(k=>[k,gear.find(e=>e.id===s?.equipped?.[k]&&e.kind===k)?.id||null]));for(const role of ['warrior','archer','mage']){let seen=false;for(const k of Object.keys(weapons).filter(k=>weapons[k].role===role)){if(equipped[k]){if(seen)equipped[k]=null;seen=true}}}return {cards,gear,seals:Math.max(0,Math.min(99999,Math.floor(Number(s?.seals)||0))),equipped,next:Math.max(1,Math.floor(Number(s?.next)||1),...gear.map(e=>Number(e.id.slice(1))+1||1))};
+ const inventoryCards=Object.fromEntries(Object.keys(cards).map(id=>[id,count(s?.cards?.[id])]));
+ const gear=[],ids=new Set();
+ for(const e of Array.isArray(s?.gear)?s.gear:[]){
+  if(!e||typeof e.id!=='string'||e.id.length>80||ids.has(e.id))continue;
+  ids.add(e.id);
+  const template=byId.get(e.templateId);
+  if(!template){
+   // Migrate old equipment once. Return cards that were socketed on it.
+   for(const id of Array.isArray(e.cards)?e.cards:[]){
+    if(Object.hasOwn(cards,id))inventoryCards[id]=count(inventoryCards[id]+1);
+   }
+   continue;
+  }
+  if(!Number.isInteger(e.rarity)||!rarity[e.rarity])continue;
+  if(!template.passive&&(!Number.isFinite(e.attrait)||e.attrait<=0||e.attrait>1))continue;
+  gear.push({id:e.id,templateId:template.id,kind:template.kind,color:template.color,rarity:e.rarity,
+   ...(!template.passive&&{attraitStat:Object.hasOwn(curves,e.attraitStat)?e.attraitStat:template.attrait,attrait:e.attrait}),
+   enchant:Math.min(15,count(e.enchant)),
+   cards:(Array.isArray(e.cards)?e.cards:[]).filter(id=>Object.hasOwn(cards,id)).slice(0,grade(e).slots)});
+ }
+ const state={cards:inventoryCards,gear,seals:count(s?.seals),equipped:{},next:Math.max(1,Number.isSafeInteger(s?.next)?s.next:1)};
+ for(const kind of kinds)state.equipped[kind]=gear.find(e=>e.id===s?.equipped?.[kind]&&e.kind===kind)?.id||null;
+ for(const role of ['warrior','archer','mage']){
+  const active=activeWeapon(state,role);
+  for(const kind of Object.keys(weapons)){
+   if(weapons[kind].role===role&&kind!==active?.kind)state.equipped[kind]=null;
+  }
+ }
+ return state;
 }
-function grant(s,d,rng=Math.random){if(d.kind==='seal'){s.seals=Math.min(99999,(s.seals||0)+1);return d}if(d.kind==='card'){s.cards[d.color]=Math.min(99999,(s.cards[d.color]||0)+1);return d}let id;do{id='b'+s.next++}while(s.gear.some(e=>e.id===id));const e={...d,id,enchant:0,cards:[],affixes:rollAffixes(d.kind,d.rarity,rng),unique:null};if(d.rarity>=4){const pool=Object.keys(uniques).filter(k=>!uniques[k].exclusive&&uniques[k].kind===family(d.kind)&&(d.rarity===5?uniques[k].mythic:!uniques[k].mythic));e.unique=uniques[d.unique]?.exclusive&&uniques[d.unique].kind===family(d.kind)?d.unique:pool[Math.min(pool.length-1,Math.floor(rng()*pool.length))]}s.gear.push(e);return e}
-function equip(s,id){const e=s.gear.find(e=>e.id===id);if(!e)return false;const was=s.equipped[e.kind]===id;if(e.kind!=='armor')for(const k of Object.keys(weapons))if(weapons[k].role===weapons[e.kind].role)s.equipped[k]=null;s.equipped[e.kind]=was?null:id;return true}
-function socket(s,id,color){const e=s.gear.find(e=>e.id===id);if(!e||!Object.hasOwn(colors,color)||!s.cards[color]||e.cards.length>=rarity[e.rarity].slots)return false;e.cards.push(color);s.cards[color]--;return true}
-function unsocket(s,id,index){const e=s.gear.find(e=>e.id===id);if(!e||!Number.isInteger(index)||index<0||index>=e.cards.length)return false;const k=e.cards.splice(index,1)[0];s.cards[k]=Math.min(99999,s.cards[k]+1);return true}
-function stats(s,role){const v={damage:0,hp:0,armor:0,crit:0,steal:0,heal:0,haste:0,speed:0,killHeal:0,bossDamage:0,reduce:0,hpPct:0,skillCd:0,dodgeCd:0,set:null};let weaponItem=null,armorItem=null;for(const k of [activeWeapon(s,role)?.kind||defaultWeapon(role),'armor']){const e=s.gear.find(e=>e.id===s.equipped[k]&&e.kind===k);if(!e)continue;if(k==='armor')armorItem=e;else weaponItem=e;for(const [key,n] of Object.entries(itemBonus(e)))v[key]+=n;const rank=Math.max(0,Math.min(15,Math.floor(Number(e.enchant)||0)));if(k!=='armor')v.damage+=rarity[e.rarity].bonus+rank;else{v.hp+=rarity[e.rarity].bonus*2+rank*2;v.armor+=Math.floor(rank/3)}for(const c of e.cards)for(const [key,n] of Object.entries(colors[c].bonus))v[key]+=n}if(weaponItem&&armorItem&&weaponItem.color===armorItem.color){const color=weaponItem.color;v.set=colors[color].name;for(const [k,n] of Object.entries(sets[color]||{}))v[k]+=n}v.crit=Math.min(.5,v.crit);v.steal=Math.min(.25,v.steal);return v}
-function name(e){if(validUnique(e))return uniques[e.unique].name+' · '+(weapons[e.kind]?.name||'Armure')+(e.enchant?' +'+e.enchant:'');if(e.kind==='seal')return 'Sceau royal de sûreté';return (weapons[e.kind]?weapons[e.kind].name+' Blop ':e.kind==='card'?'Carte Blop ':e.kind==='armor'?'Armure Blop ':'Objet Blop ')+colors[e.color].name+(e.enchant?' +'+e.enchant:'')}
-function bonusText(v){return Object.entries(v).filter(([,n])=>n).map(([k,n])=>({damage:'+'+n+' dégâts',hp:'+'+n+' PV',armor:'−'+n+' dégâts reçus',crit:'+'+Math.round(n*100)+' % critique',steal:Math.round(n*100)+' % vol de vie',heal:'+'+n+' PV par salle',haste:'+'+Math.round(n*1000)/10+' % cadence',speed:'+'+Math.round(n*1000)/10+' % vitesse',killHeal:'+'+n+' PV par élimination',bossDamage:'+'+Math.round(n*100)+' % dégâts boss',reduce:'−'+Math.round(n*100)+' % dégâts subis',hpPct:'+'+Math.round(n*100)+' % PV max',skillCd:'−'+Math.round(n*100)+' % recharge technique',dodgeCd:'−'+Math.round(n*100)+' % recharge esquive'}[k])).join(' · ')}
-root.VBBlops={skills,weapons,usable,activeWeapon,defaultWeapon,variant,affixes,uniques,sets,itemBonus,itemDetails,colors,rarity,floors,bossFloor,checkpoint,rollRarity,rollDrops,monsterDropRates,monsterWeaponWeights,rollMonsterWeaponRarity,normalize,grant,equip,socket,unsocket,stats,name,bonusText};
+function count(value){return Math.max(0,Math.min(99999,Math.floor(Number(value)||0)))}
+function addGear(s,drop){
+ let id;
+ do{id='b'+s.next++}while(s.gear.some(e=>e.id===id));
+ const item={...drop,id,enchant:0,cards:[]};
+ s.gear.push(item);return item;
+}
+function craftHugo(save,id){
+ if(!Object.hasOwn(hugoRecipes,id)||save.rescues?.hugo?.done!==true)return null;
+ const recipe=hugoRecipes[id];
+ if(save.forgeOre<recipe.ore||save.expansion.dust<recipe.dust)return null;
+ save.forgeOre-=recipe.ore;save.expansion.dust-=recipe.dust;
+ return addGear(save.blops,{templateId:recipe.id,kind:recipe.kind,color:recipe.color,rarity:recipe.rarity,attraitStat:recipe.attrait,attrait:curves[recipe.attrait][recipe.rarity]});
+}
+function collectKillLoot(s,enemy,floor,bonus,rng,multiplier){
+ return rollKillLoot(enemy,floor,bonus,rng,multiplier).map(drop=>{
+  if(drop.kind==='seal'){s.seals=count(s.seals+1);return drop}
+  if(drop.kind==='card'){s.cards[drop.cardId]=count(s.cards[drop.cardId]+1);return drop}
+  return addGear(s,drop);
+ });
+}
+function equip(s,id){
+ const e=s.gear.find(e=>e.id===id);
+ if(!e)return false;
+ const was=s.equipped[e.kind]===id;
+ const weapon=weapons[e.kind];
+ if(weapon)for(const kind of Object.keys(weapons)){
+  if(weapons[kind].role===weapon.role)s.equipped[kind]=null;
+ }
+ s.equipped[e.kind]=was?null:id;
+ return true;
+}
+function socket(s,id,cardId){
+ const e=s.gear.find(e=>e.id===id);
+ if(!e||!Object.hasOwn(cards,cardId)||!s.cards[cardId]||e.cards.length>=grade(e).slots)return false;
+ e.cards.push(cardId);s.cards[cardId]--;return true;
+}
+function unsocket(s,id,index){
+ const e=s.gear.find(e=>e.id===id);
+ if(!e||!Number.isInteger(index)||index<0||index>=e.cards.length)return false;
+ const idOfCard=e.cards.splice(index,1)[0];s.cards[idOfCard]=count(s.cards[idOfCard]+1);return true;
+}
+function baseBonus(e){
+ const tier=grade(e),rank=Math.min(15,count(e.enchant));
+ if(weapons[e.kind])return {damage:tier.bonus+rank};
+ if(e.kind==='armor')return {hp:tier.bonus*2+rank*2,armor:Math.floor(rank/3)};
+ return {};
+}
+const statLabels={
+ damage:'dégâts',hp:'PV',armor:'armure',crit:'points de chance de critique',critDamage:'% de dégâts critiques',
+ haste:'% de cadence',speed:'% de déplacement',hpPct:'% de PV maximum',equipmentDrop:'% relatif de drop d’équipement',
+ physicalResist:'% de résistance physique',fireResist:'% de résistance feu',darkResist:'% de résistance Ténèbres',
+ healingReceived:'% de soins reçus',blopDamage:'% de dégâts contre les Blops',punchDamage:'% de dégâts de poing',
+ eliteDamage:'% de dégâts contre les élites',bossDamage:'% de dégâts contre les boss',undeadDamage:'% de dégâts contre les morts-vivants',
+ poisonDamage:'% de dégâts de poison',steal:'% de vol de vie',reduce:'% de réduction des dégâts',
+ damagePct:'% de dégâts',rangedDamage:'% de dégâts à distance',essenceProc:'% de chance de gagner une essence par élimination',
+ potionHeal:'% d’efficacité des potions de soin',potionDamage:'% de dégâts pendant 6 s après une potion de soin',
+};
+function stats(s,role){
+ const out={...Object.fromEntries(Object.keys(statLabels).map(k=>[k,0])),heal:0,killHeal:0,skillCd:0,dodgeCd:0,set:null};
+ const active=new Set();
+ for(const e of s.gear){
+  if(s.equipped[e.kind]!==e.id||!usable(e.kind,role))continue;
+  active.add(e.templateId);
+  for(const [k,n] of Object.entries(baseBonus(e)))out[k]+=n;
+  for(const [k,n] of Object.entries(byId.get(e.templateId)?.bonuses||{}))out[k]+=n;
+  if(Object.hasOwn(curves,e.attraitStat))out[e.attraitStat]+=e.attrait;
+  for(const id of e.cards)for(const [k,n] of Object.entries(cards[id].bonus))out[k]+=n;
+ }
+ out.orangecoca=active.has(twinEquipment.jole.id);
+ out.demonFeast=active.has(twinEquipment.noan.id);
+ if(out.orangecoca&&out.demonFeast){out.set='Les Jumeaux de la Faillite';out.damagePct+=.12}
+ out.crit=Math.min(.5,out.crit);
+ return out;
+}
+function name(e){
+ if(e.kind==='seal')return 'Sceau royal de sûreté';
+ if(e.kind==='card')return cards[e.cardId].name;
+ return (byId.get(e.templateId)?.name||'Équipement')+(e.enchant?' +'+e.enchant:'');
+}
+function icon(e){return byId.get(e.templateId)?.icon||'✦'}
+const number = new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2});
+function bonusText(v){
+ return Object.entries(v).filter(([k,n])=>n&&statLabels[k]).map(([k,n])=>{
+  const value=['damage','hp','armor'].includes(k)?n:n*100;
+  return '+'+number.format(value)+' '+statLabels[k];
+ }).join(' · ');
+}
+function itemDetails(e){
+ const item=byId.get(e.templateId);
+ if(item?.passive)return bonusText(item.bonuses)+' · '+item.passive+' — '+item.details;
+ return bonusText({[e.attraitStat]:e.attrait});
+}
+function gearInfo(e){return [bonusText(baseBonus(e)),itemDetails(e)].filter(Boolean).join(' · ')}
+
+root.VBBlops={skills,weapons,usable,activeWeapon,defaultWeapon,colors,cards,rarity,equipment,twinEquipment,grade,curves,hugoRecipes,craftHugo,
+ accessorySlots,floors,bossFloor,checkpoint,equipmentRate,rollRarity,rollKillLoot,collectKillLoot,
+ normalize,equip,socket,unsocket,stats,name,icon,bonusText,itemDetails,gearInfo};
 })(globalThis);

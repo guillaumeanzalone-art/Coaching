@@ -1,0 +1,35 @@
+@media (prefers-reduced-motion: reduce) {
+  img[src$="/athlete-sprites/alexandre.png"] { content: url("/athlete-sprites/alexandre-still.png"); }
+  img[src$="/athlete-sprites/allan.png"] { content: url("/athlete-sprites/allan-still.png"); }
+  img[src$="/athlete-sprites/guillaume.png"] { content: url("/athlete-sprites/guillaume-still.png"); }
+  img[src$="/athlete-sprites/benjamin.png"] { content: url("/athlete-sprites/benjamin-still.png"); }
+  img[src$="/athlete-sprites/benoit.png"] { content: url("/athlete-sprites/benoit-still.png"); }
+  img[src$="/athlete-sprites/camille.png"] { content: url("/athlete-sprites/camille-still.png"); }
+  img[src$="/athlete-sprites/charles.png"] { content: url("/athlete-sprites/charles-still.png"); }
+  img[src$="/athlete-sprites/magicarpe.png"] { content: url("/athlete-sprites/magicarpe-still.png"); }
+  img[src$="/athlete-sprites/metaknight.png"] { content: url("/athlete-sprites/metaknight-still.png"); }
+  img[src$="/athlete-sprites/clemence.png"] { content: url("/athlete-sprites/clemence-still.png"); }
+  img[src$="/athlete-sprites/clemosaurus.png"] { content: url("/athlete-sprites/clemosaurus-still.png"); }
+  img[src$="/athlete-sprites/dorian.png"] { content: url("/athlete-sprites/dorian-still.png"); }
+  img[src$="/athlete-sprites/duane.png"] { content: url("/athlete-sprites/duane-still.png"); }
+  img[src$="/athlete-sprites/flop.png"] { content: url("/athlete-sprites/flop-still.png"); }
+  img[src$="/athlete-sprites/hugo.png"] { content: url("/athlete-sprites/hugo-still.png"); }
+  img[src$="/athlete-sprites/janel.png"] { content: url("/athlete-sprites/janel-still.png"); }
+  img[src$="/athlete-sprites/jolan.png"] { content: url("/athlete-sprites/jolan-still.png"); }
+  img[src$="/athlete-sprites/kaoutar.png"] { content: url("/athlete-sprites/kaoutar-still.png"); }
+  img[src$="/athlete-sprites/killian.png"] { content: url("/athlete-sprites/killian-still.png"); }
+  img[src$="/athlete-sprites/louis.png"] { content: url("/athlete-sprites/louis-still.png"); }
+  img[src$="/athlete-sprites/malo.png"] { content: url("/athlete-sprites/malo-still.png"); }
+  img[src$="/athlete-sprites/marvin.png"] { content: url("/athlete-sprites/marvin-still.png"); }
+  img[src$="/athlete-sprites/matthieu.png"] { content: url("/athlete-sprites/matthieu-still.png"); }
+  img[src$="/athlete-sprites/maxence.png"] { content: url("/athlete-sprites/maxence-still.png"); }
+  img[src$="/athlete-sprites/noe.png"] { content: url("/athlete-sprites/noe-still.png"); }
+  img[src$="/athlete-sprites/rudy.png"] { content: url("/athlete-sprites/rudy-still.png"); }
+  img[src$="/athlete-sprites/sarah.png"] { content: url("/athlete-sprites/sarah-still.png"); }
+  img[src$="/athlete-sprites/saya.png"] { content: url("/athlete-sprites/saya-still.png"); }
+  img[src$="/athlete-sprites/serena.png"] { content: url("/athlete-sprites/serena-still.png"); }
+  img[src$="/athlete-sprites/tom.png"] { content: url("/athlete-sprites/tom-still.png"); }
+  img[src$="/athlete-sprites/gibertini.png"] { content: url("/athlete-sprites/gibertini-still.png"); }
+  img[src$="/athlete-sprites/yann.png"] { content: url("/athlete-sprites/yann-still.png"); }
+  img[src$="/athlete-sprites/lou.png"] { content: url("/athlete-sprites/lou-still.png"); }
+}
