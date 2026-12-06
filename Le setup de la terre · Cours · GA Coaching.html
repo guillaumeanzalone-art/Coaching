@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- saved from url=(0150)https://t9012237801.p.clickup-attachments.com/t9012237801/812743da-8772-5dd4-b619-0bf5cba00bdd/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open -->
+<!-- saved from url=(0150)https://t9012237801.p.clickup-attachments.com/t9012237801/d9f52028-11e3-5c75-84c6-2c2085a98157/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open -->
 <html lang="fr"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -242,20 +242,57 @@ footer{padding:80px 0 60px;color:var(--mute);font-size:14px}
 @keyframes scap{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
 .ani-scap{animation:scap 3s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.slackx{margin-top:44px;padding-top:32px;border-top:1px solid color-mix(in oklch,var(--line) 70%,transparent)}
+.slackx h3.t{font-family:var(--display);font-weight:800;font-size:clamp(24px,3.4vw,34px);letter-spacing:-0.02em;line-height:1.1;margin:0 0 10px}
+.jobs{display:grid;gap:12px;margin:18px 0 22px}
+@media(min-width:760px){.jobs{grid-template-columns:1fr 1fr}}
+.job{padding:16px 18px;border-radius:14px;background:color-mix(in oklch,var(--jc) 12%,var(--bg2));border:1px solid color-mix(in oklch,var(--jc) 30%,var(--line))}
+.job b{display:block;font-family:var(--display);font-size:20px;font-weight:800;letter-spacing:-0.01em;color:var(--jc);margin-bottom:4px}
+.job span{font-size:15px;color:color-mix(in oklch,var(--fg) 80%,var(--bg))}
+.dose{display:grid;gap:16px;align-items:start}
+@media(min-width:900px){.dose{grid-template-columns:1.05fr 1fr}}
+.dose .stage{padding:16px 18px 18px}
+.dose .stage .l{font-size:12px;color:var(--mute);display:flex;justify-content:space-between;margin-bottom:6px}
+.dose .stage svg{display:block;width:100%;height:auto}
+.gauge{position:relative;display:grid;grid-template-columns:30fr 45fr 25fr 20fr;gap:3px;margin:14px 0 6px;height:10px}
+.gauge i{border-radius:4px;opacity:.35}
+.gauge i.on{opacity:1}
+.gauge .mk{position:absolute;top:-5px;width:4px;height:20px;border-radius:2px;background:var(--fg);box-shadow:0 0 0 3px var(--bg2);transition:left .25s cubic-bezier(.3,1.4,.5,1)}
+.gl{display:grid;grid-template-columns:30fr 45fr 25fr 20fr;gap:3px;font-size:11.5px;color:var(--mute)}
+.verd{margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:15.5px;min-height:96px;transition:border-color .25s}
+.verd b{font-weight:700}
+.dose .ctl label{display:block;font-size:13px;color:var(--mute);margin:0 0 6px}
+.dose .ctl .row{margin-bottom:16px}
+.dose .seg.wrap{flex-wrap:wrap}
+.dose .seg.wrap button{flex:1 1 45%}
+
+.noslack{margin-top:44px;padding-top:32px;border-top:1px solid color-mix(in oklch,var(--line) 70%,transparent)}
+.fchart{padding:16px 18px 18px}
+.fchart svg{display:block;width:100%;height:auto;overflow:visible}
+.fchart .reads{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.fchart .reads div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.fchart .reads small{display:block;font-size:12px;color:var(--mute)}
+.fchart .reads b{font-family:var(--display);font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.steps4{display:grid;gap:10px;margin-top:14px;counter-reset:st}
+@media(min-width:760px){.steps4{grid-template-columns:repeat(4,1fr)}}
+.steps4 div{counter-increment:st;padding:14px 16px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);font-size:14.5px;color:color-mix(in oklch,var(--fg) 80%,var(--bg))}
+.steps4 div::before{content:counter(st);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:color-mix(in oklch,var(--slack) 22%,var(--bg));color:var(--slack);font-weight:800;font-size:13px;margin-bottom:8px}
+.steps4 b{display:block;color:var(--fg);font-weight:700;margin-bottom:2px}
 </style>
 </head>
 <body>
 <div id="bar"></div>
 <nav class="toc"><div class="wrap">
-  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/812743da-8772-5dd4-b619-0bf5cba00bdd/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#probleme"><b>01</b>Le problème</a>
-  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/812743da-8772-5dd4-b619-0bf5cba00bdd/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#lexique"><b>02</b>Lexique</a>
-  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/812743da-8772-5dd4-b619-0bf5cba00bdd/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#geometrie"><b>03</b>La géométrie</a>
-  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/812743da-8772-5dd4-b619-0bf5cba00bdd/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#epaules"><b>04</b>Épaules devant ?</a>
-  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/812743da-8772-5dd4-b619-0bf5cba00bdd/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#experiences"><b>05</b>Que se passe-t-il si…</a>
-  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/812743da-8772-5dd4-b619-0bf5cba00bdd/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#methode"><b>06</b>La méthode</a>
-  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/812743da-8772-5dd4-b619-0bf5cba00bdd/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#synchro"><b>07</b>Slack &amp; wedge : quand ?</a>
-  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/812743da-8772-5dd4-b619-0bf5cba00bdd/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#erreurs"><b>08</b>Erreurs</a>
-  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/812743da-8772-5dd4-b619-0bf5cba00bdd/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#checklist"><b>09</b>Checklist</a>
+  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/d9f52028-11e3-5c75-84c6-2c2085a98157/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#probleme"><b>01</b>Le problème</a>
+  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/d9f52028-11e3-5c75-84c6-2c2085a98157/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#lexique"><b>02</b>Lexique</a>
+  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/d9f52028-11e3-5c75-84c6-2c2085a98157/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#geometrie"><b>03</b>La géométrie</a>
+  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/d9f52028-11e3-5c75-84c6-2c2085a98157/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#epaules"><b>04</b>Épaules devant ?</a>
+  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/d9f52028-11e3-5c75-84c6-2c2085a98157/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#experiences"><b>05</b>Que se passe-t-il si…</a>
+  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/d9f52028-11e3-5c75-84c6-2c2085a98157/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#methode"><b>06</b>La méthode</a>
+  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/d9f52028-11e3-5c75-84c6-2c2085a98157/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#synchro"><b>07</b>Slack &amp; wedge : quand ?</a>
+  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/d9f52028-11e3-5c75-84c6-2c2085a98157/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#erreurs"><b>08</b>Erreurs</a>
+  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/d9f52028-11e3-5c75-84c6-2c2085a98157/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#checklist"><b>09</b>Checklist</a>
 </div></nav>
 
 <header class="hero"><div class="wrap grid">
@@ -315,9 +352,9 @@ footer{padding:80px 0 60px;color:var(--mute);font-size:14px}
         <text x="60" y="13" text-anchor="middle" font-size="9" font-weight="700" fill="var(--slack)" class="ani-clic" font-family="Inter Tight, Inter, system-ui, sans-serif">clic</text>
       </svg>
       <div class="w">Slack</div>
-      <div class="def">Le jeu entre toi et la charge.</div>
-      <p>Deux sources : <b>le matériel</b> (la barre repose en haut du trou des disques et elle fléchit) et <b>ton corps</b> (coudes pas verrouillés, épaules qui pendent, dos pas gainé). Prendre le slack, c'est tirer juste assez pour que tout soit tendu : la barre plie, les disques font « clic », <b>sans décoller</b>.</p>
-      <div class="cue">Si tu ne le prends pas, <b>la charge le prendra pour toi</b>, au décollage, dans ton dos.</div>
+      <div class="def">Tout le jeu entre « je commence à tirer » et « la barre décolle ».</div>
+      <p>Un peu dans le matériel (la barre posée en haut du trou des disques, sa flexion), surtout dans <b>ton corps</b> : coudes, épaules, dos, gainage, appuis. Prendre le slack, c'est retirer ce jeu <b>avant</b> le décollage, pour que ta première force serve à monter la barre, pas à remettre ton corps en place.</p>
+      <div class="cue">Le clic n'est qu'un signal. <b>Ce qui compte, c'est ce que le slack a changé dans ta position.</b> <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/d9f52028-11e3-5c75-84c6-2c2085a98157/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#slackbon" style="color:var(--slack)">Bon ou inutile ?</a></div>
     </article>
     <article class="term" style="--tc:var(--wedge)">
       <svg viewBox="0 0 120 60" aria-hidden="true">
@@ -383,6 +420,110 @@ footer{padding:80px 0 60px;color:var(--mute);font-size:14px}
     </article>
   </div>
   <figure class="slot" data-media="lexique"></figure>
+
+  <div class="slackx" id="slackbon">
+    <div class="eyebrow c-slack" style="margin-bottom:8px">Zoom · le slack</div>
+    <h3 class="t">Un slack bon, un slack qui ne sert à rien</h3>
+    <p class="intro" style="margin-bottom:0">Prendre le slack n'est pas un but en soi. Il est bon <b>seulement s'il fait un de ces deux boulots</b>. S'il n'en fait aucun, c'est un rituel.</p>
+    <div class="jobs">
+      <div class="job" style="--jc:var(--wedge)"><b>1 · Il te place</b><span>Tirer sur la barre te tire dans ta position : poitrine qui monte, hanches qui arrivent à la bonne hauteur, barre collée aux tibias. C'est le wedge.</span></div>
+      <div class="job" style="--jc:var(--slack)"><b>2 · Il supprime le choc</b><span>Au décollage, il ne reste plus aucun jeu à reprendre : pas de coudes qui claquent, pas d'épaules qui partent devant, pas de dos qui s'enroule. La barre part, rien d'autre ne change.</span></div>
+    </div>
+
+    <div class="dose">
+      <div class="panel stage">
+        <div class="l"><span>Vue de face</span><span id="dClic"></span></div>
+        <svg id="dInset" viewBox="0 0 200 64"></svg>
+        <div class="gauge" id="dGauge"><i style="background:var(--bad)"></i><i style="background:var(--slack)"></i><i style="background:var(--ok)"></i><i style="background:var(--bad)"></i><div class="mk" id="dMk"></div></div>
+        <div class="gl"><span>Pas pris</span><span>Partiel</span><span>Bon</span><span>Trop</span></div>
+        <div class="verd" id="dVerd"></div>
+      </div>
+      <div class="panel ctl">
+        <div class="row"><label for="dV">Le dosage : combien tu tires</label><input type="range" class="amber" id="dV" min="0" max="120" value="88"></div>
+        <div class="row"><label>Qui prend le slack ?</label>
+          <div class="seg wrap" id="dWho"><button data-v="lats" class="on">Dorsaux + jambes</button><button data-v="bras">Les bras</button><button data-v="omo">Les omoplates</button><button data-v="dos">Le dos seul</button></div></div>
+        <p style="font-size:14.5px;color:var(--mute);margin:0">Le bon slack se prend <b style="color:var(--fg)">juste en dessous du poids de la barre</b>, bras longs, aisselles serrées, pieds qui poussent déjà un peu. Change le dosage, puis change qui tire : une seule combinaison est verte.</p>
+      </div>
+    </div>
+
+    <div class="two" style="margin-top:16px">
+      <div class="panel col" style="--dc:var(--ok)">
+        <h3><span class="c-ok">●</span> Un slack bon</h3>
+        <ul>
+          <li><b>Il te place.</b><small>Il te tire dans ta position au lieu de juste tendre les bras. Si après le slack ta position n'a pas changé d'un poil alors qu'elle devait changer, il n'a pas bossé.</small></li>
+          <li><b>Il est pris par les bons muscles.</b><small>Dorsaux (aisselles serrées), triceps, gainage, pieds qui commencent à pousser. Bras longs, épaules en légère protraction.</small></li>
+          <li><b>Il est dosé.</b><small>La barre plie, elle ne décolle pas. Les hanches ne bougent pas.</small></li>
+          <li><b>Il est tenu jusqu'au décollage.</b><small>Entre le slack et la poussée, rien ne se relâche : pas de nouvelle respiration, pas d'ajustement de hanches, pas de pause.</small></li>
+          <li><b>Il arrive au bon moment.</b><small>Avant ou pendant le dernier mouvement de hanche, jamais après (voir section 07).</small></li>
+        </ul>
+      </div>
+      <div class="panel col" style="--dc:var(--bad)">
+        <h3><span class="c-bad">●</span> Un slack qui ne sert à rien</h3>
+        <ul>
+          <li><b>Pris puis relâché.</b><small>On tire, puis on respire, on recule les hanches ou on attend : la tension retombe. Tout est à refaire, et l'athlète croit l'avoir.</small></li>
+          <li><b>Pris trop tôt.</b><small>Les hanches ne sont pas encore placées : le mouvement de hanche qui suit défait le slack. C'est le « recule puis rentre le bassin ».</small></li>
+          <li><b>Pris dans une mauvaise position.</b><small>Un slack ne corrige pas une position, il la fige. Épaules trop devant ou hanches trop hautes : il verrouille juste le problème.</small></li>
+          <li><b>Pris par les bras, les omoplates ou le dos.</b><small>Fausse tension (coudes qui claquent au décollage), ROM en plus (rétraction) ou good morning déguisé.</small></li>
+          <li><b>Sur charge légère.</b><small>À 50-60 %, il n'y a presque pas de jeu dans la barre : pas de clic à chercher, sinon elle décolle. Le geste reste à entraîner (bras longs, dorsaux, gainage), mais la flexion de la barre n'est pas l'objectif.</small></li>
+          <li><b>Remplacé par un départ dynamique.</b><small>Chez celui qui plonge ou fait du « grip and rip », c'est le mouvement qui prend le jeu. Un slack statique avant un plongeon qui le relâche ne sert à rien.</small></li>
+          <li><b>Tenu trop longtemps.</b><small>5 secondes de slack, c'est le grip et le gainage qui fatiguent avant même de tirer. Repère : 1 à 2 secondes, puis on pousse.</small></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="rule"><b>Le test en 3 questions</b>1 · Après le slack, est-ce qu'autre chose que la barre doit encore bouger ? Si oui, il est trop tôt ou dans la mauvaise position.<br>2 · Est-ce que la barre a décollé ou les hanches ont monté ? Si oui, trop fort ou pris par le dos.<br>3 · Au décollage, il y a un à-coup (coudes, épaules, dos) ? Si oui, il n'était pas pris ou il a été relâché.<br><br><b style="display:inline;font-size:inherit">Un bon slack, c'est un décollage qui ne se voit pas : la barre quitte le sol et rien d'autre ne change.</b></div>
+    <figure class="slot" data-media="slack"></figure>
+  </div>
+
+  <div class="noslack" id="sansslack">
+    <div class="eyebrow c-slack" style="margin-bottom:8px">Zoom · le contre-pied</div>
+    <h3 class="t">Et le deadlift sans slack ?</h3>
+    <p class="intro" style="margin-bottom:0">Certains très bons tireurs ne prennent aucun slack statique : ils attrapent et partent (« grip and rip »), ou plongent et tirent dans la foulée. Eliam (France, -105 kg, 375,5 kg en compétition, spécialiste du soulevé) en parle. Ce n'est pas une hérésie, mais il faut comprendre ce qui se passe vraiment.</p>
+    <div class="rule"><b>Le jeu ne disparaît jamais</b>Sur une charge lourde, la barre ne peut pas « sauter » : elle ne décolle que quand ta force dépasse son poids. Entre le début de l'effort et le décollage, il y a <strong>toujours</strong> une montée en force. Pendant cette montée, soit tes positions tiennent et le jeu se prend dans la barre, soit elles cèdent et le jeu se prend dans ton dos et tes hanches. <b style="display:inline;font-size:inherit">Sans slack, ça veut dire slack pris vite, pas slack absent.</b></div>
+
+    <div class="panel fchart" style="margin-top:16px">
+      <div class="seg" id="fSeg" style="margin-bottom:12px"><button data-v="0" class="on">Slack statique</button><button data-v="1">Sans slack, positions tenues</button><button data-v="2">Sans slack, positions qui cèdent</button></div>
+      <svg id="fSvg" viewBox="0 0 720 250" aria-label="Force produite dans le temps"></svg>
+      <div class="reads"><div><small>Début de l'effort → décollage</small><b id="fT">·</b></div><div><small>Ce qui bouge avant la barre</small><b id="fM">·</b></div><div><small>Position au décollage</small><b id="fP">·</b></div></div>
+      <p id="fTxt" style="font-size:15.5px;margin:12px 0 0"></p>
+      <p style="font-size:12.5px;color:var(--mute);margin:8px 0 0">Courbes schématiques : les durées illustrent la logique, ce ne sont pas des mesures.</p>
+    </div>
+
+    <div class="two" style="margin-top:16px">
+      <div class="panel col" style="--dc:var(--ok)">
+        <h3><span class="c-ok">●</span> Pourquoi ça peut marcher</h3>
+        <ul>
+          <li><b>Montée en force plus rapide.</b><small>L'élan et la mise en tension des ischios pendant le plongeon aident à produire beaucoup de force très vite.</small></li>
+          <li><b>Moins de temps en isométrie avant de tirer.</b><small>Sur un max, le grip, le gainage et la tête sont moins entamés qu'après 3 secondes de slack.</small></li>
+          <li><b>Le rythme libère.</b><small>Certains athlètes se crispent et ralentissent en cherchant le slack. Partir sans y penser les rend plus explosifs.</small></li>
+          <li><b>Les positions sont automatiques.</b><small>Chez un tireur expérimenté, dorsaux et gainage s'allument tout seuls à l'impulsion : le jeu se prend sans qu'il le cherche.</small></li>
+        </ul>
+      </div>
+      <div class="panel col" style="--dc:var(--bad)">
+        <h3><span class="c-bad">●</span> Pourquoi c'est risqué</h3>
+        <ul>
+          <li><b>Les coudes.</b><small>À-coup sur les biceps, surtout le bras en supination en prise mixte.</small></li>
+          <li><b>Le jeu se prend dans le dos.</b><small>Si les positions ne sont pas automatiques, c'est exactement le rituel raté : hanches qui shootent, dos qui s'enroule, barre qui part devant.</small></li>
+          <li><b>Moins reproductible.</b><small>Chaque rep a son propre timing. Difficile à coacher et à corriger en vidéo.</small></li>
+          <li><b>Sur charge sous-max, la barre part d'un coup.</b><small>Départ rapide, mais position perdue dès le premier centimètre.</small></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="verdict" style="margin-top:16px">
+      <div class="big2">Le sans-slack, ça se mérite. <span class="c-slack">On ne commence pas avec.</span></div>
+      <p style="font-size:16px;margin:0">C'est un slack si bien maîtrisé qu'il peut se faire en une fraction de seconde. Pour tes athlètes : slack statique d'abord, et le jour où il est parfait et automatique, on le compresse. Le critère reste le même que pour le slack statique : <b>au décollage, rien d'autre que la barre ne doit bouger.</b> Si la vidéo de profil passe le test en 3 questions sans slack, c'est validé. Sinon, retour au statique.</p>
+    </div>
+
+    <h4 style="margin:22px 0 0;font-size:17px">La progression pour y arriver</h4>
+    <div class="steps4">
+      <div><b>Slack statique, 2 s</b>Bras longs, aisselles serrées, clic, puis pousse. Il doit passer le test en 3 questions.</div>
+      <div><b>Slack statique, 1 s</b>Même position, moins de temps. Rien ne change au décollage.</div>
+      <div><b>Slack pendant le wedge</b>Le jeu se prend pendant le dernier mouvement de hanche, sans arrêt.</div>
+      <div><b>Grip and go</b>Attrape, place, pars. On garde seulement si la vidéo de profil ne montre aucun changement d'angle avant le décollage.</div>
+    </div>
+    <figure class="slot" data-media="sansslack"></figure>
+  </div>
 </section>
 
 <section class="s" id="geometrie">
@@ -545,12 +686,12 @@ footer{padding:80px 0 60px;color:var(--mute);font-size:14px}
       <h3>C · Dynamique</h3>
       <div class="seq"><span>Hanches hautes</span><span class="ar">→</span><span>plongeon</span><span class="ar">→</span><span>tire tout de suite</span></div>
       <p>Le bassin descend et on tire dans la foulée, pour profiter d'un effet ressort. Le rythme aide certains.</p>
-      <div class="pc"><b>Ne marche que si le slack est déjà pris avant le plongeon.</b> Sinon c'est exactement le symptôme décrit : reculer, lever, rentrer, et partir avec les épaules devant.</div>
+      <div class="pc"><b>Ici le slack est pris pendant le plongeon, en une fraction de seconde.</b> Ne marche que si les positions tiennent sans y penser (voir <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/d9f52028-11e3-5c75-84c6-2c2085a98157/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#sansslack" style="color:var(--slack)">deadlift sans slack</a>). Sinon c'est exactement le symptôme décrit : reculer, lever, rentrer, et partir avec les épaules devant.</div>
     </div>
   </div>
   <div class="verdict">
     <div class="big2">Le slack se prend avant ou pendant le dernier mouvement de hanche. <span class="c-bad">Jamais après.</span></div>
-    <p style="font-size:16px;margin:0">Une fois les hanches à leur hauteur finale, si le slack n'est pas pris, le prendre fera bouger quelque chose : les hanches shootent ou les épaules plongent. Donc : <b>B par défaut</b> pour tes athlètes, <b>A</b> pour ceux qui wedgent naturellement (souvent les sumos lourds), <b>C</b> seulement pour ceux qui ont déjà le slack avant de plonger. Et dans tous les cas, la longueur (s'agrandir) ne se perd jamais.</p>
+    <p style="font-size:16px;margin:0">Une fois les hanches à leur hauteur finale, si le slack n'est pas pris, le prendre fera bouger quelque chose : les hanches shootent ou les épaules plongent. Donc : <b>B par défaut</b> pour tes athlètes, <b>A</b> pour ceux qui wedgent naturellement (souvent les sumos lourds), <b>C</b> seulement pour ceux dont les positions tiennent sans y penser. Et dans tous les cas, la longueur (s'agrandir) ne se perd jamais.</p>
     <p style="font-size:16px;margin:10px 0 0;color:var(--mute)">Tradi : le hinge fait le gros du travail, le wedge est discret. Sumo : c'est l'inverse, le wedge (hanches vers la barre, genoux dehors, poitrine haute) est le mouvement principal.</p>
   </div>
   <figure class="slot" data-media="synchro"></figure>
@@ -622,6 +763,8 @@ footer{padding:80px 0 60px;color:var(--mute);font-size:14px}
 const MEDIA={
   probleme:{label:"Vidéo · un athlète qui recule / lève les fesses / rentre le bassin",type:"video",src:""},
   lexique:{label:"Dessin · slack, wedge, hinge, s'agrandir",type:"img",src:""},
+  sansslack:{label:"Vidéo · Eliam / exemple de deadlift sans slack (+ son explication)",type:"video",src:""},
+  slack:{label:"Vidéo · bon slack vs slack inutile (relâché, pris par les bras, trop fort)",type:"video",src:""},
   geometrie:{label:"Dessin · le triangle hanches / épaules / barre",type:"img",src:""},
   epaules:{label:"Photos · épaules devant : bon exemple vs piège (tradi + sumo)",type:"img",src:""},
   experiences:{label:"Vidéo · décollage sans tension vs avec slack pris",type:"video",src:""},
@@ -876,6 +1019,86 @@ function onScroll(){const h=document.documentElement;document.getElementById("ba
   let cur=0;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<140)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur&&h.scrollTop>200));}
 addEventListener("scroll",onScroll,{passive:true});onScroll();
 
+
+/* ===== DOSAGE DU SLACK ===== */
+(function(){
+  const inset=new Inset(document.getElementById("dInset"),document.getElementById("dClic"));
+  const vIn=document.getElementById("dV"),mk=document.getElementById("dMk"),verd=document.getElementById("dVerd"),gs=[...document.querySelectorAll("#dGauge i")];
+  let who="lats";
+  function zone(v){return v<0.3?0:v<0.75?1:v<=1.0?2:3;}
+  function render(){
+    const v=vIn.value/100,z=zone(v);let bend=Math.min(v,1),lift=0,txt,col;
+    if(who==="lats"){
+      if(v>1)lift=(v-1)*40;
+      txt=[ "<b class='c-bad'>Pas pris.</b> Le jeu est toujours là. Au décollage, c'est la charge qui le prend : épaules qui partent devant, dos qui s'enroule, hanches qui montent avant la barre.",
+            "<b class='c-slack'>Partiel.</b> Les bras sont tendus mais le corps ne l'est pas encore. Il reste du jeu dans les épaules et le tronc : petit à-coup au décollage.",
+            "<b class='c-ok'>Bon slack.</b> La barre plie, rien ne décolle, rien ne bouge. Ta prochaine force fait monter la barre, pas ton corps.",
+            "<b class='c-bad'>Trop.</b> La barre décolle déjà, ou les hanches montent : tu as commencé à tirer avant d'avoir poussé le sol. Le slack se prend en dessous du poids de la barre."][z];
+      col=["--bad","--slack","--ok","--bad"][z];
+    }else if(who==="bras"){bend=v*.55;col="--bad";
+      txt="<b class='c-bad'>Fausse tension.</b> Les biceps tirent, les coudes fléchissent. La barre est tendue, toi non : au décollage, les coudes se tendent d'un coup (à-coup, biceps en danger). Bras longs, triceps contractés.";
+    }else if(who==="omo"){bend=v*.85;col="--slack";
+      txt="<b class='c-slack'>Slack qui coûte de la ROM.</b> En rétractant, tu raccourcis tes bras de plusieurs cm : pour garder la barre au sol, le bassin doit descendre (expérience B). Tu as de la tension, mais dans une position plus longue à tirer.";
+    }else{bend=v*.7;lift=v>.7?(v-.7)*18:0;col="--bad";
+      txt="<b class='c-bad'>Good morning déguisé.</b> Le dos se redresse sans les jambes. Charge légère : elle décolle. Charge lourde : ce sont les hanches qui bougent. La position est perdue avant de partir.";}
+    inset.draw(bend,lift);
+    const pct=Math.min(v,1.2)/1.2*100;mk.style.left=`calc(${pct}% - 2px)`;
+    gs.forEach((g,i)=>g.classList.toggle("on",who==="lats"?i===z:false));
+    verd.innerHTML=txt;verd.style.borderColor=`color-mix(in oklch,var(${col}) 55%,var(--line))`;
+  }
+  vIn.addEventListener("input",render);
+  document.querySelectorAll("#dWho button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("#dWho button").forEach(x=>x.classList.toggle("on",x===b));who=b.dataset.v;render();}));
+  render();
+})();
+
+/* ===== COURBE FORCE / TEMPS ===== */
+(function(){
+  const svg=document.getElementById("fSvg"),NS="http://www.w3.org/2000/svg";
+  const X0=56,X1=710,Y0=215,Y1=18,TMAX=3.2,FMAX=1.25;
+  const sx=t=>X0+(t/TMAX)*(X1-X0),sy=f=>Y0-(f/FMAX)*(Y0-Y1);
+  const mk=(tag,a,par=svg)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);par.appendChild(e);return e;};
+  const F=[
+    t=>t<0.6?0.9*(t/0.6):t<2.0?0.9:Math.min(1.2,0.9+(t-2.0)*0.75),
+    t=>Math.min(1.2,t<0.9?1.12*Math.pow(t/0.9,1.4):1.12+(t-0.9)*0.3),
+    t=>{if(t<0.5)return 0.75*(t/0.5);if(t<1.4)return 0.75+0.08*Math.sin((t-0.5)*7)-0.05*(t-0.5);return Math.min(1.2,0.7+(t-1.4)*0.55);}
+  ];
+  const cross=f=>{for(let t=0;t<TMAX;t+=0.005)if(f(t)>=1)return t;return TMAX;};
+  mk("line",{x1:X0,y1:Y0,x2:X1,y2:Y0,stroke:"var(--line)","stroke-width":1});
+  mk("line",{x1:X0,y1:Y0,x2:X0,y2:Y1,stroke:"var(--line)","stroke-width":1});
+  mk("line",{x1:X0,y1:sy(1),x2:X1,y2:sy(1),stroke:"var(--fg)","stroke-width":1,"stroke-dasharray":"4 4",opacity:.5});
+  const tl=mk("text",{x:X1,y:sy(1)-6,"text-anchor":"end","font-size":13,fill:"var(--mute)"});tl.textContent="poids de la barre";
+  const ty=mk("text",{x:X0-6,y:Y1+4,"text-anchor":"end","font-size":13,fill:"var(--mute)"});ty.textContent="force";
+  const tx=mk("text",{x:X1,y:Y0+18,"text-anchor":"end","font-size":13,fill:"var(--mute)"});tx.textContent="temps →";
+  const zone=mk("rect",{y:Y1,height:Y0-Y1,x:X0,width:0,fill:"var(--bad)",opacity:0});
+  const ghosts=F.map(()=>mk("path",{fill:"none",stroke:"var(--line)","stroke-width":1.5}));
+  const main=mk("path",{fill:"none","stroke-width":3,"stroke-linecap":"round"});
+  const vl=mk("line",{y1:Y0,y2:Y1,stroke:"var(--ok)","stroke-width":1.2,"stroke-dasharray":"3 3"});
+  const vt=mk("text",{y:Y0+18,"text-anchor":"middle","font-size":13,"font-weight":700,fill:"var(--ok)"});vt.textContent="décollage";
+  const zt=mk("text",{y:Y1+14,"font-size":13,"font-weight":700,fill:"var(--bad)"});
+  const dot=mk("circle",{r:5,fill:"var(--fg)"});
+  const path=f=>{let d="";for(let t=0;t<=TMAX;t+=0.02)d+=(d?"L":"M")+sx(t).toFixed(1)+" "+sy(f(t)).toFixed(1);return d;};
+  F.forEach((f,i)=>ghosts[i].setAttribute("d",path(f)));
+  const INFO=[
+    {c:"--slack",m:"Rien",p:"Tenue",txt:"<b class='c-slack'>Plateau sous le poids de la barre :</b> c'est le slack. Tout se tend, rien ne bouge, puis la poussée fait passer la ligne. Le plus long, le plus contrôlé, le plus facile à coacher."},
+    {c:"--ok",m:"Rien",p:"Tenue",txt:"<b class='c-ok'>Montée directe, sans plateau.</b> Le jeu est pris pendant la montée en force, en quelques dixièmes de seconde, et les positions tiennent. Même résultat que le slack statique, en plus rapide. C'est ce que font les bons tireurs « sans slack »."},
+    {c:"--bad",m:"Hanches + dos",p:"Perdue",txt:"<b class='c-bad'>La force cale avant la ligne.</b> Pendant que le corps se replace (hanches qui montent, dos qui s'enroule, coudes qui claquent), la force n'augmente plus : elle sert à bouger le corps, pas la barre. Décollage plus tardif ET position perdue. Le pire des deux mondes."}
+  ];
+  let mode=0,t0=performance.now();
+  function set(m){mode=m;const f=F[m],tc=cross(f),I=INFO[m];
+    ghosts.forEach((g,i)=>g.setAttribute("opacity",i===m?0:.5));
+    main.setAttribute("d",path(f));main.style.stroke=`var(${I.c})`;
+    vl.setAttribute("x1",sx(tc));vl.setAttribute("x2",sx(tc));vt.setAttribute("x",sx(tc));
+    if(m===2){zone.setAttribute("x",sx(0.5));zone.setAttribute("width",sx(1.4)-sx(0.5));zone.setAttribute("opacity",.12);zt.setAttribute("x",sx(0.55));zt.textContent="le corps bouge";}
+    else{zone.setAttribute("opacity",0);zt.textContent="";}
+    document.getElementById("fT").textContent=(tc).toFixed(1).replace(".",",")+" s";
+    document.getElementById("fM").textContent=I.m;document.getElementById("fM").style.color=m===2?"var(--bad)":"var(--ok)";
+    document.getElementById("fP").textContent=I.p;document.getElementById("fP").style.color=m===2?"var(--bad)":"var(--ok)";
+    document.getElementById("fTxt").innerHTML=I.txt;t0=performance.now();}
+  document.querySelectorAll("#fSeg button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("#fSeg button").forEach(x=>x.classList.toggle("on",x===b));set(+b.dataset.v);}));
+  set(0);
+  (function loop(now){const tc=cross(F[mode]),dur=(tc+0.4)*1000,tt=((now-t0)%(dur+900))/1000,t=Math.min(tt,tc+0.4);
+    dot.setAttribute("cx",sx(t));dot.setAttribute("cy",sy(F[mode](t)));dot.setAttribute("fill",t>=tc?"var(--ok)":"var(--fg)");requestAnimationFrame(loop);})(performance.now());
+})();
 </script>
 
 
