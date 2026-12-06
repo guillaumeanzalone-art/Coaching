@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<!-- saved from url=(0150)https://t9012237801.p.clickup-attachments.com/t9012237801/812743da-8772-5dd4-b619-0bf5cba00bdd/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open -->
+<html lang="fr"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Le setup de la terre · Cours · GA Coaching</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="./Le setup de la terre · Cours · GA Coaching_files/css2" rel="stylesheet">
+<style>
+:root{
+  --bg:oklch(0.165 0.012 260);
+  --bg2:oklch(0.2 0.014 260);
+  --bg3:oklch(0.245 0.016 260);
+  --line:oklch(0.32 0.016 260);
+  --mute:oklch(0.7 0.014 260);
+  --fg:oklch(0.95 0.008 90);
+  --body:oklch(0.86 0.012 85);
+  --slack:oklch(0.8 0.15 72);
+  --wedge:oklch(0.78 0.12 195);
+  --hinge:oklch(0.72 0.16 305);
+  --grow:oklch(0.86 0.17 128);
+  --bad:oklch(0.68 0.19 25);
+  --ok:oklch(0.8 0.15 150);
+  --r:20px;
+  --display:"Inter Tight",system-ui,sans-serif;
+  --sans:"Inter",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.num{font-variant-numeric:tabular-nums}
+/* progress + nav */
+#bar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--grow),var(--slack));z-index:30}
+nav.toc{position:sticky;top:0;z-index:20;background:color-mix(in oklch,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid color-mix(in oklch,var(--line) 60%,transparent)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;font-size:14px;font-weight:500;color:var(--mute);padding:6px 12px;border-radius:999px;transition:background .2s,color .2s,transform .15s}
+nav.toc a:hover{background:var(--bg3);color:var(--fg)}
+nav.toc a:active{transform:scale(.96)}
+nav.toc a.on{background:var(--fg);color:var(--bg)}
+nav.toc b{font-variant-numeric:tabular-nums;opacity:.55;margin-right:6px;font-weight:600}
+/* hero */
+.hero{padding:56px 0 24px}
+.hero .grid{display:grid;gap:28px;align-items:center}.hero .grid>*,.sim>*,.exp>*,.method>*{min-width:0}
+@media(min-width:860px){.hero .grid{grid-template-columns:1.1fr .9fr}}
+.eyebrow{font-size:14px;color:var(--mute);font-weight:500}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(44px,8.4vw,92px);line-height:.98;letter-spacing:-0.035em;margin:10px 0 18px}
+h1 em{font-style:normal;color:var(--grow)}
+.lede{font-size:clamp(18px,2.2vw,22px);line-height:1.45;color:color-mix(in oklch,var(--fg) 86%,var(--bg));max-width:34ch;margin:0}
+.mnemo{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.mnemo span{font-family:var(--display);font-weight:700;font-size:15px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--bg2)}
+.mnemo span i{font-style:normal;opacity:.5;margin-right:6px;font-variant-numeric:tabular-nums}
+.heroFig{position:relative;border-radius:28px;background:radial-gradient(120% 90% at 60% 30%,var(--bg3),var(--bg2));border:1px solid color-mix(in oklch,var(--line) 70%,transparent);overflow:hidden;box-shadow:0 1px 0 color-mix(in oklch,var(--fg) 6%,transparent) inset,0 30px 80px -30px oklch(0 0 0/.6)}
+.heroFig svg{display:block;width:100%;height:auto}
+.heroFig .cap{padding:0 16px 14px;font-size:13px;color:var(--mute)}
+/* sections */
+section.s{padding:72px 0 8px;scroll-margin-top:56px}
+.sh{display:flex;gap:16px;align-items:baseline;margin-bottom:10px}
+.sh .n{font-family:var(--display);font-weight:600;font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums}
+h2{font-family:var(--display);font-weight:800;font-size:clamp(32px,5.4vw,56px);line-height:1.04;letter-spacing:-0.03em;margin:0 0 14px}
+h3{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:-0.015em;line-height:1.2;margin:0 0 8px}
+.intro{max-width:62ch;color:color-mix(in oklch,var(--fg) 84%,var(--bg));margin:0 0 28px}
+p{margin:0 0 12px}
+.k{font-weight:600;color:var(--fg)}
+.c-slack{color:var(--slack)}.c-wedge{color:var(--wedge)}.c-hinge{color:var(--hinge)}.c-grow{color:var(--grow)}.c-bad{color:var(--bad)}.c-ok{color:var(--ok)}
+.panel{background:var(--bg2);border:1px solid color-mix(in oklch,var(--line) 70%,transparent);border-radius:var(--r);padding:22px;box-shadow:0 1px 0 color-mix(in oklch,var(--fg) 5%,transparent) inset,0 12px 40px -24px oklch(0 0 0/.7)}
+/* brief */
+details.brief{border-radius:var(--r);background:var(--bg2);border:1px solid color-mix(in oklch,var(--line) 70%,transparent)}
+details.brief summary{cursor:pointer;list-style:none;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;font-weight:600}
+details.brief summary::-webkit-details-marker{display:none}
+details.brief summary span{font-size:14px;color:var(--mute);font-weight:500}
+details.brief .in{padding:0 22px 22px;max-width:75ch}
+.raw{font-size:16.5px;line-height:1.65;color:color-mix(in oklch,var(--fg) 88%,var(--bg))}
+.offtopic{color:var(--mute);font-style:italic;border-left:2px dashed var(--line);padding-left:12px;margin-top:10px}
+.symptoms{display:grid;gap:12px;margin-top:22px}
+@media(min-width:760px){.symptoms{grid-template-columns:repeat(3,1fr)}}
+.sym{padding:18px;border-radius:16px;background:var(--bg2);border:1px solid color-mix(in oklch,var(--line) 70%,transparent)}
+.sym .t{font-family:var(--display);font-weight:700;font-size:19px;margin-bottom:4px}
+.sym p{font-size:15.5px;color:var(--mute);margin:0}
+/* lexique */
+.lex{display:grid;gap:14px}
+@media(min-width:760px){.lex{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1040px){.lex{grid-template-columns:repeat(3,1fr)}}
+.term{position:relative;padding:20px;border-radius:var(--r);background:var(--bg2);border:1px solid color-mix(in oklch,var(--line) 70%,transparent);display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.term::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--tc)}
+.term .w{font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:-0.025em;color:var(--tc);line-height:1}
+.term .def{font-weight:600;font-size:16px}
+.term p{font-size:15.5px;color:color-mix(in oklch,var(--fg) 78%,var(--bg));margin:0}
+.term .cue{margin-top:auto;padding-top:10px;font-size:14px;color:var(--mute)}
+.term .cue b{color:var(--fg);font-weight:600}
+.term svg{width:100%;height:84px;display:block;margin:4px 0 6px}
+/* sim */
+.sim{display:grid;gap:18px}
+@media(min-width:900px){.sim{grid-template-columns:1.15fr .85fr;align-items:start}}
+.stage{position:relative;border-radius:var(--r);background:radial-gradient(110% 80% at 55% 35%,var(--bg3),var(--bg2));border:1px solid color-mix(in oklch,var(--line) 70%,transparent);overflow:hidden}
+.stage svg.fig{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage .hint{position:absolute;left:14px;top:12px;font-size:13px;color:var(--mute);pointer-events:none;transition:opacity .4s}
+.inset{position:absolute;left:12px;top:12px;width:34%;min-width:120px;background:color-mix(in oklch,var(--bg) 70%,transparent);border:1px solid color-mix(in oklch,var(--line) 70%,transparent);border-radius:12px;padding:6px 8px 4px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.inset .l{font-size:11px;color:var(--mute);display:flex;justify-content:space-between}
+.inset svg{display:block;width:100%;height:auto}
+.read{display:flex;flex-direction:column;gap:16px}
+.big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big .v{font-family:var(--display);font-weight:800;font-size:64px;letter-spacing:-0.04em;line-height:1;font-variant-numeric:tabular-nums}
+.big .u{color:var(--mute);font-size:15px}
+.zone{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:5px 11px;border-radius:999px;background:color-mix(in oklch,var(--zc) 18%,transparent);color:var(--zc)}
+.zone::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border-radius:14px;overflow:hidden}
+.metrics div{background:var(--bg2);padding:10px 12px}
+.metrics .ml{font-size:12.5px;color:var(--mute)}
+.metrics .mv{font-family:var(--display);font-weight:700;font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:-0.02em}
+.msg{font-size:15.5px;line-height:1.5;min-height:4.6em}
+.msg .w{display:block;color:var(--bad);margin-top:6px;font-weight:500}
+.msg .g{display:block;color:var(--grow);margin-top:6px;font-weight:500}
+.ctl{display:flex;flex-direction:column;gap:12px}
+.ctl .row{display:flex;flex-direction:column;gap:6px}
+.ctl label.t{font-size:13px;color:var(--mute);font-weight:500}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;appearance:none;border:0;background:transparent;color:var(--mute);font:600 14px var(--sans);padding:8px 6px;border-radius:9px;cursor:pointer;transition:background .2s,color .2s,transform .12s}
+.seg button:hover{color:var(--fg)}
+.seg button:active{transform:scale(.96)}
+.seg button.on{background:var(--fg);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:500 14px var(--sans);padding:7px 12px;border-radius:999px;cursor:pointer;transition:background .2s,border-color .2s,transform .12s}
+.chip:hover{background:var(--bg3);border-color:color-mix(in oklch,var(--line) 50%,var(--fg))}
+.chip:active{transform:scale(.95)}
+.chip.on{border-color:var(--fg)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--bad),var(--line) 50%,var(--grow))}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--bad),var(--line) 50%,var(--grow))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--fg);border:0;box-shadow:0 1px 2px oklch(0 0 0/.5),0 4px 12px oklch(0 0 0/.35);transition:transform .15s}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--fg);border:0}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+input.plain::-webkit-slider-runnable-track{background:var(--line)}
+input.plain::-moz-range-track{background:var(--line)}
+input.amber::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--line),var(--slack))}
+input.amber::-moz-range-track{background:linear-gradient(90deg,var(--line),var(--slack))}
+.scale{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute)}
+.law{margin-top:22px;display:grid;gap:12px}
+@media(min-width:760px){.law{grid-template-columns:repeat(3,1fr)}}
+.law div{padding:16px 18px;border-radius:16px;border:1px solid var(--line)}
+.law b{display:block;font-family:var(--display);font-size:18px;margin-bottom:4px;letter-spacing:-0.01em}
+.law span{font-size:15px;color:var(--mute)}
+/* when */
+.two{display:grid;gap:14px}
+@media(min-width:800px){.two{grid-template-columns:1fr 1fr}}
+.col h3{display:flex;gap:10px;align-items:center}
+.col ul{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+.col li{padding-left:18px;position:relative;font-size:16px}
+.col li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--dc)}
+.col li b{font-weight:600}
+.col li small{display:block;color:var(--mute);font-size:14.5px;line-height:1.45;margin-top:2px}
+.rule{margin-top:16px;padding:18px 22px;border-radius:var(--r);background:linear-gradient(120deg,color-mix(in oklch,var(--slack) 16%,var(--bg2)),var(--bg2));border:1px solid color-mix(in oklch,var(--slack) 30%,var(--line))}
+.rule>b{font-family:var(--display);font-size:20px;letter-spacing:-0.01em;display:block;margin-bottom:4px}
+/* experiments */
+.exp{display:grid;gap:18px;margin-bottom:22px}
+@media(min-width:900px){.exp{grid-template-columns:1fr 1fr;align-items:start}}
+.exp .q{font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:-0.015em;line-height:1.25;margin-bottom:12px}
+.btn{appearance:none;border:0;background:var(--fg);color:var(--bg);font:700 15px var(--sans);padding:10px 18px;border-radius:999px;cursor:pointer;transition:transform .12s,opacity .2s;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{opacity:.9}.btn:active{transform:scale(.95)}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0 4px}
+.stats div{min-width:110px}
+.stats .ml{font-size:12.5px;color:var(--mute)}
+.stats .mv{font-family:var(--display);font-weight:800;font-size:28px;font-variant-numeric:tabular-nums;letter-spacing:-0.02em}
+.answer{font-size:15.5px;line-height:1.5;margin-top:10px;min-height:5.5em}
+/* method */
+.method{display:grid;gap:18px}
+@media(min-width:900px){.method{grid-template-columns:1fr 1fr;align-items:start}}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.steps li{display:grid;grid-template-columns:38px 1fr;gap:12px;padding:14px 16px;border-radius:16px;border:1px solid transparent;cursor:pointer;transition:background .25s,border-color .25s,opacity .25s;opacity:.55}
+.steps li:hover{opacity:.85;background:var(--bg2)}
+.steps li.on{opacity:1;background:var(--bg2);border-color:var(--line)}
+.steps .i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:17px;background:var(--bg3);color:var(--sc);font-variant-numeric:tabular-nums}
+.steps li.on .i{background:var(--sc);color:var(--bg)}
+.steps .h{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:-0.01em}
+.steps .d{font-size:15px;color:color-mix(in oklch,var(--fg) 78%,var(--bg));margin-top:2px}
+.steps .cue{font-size:13.5px;color:var(--mute);margin-top:6px}
+.player{display:flex;gap:10px;align-items:center;margin-top:12px}
+.player input{flex:1}
+.caption{font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:-0.015em;margin-top:10px;min-height:1.4em}
+/* sync */
+.opts{display:grid;gap:14px}
+@media(min-width:900px){.opts{grid-template-columns:repeat(3,1fr)}}
+.opt{padding:20px;border-radius:var(--r);background:var(--bg2);border:1px solid color-mix(in oklch,var(--line) 70%,transparent);display:flex;flex-direction:column;gap:8px;position:relative}
+.opt.pick{border-color:var(--grow);box-shadow:0 0 0 1px var(--grow) inset}
+.opt .tag{position:absolute;top:-11px;right:16px;background:var(--grow);color:var(--bg);font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px}
+.opt .seq{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.opt .seq span{font-size:13px;font-weight:600;padding:4px 9px;border-radius:8px;background:var(--bg3)}
+.opt .seq span.ar{background:transparent;padding:4px 0;color:var(--mute)}
+.opt p{font-size:15.5px;margin:0;color:color-mix(in oklch,var(--fg) 80%,var(--bg))}
+.opt .pc{font-size:14.5px;color:var(--mute)}
+.opt .pc b{color:var(--fg);font-weight:600}
+.verdict{margin-top:16px;padding:22px;border-radius:var(--r);border:1px solid var(--line)}
+.verdict .big2{font-family:var(--display);font-weight:800;font-size:clamp(22px,3vw,30px);letter-spacing:-0.025em;line-height:1.15;margin-bottom:10px}
+/* errors */
+.errs{display:grid;gap:12px;margin-top:20px}
+@media(min-width:800px){.errs{grid-template-columns:1fr 1fr}}
+.err{border-radius:var(--r);background:var(--bg2);border:1px solid color-mix(in oklch,var(--line) 70%,transparent);overflow:hidden}
+.err summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;gap:12px;align-items:center}
+.err summary::-webkit-details-marker{display:none}
+.err summary .x{width:30px;height:30px;flex:none;border-radius:10px;background:color-mix(in oklch,var(--bad) 20%,transparent);color:var(--bad);display:grid;place-items:center;font-weight:800;font-family:var(--display)}
+.err summary .t{font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:-0.01em;flex:1}
+.err summary .p{color:var(--mute);transition:transform .25s}
+.err[open] summary .p{transform:rotate(45deg)}
+.err .in{padding:0 18px 18px 60px;font-size:15.5px;display:flex;flex-direction:column;gap:8px}
+.err .in div b{display:block;font-size:12.5px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+/* checklist */
+.check{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.check li{display:flex;gap:14px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid color-mix(in oklch,var(--line) 60%,transparent);cursor:pointer;transition:opacity .25s}
+.check li .b{width:24px;height:24px;flex:none;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;transition:background .2s,border-color .2s,transform .2s}
+.check li .b svg{opacity:0;transform:scale(.5);transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.5,1)}
+.check li.done .b{background:var(--grow);border-color:var(--grow)}
+.check li.done .b svg{opacity:1;transform:scale(1)}
+.check li.done .tx{opacity:.5}
+.check .tx b{font-weight:600}
+.check .tx small{display:block;color:var(--mute);font-size:14px}
+/* media slots */
+.slot{margin:18px 0 0;border-radius:var(--r);border:1.5px dashed color-mix(in oklch,var(--line) 90%,var(--fg));padding:18px;display:flex;gap:14px;align-items:center;color:var(--mute);font-size:14.5px;background:repeating-linear-gradient(-45deg,transparent 0 10px,color-mix(in oklch,var(--bg2) 60%,transparent) 10px 20px)}
+.slot .ic{width:40px;height:40px;flex:none;border-radius:12px;background:var(--bg3);display:grid;place-items:center;font-size:18px}
+.slot b{color:var(--fg);font-weight:600;display:block}
+.slot.full{display:block;padding:0;border:1px solid var(--line);background:var(--bg2);overflow:hidden}
+.slot.full img,.slot.full video{display:block;width:100%;height:auto}
+.slot.full figcaption{padding:10px 14px;font-size:14px}
+footer{padding:80px 0 60px;color:var(--mute);font-size:14px}
+/* svg anims */
+@keyframes pulse{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:.9;transform:scale(1.25)}}
+.handleRing{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-in-out infinite}
+
+@keyframes clic{0%,50%{opacity:0}58%{opacity:1}80%{opacity:1}100%{opacity:0}}
+.ani-clic{animation:clic 3.6s ease-in-out infinite}
+@keyframes grow{0%,100%{transform:scaleY(.86)}50%{transform:scaleY(1.04)}}
+.ani-grow{transform-box:fill-box;transform-origin:bottom;animation:grow 3.2s ease-in-out infinite}
+@keyframes hingeRot{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(14deg)}}
+.ani-hinge{transform-box:view-box;transform-origin:44px 58px;animation:hingeRot 3.4s ease-in-out infinite}
+@keyframes wedgeIn{0%,100%{transform:translate(-6px,-5px)}50%{transform:translate(0,0)}}
+.ani-wedge{animation:wedgeIn 3s ease-in-out infinite}
+@keyframes chest{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+.ani-chest{transform-box:view-box;transform-origin:52px 54px;animation:chest 3s ease-in-out infinite}
+@keyframes scap{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+.ani-scap{animation:scap 3s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<nav class="toc"><div class="wrap">
+  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/812743da-8772-5dd4-b619-0bf5cba00bdd/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#probleme"><b>01</b>Le problème</a>
+  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/812743da-8772-5dd4-b619-0bf5cba00bdd/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#lexique"><b>02</b>Lexique</a>
+  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/812743da-8772-5dd4-b619-0bf5cba00bdd/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#geometrie"><b>03</b>La géométrie</a>
+  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/812743da-8772-5dd4-b619-0bf5cba00bdd/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#epaules"><b>04</b>Épaules devant ?</a>
+  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/812743da-8772-5dd4-b619-0bf5cba00bdd/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#experiences"><b>05</b>Que se passe-t-il si…</a>
+  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/812743da-8772-5dd4-b619-0bf5cba00bdd/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#methode"><b>06</b>La méthode</a>
+  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/812743da-8772-5dd4-b619-0bf5cba00bdd/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#synchro"><b>07</b>Slack &amp; wedge : quand ?</a>
+  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/812743da-8772-5dd4-b619-0bf5cba00bdd/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#erreurs"><b>08</b>Erreurs</a>
+  <a href="https://t9012237801.p.clickup-attachments.com/t9012237801/812743da-8772-5dd4-b619-0bf5cba00bdd/Cours%20-%20Setup%20souleve%20de%20terre.html?view=open#checklist"><b>09</b>Checklist</a>
+</div></nav>
+
+<header class="hero"><div class="wrap grid">
+  <div>
+    <div class="eyebrow">GA Coaching · Cours technique · Soulevé de terre</div>
+    <h1>Le setup,<br>c'est <em>s'agrandir</em>.</h1>
+    <p class="lede">Mains sur la barre, bras tendus : hanches et épaules sont liées. Chaque centimètre de bassin se paie aux épaules. Ce cours explique pourquoi, et comment se placer sans perdre la tension.</p>
+    <div class="mnemo">
+      <span><i>1</i>Squatte</span><span class="c-grow"><i>2</i>Grandis</span><span class="c-slack"><i>3</i>Clic</span><span class="c-hinge"><i>4</i>Hanches</span><span class="c-wedge"><i>5</i>Pousse</span>
+    </div>
+  </div>
+  <div class="heroFig">
+    <svg id="heroFig" class="fig" viewBox="-60 2 116 124"></svg>
+    <div class="cap">Position cible tradi · la barre est déjà « chargée » avant de bouger</div>
+  </div>
+</div></header>
+
+<main class="wrap">
+
+<section class="s" id="probleme">
+  <div class="sh"><span class="n">01</span></div>
+  <h2>Le problème</h2>
+  <p class="intro">En sumo comme en tradi, la majorité des athlètes cherchent leur position <span class="k">avec le bassin</span> au lieu de la construire <span class="k">avec la tension</span>. Résultat : ça bouge beaucoup avant de tirer, et au moment de partir, rien n'est à sa place.</p>
+  <div class="symptoms">
+    <div class="sym"><div class="t">Ils reculent</div><p>Les hanches partent en arrière pour « trouver » les ischios. La barre, elle, ne bouge pas : la distance barre-corps augmente.</p></div>
+    <div class="sym"><div class="t">Ils lèvent les fesses</div><p>Hanches hautes, bras mous. Le haut du dos est déjà devant, sans tension.</p></div>
+    <div class="sym"><div class="t">Puis ils rentrent le bassin</div><p>Le bassin plonge vers la barre… mais les épaules restent devant. Le plongeon n'a rien replacé.</p></div>
+  </div>
+  <details class="brief" style="margin-top:16px">
+    <summary>LES MOTS BRUTS du coach<span>Ouvrir</span></summary>
+    <div class="in raw">
+      <p>J'ai une problématique sur le soulevé de terre : la plupart de mes athlètes ne savent pas bien se positionner. Que ce soit en sumo ou même en tradi, il y a ce principe de vouloir tendre les bras, et donc de wedge et de hinge. Et surtout, avant de partir, ils aiment reculer ou lever leurs fesses, ou reculer. Et après, rentrer avec leur bassin à l'intérieur, ce qui parfois laisse toujours les épaules un peu vers l'avant.</p>
+      <p>Alors du coup, j'aimerais théoriser un peu plus ça. Dans quelles circonstances on essaie d'avoir les épaules un peu plus vers l'avant ? Et dans quelles circonstances c'est compliqué ? Et surtout, comment bien réaliser son setup de départ, donc le setup pour pouvoir tendre ses bras et positionner son « slack », entre guillemets ?</p>
+      <p>Pour ça, j'aimerais donc définir ce qu'est le slack, potentiellement, définir ce qu'est le wedge, définir ce qu'est le hinge. Et du coup, définir quelle est pour moi la meilleure position de setup de départ, c'est-à-dire s'agrandir. L'idée, c'est de vouloir s'agrandir, et du coup serrer les aisselles pour pouvoir tenir les épaules dans la position, mais en même temps en protraction. Donc chercher à serrer en gardant un peu cette protraction pour pouvoir pull, pour pouvoir avoir moins de ROM.</p>
+      <p>Et définir comment elle se passe, et aussi définir du coup la position de départ où on va tirer un petit peu ce slack. Si on laisse les épaules vers l'avant et qu'on n'a pas de tension dans le dos, qu'est-ce qui se passe ? Si les hanches sont déjà collées à la barre et que notre dos est à l'avant, si on redresse nos épaules sans bouger le bassin, qu'est-ce qui se passe ?</p>
+      <p>Et du coup, le principe, c'est vraiment de resituer cette problématique. Un : quand on a la barre dans les mains, ou quand on a les sangles, chercher à s'agrandir au départ pour pouvoir trouver cette position. Et après, quand on hinge et qu'on wedge, à quel moment on le fait ? Et sinon, est-ce qu'on doit synchroniser notre slack avec notre wedge quand on a hinge avant ? Ou est-ce qu'on doit garder une position de départ avec les hanches basses, s'agrandir, et après hinge et wedge légèrement en essayant de tenir la position le plus possible ?</p>
+      <p>Toute cette théorisation sur cette position : s'agrandir, comment faire ? Moi, j'ai vraiment une préférence pour le fait, quand on se positionne, de squatter un petit peu la barre pour pouvoir tirer ses bras et tenir la tension. Et après, d'aller y rajouter ses hanches.</p>
+      <p class="offtopic">J'aimerais qu'on puisse avancer sur ça sur plusieurs points et en faire un cours HTML, et je te donnerai à chaque fois des dessins et des problématiques avec des photos et des vidéos pour pouvoir alimenter ce cours. Merci.</p>
+    </div>
+  </details>
+  <figure class="slot" data-media="probleme"></figure>
+</section>
+
+<section class="s" id="lexique">
+  <div class="sh"><span class="n">02</span></div>
+  <h2>Cinq mots, une position</h2>
+  <p class="intro">Si on ne met pas les mêmes mots sur les mêmes choses, les cues ne servent à rien. Voici le vocabulaire du cours.</p>
+  <div class="lex">
+    <article class="term" style="--tc:var(--slack)">
+      <svg viewBox="0 0 120 60" aria-hidden="true">
+        <line x1="0" y1="54" x2="120" y2="54" stroke="var(--line)" stroke-width="1.5"></line>
+        <rect x="12" y="10" width="9" height="44" rx="2" fill="var(--bg3)" stroke="var(--line)"></rect>
+        <rect x="99" y="10" width="9" height="44" rx="2" fill="var(--bg3)" stroke="var(--line)"></rect>
+        <path d="M4 30 L20 30 Q60 30 100 30 L116 30" stroke="var(--slack)" stroke-width="3" fill="none" stroke-linecap="round">
+          <animate attributeName="d" dur="3.6s" repeatCount="indefinite" keyTimes="0;0.3;0.55;0.8;1" values="M4 30 L20 30 Q60 30 100 30 L116 30;M4 30 L20 30 Q60 30 100 30 L116 30;M4 30 L20 30 Q60 20 100 30 L116 30;M4 30 L20 30 Q60 20 100 30 L116 30;M4 30 L20 30 Q60 30 100 30 L116 30"></animate>
+        </path>
+        <text x="60" y="13" text-anchor="middle" font-size="9" font-weight="700" fill="var(--slack)" class="ani-clic" font-family="Inter Tight, Inter, system-ui, sans-serif">clic</text>
+      </svg>
+      <div class="w">Slack</div>
+      <div class="def">Le jeu entre toi et la charge.</div>
+      <p>Deux sources : <b>le matériel</b> (la barre repose en haut du trou des disques et elle fléchit) et <b>ton corps</b> (coudes pas verrouillés, épaules qui pendent, dos pas gainé). Prendre le slack, c'est tirer juste assez pour que tout soit tendu : la barre plie, les disques font « clic », <b>sans décoller</b>.</p>
+      <div class="cue">Si tu ne le prends pas, <b>la charge le prendra pour toi</b>, au décollage, dans ton dos.</div>
+    </article>
+    <article class="term" style="--tc:var(--wedge)">
+      <svg viewBox="0 0 120 60" aria-hidden="true">
+        <line x1="0" y1="54" x2="120" y2="54" stroke="var(--line)" stroke-width="1.5"></line>
+        <circle cx="82" cy="40" r="5" fill="var(--fg)"></circle>
+        <g class="ani-wedge"><path d="M30 26 L74 40 L30 54 Z" fill="color-mix(in oklch,var(--wedge) 30%,transparent)" stroke="var(--wedge)" stroke-width="2" stroke-linejoin="round"></path></g>
+        <path d="M58 12 L58 24 M54 16 L58 12 L62 16" stroke="var(--mute)" stroke-width="1.5" fill="none"></path>
+      </svg>
+      <div class="w">Wedge</div>
+      <div class="def">Se coincer entre la barre et le sol.</div>
+      <p>La barre devient un point d'ancrage. En tirant dessus avec les dorsaux, tu te <b>tires vers elle</b> : le bassin vient vers la barre, la poitrine monte, les jambes se chargent contre le sol comme un ressort. C'est la barre qui te place, pas toi qui tournes autour.</p>
+      <div class="cue">Roi en <b>sumo</b> : hanches vers la barre, genoux dehors.</div>
+    </article>
+    <article class="term" style="--tc:var(--hinge)">
+      <svg viewBox="0 0 120 60" aria-hidden="true">
+        <line x1="0" y1="54" x2="120" y2="54" stroke="var(--line)" stroke-width="1.5"></line>
+        <line x1="44" y1="58" x2="56" y2="30" stroke="var(--body)" stroke-width="4" stroke-linecap="round" transform="translate(0,-4)"></line>
+        <g class="ani-hinge"><line x1="44" y1="54" x2="96" y2="40" stroke="var(--hinge)" stroke-width="4" stroke-linecap="round"></line><circle cx="100" cy="39" r="5" fill="var(--hinge)"></circle></g>
+        <circle cx="44" cy="54" r="3.5" fill="var(--fg)"></circle>
+      </svg>
+      <div class="w">Hinge</div>
+      <div class="def">La charnière de hanche.</div>
+      <p>Flexion de hanche, colonne immobile. Les hanches montent et reculent, le buste s'incline, les <b>ischios se mettent en tension</b>. Dans le setup, il sert à amener les épaules au bon endroit par rapport à la barre et à pré-charger l'arrière des cuisses.</p>
+      <div class="cue">Roi en <b>tradi</b> : c'est lui qui règle la hauteur des hanches.</div>
+    </article>
+    <article class="term" style="--tc:var(--grow)">
+      <svg viewBox="0 0 120 60" aria-hidden="true">
+        <line x1="0" y1="54" x2="120" y2="54" stroke="var(--line)" stroke-width="1.5"></line>
+        <g class="ani-grow"><rect x="54" y="8" width="12" height="46" rx="6" fill="color-mix(in oklch,var(--grow) 25%,transparent)" stroke="var(--grow)" stroke-width="2"></rect></g>
+        <path d="M40 18 L40 6 M36 10 L40 6 L44 10 M80 18 L80 6 M76 10 L80 6 L84 10" stroke="var(--grow)" stroke-width="1.6" fill="none"></path>
+      </svg>
+      <div class="w">S'agrandir</div>
+      <div class="def">Mettre de la distance partout.</div>
+      <p>Le plus de distance possible entre le bassin et le haut du crâne, et entre les épaules et les mains, <b>sans perdre le gainage</b>. Colonne longue, nuque longue, bras = câbles (coudes verrouillés, triceps contractés). S'agrandir contre une barre qui ne bouge pas, c'est déjà créer de la tension.</p>
+      <div class="cue">Cue : <b>« pousse ta tête loin de tes fesses »</b>.</div>
+    </article>
+    <article class="term" style="--tc:var(--slack)">
+      <svg viewBox="0 0 120 60" aria-hidden="true">
+        <line x1="0" y1="54" x2="120" y2="54" stroke="var(--line)" stroke-width="1.5"></line>
+        <path d="M14 46 Q50 30 92 22" stroke="var(--body)" stroke-width="6" stroke-linecap="round" fill="none"></path>
+        <g class="ani-scap"><ellipse cx="84" cy="18" rx="9" ry="4" fill="none" stroke="var(--grow)" stroke-width="2" transform="rotate(-14 84 18)"></ellipse></g>
+        <path d="M90 26 Q60 44 40 40" stroke="var(--slack)" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"></path>
+        <line x1="92" y1="24" x2="92" y2="52" stroke="var(--body)" stroke-width="3.5" stroke-linecap="round"></line>
+        <circle cx="92" cy="52" r="3" fill="var(--fg)"></circle>
+      </svg>
+      <div class="w">Protraction + aisselles serrées</div>
+      <div class="def">Omoplates devant, dorsaux allumés.</div>
+      <p>Les omoplates restent écartées vers l'avant (bras plus « longs », donc moins de ROM), mais les aisselles sont serrées : les dorsaux collent la barre aux jambes et empêchent les épaules de se faire arracher. <b>Ce n'est pas rétracter.</b> Rétracter raccourcit les bras de plusieurs centimètres.</p>
+      <div class="cue">Cue : <b>« presse des oranges sous les aisselles »</b>, <b>« la barre dans les poches »</b>.</div>
+    </article>
+    <article class="term" style="--tc:var(--fg)">
+      <svg viewBox="0 0 120 60" aria-hidden="true">
+        <line x1="0" y1="54" x2="120" y2="54" stroke="var(--line)" stroke-width="1.5"></line>
+        <path d="M20 42 L56 22 L98 22" stroke="var(--line)" stroke-width="2" fill="none" stroke-dasharray="3 3"></path>
+        <circle cx="20" cy="42" r="4" fill="var(--hinge)"></circle><circle cx="56" cy="22" r="4" fill="var(--grow)"></circle><circle cx="98" cy="46" r="4" fill="var(--slack)"></circle>
+        <path d="M56 22 L98 46" stroke="var(--fg)" stroke-width="2.5"></path>
+        <path d="M20 42 L56 22" stroke="var(--fg)" stroke-width="2.5"></path>
+      </svg>
+      <div class="w">Le verrou</div>
+      <div class="def">Hanches · épaules · barre : un triangle.</div>
+      <p>Bras tendus et mains fixées sur une barre trop lourde pour bouger : la longueur du buste et la longueur des bras sont fixes. Donc <b>si les hanches bougent, les épaules bougent</b>. Et si les épaules veulent bouger sans que les hanches bougent, quelque chose doit céder. Toute la suite du cours découle de ça.</p>
+      <div class="cue">À manipuler juste en dessous.</div>
+    </article>
+  </div>
+  <figure class="slot" data-media="lexique"></figure>
+</section>
+
+<section class="s" id="geometrie">
+  <div class="sh"><span class="n">03</span></div>
+  <h2>Bouge le bassin, regarde les épaules</h2>
+  <p class="intro">Modèle vu de profil, longueurs d'un athlète d'environ 1,78 m. <b>Attrape la hanche</b> (le point qui pulse) et déplace-la. Les mains restent sur la barre, les bras restent tendus : regarde où tes épaules sont obligées d'aller. Le cercle pointillé, c'est le seul endroit où tes épaules peuvent vivre.</p>
+  <div class="sim">
+    <div class="stage">
+      <svg id="simFig" class="fig" viewBox="-60 2 116 124"></svg>
+      <div class="hint" id="simHint">↔ Glisse la hanche</div>
+    </div>
+    <div class="read panel">
+      <div>
+        <div class="big"><span class="v num" id="dxV">+0</span><span class="u">cm · épaules par rapport à la barre</span></div>
+        <div style="margin-top:8px"><span class="zone" id="zone">·</span></div>
+      </div>
+      <div class="metrics">
+        <div><div class="ml">Buste / sol</div><div class="mv num" id="mT">0°</div></div>
+        <div><div class="ml">Angle hanche</div><div class="mv num" id="mH">0°</div></div>
+        <div><div class="ml">Angle genou</div><div class="mv num" id="mK">0°</div></div>
+      </div>
+      <div class="msg" id="msg"></div>
+      <div class="ctl">
+        <div class="row"><label class="t">Style</label><div class="seg" id="modeSeg"><button data-v="tradi" class="on">Tradi</button><button data-v="sumo">Sumo</button></div></div>
+        <div class="row"><label class="t">Bras</label><div class="seg" id="armSeg"><button data-v="61">Courts</button><button data-v="66" class="on">Moyens</button><button data-v="71">Longs</button></div></div>
+        <div class="row"><label class="t">Omoplates</label><input type="range" id="pR" min="-4" max="4" step="0.5" value="0"><div class="scale"><span>Rétraction</span><span>Neutre</span><span>Protraction</span></div></div>
+        <div class="row"><label class="t">Positions types</label><div class="chips" id="presets"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="law">
+    <div><b class="c-hinge">Hanches plus hautes</b><span>= épaules plus devant, buste plus horizontal, plus de travail pour le dos.</span></div>
+    <div><b class="c-wedge">Hanches plus basses</b><span>= buste plus vertical, mais les genoux avancent et les tibias finissent par pousser la barre.</span></div>
+    <div><b class="c-grow">Protraction</b><span>= bras plus longs : pour une même hanche, le buste est plus haut. Rétracter coûte de la ROM.</span></div>
+  </div>
+  <figure class="slot" data-media="geometrie"></figure>
+</section>
+
+<section class="s" id="epaules">
+  <div class="sh"><span class="n">04</span></div>
+  <h2>Épaules devant : une arme ou un piège</h2>
+  <p class="intro">Vu de profil, des bras qui pendent librement se mettent à la verticale : la barre veut se placer <b>sous</b> les épaules. Dès que tes épaules sont devant la barre, tes bras sont inclinés vers l'arrière et <b>ce sont les dorsaux qui retiennent la barre contre toi</b>. Plus les épaules sont devant, plus les dorsaux doivent tirer. Sans eux, la barre fait le pendule vers l'avant.</p>
+  <div class="two">
+    <div class="panel col" style="--dc:var(--ok)">
+      <h3><span class="c-ok">●</span> Quand on les veut un peu devant</h3>
+      <ul>
+        <li><b>En tradi, toujours un peu.</b><small>Aisselles au-dessus ou juste devant la barre, barre sous les omoplates. C'est ce qui laisse de la place aux genoux et met les ischios en tension.</small></li>
+        <li><b>Profil dos / ischios dominant.</b><small>Un athlète fort du dos et de l'arrière de cuisse gagne à partir hanches un peu plus hautes : moins de genou, départ plus « hanche ».</small></li>
+        <li><b>Fémurs longs, bras courts.</b><small>La géométrie l'impose : pour atteindre la barre sans que les tibias la poussent, les épaules passent devant.</small></li>
+        <li><b>Quand le haut du dos est tenu.</b><small>Même légèrement arrondi, s'il est arrondi AVANT de tirer et qu'il ne bouge plus, c'est un choix. Ce qui est dangereux, c'est la flexion qui se crée pendant le tirage.</small></li>
+      </ul>
+    </div>
+    <div class="panel col" style="--dc:var(--bad)">
+      <h3><span class="c-bad">●</span> Quand ça devient compliqué</h3>
+      <ul>
+        <li><b>En sumo.</b><small>Le sumo vit buste haut, hanches près de la barre. Épaules trop devant : la barre part vers les orteils, les hanches montent, et ton sumo devient un tradi pieds écartés. Tu perds l'avantage hanches / adducteurs.</small></li>
+        <li><b>Dorsaux faibles ou pas allumés.</b><small>Personne ne retient la barre : elle s'éloigne des tibias dès le décollage, le bras de levier sur le dos explose.</small></li>
+        <li><b>Pas de slack pris.</b><small>Le jeu se reprend au décollage : épaules qui partent encore plus devant, dos qui s'enroule, hanches qui shootent.</small></li>
+        <li><b>Fatigue, reps hautes, fin de séance.</b><small>Tenir des épaules très devant demande une tension continue. Quand elle lâche, la position lâche.</small></li>
+        <li><b>Quand la lombaire compense.</b><small>Si l'athlète « redresse » les épaules en creusant ou en arrondissant le bas du dos, la position n'est qu'une illusion.</small></li>
+      </ul>
+    </div>
+  </div>
+  <div class="rule"><b>Repère terrain</b>Tradi : épaules de 0 à ~8 cm devant la barre, bras légèrement inclinés vers l'arrière. Sumo : épaules au-dessus de la barre (±3 cm). Au-delà, il faut des dorsaux qui le méritent.</div>
+  <figure class="slot" data-media="epaules"></figure>
+</section>
+
+<section class="s" id="experiences">
+  <div class="sh"><span class="n">05</span></div>
+  <h2>Que se passe-t-il si…</h2>
+  <p class="intro">Les deux questions clés du brief, testées sur le modèle.</p>
+
+  <div class="exp">
+    <div class="stage">
+      <svg id="aFig" class="fig" viewBox="-60 2 116 124"></svg>
+      <div class="inset"><div class="l"><span>Vue de face</span><span id="aClic"></span></div><svg id="aInset" viewBox="0 0 200 64"></svg></div>
+    </div>
+    <div class="panel">
+      <div class="q">A · Les épaules sont devant et il n'y a pas de tension dans le dos. On tire.</div>
+      <div class="seg" id="aSeg" style="margin-bottom:12px"><button data-v="0" class="on">Dos relâché</button><button data-v="1">Dos tendu + slack pris</button></div>
+      <div class="player"><button class="btn" id="aPlay">▶ Tirer</button><input type="range" class="plain" id="aT" min="0" max="1" step="0.001" value="0"></div>
+      <div class="stats">
+        <div><div class="ml">Hanches avant que la barre bouge</div><div class="mv num" id="aH">0 cm</div></div>
+        <div><div class="ml">Dérive de la barre</div><div class="mv num" id="aD">0 cm</div></div>
+        <div><div class="ml">Buste / sol</div><div class="mv num" id="aB">0°</div></div>
+      </div>
+      <div class="answer" id="aTxt"></div>
+    </div>
+  </div>
+
+  <div class="exp">
+    <div class="stage">
+      <svg id="bFig" class="fig" viewBox="-60 2 116 124"></svg>
+      <div class="inset"><div class="l"><span>Vue de face</span><span id="bClic"></span></div><svg id="bInset" viewBox="0 0 200 64"></svg></div>
+    </div>
+    <div class="panel">
+      <div class="q">B · Hanches déjà placées, dos devant. Je redresse les épaules <u>sans bouger le bassin</u>.</div>
+      <p style="font-size:15.5px;color:var(--mute)">Avec le bassin bloqué et les mains sur la barre, le triangle est verrouillé. Si les épaules montent, quelque chose doit céder. Choisis quoi :</p>
+      <div class="chips" id="bOpts" style="margin-bottom:12px">
+        <button class="chip on" data-v="tight">Dorsaux serrés + gainé</button>
+        <button class="chip" data-v="loose">Dorsaux relâchés</button>
+        <button class="chip" data-v="retract">Je rétracte les omoplates</button>
+        <button class="chip" data-v="light">La barre est légère</button>
+      </div>
+      <label class="t" style="font-size:13px;color:var(--mute)">Redresse les épaules</label>
+      <input type="range" class="amber" id="bD" min="0" max="1" step="0.001" value="0">
+      <div class="answer" id="bTxt"></div>
+    </div>
+  </div>
+  <div class="rule"><b>À retenir</b>Redresser les épaules sans bouger le bassin, avec les dorsaux allumés, c'est <b>exactement</b> prendre le slack. Rien ne bouge, tout se tend. Toutes les autres façons de « se redresser » font bouger quelque chose qui ne devait pas bouger.</div>
+  <figure class="slot" data-media="experiences"></figure>
+</section>
+
+<section class="s" id="methode">
+  <div class="sh"><span class="n">06</span></div>
+  <h2>La méthode : squatte, grandis, clic, hanches</h2>
+  <p class="intro">La préférence du coach : construire la tension dans la position la plus facile (hanches basses, buste haut), puis <b>ajouter les hanches</b> sans rien relâcher. Clique une étape ou lance la séquence.</p>
+  <div class="method">
+    <div class="stage">
+      <svg id="mFig" class="fig" viewBox="-60 2 116 124"></svg>
+      <div class="inset"><div class="l"><span>Vue de face</span><span id="mClic"></span></div><svg id="mInset" viewBox="0 0 200 64"></svg></div>
+    </div>
+    <div>
+      <ol class="steps" id="steps">
+        <li style="--sc:var(--fg)" data-k="0"><div class="i">1</div><div><div class="h">Squatte la barre</div><div class="d">Pieds placés, barre au milieu du pied (tibias quasi au contact en sumo). Descends hanches basses, buste haut, tibias contre la barre. Attrape la barre, ou mets et serre les sangles ici.</div><div class="cue">« Assieds-toi devant la barre. »</div></div></li>
+        <li style="--sc:var(--grow)" data-k="1"><div class="i">2</div><div><div class="h">Grandis</div><div class="d">Pousse le crâne loin du bassin, bras longs, coudes verrouillés. Omoplates en légère protraction, aisselles serrées. Inspire et gaine ici.</div><div class="cue">« Bras = câbles. Oranges sous les aisselles. »</div></div></li>
+        <li style="--sc:var(--slack)" data-k="2"><div class="i">3</div><div><div class="h">Clic : prends le slack</div><div class="d">Tire jusqu'au clic des disques. La barre plie, rien ne décolle, rien ne bouge. Tout le système est tendu.</div><div class="cue">« Fais plier la barre. »</div></div></li>
+        <li style="--sc:var(--hinge)" data-k="3"><div class="i">4</div><div><div class="h">Ajoute les hanches</div><div class="d">Les hanches <b>montent</b>, elles ne reculent pas (hinge), pendant que les dorsaux te gardent collé à la barre (petit wedge). Les genoux reculent, les tibias se redressent. Stop quand les ischios tirent et que les épaules arrivent juste devant la barre. La longueur et la tension ne bougent pas.</div><div class="cue">« Monte les hanches sans lâcher la barre. »</div></div></li>
+        <li style="--sc:var(--wedge)" data-k="4"><div class="i">5</div><div><div class="h">Pousse le sol</div><div class="d">La barre ne « part » pas : elle continue un effort déjà commencé. Hanches et épaules montent ensemble.</div><div class="cue">« Pousse le sol loin de toi. »</div></div></li>
+      </ol>
+      <div class="player"><button class="btn" id="mPlay">▶ Lancer la séquence</button><input type="range" class="plain" id="mT" min="0" max="4" step="0.001" value="0"></div>
+    </div>
+  </div>
+  <div class="two" style="margin-top:18px">
+    <div class="panel"><h3 class="c-ok">Pourquoi ça marche</h3><p style="font-size:15.5px">Buste haut, les dorsaux et la longueur se trouvent facilement : c'est la position où l'athlète « sent » ses bras tendus. Ensuite il n'a plus qu'une seule chose à faire : <b>tenir</b> pendant que les hanches montent. Les ischios se pré-étirent sous tension, au lieu de chercher la position avec un bassin qui part dans tous les sens.</p></div>
+    <div class="panel"><h3 class="c-bad">Les pièges</h3><p style="font-size:15.5px">1) <b>Oublier l'étape 4</b> : il tire depuis le squat, les hanches shootent au départ. 2) <b>Lâcher la longueur</b> en montant les hanches : les épaules tombent, le dos s'arrondit. 3) <b>Monter les hanches en reculant</b> : la barre s'éloigne des tibias. 4) <b>Genoux qui ne reculent pas</b> : les tibias poussent la barre devant.</p></div>
+  </div>
+  <figure class="slot" data-media="methode"></figure>
+</section>
+
+<section class="s" id="synchro">
+  <div class="sh"><span class="n">07</span></div>
+  <h2>Slack, wedge, hinge : dans quel ordre ?</h2>
+  <p class="intro">La vraie question du brief : faut-il synchroniser le slack avec le wedge après un hinge, ou partir hanches basses, grandir, puis hinge/wedge en tenant ? Trois écoles :</p>
+  <div class="opts">
+    <div class="opt">
+      <h3>A · Du haut vers le bas</h3>
+      <div class="seq"><span class="c-hinge">Hinge</span><span class="ar">→</span><span>attrape</span><span class="ar">→</span><span class="c-slack">slack</span><span class="ar">=</span><span class="c-wedge">wedge</span></div>
+      <p>On se penche hanches hautes, on attrape, puis on tire sur la barre : comme elle ne bouge pas, c'est toi qui descends. Le bassin vient vers la barre, la poitrine monte.</p>
+      <div class="pc"><b>Ici le slack et le wedge sont la même action</b>, donc oui : synchronisés par nature. Élégant chez les avancés, surtout en sumo. Chez les autres, ça devient le plongeon : le bassin descend sans que la tension le tire.</div>
+    </div>
+    <div class="opt pick">
+      <span class="tag">Méthode GA</span>
+      <h3>B · Du bas vers le haut</h3>
+      <div class="seq"><span>Squat</span><span class="ar">→</span><span class="c-grow">grandis</span><span class="ar">→</span><span class="c-slack">slack</span><span class="ar">→</span><span class="c-hinge">hinge</span><span class="ar">+</span><span class="c-wedge">wedge léger</span></div>
+      <p>La tension est construite dans la position facile, puis les hanches montent jusqu'à leur hauteur. Le wedge ne sert plus qu'à rester collé à la barre pendant le hinge.</p>
+      <div class="pc"><b>Le slack est pris AVANT le mouvement de hanche.</b> Le plus stable et le plus facile à coacher. Risque : partir trop bas si l'athlète oublie de monter les hanches.</div>
+    </div>
+    <div class="opt">
+      <h3>C · Dynamique</h3>
+      <div class="seq"><span>Hanches hautes</span><span class="ar">→</span><span>plongeon</span><span class="ar">→</span><span>tire tout de suite</span></div>
+      <p>Le bassin descend et on tire dans la foulée, pour profiter d'un effet ressort. Le rythme aide certains.</p>
+      <div class="pc"><b>Ne marche que si le slack est déjà pris avant le plongeon.</b> Sinon c'est exactement le symptôme décrit : reculer, lever, rentrer, et partir avec les épaules devant.</div>
+    </div>
+  </div>
+  <div class="verdict">
+    <div class="big2">Le slack se prend avant ou pendant le dernier mouvement de hanche. <span class="c-bad">Jamais après.</span></div>
+    <p style="font-size:16px;margin:0">Une fois les hanches à leur hauteur finale, si le slack n'est pas pris, le prendre fera bouger quelque chose : les hanches shootent ou les épaules plongent. Donc : <b>B par défaut</b> pour tes athlètes, <b>A</b> pour ceux qui wedgent naturellement (souvent les sumos lourds), <b>C</b> seulement pour ceux qui ont déjà le slack avant de plonger. Et dans tous les cas, la longueur (s'agrandir) ne se perd jamais.</p>
+    <p style="font-size:16px;margin:10px 0 0;color:var(--mute)">Tradi : le hinge fait le gros du travail, le wedge est discret. Sumo : c'est l'inverse, le wedge (hanches vers la barre, genoux dehors, poitrine haute) est le mouvement principal.</p>
+  </div>
+  <figure class="slot" data-media="synchro"></figure>
+</section>
+
+<section class="s" id="erreurs">
+  <div class="sh"><span class="n">08</span></div>
+  <h2>Le rituel raté, décortiqué</h2>
+  <p class="intro">Ce que font la plupart de tes athlètes avant de partir. Lance-le, regarde les épaules.</p>
+  <div class="method">
+    <div class="stage">
+      <svg id="eFig" class="fig" viewBox="-60 2 116 124"></svg>
+    </div>
+    <div class="panel">
+      <div class="caption" id="eCap"></div>
+      <p id="eTxt" style="font-size:15.5px;color:color-mix(in oklch,var(--fg) 80%,var(--bg));min-height:4.5em"></p>
+      <div class="player"><button class="btn" id="ePlay">▶ Rejouer</button><input type="range" class="plain" id="eT" min="0" max="4" step="0.001" value="0"></div>
+    </div>
+  </div>
+  <div class="errs">
+    <details class="err"><summary><span class="x">1</span><span class="t">« Je recule avant de partir »</span><span class="p">+</span></summary><div class="in">
+      <div><b>Ce qui se passe</b>Il cherche ses ischios avec le bassin, sans tension. Les hanches bougent, la barre non : le poids glisse vers les talons, la barre s'éloigne des tibias.</div>
+      <div><b>Correction</b>Verrouiller la barre aux tibias (dorsaux) avant de bouger le bassin. Les hanches montent, elles ne reculent pas.</div>
+      <div><b>Drill</b>Setup en 2 temps avec pause de 2 s en position « squatte la barre », puis hanches.</div></div></details>
+    <details class="err"><summary><span class="x">2</span><span class="t">« Fesses en l'air, puis je rentre le bassin »</span><span class="p">+</span></summary><div class="in">
+      <div><b>Ce qui se passe</b>Le bassin descend mais rien ne le tire : les épaules restent devant, les genoux avancent et poussent la barre.</div>
+      <div><b>Correction</b>Le bassin n'a le droit de descendre que si c'est la barre qui le tire (vrai wedge), ou alors on part directement d'en bas (méthode B).</div>
+      <div><b>Drill</b>Wedge contre une barre chargée au-dessus du max (impossible à décoller) : 3 × 5 s de mise en tension, sans tirer.</div></div></details>
+    <details class="err"><summary><span class="x">3</span><span class="t">« Les épaules restent devant, le dos se creuse au départ »</span><span class="p">+</span></summary><div class="in">
+      <div><b>Ce qui se passe</b>Pas de slack, dorsaux éteints. Le jeu se reprend dans le haut du dos au décollage (expérience A).</div>
+      <div><b>Correction</b>« Aisselles serrées, barre dans les poches », clic avant de pousser.</div>
+      <div><b>Drill</b>Pause 2 cm au-dessus du sol, ou soulevé avec un élastique qui tire la barre vers l'avant.</div></div></details>
+    <details class="err"><summary><span class="x">4</span><span class="t">« Je me redresse en serrant les omoplates »</span><span class="p">+</span></summary><div class="in">
+      <div><b>Ce qui se passe</b>La rétraction raccourcit les bras : pour garder le même buste, les hanches doivent descendre, ou la barre monter. Plus de ROM, rien de gagné (expérience B).</div>
+      <div><b>Correction</b>Grandir, pas serrer. Protraction légère + aisselles serrées.</div>
+      <div><b>Drill</b>Le simulateur ci-dessus avec l'athlète : rétraction vs protraction, même hanche.</div></div></details>
+    <details class="err"><summary><span class="x">5</span><span class="t">« Les coudes sont pliés, je tire avec les bras »</span><span class="p">+</span></summary><div class="in">
+      <div><b>Ce qui se passe</b>Il reste du slack dans les bras : au décollage, les coudes se tendent d'un coup. Choc, perte de position, biceps en danger.</div>
+      <div><b>Correction</b>Triceps contractés, « bras = câbles ».</div>
+      <div><b>Drill</b>Tirage depuis blocs léger, focus coudes verrouillés et slack.</div></div></details>
+    <details class="err"><summary><span class="x">6</span><span class="t">« Les hanches shootent au départ »</span><span class="p">+</span></summary><div class="in">
+      <div><b>Ce qui se passe</b>Il part trop bas (il squatte sa terre) : au premier effort, les hanches remontent à leur vraie hauteur avant la barre.</div>
+      <div><b>Correction</b>Ne pas oublier l'étape 4 : ajouter les hanches jusqu'à la tension des ischios avant de pousser.</div>
+      <div><b>Drill</b>Soulevé en déficit léger avec pause sous le genou.</div></div></details>
+  </div>
+  <figure class="slot" data-media="erreurs"></figure>
+</section>
+
+<section class="s" id="checklist">
+  <div class="sh"><span class="n">09</span></div>
+  <h2>Checklist avant de tirer</h2>
+  <p class="intro">À faire cocher à l'athlète, à voix haute la première semaine.</p>
+  <ul class="check" id="check">
+    <li><span class="b"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7.5 L5.5 11 L12 3.5" stroke="oklch(0.165 0.012 260)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="tx"><b>Barre au milieu du pied</b><small>Tradi : milieu du pied. Sumo : tibias quasi au contact.</small></span></li>
+    <li><span class="b"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7.5 L5.5 11 L12 3.5" stroke="oklch(0.165 0.012 260)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="tx"><b>J'ai squatté la barre</b><small>Hanches basses, buste haut, tibias contre la barre, prise ou sangles serrées.</small></span></li>
+    <li><span class="b"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7.5 L5.5 11 L12 3.5" stroke="oklch(0.165 0.012 260)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="tx"><b>Je suis grand</b><small>Crâne loin du bassin, coudes verrouillés, omoplates devant, aisselles serrées.</small></span></li>
+    <li><span class="b"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7.5 L5.5 11 L12 3.5" stroke="oklch(0.165 0.012 260)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="tx"><b>J'ai entendu le clic</b><small>La barre plie, rien ne décolle.</small></span></li>
+    <li><span class="b"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7.5 L5.5 11 L12 3.5" stroke="oklch(0.165 0.012 260)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="tx"><b>Mes hanches sont montées, pas reculées</b><small>Ischios qui tirent, épaules juste devant la barre (au-dessus en sumo).</small></span></li>
+    <li><span class="b"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7.5 L5.5 11 L12 3.5" stroke="oklch(0.165 0.012 260)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="tx"><b>Rien n'a lâché en route</b><small>Même longueur, même tension qu'à l'étape 2. Sinon, on recommence.</small></span></li>
+    <li><span class="b"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7.5 L5.5 11 L12 3.5" stroke="oklch(0.165 0.012 260)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="tx"><b>Je pousse le sol</b><small>Hanches et épaules montent ensemble.</small></span></li>
+  </ul>
+  <figure class="slot" data-media="checklist"></figure>
+</section>
+
+</main>
+<footer><div class="wrap">GA Coaching · Cours « Le setup de la terre » · v1, décembre 2026. Modèle géométrique simplifié (vue de profil, segments rigides) : il montre les tendances, pas des valeurs au centimètre près pour chaque athlète.</div></footer>
+<script>
+/* ===== MÉDIAS : colle ici les liens des dessins / photos / vidéos ===== */
+const MEDIA={
+  probleme:{label:"Vidéo · un athlète qui recule / lève les fesses / rentre le bassin",type:"video",src:""},
+  lexique:{label:"Dessin · slack, wedge, hinge, s'agrandir",type:"img",src:""},
+  geometrie:{label:"Dessin · le triangle hanches / épaules / barre",type:"img",src:""},
+  epaules:{label:"Photos · épaules devant : bon exemple vs piège (tradi + sumo)",type:"img",src:""},
+  experiences:{label:"Vidéo · décollage sans tension vs avec slack pris",type:"video",src:""},
+  methode:{label:"Vidéo · la séquence squatte → grandis → clic → hanches → pousse",type:"video",src:""},
+  synchro:{label:"Vidéos · méthode A, B et C côte à côte",type:"video",src:""},
+  erreurs:{label:"Vidéos · cas athlètes à corriger",type:"video",src:""},
+  checklist:{label:"Photo · position finale validée",type:"img",src:""}
+};
+/* ===== MODÈLE ===== */
+const MODES={tradi:{Ls:44,Lt:44,bx:7},sumo:{Ls:43,Lt:33,bx:5}};
+const TORSO=52,ANKLE={x:0,y:8},BAR_Y=22.5,PLATE=22.5,TOP=118;
+const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const D=r=>r*180/Math.PI, R=d=>d*Math.PI/180;
+function inter(c1,r1,c2,r2){const dx=c2.x-c1.x,dy=c2.y-c1.y,d=Math.hypot(dx,dy);if(d===0||d>r1+r2||d<Math.abs(r1-r2))return null;const a=(d*d+r1*r1-r2*r2)/(2*d),h=Math.sqrt(Math.max(0,r1*r1-a*a));const px=c1.x+a*dx/d,py=c1.y+a*dy/d;return[{x:px-h*dy/d,y:py+h*dx/d},{x:px+h*dy/d,y:py-h*dx/d}];}
+function solve(st){
+  const m=MODES[st.mode],A=st.arm,H=st.H,hand=st.hand||{x:m.bx,y:BAR_Y};
+  const ks=inter(ANKLE,m.Ls,H,m.Lt);if(!ks)return null;
+  const K=ks[0].x>ks[1].x?ks[0]:ks[1];
+  const p=st.p||0,flex=st.flex||0,L=TORSO*(1-0.07*flex);
+  let phi,S;
+  if(st.phi!=null){phi=st.phi;}
+  else{const ss=inter(H,Math.hypot(L,p),hand,A);if(!ss)return null;S=ss[0].y>ss[1].y?ss[0]:ss[1];phi=Math.atan2(S.y-H.y,S.x-H.x)+Math.atan2(p,L);}
+  const u={x:Math.cos(phi),y:Math.sin(phi)},n={x:Math.sin(phi),y:-Math.cos(phi)};
+  const T={x:H.x+L*u.x,y:H.y+L*u.y};
+  if(!S)S={x:T.x+p*n.x,y:T.y+p*n.y};
+  return{A:ANKLE,K,H,T,S,hand,phi,u,n,L,p,arm:A,mode:st.mode,flex};
+}
+const ang=(a,b)=>D(Math.acos(clamp((a.x*b.x+a.y*b.y)/(Math.hypot(a.x,a.y)*Math.hypot(b.x,b.y)),-1,1)));
+function metrics(J){
+  const shinX=J.A.x+(J.K.x-J.A.x)*(J.hand.y-J.A.y)/(J.K.y-J.A.y);
+  return{dx:J.S.x-J.hand.x,torso:D(J.phi),hip:ang({x:J.K.x-J.H.x,y:J.K.y-J.H.y},{x:J.T.x-J.H.x,y:J.T.y-J.H.y}),knee:ang({x:J.H.x-J.K.x,y:J.H.y-J.K.y},{x:J.A.x-J.K.x,y:J.A.y-J.K.y}),gap:J.hand.x-shinX};
+}
+/* hanche nécessaire (x fixe) pour garder phi avec une protraction p */
+function hipYFor(J,p){const L=J.L,vx=L*J.u.x+p*J.n.x,vy=L*J.u.y+p*J.n.y,q=J.arm*J.arm-Math.pow(J.H.x+vx-J.hand.x,2);if(q<0)return null;return J.hand.y+Math.sqrt(q)-vy;}
+
+/* ===== DESSIN ===== */
+const NS="http://www.w3.org/2000/svg";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+const sy=y=>TOP-y;
+const mix=(c,t)=>`color-mix(in oklch, var(--body), var(${c}) ${Math.round(clamp(t,0,1)*100)}%)`;
+class Figure{
+  constructor(svg,o={}){
+    this.svg=svg;this.o=o;svg.innerHTML="";
+    const g=el("g",{},svg);
+    el("line",{x1:-62,y1:sy(0),x2:58,y2:sy(0),stroke:"var(--line)","stroke-width":.6},g);
+    for(let i=-60;i<58;i+=4)el("line",{x1:i,y1:sy(0)+.4,x2:i-2.4,y2:sy(0)+2.6,stroke:"var(--line)","stroke-width":.35},g);
+    this.vline=el("line",{stroke:"var(--mute)","stroke-width":.35,"stroke-dasharray":"1.4 1.4",opacity:.55},g);
+    this.locus=el("circle",{fill:"none",stroke:"var(--mute)","stroke-width":.35,"stroke-dasharray":"0.6 1.6",opacity:o.locus?.7:0},g);
+    this.plate=el("circle",{r:PLATE,fill:"color-mix(in oklch,var(--bg3) 80%,transparent)",stroke:"color-mix(in oklch,var(--line) 80%,var(--fg))","stroke-width":.5},g);
+    this.plate2=el("circle",{r:PLATE-3,fill:"none",stroke:"var(--line)","stroke-width":.4},g);
+    this.foot=el("path",{fill:"var(--body)",opacity:.9},g);
+    this.ham=el("path",{fill:"none",stroke:"var(--hinge)","stroke-width":1.4,"stroke-linecap":"round"},g);
+    this.shin=el("line",{stroke:"var(--body)","stroke-width":3.6,"stroke-linecap":"round"},g);
+    this.thigh=el("line",{stroke:"var(--body)","stroke-width":4.8,"stroke-linecap":"round"},g);
+    this.glute=el("circle",{r:3.8,fill:"var(--body)"},g);
+    this.torso=el("path",{fill:"none",stroke:"var(--body)","stroke-width":5.6,"stroke-linecap":"round"},g);
+    this.spine=el("path",{fill:"none",stroke:"var(--grow)","stroke-width":1.1,"stroke-linecap":"round","stroke-dasharray":"1 1.6"},g);
+    this.neck=el("line",{stroke:"var(--body)","stroke-width":3,"stroke-linecap":"round"},g);
+    this.head=el("circle",{r:6.2,fill:"var(--body)"},g);
+    this.lat=el("path",{fill:"none",stroke:"var(--slack)","stroke-width":2,"stroke-linecap":"round"},g);
+    this.scap=el("line",{"stroke-width":2.6,"stroke-linecap":"round"},g);
+    this.arm=el("line",{"stroke-width":3.2,"stroke-linecap":"round"},g);
+    this.bar=el("circle",{r:1.7,fill:"var(--fg)"},g);
+    this.hand=el("circle",{r:2.3,fill:"var(--body)",stroke:"var(--bg)","stroke-width":.4},g);
+    this.dim=el("g",{opacity:o.dim?1:0},g);
+    this.dimV=el("line",{stroke:"var(--fg)","stroke-width":.3,"stroke-dasharray":"0.8 1",opacity:.6},this.dim);this.dimL=el("line",{stroke:"var(--fg)","stroke-width":.45},this.dim);
+    this.dimA=el("line",{stroke:"var(--fg)","stroke-width":.45},this.dim);
+    this.dimB=el("line",{stroke:"var(--fg)","stroke-width":.45},this.dim);
+    this.dimT=el("text",{"font-size":4.2,"font-weight":700,"text-anchor":"middle",fill:"var(--fg)","font-family":"Inter Tight, Inter, system-ui, sans-serif"},this.dim);
+    this.labels=el("g",{},g);
+    if(o.handle){this.hRing=el("circle",{r:5.2,fill:"none",stroke:"var(--fg)","stroke-width":.6,class:"handleRing"},g);this.hDot=el("circle",{r:2,fill:"var(--fg)"},g);this.hHit=el("circle",{r:10,fill:"transparent",style:"cursor:grab"},g);}
+  }
+  draw(J,s={}){
+    const t=s.tension||0,P=(q)=>`${q.x} ${sy(q.y)}`;
+    const {A,K,H,T,S,hand,u,n}=J;
+    this.vline.setAttribute("x1",s.barRefX??hand.x);this.vline.setAttribute("x2",s.barRefX??hand.x);this.vline.setAttribute("y1",sy(0));this.vline.setAttribute("y2",sy(124));
+    this.locus.setAttribute("cx",hand.x);this.locus.setAttribute("cy",sy(hand.y));this.locus.setAttribute("r",J.arm);
+    for(const c of[this.plate,this.plate2]){c.setAttribute("cx",hand.x);c.setAttribute("cy",sy(hand.y));}
+    this.foot.setAttribute("d",`M -6.5 ${sy(0)} L 20 ${sy(0)} Q 20 ${sy(2.6)} 16 ${sy(3.2)} Q 7 ${sy(4.5)} 2 ${sy(9.5)} L -4 ${sy(9)} Q -7 ${sy(5)} -6.5 ${sy(0)} Z`);
+    this.shin.setAttribute("x1",A.x);this.shin.setAttribute("y1",sy(A.y));this.shin.setAttribute("x2",K.x);this.shin.setAttribute("y2",sy(K.y));
+    this.thigh.setAttribute("x1",K.x);this.thigh.setAttribute("y1",sy(K.y));this.thigh.setAttribute("x2",H.x);this.thigh.setAttribute("y2",sy(H.y));
+    this.glute.setAttribute("cx",H.x);this.glute.setAttribute("cy",sy(H.y));
+    // ischios : côté postérieur de la cuisse
+    const tx=H.x-K.x,ty=H.y-K.y,tl=Math.hypot(tx,ty);let nx=-ty/tl,ny=tx/tl;if(ny>0){nx=-nx;ny=-ny;}
+    const hipA=ang({x:K.x-H.x,y:K.y-H.y},{x:T.x-H.x,y:T.y-H.y});
+    const st=s.ham??clamp((100-hipA)/45,0,1)*(0.35+0.65*t);
+    this.ham.setAttribute("d",`M ${H.x+nx*2.6} ${sy(H.y+ny*2.6)} L ${K.x+nx*2.2-tx/tl*3} ${sy(K.y+ny*2.2-ty/tl*3)}`);this.ham.setAttribute("opacity",st);
+    // tronc (arrondi dorsal avec flex)
+    const bulge=1.2+J.flex*7.5,mx=(H.x+T.x)/2-n.x*bulge,my=(H.y+T.y)/2-n.y*bulge;
+    this.torso.setAttribute("d",`M ${P(H)} Q ${mx} ${sy(my)} ${P(T)}`);
+    const off=-2.2,sm=`M ${H.x-n.x*off} ${sy(H.y-n.y*off)} Q ${mx-n.x*(off)} ${sy(my-n.y*off)} ${T.x-n.x*off} ${sy(T.y-n.y*off)}`;
+    this.spine.setAttribute("d",`M ${P(H)} Q ${mx} ${sy(my)} ${P(T)}`);this.spine.setAttribute("opacity",(s.grow||0)*.9);
+    const gr=s.grow||0,hc={x:T.x+u.x*(8.6+gr*1.6)-n.x*1.2,y:T.y+u.y*(8.6+gr*1.6)-n.y*1.2};
+    this.neck.setAttribute("x1",T.x);this.neck.setAttribute("y1",sy(T.y));this.neck.setAttribute("x2",hc.x);this.neck.setAttribute("y2",sy(hc.y));
+    this.head.setAttribute("cx",hc.x);this.head.setAttribute("cy",sy(hc.y));
+    // dorsaux
+    const lp={x:H.x+(T.x-H.x)*.36+n.x*1.6,y:H.y+(T.y-H.y)*.36+n.y*1.6},ap={x:S.x+(H.x-S.x)*.05,y:S.y+(H.y-S.y)*.05};
+    const lc={x:(lp.x+ap.x)/2+n.x*2.4,y:(lp.y+ap.y)/2+n.y*2.4};
+    this.lat.setAttribute("d",`M ${P(ap)} Q ${lc.x} ${sy(lc.y)} ${P(lp)}`);this.lat.setAttribute("opacity",clamp(t*1.1,0,1));this.lat.setAttribute("stroke-width",1.2+t*1.6);
+    // omoplate
+    this.scap.setAttribute("x1",T.x);this.scap.setAttribute("y1",sy(T.y));this.scap.setAttribute("x2",S.x);this.scap.setAttribute("y2",sy(S.y));
+    this.scap.style.stroke=s.scapBad?"var(--bad)":(J.p>0.4?"var(--grow)":J.p<-0.4?"var(--bad)":"var(--body)");
+    this.arm.setAttribute("x1",S.x);this.arm.setAttribute("y1",sy(S.y));this.arm.setAttribute("x2",hand.x);this.arm.setAttribute("y2",sy(hand.y));
+    this.arm.style.stroke=s.scapBad?"var(--bad)":mix("--slack",t*.75);
+    this.bar.setAttribute("cx",hand.x);this.bar.setAttribute("cy",sy(hand.y));
+    this.hand.setAttribute("cx",hand.x);this.hand.setAttribute("cy",sy(hand.y));
+    // cote épaules / barre
+    if(this.o.dim){const yy=sy(Math.max(S.y,hc.y)+11),bx=s.barRefX??hand.x;this.dimV.setAttribute("x1",S.x);this.dimV.setAttribute("x2",S.x);this.dimV.setAttribute("y1",sy(S.y));this.dimV.setAttribute("y2",yy);this.dimL.setAttribute("x1",bx);this.dimL.setAttribute("x2",S.x);this.dimL.setAttribute("y1",yy);this.dimL.setAttribute("y2",yy);
+      for(const [l,x] of[[this.dimA,bx],[this.dimB,S.x]]){l.setAttribute("x1",x);l.setAttribute("x2",x);l.setAttribute("y1",yy-1.4);l.setAttribute("y2",yy+1.4);}
+      const d=S.x-bx;this.dimT.setAttribute("x",(bx+S.x)/2+(Math.abs(d)<6?(d>=0?6:-6):0));this.dimT.setAttribute("y",yy-2);this.dimT.textContent=(d>=0?"+":"−")+Math.abs(d).toFixed(0)+" cm";}
+    if(this.o.handle){for(const c of[this.hRing,this.hDot,this.hHit]){c.setAttribute("cx",H.x);c.setAttribute("cy",sy(H.y));}}
+    // labels
+    this.labels.innerHTML="";
+    for(const L of(s.labels||[])){if(L.o<=0.01)continue;const tt=el("text",{x:L.x,y:sy(L.y),"font-size":L.fs||4.4,"font-weight":700,"text-anchor":L.anchor||"middle",fill:L.c||"var(--fg)","font-family":"Inter Tight, Inter, system-ui, sans-serif",opacity:L.o},this.labels);tt.textContent=L.t;}
+  }
+}
+/* vue de face : flexion de barre */
+class Inset{
+  constructor(svg,clicEl){this.svg=svg;this.clicEl=clicEl;svg.innerHTML="";
+    el("line",{x1:0,y1:58,x2:200,y2:58,stroke:"var(--line)","stroke-width":1.2},svg);
+    this.g=el("g",{},svg);
+    this.p1=el("rect",{x:22,y:12,width:12,height:46,rx:2,fill:"var(--bg3)",stroke:"var(--line)"},this.g);
+    this.p2=el("rect",{x:166,y:12,width:12,height:46,rx:2,fill:"var(--bg3)",stroke:"var(--line)"},this.g);
+    this.bar=el("path",{fill:"none","stroke-width":3.4,"stroke-linecap":"round"},this.g);
+    this.h1=el("rect",{x:76,width:9,height:9,rx:3,fill:"var(--body)"},this.g);this.h2=el("rect",{x:115,width:9,height:9,rx:3,fill:"var(--body)"},this.g);
+    this.tx=el("text",{x:100,y:11,"text-anchor":"middle","font-size":11,"font-weight":800,fill:"var(--slack)","font-family":"Inter Tight, Inter, system-ui, sans-serif"},svg);this.tx.textContent="clic";
+  }
+  draw(slack,lift){const b=slack*8,ly=-clamp(lift,0,12)*1.6;this.g.setAttribute("transform",`translate(0 ${ly})`);
+    this.bar.setAttribute("d",`M 6 35 L 28 35 Q 100 ${35-b*2} 172 35 L 194 35`);this.bar.style.stroke=mix("--slack",slack);
+    const yb=35-b*0.95-4.5;this.h1.setAttribute("y",yb);this.h2.setAttribute("y",yb);
+    const o=slack>0.85&&lift<0.5?1:0;this.tx.setAttribute("opacity",o);if(this.clicEl)this.clicEl.textContent=slack>0.85?"slack pris":"";}
+}
+/* ===== MÉDIAS ===== */
+document.querySelectorAll(".slot").forEach(f=>{const m=MEDIA[f.dataset.media];if(!m)return;
+  if(m.src){f.classList.add("full");f.innerHTML=(m.type==="video"?`<video src="${m.src}" controls playsinline preload="metadata"></video>`:`<img src="${m.src}" alt="${m.label}">`)+`<figcaption>${m.label}</figcaption>`;}
+  else f.innerHTML=`<div class="ic">${m.type==="video"?"🎬":"✏️"}</div><div><b>Média à venir</b>${m.label}</div>`;});
+
+/* ===== HERO ===== */
+const hero=new Figure(document.getElementById("heroFig"),{});
+const heroJ=solve({mode:"tradi",arm:66,H:{x:-32,y:61},p:3});
+(function heroLoop(ts){const k=(Math.sin(ts/1400)+1)/2;hero.draw(heroJ,{tension:.7+.3*k,grow:.6+.4*k,ham:.55+.3*k});requestAnimationFrame(heroLoop);})(0);
+
+/* ===== SIMULATEUR ===== */
+const PRESETS={tradi:[["Squatte la barre",-26,52],["Cible tradi",-32,61],["Fesses en l'air",-34,74],["Il recule",-42,64]],sumo:[["Squatte la barre",-20,42],["Cible sumo",-25,46],["Fesses en l'air",-30,62],["Il recule",-36,50]]};
+const sim={mode:"tradi",arm:66,p:0,H:{x:-32,y:61}};
+const simFig=new Figure(document.getElementById("simFig"),{handle:true,locus:true,dim:true});
+let simJ=solve(sim),anim=null;
+function setZone(txt,c){const z=document.getElementById("zone");z.textContent=txt;z.style.setProperty("--zc",c);}
+function simRender(){
+  simJ=solve(sim);if(!simJ)return;const M=metrics(simJ);
+  simFig.draw(simJ,{tension:clamp(.25+sim.p*.12,0,1),grow:0});
+  document.getElementById("dxV").textContent=(M.dx>=0?"+":"−")+Math.abs(M.dx).toFixed(1);
+  document.getElementById("mT").textContent=M.torso.toFixed(0)+"°";document.getElementById("mH").textContent=M.hip.toFixed(0)+"°";document.getElementById("mK").textContent=M.knee.toFixed(0)+"°";
+  let t="",d=M.dx;
+  if(sim.mode==="tradi"){
+    if(d>9){setZone("Très devant","var(--bad)");t="Épaules très devant : buste presque horizontal, gros bras de levier sur le dos. La barre va vouloir partir vers l'avant, il faut des dorsaux énormes pour la retenir.";}
+    else if(d>2){setZone("Zone cible tradi","var(--ok)");t="Aisselles au-dessus ou juste devant la barre, bras légèrement inclinés vers l'arrière. Les dorsaux tiennent la barre contre les tibias.";}
+    else if(d>=-3){setZone("Au-dessus de la barre","var(--slack)");t="Buste plus vertical, plus de genoux. Jouable si les tibias ne poussent pas la barre, mais on se rapproche d'un squat.";}
+    else{setZone("Derrière la barre","var(--bad)");t="Épaules derrière la barre : les hanches sont trop en arrière, les bras tirent la barre vers toi et le poids part sur les talons.";}
+  }else{
+    if(d>6){setZone("Trop devant (sumo)","var(--bad)");t="Trop devant pour un sumo : tu transformes ton sumo en tradi pieds écartés, la barre part vers les orteils.";}
+    else if(d>2){setZone("Légèrement devant","var(--slack)");t="Légèrement devant : possible avec un gros dos, mais tu perds une partie de l'avantage hanches / adducteurs.";}
+    else if(d>=-3){setZone("Zone cible sumo","var(--ok)");t="Épaules au-dessus de la barre, buste haut, hanches proches de la barre : c'est le wedge qui fait la position.";}
+    else{setZone("Derrière","var(--bad)");t="Hanches trop basses ou trop en arrière : elles devront remonter avant que la barre bouge.";}
+  }
+  let extra="";
+  if(M.gap<0)extra+=`<span class="w">Tibias devant la barre : ils la poussent vers l'avant. OK pour attraper, pas pour partir.</span>`;
+  if(sim.p<-0.4){const hy=hipYFor(simJ,3);if(hy!=null&&hy>sim.H.y+0.3)extra+=`<span class="w">Rétraction : avec les omoplates en protraction, tu garderais ce buste avec des hanches ${(hy-sim.H.y).toFixed(1)} cm plus hautes. Là, tu paies de la ROM.</span>`;}
+  else if(sim.p>0.4){const hy=hipYFor(simJ,-4);if(hy!=null&&sim.H.y>hy+0.3)extra+=`<span class="g">Protraction : si tu rétractais à fond, il faudrait descendre les hanches de ${(sim.H.y-hy).toFixed(1)} cm pour garder ce buste.</span>`;}
+  document.getElementById("msg").innerHTML=t+extra;
+}
+function presets(){const box=document.getElementById("presets");box.innerHTML="";PRESETS[sim.mode].forEach(([n,x,y],i)=>{const b=document.createElement("button");b.className="chip";b.textContent=n;b.onclick=()=>{box.querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));b.classList.add("on");tweenHip({x,y});};box.appendChild(b);});}
+function tweenHip(to){const from={...sim.H},t0=performance.now(),dur=650;cancelAnimationFrame(anim);
+  (function f(now){const k=clamp((now-t0)/dur,0,1),e=1-Math.pow(1-k,3)+Math.sin(k*Math.PI)*0.04*(1-k);const H={x:lerp(from.x,to.x,e),y:lerp(from.y,to.y,e)};if(solve({...sim,H}))sim.H=H;simRender();if(k<1)anim=requestAnimationFrame(f);})(t0);}
+function seg(id,cb){const s=document.getElementById(id);s.querySelectorAll("button").forEach(b=>b.onclick=()=>{s.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");cb(b.dataset.v);});}
+seg("modeSeg",v=>{sim.mode=v;presets();const P=PRESETS[v][1];tweenHip({x:P[1],y:P[2]});});
+seg("armSeg",v=>{sim.arm=+v;if(!solve(sim)){sim.H=v<66?{x:sim.H.x,y:sim.H.y-6}:sim.H;}simRender();});
+document.getElementById("pR").oninput=e=>{const old=sim.p;sim.p=+e.target.value;if(!solve(sim))sim.p=old;simRender();};
+(function drag(){const svg=document.getElementById("simFig");let on=false;
+  const toW=(ev)=>{const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());return{x:q.x,y:TOP-q.y};};
+  svg.addEventListener("pointerdown",ev=>{const w=toW(ev);if(Math.hypot(w.x-sim.H.x,w.y-sim.H.y)>16)return;on=true;svg.setPointerCapture(ev.pointerId);cancelAnimationFrame(anim);document.getElementById("simHint").style.opacity=0;document.querySelectorAll("#presets .chip").forEach(c=>c.classList.remove("on"));});
+  svg.addEventListener("pointermove",ev=>{if(!on)return;const w=toW(ev);const H={x:clamp(w.x,-52,-6),y:clamp(w.y,34,96)};if(solve({...sim,H})){sim.H=H;simRender();}else{const H2={x:H.x,y:sim.H.y};if(solve({...sim,H:H2})){sim.H=H2;simRender();}}});
+  const up=()=>{on=false;};svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);})();
+presets();simRender();
+
+/* ===== EXPÉRIENCE A ===== */
+const aFig=new Figure(document.getElementById("aFig"),{dim:true}),aIn=new Inset(document.getElementById("aInset"),document.getElementById("aClic"));
+let aMode=0,aT=0,aAnim=null;const A0={x:-33,y:68};
+function aState(t,mode){let H={...A0},flex=.15,lift=0,drift=0,slack=0,ten=.08,hipPre=0;
+  if(!mode){const t1=ease(clamp(t/.45,0,1)),t2=ease(clamp((t-.45)/.55,0,1));flex=.15+.85*t1;H.y+=6*t1+6*t2;H.x+=1*t1+1.5*t2;hipPre=6*t1;lift=9*t2;drift=3.5*t2;}
+  else{const t1=ease(clamp(t/.3,0,1)),t2=ease(clamp((t-.3)/.7,0,1));flex=0;slack=t1;ten=.35+.65*t1;H.y+=7*t2;H.x+=2.5*t2;lift=9*t2;}
+  const m=MODES.tradi;return{J:solve({mode:"tradi",arm:66,H,p:mode?2:0,flex,hand:{x:m.bx+drift,y:BAR_Y+lift}}),slack,ten,lift,drift,hipPre,flex};}
+function aRender(){const s=aState(aT,aMode);if(!s.J)return;aFig.draw(s.J,{tension:s.ten,barRefX:MODES.tradi.bx,labels:aMode?[{t:"tout se tend",x:-20,y:110,c:"var(--slack)",o:clamp(aT*4,0,1)*(1-clamp((aT-.3)*4,0,1))}]:[{t:"le dos prend le slack",x:-20,y:110,c:"var(--bad)",o:clamp(aT*3,0,1)*(1-clamp((aT-.5)*4,0,1))},{t:"la barre part devant",x:-20,y:110,c:"var(--bad)",o:clamp((aT-.55)*4,0,1)}]});
+  aIn.draw(s.slack,s.lift);
+  document.getElementById("aH").textContent=(aMode?0:s.hipPre).toFixed(1)+" cm";document.getElementById("aD").textContent="+"+s.drift.toFixed(1)+" cm";document.getElementById("aB").textContent=D(s.J.phi).toFixed(0)+"°";
+  document.getElementById("aTxt").innerHTML=aMode?"<b class='c-ok'>Le slack a été pris avant.</b> Au moment de pousser, il n'y a plus de jeu : la barre décolle tout de suite, hanches et épaules montent ensemble, l'angle du dos ne change presque pas, la barre reste à la verticale du milieu du pied.":"<b class='c-bad'>Personne ne retient la barre.</b> La charge prend le slack à ta place : le haut du dos s'enroule, les épaules partent encore plus devant et les hanches montent <i>avant</i> que la barre bouge. Puis la barre décolle loin des tibias (effet pendule) : bras de levier énorme sur le dos.";}
+seg("aSeg",v=>{aMode=+v;aT=0;document.getElementById("aT").value=0;aRender();});
+document.getElementById("aT").oninput=e=>{aT=+e.target.value;cancelAnimationFrame(aAnim);aRender();};
+document.getElementById("aPlay").onclick=()=>{cancelAnimationFrame(aAnim);const t0=performance.now();(function f(now){aT=clamp((now-t0)/2200,0,1);document.getElementById("aT").value=aT;aRender();if(aT<1)aAnim=requestAnimationFrame(f);})(t0);};
+aRender();
+
+/* ===== EXPÉRIENCE B ===== */
+const bFig=new Figure(document.getElementById("bFig"),{dim:true}),bIn=new Inset(document.getElementById("bInset"),document.getElementById("bClic"));
+const B0={mode:"tradi",arm:66,H:{x:-31,y:63},p:2},bBase=solve(B0);let bOpt="tight",bD=0;
+function bRender(){const d=bD,J0=bBase,phi=J0.phi;let J,txt,slack=0,ten=.3,bad=false,lift=0;
+  if(bOpt==="tight"){J=J0;slack=d;ten=.3+.7*d;txt="<b class='c-ok'>Rien ne bouge. Tout se tend.</b> L'effort de redressement part dans la barre : elle plie, les disques font clic. Tu viens de prendre le slack. C'est exactement la position recherchée.";}
+  else if(bOpt==="loose"){const ph=phi+R(11)*d,u={x:Math.cos(ph),y:Math.sin(ph)},n={x:Math.sin(ph),y:-Math.cos(ph)},L=J0.L;const w={x:J0.H.x+L*u.x-J0.hand.x,y:J0.H.y+L*u.y-J0.hand.y},wn=w.x*n.x+w.y*n.y,disc=wn*wn-(w.x*w.x+w.y*w.y-J0.arm*J0.arm);let p=2;if(disc>=0){const r1=-wn+Math.sqrt(disc),r2=-wn-Math.sqrt(disc);p=Math.abs(r1-2)<Math.abs(r2-2)?r1:r2;}
+    J=solve({...B0,phi:ph,p});ten=.05;bad=d>.15;txt=`<b class='c-bad'>Le buste monte, les épaules restent accrochées à la barre.</b> Elles se font tirer hors de leur place (+${Math.max(0,p-2).toFixed(1)} cm de jeu dans la ceinture scapulaire). Au décollage, ce jeu se reprend d'un coup : les épaules repartent devant et le dos s'enroule.`;}
+  else if(bOpt==="retract"){const p=2-6*d,ph=phi+R(4)*d;const tmp={...J0,u:{x:Math.cos(ph),y:Math.sin(ph)},n:{x:Math.sin(ph),y:-Math.cos(ph)}};const hy=hipYFor(tmp,p);const H={x:J0.H.x,y:hy??J0.H.y};J=solve({...B0,H,phi:ph,p});ten=.15;const drop=J0.H.y-H.y;txt=`<b class='c-bad'>Tu te « redresses » en serrant les omoplates : tes bras raccourcissent.</b> Bassin bloqué, c'est impossible : soit la barre monte, soit le bassin doit descendre de <b class="num">${drop.toFixed(1)} cm</b>. Plus de ROM, rien de gagné.`;}
+  else{const ph=phi+R(11)*d,u={x:Math.cos(ph),y:Math.sin(ph)},n={x:Math.sin(ph),y:-Math.cos(ph)},L=J0.L,p=2;const S={x:J0.H.x+L*u.x+p*n.x,y:J0.H.y+L*u.y+p*n.y};const q=J0.arm*J0.arm-Math.pow(S.x-J0.hand.x,2);const hy=S.y-Math.sqrt(Math.max(0,q));lift=Math.max(0,hy-BAR_Y);J=solve({...B0,phi:ph,hand:{x:J0.hand.x,y:BAR_Y+lift}});ten=.5;slack=lift>0?1:d;txt=`<b class='c-bad'>La barre décolle de ${lift.toFixed(1)} cm sans que tes jambes aient poussé.</b> C'est un good morning : le dos a fait le premier travail et la position de départ est déjà perdue.`;}
+  bFig.draw(J,{tension:ten,scapBad:bad,barRefX:J0.hand.x});bIn.draw(slack,lift);document.getElementById("bTxt").innerHTML=txt;}
+document.querySelectorAll("#bOpts .chip").forEach(c=>c.onclick=()=>{document.querySelectorAll("#bOpts .chip").forEach(x=>x.classList.remove("on"));c.classList.add("on");bOpt=c.dataset.v;bRender();});
+document.getElementById("bD").oninput=e=>{bD=+e.target.value;bRender();};bRender();
+
+/* ===== LECTEURS (méthode / erreurs) ===== */
+function makePlayer({fig,inset,kf,range,play,dur,onStep,labels}){
+  let t=0,raf=null;
+  const st=(t)=>{const i=Math.min(Math.floor(t),kf.length-2),f=ease(clamp(t-i,0,1)),a=kf[i],b=kf[i+1],o={};for(const k in a)if(typeof a[k]==="number")o[k]=lerp(a[k],b[k]??a[k],f);return o;};
+  function render(){const s=st(t);const m=MODES.tradi;const J=solve({mode:"tradi",arm:66,H:{x:s.hx,y:s.hy},p:s.p,flex:s.flex,hand:{x:m.bx+(s.drift||0),y:BAR_Y+(s.lift||0)}});if(!J)return;
+    fig.draw(J,{tension:s.ten,grow:s.grow,barRefX:m.bx,labels:labels?labels(t,J):[]});if(inset)inset.draw(s.slack,s.lift||0);onStep&&onStep(t);}
+  const r=document.getElementById(range);r.oninput=e=>{cancelAnimationFrame(raf);t=+e.target.value;render();};
+  const go=(to)=>{cancelAnimationFrame(raf);const from=t,t0=performance.now(),d=Math.abs(to-from)*dur;(function f(now){const k=d?clamp((now-t0)/d,0,1):1;t=lerp(from,to,k);r.value=t;render();if(k<1)raf=requestAnimationFrame(f);})(t0);};
+  document.getElementById(play).onclick=()=>{t=0;r.value=0;render();setTimeout(()=>go(kf.length-1),250);};
+  render();return{go};}
+const near=(t,k)=>clamp(1-Math.abs(t-k)*1.6,0,1);
+const MK=[
+  {hx:-26,hy:52,p:0,ten:0,grow:0,slack:0,lift:0,flex:0},
+  {hx:-26,hy:52,p:3,ten:.55,grow:1,slack:0,lift:0,flex:0},
+  {hx:-26,hy:52,p:3,ten:.9,grow:1,slack:1,lift:0,flex:0},
+  {hx:-32,hy:61,p:3,ten:.9,grow:1,slack:1,lift:0,flex:0},
+  {hx:-30,hy:70,p:3,ten:1,grow:1,slack:1,lift:9,flex:0}];
+const stepsEl=[...document.querySelectorAll("#steps li")];
+const mPlayer=makePlayer({fig:new Figure(document.getElementById("mFig"),{dim:true}),inset:new Inset(document.getElementById("mInset"),document.getElementById("mClic")),kf:MK,range:"mT",play:"mPlay",dur:1300,
+  onStep:t=>{const k=Math.round(t);stepsEl.forEach((li,i)=>li.classList.toggle("on",i===k));},
+  labels:(t,J)=>[{t:"squatte",x:J.H.x-4,y:J.H.y-10,o:near(t,0)},{t:"↕ grandis",x:J.T.x-10,y:J.T.y+16,c:"var(--grow)",o:near(t,1)},{t:"clic",x:J.hand.x+12,y:J.hand.y+24,c:"var(--slack)",o:near(t,2)},{t:"↑ hanches (hinge)",x:J.H.x-2,y:J.H.y+10,c:"var(--hinge)",o:near(t,3)},{t:"pousse le sol",x:6,y:-4.5,fs:3.8,c:"var(--wedge)",o:near(t,4)}]});
+stepsEl.forEach((li,i)=>li.onclick=()=>mPlayer.go(i));
+const EK=[
+  {hx:-31,hy:74,p:0,ten:0,flex:.55,lift:0,drift:0},
+  {hx:-40,hy:68,p:0,ten:0,flex:.55,lift:0,drift:0},
+  {hx:-25,hy:53,p:0,ten:.1,flex:.6,lift:0,drift:0},
+  {hx:-31,hy:68,p:0,ten:.05,flex:.85,lift:0,drift:0},
+  {hx:-29,hy:79,p:0,ten:.05,flex:.95,lift:9,drift:3.5}];
+const ECAP=[["1 · Hanches hautes, bras mous","Aucune tension : le haut du dos est déjà devant, les épaules pendent, le slack est entier."],["2 · Il recule","Les hanches cherchent les ischios. La barre ne bouge pas : la distance barre-corps grandit, le poids part sur les talons."],["3 · Il plonge le bassin","Le bassin descend, mais rien ne le tire : les épaules restent devant, le dos reste rond, les genoux poussent la barre."],["4 · Il tire","Premier effort : les hanches remontent à leur vraie hauteur avant que la barre bouge. Le plongeon n'a servi à rien."],["5 · La barre décolle loin","Dos rond, barre devant le milieu du pied, épaules très en avant. Toute la position a été perdue avant même le décollage."]];
+makePlayer({fig:new Figure(document.getElementById("eFig"),{dim:true}),kf:EK,range:"eT",play:"ePlay",dur:1100,
+  onStep:t=>{const k=Math.round(t);document.getElementById("eCap").textContent=ECAP[k][0];document.getElementById("eTxt").textContent=ECAP[k][1];}});
+
+/* ===== CHECKLIST + NAV ===== */
+document.querySelectorAll("#check li").forEach(li=>li.onclick=()=>li.classList.toggle("done"));
+const links=[...document.querySelectorAll("nav.toc a")],secs=links.map(a=>document.querySelector(a.getAttribute("href")));
+function onScroll(){const h=document.documentElement;document.getElementById("bar").style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+"%";
+  let cur=0;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<140)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur&&h.scrollTop>200));}
+addEventListener("scroll",onScroll,{passive:true});onScroll();
+
+</script>
+
+
+</body></html>
