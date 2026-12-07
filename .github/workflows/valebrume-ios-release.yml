@@ -1,4 +1,4 @@
-name: Valebrume iOS 2.7 Release
+name: GA Coaching iOS - Bilan de séance
 on:
   push:
     branches:
@@ -25,8 +25,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-        with:
-          ref: 2f0b81e65e029231d2230c6149dff0b10cf00220
 
       - name: Node.js
         uses: actions/setup-node@v7
@@ -61,15 +59,6 @@ jobs:
           npm run build
           npx cap sync ios
 
-      - name: Préparer version iOS/Android
-        shell: bash
-        run: |
-          set -euo pipefail
-          ANDROID_VERSION_CODE=$((100000 + GITHUB_RUN_NUMBER))
-          IOS_BUILD_NUMBER="$(date -u +%Y%m%d%H%M%S)"
-          node scripts/set-store-version.mjs "2.7" "$ANDROID_VERSION_CODE" "$IOS_BUILD_NUMBER"
-          echo "IOS_BUILD_NUMBER=$IOS_BUILD_NUMBER" >> "$GITHUB_ENV"
-
       - name: Installer la clé API App Store Connect
         shell: bash
         env:
@@ -86,6 +75,21 @@ jobs:
           cp "$ASC_KEY_PATH" "$ASC_ALTOOL_DIR/AuthKey_${APP_STORE_CONNECT_KEY_ID}.p8"
 
           echo "ASC_KEY_PATH=$ASC_KEY_PATH" >> "$GITHUB_ENV"
+
+      - name: Vérifier la version dans App Store Connect
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+        run: node scripts/submit-app-store.mjs select-version
+
+      - name: Préparer version iOS/Android
+        shell: bash
+        run: |
+          set -euo pipefail
+          ANDROID_VERSION_CODE=$((100000 + GITHUB_RUN_NUMBER))
+          IOS_BUILD_NUMBER="$(date -u +%Y%m%d%H%M%S)"
+          node scripts/set-store-version.mjs "$RELEASE_VERSION" "$ANDROID_VERSION_CODE" "$IOS_BUILD_NUMBER"
+          echo "IOS_BUILD_NUMBER=$IOS_BUILD_NUMBER" >> "$GITHUB_ENV"
 
       - name: Vérifier Xcode et le schéma
         shell: bash
@@ -148,7 +152,7 @@ jobs:
       - name: Conserver l'IPA
         uses: actions/upload-artifact@v7
         with:
-          name: ga-coaching-ios-2.7-run-${{ github.run_number }}
+          name: ga-coaching-ios-${{ env.RELEASE_VERSION }}-run-${{ github.run_number }}
           path: ${{ runner.temp }}/ios-export/*.ipa
           if-no-files-found: error
           retention-days: 30
@@ -161,3 +165,9 @@ jobs:
         run: |
           set -euo pipefail
           xcrun altool             --upload-app             --type ios             --file "$IPA_PATH"             --apiKey "$APP_STORE_CONNECT_KEY_ID"             --apiIssuer "$APP_STORE_CONNECT_ISSUER_ID"
+
+      - name: Soumettre la mise à jour à App Review
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+        run: node scripts/submit-app-store.mjs submit

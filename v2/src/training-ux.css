@@ -65,6 +65,132 @@
 .training-page .training-ux-session-details .training-session-v11 {
   margin: 13px;
 }
+.training-session-gauges {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 236px), 1fr));
+  gap: 12px;
+}
+.training-session-gauge {
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.training-session-gauge legend {
+  width: 100%;
+  padding: 0;
+  margin-bottom: 7px;
+  color: #d7dce6;
+  font-size: 12px;
+  font-weight: 800;
+}
+.training-session-gauge__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.training-session-gauge__value {
+  color: #b7bfcc;
+  font-weight: 650;
+}
+.training-session-gauge__value[data-recorded="true"] {
+  color: #f3cb78;
+  font-weight: 800;
+}
+.training-session-gauge__options {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(44px, 1fr));
+  gap: 4px;
+}
+.training-session-gauge[data-field="hydrationLiters"] {
+  container: training-water-gauge / inline-size;
+}
+.training-session-gauge[data-field="hydrationLiters"] .training-session-gauge__options {
+  grid-template-columns: repeat(3, minmax(44px, 1fr));
+}
+@container training-water-gauge (min-width: 284px) {
+  .training-session-gauge[data-field="hydrationLiters"] .training-session-gauge__options {
+    grid-template-columns: repeat(6, minmax(44px, 1fr));
+  }
+}
+.training-session-gauge__option,
+.training-session-gauge__zero {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid #605035;
+  border-radius: 10px;
+  background: #101927;
+  color: #f5e5c4;
+  font: 750 12px/1 system-ui, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.training-session-gauge__option {
+  display: grid;
+  grid-template-rows: 24px auto;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  border-color: #394354;
+  color: #b7bfcc;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.training-session-gauge__option img {
+  grid-area: 1 / 1;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.training-session-gauge__option img:last-of-type,
+.training-session-gauge__option[data-filled="true"] img:first-of-type {
+  visibility: hidden;
+}
+.training-session-gauge__option[data-filled="true"] img:last-of-type {
+  visibility: visible;
+}
+.training-session-gauge__option[data-filled="true"] {
+  border-color: #695532;
+  color: #f3cb78;
+}
+.training-session-gauge__option[aria-pressed="true"] {
+  border-color: #e7b84d;
+  background: #241e19;
+}
+.training-session-gauge__zero {
+  margin-top: 5px;
+  padding: 0 12px;
+}
+.training-session-gauge__zero[aria-pressed="true"] {
+  border-color: #f2d189;
+  background: #e7b84d;
+  color: #231909;
+}
+.training-session-gauge button:focus-visible {
+  outline: 2px solid #f6d79e;
+  outline-offset: 1px;
+}
+.training-session-gauge button:disabled {
+  cursor: default;
+}
+.training-session-gauge__hint {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 6px;
+  color: #b7bfcc;
+  font-size: 12px;
+}
+@media (max-width: 700px) {
+  .training-session-gauges {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .training-page .training-ux-planned {
   display: inline-flex;
   justify-content: center;
