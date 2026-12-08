@@ -5,6 +5,8 @@ import vm from 'node:vm'
 
 const folder=new URL('../public/valebrume/ultimate/',import.meta.url)
 const app=vm.createContext({})
+// Older Android WebViews do not provide these built-ins.
+vm.runInContext('delete Array.prototype.findLast; delete Object.hasOwn',app)
 for(const file of ['chapter/roster.js','chapter/animations.js','chapter/terrain.js','chapter/art.js','chapter/combat.js',
  'chapter/rooms.js','dungeon-layouts.js','forest/layout.js','chapter/music.js','blops.js']){
  vm.runInContext(readFileSync(new URL(file,folder),'utf8'),app,{filename:file})

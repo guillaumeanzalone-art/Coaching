@@ -37,7 +37,7 @@ const translations={
 const introFor=id=>id==='portier'?3.55:id==='nameless'?4.8:id==='louis'?4.5:translations[id]?2.6:0;
 const cooldown=(t,u)=>Math.max(0,(t||0)-u);
 function make(data,id,x,y,now,{summoned=false,owner=null}={}){
- const boss=Object.hasOwn(data,'id'),kind=boss?data.id:Object.keys(roster.lava).find(k=>roster.lava[k]===data);
+ const boss=Object.prototype.hasOwnProperty.call(data,'id'),kind=boss?data.id:Object.keys(roster.lava).find(k=>roster.lava[k]===data);
  return {id,x,y,chapterKind:kind,statueId:boss?kind:null,type:boss?'boss':'wolf',name:data.name,r:data.r,
   max:data.hp,hp:data.hp,damage:data.damage,speed:data.speed,theme:data.theme,artScale:data.scale,summoned,chapterOwner:owner,
   cd:.8+(id%5)*.11,slow:0,flash:0,chapter:{dir:PI/2,turn:0,born:now,intro:introFor(kind),transitioned:false}};

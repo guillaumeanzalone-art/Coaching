@@ -9,8 +9,9 @@ Profil QA isolé, prises dans le Canvas réel. Les vues des anciens étages cons
 | Secteur | Captures |
 |---|---|
 | Pieds et ombres à Amore | [Marvin](amore-marvin-ancrage.png) · [Clara Magicarpe](amore-magicarpe-ancrage.png) |
-| Catacombes | [Cryptes oubliées](donjon-catacombes-chapitre.png) · [Profondeurs](donjon-profondeurs-chapitre.png) · [Jonathan](boss-jonathan-gwerotaur.png) |
+| Catacombes | [Cryptes oubliées](donjon-catacombes-chapitre.png) · [Profondeurs](donjon-profondeurs-chapitre.png) · [Jumeaux](boss-jumeaux-catacombes.png) · [Jonathan](boss-jonathan-gwerotaur.png) |
 | Terres de Cendre | [Salle volcanique](donjon-terres-cendre-chapitre.png) · [Portier, introduction](boss-portier-introduction.png) · [Portier, invocations](boss-portier-fournaise.png) · [Yannick solaire](boss-yannick-solaire.png) |
+| Fin du Royaume des Blops | [Vol de la couronne](boss-roi-blop-vol-couronne.png) |
 | Nouvelles étapes | [Célia](boss-celia-vide.png) · [Le Sans-Nom](boss-six-seven.png) · [Flop](boss-flop-honeypixel.png) · [Louis](boss-louis.png) · [Maxence](boss-maxence.png) |
 
 ## Amore

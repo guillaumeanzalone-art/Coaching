@@ -8,7 +8,7 @@ const entrances={20:'Crypte des Jumeaux',30:'Sanctuaire du Gwerotaur',38:'Fourna
 const navigation=new Map();
 function enabled(f){return f>=16&&f<=45;}
 function build(f,seed,classic,elite){
- const dedicated=Object.hasOwn(entrances,f),wIndex=elite?3:(f+seed>>>0)%sizes.length;
+ const dedicated=Object.prototype.hasOwnProperty.call(entrances,f),wIndex=elite?3:(f+seed>>>0)%sizes.length;
  const [w,h]=dedicated?(f===20?[432,336]:[480,368]):sizes[wIndex];
  const b={x:180-w/2,y:108,w,h};
  const point=(x,y)=>[Math.round(b.x+(x-22)*w/316),Math.round(b.y+(y-108)*h/292)];

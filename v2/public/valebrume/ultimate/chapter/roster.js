@@ -50,11 +50,16 @@ function wave(f,elite,seed){
   {from:36,groups:[['basalt','magmablob','imp'],['obsidian','soul','salamander','magmablob'],['salamander','imp','obsidian','magmablob']]},
   {from:42,groups:[['obsidian','soul','imp','magmablob'],['basalt','imp','salamander','magmablob'],['salamander','imp','obsidian','soul','magmablob']]},
  ];
- const p=pools.findLast(o=>f>=o.from);if(!p||f>45)return [];
+ if(f<31||f>45)return [];
+ let pool=pools[0];
+ for(const candidate of pools){
+  if(f<candidate.from)break;
+  pool=candidate;
+ }
  if(elite&&f>=42&&f<=44)return ['lion','imp','magmablob'];
  if(elite&&f>=36)return ['basalt','obsidian','imp'];
- const index=((Math.imul(seed,2246822519)^Math.imul(f,2654435761))>>>0)%p.groups.length;
- return p.groups[index].slice();
+ const index=((Math.imul(seed,2246822519)^Math.imul(f,2654435761))>>>0)%pool.groups.length;
+ return pool.groups[index].slice();
 }
 root.VBChapterRoster={boss,unscheduled,lava,names,attacks,oldBossFloors,bossFloor,checkpoint,custom,wave};
 })(globalThis);
