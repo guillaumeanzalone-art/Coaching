@@ -52,7 +52,9 @@ run={torment,treeVersion:1,level:1,xp:0,next:24,powers:new Set(),ranks:{},loot:0
 const bossFloor=B.bossFloor,checkpoint=B.checkpoint;
 function showEntrance(label,subtitle,appearance=UI.room(run?.route)){
  const host=$('roomEntrance'),banner=document.createElement('div'),name=document.createElement('strong'),sub=document.createElement('small');
+ const duration=appearance.feedback?1650:800;
  banner.className='room-entrance-card';
+ banner.style.setProperty('--room-arrival-duration',duration+'ms');
  if(appearance.feedback)banner.dataset.feedback='true';
  if(floor===T.FLOOR&&!appearance.feedback)banner.dataset.twins='true';
  if(appearance.color)banner.style.setProperty('--entrance-tone',appearance.color);
@@ -62,7 +64,7 @@ function showEntrance(label,subtitle,appearance=UI.room(run?.route)){
  setTimeout(()=>{
   if(host.children[0]!==banner)return;
   host.hidden=true;host.replaceChildren();advanceLootReveal();
- },1740);
+ },duration+90);
 }
 function balanceEncounter(preserve=false){
  const side=run.side||null,depth=side?X.sideDungeons[side].biome+floor-1:floor;

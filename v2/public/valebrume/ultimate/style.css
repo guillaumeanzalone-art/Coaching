@@ -180,13 +180,13 @@ footer{flex-wrap:wrap;gap:4px}footer>div{flex:1;min-width:72px}footer button{pad
 /* Entrance title is decorative only: no extra pause, input lock or save state. */
 #roomEntrance{position:absolute;inset:23% 10% auto;pointer-events:none;z-index:8;display:grid;place-items:center}
 #roomEntrance[hidden]{display:none}
-.room-entrance-card{display:grid;gap:4px;text-align:center;padding:8px 18px;background:linear-gradient(90deg,transparent,#14251fe8 22%,#14251fe8 78%,transparent);color:#f6dca5;text-shadow:0 2px 3px #000;animation:room-arrival 1.65s both;max-width:100%}
+.room-entrance-card{display:grid;gap:4px;text-align:center;padding:8px 18px;background:linear-gradient(90deg,transparent,#14251fe8 22%,#14251fe8 78%,transparent);color:#f6dca5;text-shadow:0 2px 3px #000;animation:room-arrival var(--room-arrival-duration,800ms) both;max-width:100%}
 .room-entrance-card strong{font-size:clamp(15px,4vw,23px);line-height:1.15}.room-entrance-card small{font-size:11px;letter-spacing:1.2px;text-transform:uppercase}
 @keyframes room-arrival{0%{opacity:0;transform:translateY(-8px)}12%,60%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-3px)}}
 #powers .power-chip{border-color:var(--power-tone);color:var(--power-tone)}
 #modal button[data-action^="power-"]{background:linear-gradient(120deg,#35473b,#24352d);border-left-width:4px;min-height:64px}
 #modal button[data-action^="power-"] strong{color:var(--rarity,#f3e2be);font-size:15px}
-@media(prefers-reduced-motion:reduce){.room-entrance-card{animation:room-arrival-reduced 1.65s both}@keyframes room-arrival-reduced{0%,60%{opacity:1}100%{opacity:0}}}
+@media(prefers-reduced-motion:reduce){.room-entrance-card{animation-name:room-arrival-reduced}@keyframes room-arrival-reduced{0%,60%{opacity:1}100%{opacity:0}}}
 
 /* Combat readability: power list, synergy entry and elite route. */
 #modal button[data-action="build-synergies"]{border:1px solid #d5bd85;background:linear-gradient(115deg,#514535,#2f4037)}

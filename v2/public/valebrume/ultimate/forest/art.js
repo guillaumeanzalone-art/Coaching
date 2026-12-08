@@ -11,9 +11,28 @@ const pixel=(g,x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(Math.round(x),Math.
 const inside=(b,x,y)=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h;
 const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
 const rand=(x,y,n=0)=>((Math.imul(x+41,73856093)^Math.imul(y+17,19349663)^n)>>>0)%997/997;
+const tones={ground:'saturate(.73) brightness(.92)',brush:'saturate(.64) brightness(.77)'};
+const tintedAtlases=new Map();
 let buffer=null,bufferKey='';
-function tile(g,tiles,mask,x,y){
+function atlas(tiles,tone){
  const src=get(tiles);
+ if(!src||!tone)return src;
+ const key=tiles+':'+tone;
+ if(tintedAtlases.has(key))return tintedAtlases.get(key);
+ const tinted=root.document?.createElement('canvas');
+ if(!tinted)return src;
+ tinted.width=src.naturalWidth;tinted.height=src.naturalHeight;
+ const ctx=tinted.getContext('2d');
+ if(!ctx||!('filter' in ctx))return src;
+ // Apply the original colour treatment once per atlas. A filter on every
+ // drawImage makes a new room expensive to rasterize, even in a cached layer.
+ ctx.filter=tones[tone];
+ ctx.drawImage(src,0,0);
+ tintedAtlases.set(key,tinted);
+ return tinted;
+}
+function tile(g,tiles,mask,x,y,tone){
+ const src=atlas(tiles,tone);
  if(!src)return false;
  const [sx,sy]=assets.tiles[tiles].cells[mask];
  g.drawImage(src,sx,sy,16,16,x,y,16,16);
@@ -54,19 +73,17 @@ function paint(g,room){
  for(let y=b.y-64;y<b.y+b.h+48;y+=16)for(let x=b.x-48;x<b.x+b.w+48;x+=16){
   const wet=mask(x,y,liquid),dense=mask(x,y,tangle),sick=mask(x,y,corruption);
   const floor=mask(x,y,grass),choice=rand(x,y,seed);
-  g.filter=wet?'none':dense?'saturate(.64) brightness(.77)':'saturate(.73) brightness(.92)';
   const ok=wet?waterTile(g,wet,toned,x,y)
-   :dense?tile(g,'brush',0,x,y)
-   :sick?tile(g,'gel',15^sick,x,y)
-   :toned&&floor===0&&moss(choice)?tile(g,'ruins',0,x,y)
-   :floor===15&&choice>.76?tile(g,'rock',0,x,y):tile(g,'trail',floor,x,y);
+   :dense?tile(g,'brush',0,x,y,'brush')
+   :sick?tile(g,'gel',15^sick,x,y,'ground')
+   :toned&&floor===0&&moss(choice)?tile(g,'ruins',0,x,y,'ground')
+   :floor===15&&choice>.76?tile(g,'rock',0,x,y,'ground'):tile(g,'trail',floor,x,y,'ground');
   if(!ok)pixel(g,x,y,16,16,wet?'#256874':dense?'#25472b':sick?'#543e69':floor>7?'#446343':'#756444');
   if(!wet&&!dense&&!sick&&choice>.96){
    pixel(g,x+4,y+11,1,3,'#637d44');
    pixel(g,x+3,y+10,3,1,phase==='royal'?'#deb06b':'#d48eaa');
   }
  }
- g.filter='none';
  for(const bridge of bridges){
   const {x,y,w,h}=bridge;
   pixel(g,x-w/2-2,y-h/2,w+4,h,'#4a4733');

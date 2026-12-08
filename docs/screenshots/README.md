@@ -21,6 +21,8 @@
 
 [Forêt des Malices](donjon-foret-des-malices.png) · [Crypte](donjon-crypte.png) · [Cimetière](donjon-cimetiere.png) · [Terres de Cendre](donjon-terres-de-cendre.png) · [Néant](donjon-neant.png) · [Cauchemar](donjon-cauchemar.png)
 
+[Arrivée à l’étage 12 par une porte élite physique](donjon-transition-elite.png), contrôle paysage en 844 × 390 px après l’optimisation des transitions.
+
 ## Boss
 
 - [Blop Violet](boss-blop-violet.png) et [Roi Blop Rouge](boss-roi-blop.png).

@@ -44,6 +44,55 @@ test('the forest camera pans without changing world coordinates or zoom during a
   assert.equal(start.y, plan.forest.entry[1])
 })
 
+test('forest rooms reuse tinted atlases and apply no filter to individual terrain tiles', () => {
+  const canvases = []
+  function context() {
+    return {
+      filter: 'none', draws: [],
+      drawImage(source) { this.draws.push({ source, filter: this.filter }) },
+      fillRect() {}, translate() {},
+    }
+  }
+  const artRuntime = vm.createContext({
+    Image: class { complete = true; naturalWidth = 64; naturalHeight = 64 },
+    document: {
+      createElement() {
+        const ctx = context()
+        const canvas = { getContext: () => ctx }
+        canvases.push(canvas)
+        return canvas
+      },
+    },
+  })
+  for (const file of ['forest/assets.js', 'forest/art.js']) {
+    vm.runInContext(readFileSync(new URL(file, engine), 'utf8'), artRuntime)
+  }
+
+  const output = context()
+  const room = F.layout(1, 21)
+  const next = F.layout(2, 21, room.layout)
+  artRuntime.VBForestArt.drawGround(output, room)
+  const firstRoom = canvases[0]
+  const atlases = canvases.slice(1)
+  assert.ok(atlases.length > 1)
+  for (const atlas of atlases) {
+    const [{ filter }] = atlas.getContext().draws
+    assert.match(filter, /^saturate\(/)
+    assert.equal(atlas.getContext().draws.length, 1)
+  }
+  artRuntime.VBForestArt.drawGround(output, room)
+  assert.equal(canvases.length, 1 + atlases.length)
+  assert.equal(output.draws.at(-1).source, firstRoom)
+  artRuntime.VBForestArt.drawGround(output, next)
+  const nextRoom = canvases[atlases.length + 1]
+  for (const roomCanvas of [firstRoom, nextRoom]) {
+    const draws = roomCanvas.getContext().draws
+    assert.ok(draws.length > 100)
+    assert.ok(draws.every(({ filter }) => filter === 'none'))
+    assert.ok(draws.some(({ source }) => atlases.includes(source)))
+  }
+})
+
 test('album discovers old socketed cards and keeps discovery independently of inventory counts', () => {
   const bag = B.normalize()
   B.collectKillLoot(bag, { hp: 0, blop: 'rose' }, 1, 0, () => 0)

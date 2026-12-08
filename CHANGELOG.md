@@ -1,5 +1,11 @@
 # Historique des modifications
 
+## 8 décembre 2026 · Changement de salle
+
+- Les variantes teintées des atlas forestiers sont calculées une seule fois. La construction du sol de chaque salle réutilise ces atlas sans filtre par tuile. Le bandeau d’entrée dure 800 ms et reste décoratif.
+- Dans Edge, en 844 × 390 et avec CPU ralenti ×4, le délai médian entre la validation et la présentation de la nouvelle salle est passé de 1 416 ms à 76 ms sur les mêmes 12 transitions forestières. La mesure inclut la rasterisation Canvas et deux demandes de rafraîchissement. Les entrées par le menu des portes et par les passages physiques ont également été vérifiées en paysage. [Entrée dans une salle élite](docs/screenshots/donjon-transition-elite.png)
+- Build Vite réussi, 451 tests automatisés réussis. Vérification du menu des portes également effectuée en 1 280 × 720.
+
 ## 8 décembre 2026 · Branche de développement partagée
 
 - Réunion du développement local dans `89ca24c` et de l’historique mobile jusqu’à `c4c4409`, fusionné dans `fe6e1de`. Le lot comprend Amore, la Forêt des Malices et les biomes suivants, les combats et sauvetages, le loot au sol, les cartes, l’inventaire, les augmentations, la fin de run, le Parangon, les statues et les Tourments.
