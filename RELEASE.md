@@ -19,6 +19,8 @@ Le [premier essai du chapitre](https://github.com/guillaumeanzalone-art/Coaching
 
 Le [contrôle sur macOS ARM](https://github.com/guillaumeanzalone-art/Coaching/actions/runs/48096519339) a ensuite été annulé par GitHub avant compilation faute d’exécuteur. Le workflow manuel utilise désormais le pool standard `macos-26-intel` pour les builds sans publication. Les builds avec publication gardent leur configuration. [Exécuteurs GitHub](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
 
+**Build de contrôle iOS 2.9 réussi.** Le workflow 11 a archivé, signé et exporté `ga-coaching-ios-2.9-run-11` depuis `fb4bcd120a5efc8a006c1f8085e7b312d07f4c63` sur `develop/valebrume`. L’étape App Store Connect / TestFlight a été ignorée avec `publish=false`. L’artefact GitHub expire le 7 janvier 2027 à 20 h 08 UTC. [Workflow](https://github.com/guillaumeanzalone-art/Coaching/actions/runs/48149386337) · [Artefact IPA](https://github.com/guillaumeanzalone-art/Coaching/actions/runs/48149386337/artifacts/16209738828)
+
 ## Vérification locale
 
 Depuis la racine du dépôt, travailler sur `develop/valebrume` ou un commit précis de cette branche. Dans `v2/` :
