@@ -1,0 +1,112 @@
+{
+  "version": "1.0.0",
+  "name": "Untitled Map",
+  "exportDate": "2026-12-03T21:15:27.421164Z",
+  "engine": "pixellab-map-editor",
+  "mapConfig": {
+    "tileSize": 16,
+    "dimensions": {
+      "width": 112,
+      "height": 61,
+      "pixelWidth": 1792,
+      "pixelHeight": 976
+    },
+    "boundingBox": {
+      "maxX": 110,
+      "maxY": 59,
+      "minX": -1,
+      "minY": -1
+    }
+  },
+  "terrains": [
+    {
+      "id": 5,
+      "name": "dark organic forest humus scattered with soft bioluminescent purple fungal caps and subtle mycelial threads, featuring gentle colour variation and soft medium depth shadows",
+      "color": "#15803d",
+      "baseTileId": "e4d36b02-6f33-4c3c-b9ab-94d8423b2632",
+      "walkable": null
+    },
+    {
+      "id": 6,
+      "name": "thick woodland earth covered in a dense matted layer of decaying leaves and pine needles, featuring moderate surface texture and soft ambient shadows",
+      "color": "#9ca3af",
+      "baseTileId": "bca6386b-9dce-4961-87b3-93bff2533a9a",
+      "walkable": null
+    },
+    {
+      "id": 3,
+      "name": "dense olive-green village turf featuring intricate blade-by-blade micro-texture, scattered dry patches, deeply shadowed undergrowth, and bright sunlit tips",
+      "color": "#9ca3af",
+      "baseTileId": "f23592a3-ebfd-462e-acb1-720c226a3492",
+      "walkable": null
+    },
+    {
+      "id": 4,
+      "name": "pale limestone paving stones with complex weathered grain, subtle warm ivory and sandy beige tonal shifts, deep narrow joints, and bright sun-lit highlights",
+      "color": "#f59e0b",
+      "baseTileId": "964a4336-e039-455e-93ca-b4274552ce7a",
+      "walkable": null
+    },
+    {
+      "id": 1,
+      "name": "calm shallow blue-green pond water with subtle gentle ripples in muted teal tones, featuring soft medium highlights and shadows for depth",
+      "color": "#2563eb",
+      "baseTileId": "cf725793-1bbc-48cd-a0b2-9e4a8b6b632e",
+      "walkable": false
+    },
+    {
+      "id": 2,
+      "name": "short muted moss-green grass on flat village ground with subtle olive variation and sparse tiny patches of dry earth, rendered with soft medium shading",
+      "color": "#22c55e",
+      "baseTileId": "1123fe27-7b43-4285-9267-fde43928c580",
+      "walkable": null
+    }
+  ],
+  "tilesets": [
+    {
+      "id": "17dbfac1-d3e1-40d5-84ff-8e8b99a9c8fc",
+      "filename": "calm shallow blue-green pond water with subtle gentle ripples in muted teal tones, featurin-ac07a04e.png",
+      "lowerTerrain": "calm shallow blue-green pond water with subtle gentle ripples in muted teal tones, featuring soft medium highlights and shadows for depth",
+      "upperTerrain": "short muted moss-green grass on flat village ground with subtle olive variation and sparse tiny patches of dry earth, rendered with soft medium shading",
+      "lowerTerrainId": 1,
+      "upperTerrainId": 2,
+      "transitionSize": 0.25,
+      "transitionDescription": "thin crumbling muddy dirt retaining wall with embedded pebbles and damp patches, showing a modest natural cut face with soft medium depth shading",
+      "tileSize": 16,
+      "gridLayout": "4x4",
+      "wangIndexMapping": "standard",
+      "view": "high top-down"
+    },
+    {
+      "id": "97f60b61-c453-4e37-aa0f-a949ddb0e8c6",
+      "filename": "dense olive-green village turf featuring intricate blade-by-blade micro-texture, scattered-bb004414.png",
+      "lowerTerrain": "dense olive-green village turf featuring intricate blade-by-blade micro-texture, scattered dry patches, deeply shadowed undergrowth, and bright sunlit tips",
+      "upperTerrain": "pale limestone paving stones with complex weathered grain, subtle warm ivory and sandy beige tonal shifts, deep narrow joints, and bright sun-lit highlights",
+      "lowerTerrainId": 3,
+      "upperTerrainId": 4,
+      "transitionSize": 0.1,
+      "transitionDescription": "thin irregular seam where pale limestone pavers meet olive grass, featuring micro-cracks and weathered stone edges with soft cast shadows",
+      "tileSize": 16,
+      "gridLayout": "4x4",
+      "wangIndexMapping": "standard",
+      "view": "high top-down"
+    },
+    {
+      "id": "237ffd21-8495-437e-9878-abd88f7c4bc4",
+      "filename": "dark organic forest humus scattered with soft bioluminescent purple fungal caps and subtle-1bc41660.png",
+      "lowerTerrain": "dark organic forest humus scattered with soft bioluminescent purple fungal caps and subtle mycelial threads, featuring gentle colour variation and soft medium depth shadows",
+      "upperTerrain": "thick woodland earth covered in a dense matted layer of decaying leaves and pine needles, featuring moderate surface texture and soft ambient shadows",
+      "lowerTerrainId": 5,
+      "upperTerrainId": 6,
+      "transitionSize": 0.25,
+      "transitionDescription": "thin low crumbling muddy dirt rim embedded with small worn pebbles and damp darker moisture patches, featuring moderate surface texture and gentle depth",
+      "tileSize": 16,
+      "gridLayout": "4x4",
+      "wangIndexMapping": "standard",
+      "view": "high top-down"
+    }
+  ],
+  "overlays": [],
+  "background": null,
+  "mapId": "cf6541fe-5da4-4a77-b4bd-5ec2d6f4ba7c"
+}

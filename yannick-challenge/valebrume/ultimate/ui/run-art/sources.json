@@ -1,0 +1,299 @@
+{
+  "provider": "PixelLab",
+  "folder": "644b9235-d36e-4796-a7f3-9f6260af7a6b",
+  "assets": {
+    "end-background": {
+      "asset": "acbf6137-97c8-5708-afe6-fd358f8afa63",
+      "job": "7a5ac3d1-6d3f-4eb4-8101-ebc17fce268d"
+    },
+    "end-frame": {
+      "asset": "0fa8a828-f8a9-5446-8262-c60916206518",
+      "job": "b7d9668c-2f2e-4ad9-9b8d-baae9dc394c0"
+    },
+    "victory": {
+      "asset": "b69a775c-1464-5b53-a67b-011708c2b7e6",
+      "job": "cab1b6fb-c80a-4c84-b4f1-3fec6ce344f3"
+    },
+    "defeat": {
+      "asset": "9d31836a-9d7e-5237-85cd-9e8639a9db3a",
+      "job": "b9d02126-e8d9-4252-b68b-892044b9395f"
+    },
+    "amore-button": {
+      "asset": "44588432-c5b9-5496-966a-e3f6d4621a4a",
+      "job": "046d0c7b-4276-4e26-95a3-1a3187d1866e"
+    },
+    "augment-background": {
+      "asset": "5194436a-da82-5292-97bd-e75043108de9",
+      "job": "d8bc4d79-215c-40ca-80f5-ff660b41f593"
+    },
+    "level-crest": {
+      "asset": "cc5ade28-28a6-5e47-8e55-c0109008235e",
+      "job": "18d786fd-90ae-4f66-aa9a-93f3a8dc060c"
+    },
+    "augment-frame": {
+      "asset": "8f51fec8-b3c4-583d-b4b4-233b5bf2705e",
+      "job": "95a265d5-1ffd-40a9-abed-491709cd846b"
+    },
+    "fusion-frame": {
+      "asset": "95556e4d-ccb5-5618-acd5-701528f21166",
+      "job": "9ce901b3-388b-4d77-b645-8ee546b2b771"
+    },
+    "synergy": {
+      "asset": "2f2bbd20-d781-5e75-acbf-a535b86389cf",
+      "job": "8b58be60-b2d0-4658-8049-aac1936df314"
+    },
+    "fusion-reaper": {
+      "asset": "444f2d97-a1fe-53a1-8795-84977d0321f7",
+      "job": "e1ab7e3f-2243-4374-ad3c-a904a53dc453"
+    },
+    "ember": {
+      "asset": "d5666743-43b1-538d-b5f0-60ffac252252",
+      "job": "30e6540d-d4d4-4e9d-bfea-4400767c6ac1"
+    },
+    "storm": {
+      "asset": "8c5fbbc3-8ba5-5189-a263-a07a37e24b17",
+      "job": "a6416bca-6690-440a-b473-4bca376c6fef"
+    },
+    "frost": {
+      "asset": "2b0ac39a-e15d-5883-8875-a9a7b4f4a91a",
+      "job": "05dfd3c6-1851-4881-b16c-6b11f3230207"
+    },
+    "corruption": {
+      "asset": "8cc88073-9984-58dc-9553-98b57c2ce506",
+      "job": "ac71a909-9faa-4ed7-b123-ef6772f15c41"
+    },
+    "vitality": {
+      "asset": "8d4b2bbe-0710-5ab5-af9b-55a89e26c2a5",
+      "job": "398901e0-7ec0-49dd-bfcf-4f21a5adc7f0"
+    },
+    "mastery": {
+      "asset": "5e9a3738-0461-5c57-9a7f-67a589edcb0f",
+      "job": "1fbb924c-9398-4e2d-b3c6-d778d360824b"
+    },
+    "bastion": {
+      "asset": "5646dd54-b8f9-5f08-89ae-244104c4b56c",
+      "job": "3dd2d2be-44da-4835-a97b-8a77a6cb1d6b"
+    },
+    "fist-art": {
+      "asset": "e45eaa4c-e14f-5a82-896a-ba18af464f0f",
+      "job": "1748d283-a653-403a-b771-4df1bb6cdf67"
+    },
+    "sword-art": {
+      "asset": "891567f2-fce8-5c2b-ad01-835ab223e498",
+      "job": "f1e65817-44b1-425a-bb46-b29bdbf40bf6"
+    },
+    "reroll": {
+      "asset": "9e74fd68-76c9-537d-93d1-037c44d289dd",
+      "job": "2bf49b7f-3c1c-4350-b1bf-4d52a06784a7"
+    },
+    "rank-gem": {
+      "asset": "a3b7cdce-2324-5d28-8228-cc32d6327120",
+      "job": "8fc36ff1-b35f-4866-a499-69e8fd8e5a09"
+    },
+    "separator": {
+      "asset": "f5f17309-2bcc-5620-8038-ad55dedf8e1f",
+      "job": "f89dc10f-7e8a-46ba-a022-5105fb8b0ae1"
+    },
+    "selection": {
+      "asset": "05b26202-12bf-55b7-ab45-a80640b1b283",
+      "job": "49a6cd8a-99ae-4d48-83b7-2366ddec0b32"
+    },
+    "fusion-wildfire": {
+      "asset": "a64fbfb0-5e80-5471-996a-b6a06d746a1f",
+      "job": "55d0b495-1d1b-427a-99d5-3cbbfe4f54fd"
+    },
+    "fusion-polar": {
+      "asset": "8094ec2d-acfb-5877-af78-c2066c2b6159",
+      "job": "7a5ec388-501f-4eac-bc97-43d92755e548"
+    },
+    "fusion-frostfire": {
+      "asset": "61a79f2b-e66c-571e-83b3-7c2eb3bc0c71",
+      "job": "ccc0f561-5601-4bf9-8180-37fa57e6dd92"
+    },
+    "fusion-venomstorm": {
+      "asset": "f49fe526-95be-5ea3-8ad3-82c5b1c2e59f",
+      "job": "20e45685-34c0-4b9b-b169-108d4676f6ee"
+    },
+    "fusion-bloodstone": {
+      "asset": "33df691a-7cb8-5524-a891-27013a504d32",
+      "job": "2a2a657a-75d9-4c3b-a7ca-ddd8574b4175"
+    },
+    "fusion-titan": {
+      "asset": "fcc615c3-59fd-51bd-84f1-dd1a38304b18",
+      "job": "a6a770d0-4947-4d5c-9a3c-8974eb59d088"
+    },
+    "fusion-warstorm": {
+      "asset": "931ce373-f599-5930-b8ab-50e47d817f89",
+      "job": "958cd9fe-44d3-4d4f-aa6b-35be3314eebc"
+    },
+    "floor": {
+      "asset": "38f90954-3ff1-57c9-b780-195b48f9b295",
+      "job": "12c2d9f1-b8a0-439a-a006-4b4857db8076"
+    },
+    "room": {
+      "asset": "ff1080cb-8910-5bf0-82e8-5f69fcb52f04",
+      "job": "4c6f9722-99c6-40f4-822e-c914d7052aee"
+    },
+    "kill": {
+      "asset": "f1a85d22-cd44-572d-a921-bb78bd59b310",
+      "job": "1d9ce8c3-bcce-422c-90f2-c25b5aae9232"
+    },
+    "boss": {
+      "asset": "3dc24f36-a35c-554d-83a3-9ea416944199",
+      "job": "da4dfd54-9dff-45b3-ae7a-f3f74dd5a3e6"
+    },
+    "clock": {
+      "asset": "c9b9a88a-681e-5377-be63-a3a887f4da7f",
+      "job": "e7f631a9-decb-407d-abad-eabc81c4ce3f"
+    },
+    "record": {
+      "asset": "a2a68468-66af-59e0-ab78-644024673925",
+      "job": "80a5d7df-5356-49a2-a045-2c7a20e9d27e"
+    },
+    "essence": {
+      "asset": "77b41658-f7ac-5cef-b415-499b237d1aa7",
+      "job": "3e5fe7c2-b87b-42d9-8388-66648e82dc81"
+    },
+    "empty-bag": {
+      "asset": "51b01dbb-e86e-503f-bdc7-0fb74b36f791",
+      "job": "f8f295c9-3301-47dc-97a6-25fd6423d59b"
+    },
+    "amore": {
+      "asset": "6c165ed1-0531-5542-abf6-fbcbc8e669d8",
+      "job": "5eb8c078-bf31-4522-b0e8-fc68979f9dd2"
+    },
+    "reward": {
+      "asset": "627c5a32-5c6b-5c15-a280-5646e436f14d",
+      "job": "3dadaf35-6c58-4574-a73d-3e53338e060a"
+    },
+    "fx-sword": {
+      "asset": "ac25500b-23ae-5f3a-a514-2d2c0e1694ad",
+      "job": "25852aae-c236-4bb6-8112-9d9cd001f4fb"
+    },
+    "fx-dash": {
+      "asset": "34584eed-31f3-51c6-b660-7fdc0830b8f7",
+      "job": "5b5ba078-c4a4-46fc-8f69-acff3fdc31f7"
+    },
+    "fx-fist": {
+      "asset": "64a61baf-7da5-5af0-b0d4-cee2ec96765d",
+      "job": "e18c9142-8e83-444c-8d35-a25198039b7b"
+    },
+    "fx-crit": {
+      "asset": "1ea8958a-3584-5a0a-a27b-c2ebadbdafc3",
+      "job": "f73176fd-0ef0-465d-8b75-c796f79d4639"
+    },
+    "fx-steal": {
+      "asset": "ac394660-7235-53af-bdb1-6f6a3a0450cc",
+      "job": "46350c3f-bf9f-4b6f-ab3e-f6adb889cf6a"
+    },
+    "fx-overshoot": {
+      "asset": "f760e9c8-01e3-56b7-b93e-211aa7eead4e",
+      "job": "12885c54-ed57-44f4-8060-889ed30274da"
+    },
+    "synergy-frame": {
+      "asset": "195d31dd-a214-558b-86ee-c241e1cbb5de",
+      "job": "21532f4d-cf8d-484c-bede-09eee70f0ce7"
+    },
+    "connector": {
+      "asset": "ad08bc29-bad1-54f1-a4d7-a4fa0ab66248",
+      "job": "6f4b2028-72b6-45af-9ae1-8afd258a7e2a"
+    },
+    "fx-fire": {
+      "asset": "3faad3e3-026f-5109-9778-7e40e1a43b69",
+      "job": "6dd7082c-4ee3-4055-91c2-6767b89b162b"
+    },
+    "fx-ice": {
+      "asset": "26bd4c90-2d4d-5cfa-abad-8c12e1db5896",
+      "job": "dc645a3d-6fa8-48e8-8bd4-be3183173cbd"
+    },
+    "fx-corruption": {
+      "asset": "4f31f2ff-62a5-5718-a444-816dd387f483",
+      "job": "77868a03-311a-4af3-9983-f2c711e4ce98"
+    },
+    "fx-chain": {
+      "asset": "28cf983b-5d18-5aa0-8763-2e24aa5916bc",
+      "job": "6c4343b0-2ed7-41a8-bd50-cec008a0ce1e"
+    },
+    "fx-fusion": {
+      "asset": "23b8e997-9de2-5369-b859-494eb7346371",
+      "job": "4ff7353e-bd22-46c1-bc27-e29cbb83e312"
+    },
+    "fx-riposte": {
+      "asset": "8f77fab8-5927-5904-b174-571e305e22c4",
+      "job": "04c2ae6a-af84-4caf-8e98-fb84efb035b4"
+    },
+    "power-last-breath": {
+      "asset": "6f6d284c-af84-5f9d-ae5c-d42314c73640",
+      "job": "ac712f15-d620-4295-a4ac-fb8106fb5a25"
+    },
+    "power-blade-dance": {
+      "asset": "8212487c-7ecd-560a-9ca7-6daa1e3b3593",
+      "job": "6c2aa678-1cd6-4443-a9b9-61af70c27849"
+    },
+    "fx-fist-motion": {
+      "asset": "35e0b289-24aa-5edd-a705-57b2e38b5282",
+      "job": "3a3a064f-5c18-49e9-9c34-9ebd4c2e9421",
+      "frames": 5
+    },
+    "fx-sword-motion": {
+      "asset": "88f45e0f-cd2f-51c3-89f7-4df7d7b726dc",
+      "job": "d9f49232-f7fe-403c-8d98-c4201e7866fb",
+      "frames": 5
+    },
+    "fx-dash-motion": {
+      "asset": "705bc807-ddbc-5f11-bd61-5ef0da624776",
+      "job": "7e15e907-6d8d-4f1d-97c4-afece5fc261c",
+      "frames": 5
+    },
+    "fx-perfect": {
+      "asset": "1ac4e923-d9f2-5540-aebf-3df143fb235c",
+      "job": "2079b5f8-f367-4097-a355-397dc97137d4",
+      "variant": 0
+    },
+    "fx-finisher": {
+      "asset": "bce14a85-697a-54ec-a8fe-c5cb98147fe8",
+      "job": "9ea2d854-d549-4a8d-87d4-7c4e1e3fe430",
+      "variant": 0
+    },
+    "power-fist-fire": {
+      "asset": "88e5f159-fd50-5436-b10c-34865ce3830c",
+      "job": "5159c6b7-587d-4ccd-8fbb-d6a83f6882bd",
+      "variant": 0
+    },
+    "power-sword-ice": {
+      "asset": "86262dc8-b698-5298-89ba-44b419846175",
+      "job": "daa702a9-d302-4bff-8ec3-c0317ec07d20",
+      "variant": 2
+    },
+    "power-fist-blood": {
+      "asset": "057197c7-18e7-5655-9902-e99858fe5bc3",
+      "job": "764fcbb1-c086-4b14-a079-6dd2e7400ddc",
+      "variant": 1
+    },
+    "power-sword-blood": {
+      "asset": "4eba18b7-03f9-5d81-9ff4-e1e511ceced2",
+      "job": "c948c6ee-325e-47d4-9da6-067f9bcdfbb0",
+      "variant": 2
+    },
+    "power-sword-fire": {
+      "asset": "f1a83793-19b4-5da0-b28b-c293ccac4c94",
+      "job": "e9bdcb86-1542-465d-9405-b0c5380e2264",
+      "variant": 0
+    },
+    "power-fist-ice": {
+      "asset": "5f3dc1f3-8de5-5de2-9c2f-d99ebbc592d0",
+      "job": "6812143a-205a-4251-b893-200c035c726b",
+      "variant": 3
+    },
+    "power-fist-storm": {
+      "asset": "aeedc375-3604-5ace-b95a-1f9e6de1b028",
+      "job": "fd8ed507-81ed-4c1c-bb91-1e6a7003846f",
+      "variant": 1
+    },
+    "power-sword-storm": {
+      "asset": "520c7b6d-0f50-5e36-b78f-6de61cbde87a",
+      "job": "af90a9c2-9cd9-4d94-bb64-636748399fb1",
+      "variant": 1
+    }
+  }
+}

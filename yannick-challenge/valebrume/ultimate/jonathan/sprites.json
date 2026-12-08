@@ -1,0 +1,40 @@
+{
+  "boss": {
+    "cell": [
+      96,
+      96
+    ],
+    "columns": [
+      "south", "south-east", "east", "north-east", "north", "north-west", "west", "south-west"
+    ],
+    "rows": [
+      "rotations"
+    ],
+    "image": "../boss-characters/jonathan.webp",
+    "baseline_y": [92, 94, 94, 92, 91, 92, 94, 94]
+  },
+  "dialogue": {
+    "image": "dialogue-cadre.png",
+    "size": [
+      720,
+      144
+    ],
+    "portrait_rect": [
+      25,
+      24,
+      88,
+      88
+    ],
+    "name_anchor": [
+      140,
+      17
+    ],
+    "text_anchor": [
+      140,
+      57
+    ],
+    "portraits": [
+      "../boss-characters/jonathan-portrait.webp"
+    ]
+  }
+}

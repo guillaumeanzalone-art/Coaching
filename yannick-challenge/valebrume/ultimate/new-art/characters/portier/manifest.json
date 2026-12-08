@@ -1,0 +1,33 @@
+{
+  "id": "portier",
+  "athleteId": "alexandre",
+  "directions": [
+    "south",
+    "south-east",
+    "east",
+    "north-east",
+    "north",
+    "north-west",
+    "west",
+    "south-west"
+  ],
+  "animations": {
+    "idle": {
+      "file": "idle.webp",
+      "cellWidth": 68,
+      "cellHeight": 68,
+      "framesPerDirection": 1,
+      "loop": true
+    },
+    "comedic": {
+      "file": "comedic.webp",
+      "cellWidth": 92,
+      "cellHeight": 92,
+      "framesPerDirection": 9,
+      "frameDurationMs": 120,
+      "loop": false
+    }
+  },
+  "layout": "Rows are directions, columns are frames. Original 88px frames centered in 92px cells.",
+  "spawn": false
+}

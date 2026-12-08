@@ -1,0 +1,79 @@
+{
+  "provider": "PixelLab",
+  "actors": {
+    "clara": {
+      "id": "74b03e69-c783-4a17-9e8e-bd0f5f00201f",
+      "group": "b77d65d1-fae8-4e6f-8a73-3c5938e5c38d",
+      "frames": 9
+    },
+    "marvin": {
+      "id": "447586a5-21b0-41aa-bc83-123180e0dd47",
+      "group": "aae9aaf2-52c7-4bba-87f1-5379f993ff25",
+      "frames": 9
+    },
+    "clemence": {
+      "id": "c8f4f471-9603-433f-9342-ebbebf7bac95",
+      "group": "d9a3985f-d315-48b0-b91f-b3237a2115e0",
+      "frames": 9
+    }
+  },
+  "images": {
+    "rouge": {
+      "id": "1f5f1a03-1ece-57da-8dfe-27c32ce9de51",
+      "job": "e9a50849-2275-49dd-afee-6fb79aa20779"
+    },
+    "jole": {
+      "id": "41fb87be-4182-5fd1-9521-6fd3d9b3bc3f",
+      "job": "800593ba-ef39-430a-8d96-092234795895"
+    },
+    "noan": {
+      "id": "ad9ca0bd-5723-57ef-b51c-bb4224dbb4ac",
+      "job": "d928401d-6860-4230-b8bd-275cd94f30e3"
+    },
+    "gwer": {
+      "id": "b29cb1b1-ba4f-5d0c-addc-7ff2654d1198",
+      "job": "46cf41ef-f19e-4dd8-bf0e-324dd53f8ec2"
+    },
+    "jonathan": {
+      "id": "97fe0482-25f5-5ef5-9ce9-1cd2e79369cd",
+      "job": "d1e27ff8-bd13-46d8-9163-11defb544e99"
+    },
+    "pedestal": {
+      "id": "229abde3-452e-5874-b7bd-3758b69796bb",
+      "job": "a26af024-84a0-4543-a8b2-c3e2a60fa10c"
+    },
+    "workshop": {
+      "id": "c3127c33-0ad2-5161-8f5a-e40aa50a0fa4",
+      "job": "3cf2358c-e612-4360-8d67-30aa560538f0"
+    },
+    "torment-emblem": {
+      "id": "d9e33bd3-6501-5a5a-8d14-291333b12dd2",
+      "job": "0e6047d4-88e4-4ea3-8021-d04a49a22c29"
+    },
+    "torment-frame": {
+      "id": "3f965e47-20ab-58b0-94bb-928dab60daae",
+      "job": "c291ea9e-490e-4ba6-a4ed-52488524589b"
+    },
+    "violet": {
+      "id": "d7f2d4e1-4cc7-5f8e-8e3b-6ce0438d077f",
+      "job": "cbac1dff-6987-4ca0-992b-653326616894"
+    },
+    "torment-basic": {
+      "id": "26b45aec-8e7b-5eba-a4d2-d78a827ef619",
+      "job": "0503e071-b221-4f4f-a729-9dabc0e57b2a"
+    },
+    "torment-ascendant": {
+      "id": "8531bf0a-6873-5623-978d-0fb09cf9b735",
+      "job": "cd257a7b-7d4b-4c57-8bbe-d8b3fcdc3152"
+    },
+    "torment-apex": {
+      "id": "a8cdca7c-9286-5e25-9818-a0956533bb25",
+      "job": "477bd56b-d259-424c-92e3-090f6408ffdb"
+    },
+    "build-sparks": {
+      "id": "6c7c64c6-9da1-580e-8191-cafc97f96171",
+      "job": "a54f9583-7ed2-43e7-84f1-80f8c495140a"
+    }
+  },
+  "pieces": "Native pixel crops of each statue according to VBEndgame.regions(id)."
+}
