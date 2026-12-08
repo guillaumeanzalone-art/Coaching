@@ -32,6 +32,14 @@ Entrée autonome · [index.html](v2/public/valebrume/ultimate/index.html). Les s
 
 ## Preuves et limites
 
+### Validation de jouabilité du 8 décembre
+
+- Candidat du build iOS `fb4bcd1` et arbre de jeu identique au commit `a79b37b`. `npm run build` réussi et 461 tests sur 461.
+- Dans Edge, profil isolé en 932 × 430. Marche dans Amore jusqu’au portail, nouvelle expédition, deux premiers combats aux poings, fermeture des portes sans changement des choix, reprise de l’étage 2 avec les mêmes ennemis, puis passage physique vers l’étage 3. Ouverture de l’inventaire vérifiée en mode standard.
+- En 844 × 390, joystick et attaque simultanés, appuis rapides sans zoom et esquive tactile en ville. Scènes de boss contrôlées dans le navigateur depuis des étages préparés.
+- Sur l’émulateur Android, moteur autonome, passages 31 → 38, paysage, retour portrait et reprise du MP3 après mise en arrière-plan. Le parcours depuis l’accueil de coaching reste bloqué sur la WebView 83 de cet émulateur.
+- Coopération simulée hôte et invité. Les paquets répétés ont conservé trois invocations de Portier, un seul Yannick solaire et des récompenses sans doublon. Les tests sur appareils physiques et avec deux comptes authentifiés restent à faire.
+
 - Le build Vite, l’APK Android de débogage et les 461 tests de `node --test` ont réussi pour le chapitre des Catacombes et des Terres de Cendre. [Historique des vérifications](CHANGELOG.md).
 - Les captures récentes proviennent d’un navigateur local et d’un profil QA. Certaines scènes sont préparées avec un étage ou un déblocage choisi pour la capture. [Galerie et méthode](docs/screenshots/README.md).
 - La WebView Chrome 83 de l’ancien émulateur Android échoue sur le bundle principal de GA Coaching. Le moteur du Donjon Ultime y a été validé directement avec le pont Capacitor, avec passage natif de 412 × 843 à 915 × 412, retour portrait, et vérification de six salles et d’une composition volcanique. Le prochain contrôle doit inclure une WebView récente et la navigation depuis un compte connecté.
