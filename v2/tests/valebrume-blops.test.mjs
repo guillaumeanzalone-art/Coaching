@@ -6,13 +6,13 @@ const drop=(B,bag,blop,rarity=0)=>B.collectKillLoot(bag,{hp:0,blop},1,0,(()=>{co
 const read=n=>readFileSync(new URL('../public/valebrume/ultimate/'+n,import.meta.url),'utf8')
 function setup(storage=new Map()){
  const noop=()=>{},ctx=new Proxy({}, {get:(t,k)=>t[k]??noop,set:(t,k,v)=>(t[k]=v,true)})
- const el=()=>({classList:{add:noop,remove:noop,toggle:noop},style:{setProperty:noop},hidden:false,disabled:false,children:[],dataset:{},getContext:()=>ctx,querySelector:()=>el(),append(...a){this.children.push(...a)},replaceChildren(...a){this.children=a},addEventListener:noop,setAttribute:noop,insertBefore:noop,focus:noop})
+ const el=()=>({classList:{add:noop,remove:noop,toggle:noop},style:{setProperty:noop},hidden:false,disabled:false,children:[],dataset:{},getContext:()=>ctx,querySelector:()=>el(),append(...a){this.children.push(...a)},prepend(...a){this.children.unshift(...a)},replaceChildren(...a){this.children=a},addEventListener:noop,setAttribute:noop,insertBefore:noop,focus:noop})
  const els=new Map(),window={addEventListener:noop},document={body:el(),hidden:false,getElementById:k=>{if(!els.has(k))els.set(k,el());return els.get(k)},createElement:el,addEventListener:noop}
  const sandbox=vm.createContext({window,document,parent:window,location:{search:'?test=1',origin:'https://test.invalid'},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},Image:class{},performance:{now:()=>1000},setInterval:noop,setTimeout:noop,clearTimeout:noop,requestAnimationFrame:noop,URLSearchParams})
  for(const [,file] of read('index.html').matchAll(/<script src="([^"?]+)(?:\?[^"]*)?"/g))if(file!=='game.js')vm.runInContext(read(file),sandbox)
- const hook='window.__test={begin,loadFloor,enemyThink,hit,tick,draw,jonathanSpawn,jonathanSafe,roomCleared,gearPanel,town,lucine,paragon,forge,advanceSouls,gearHit,dmgPlayer,restoreRun,resumeSnapshot,requestBasicAttack,startTownTraining,finishTownTraining,dodge,state:()=>({p,mode,floor,enemies,shots,run,modal,save,room,effects,hazards,shownEssence,souls,jonathanDialogue,clear,clock}),closeModal};'
+ const hook='window.__test={begin,loadFloor,enemyThink,hit,tick,draw,jonathanSpawn,jonathanSafe,roomCleared,gearPanel,town,lucine,paragon,forge,advanceSouls,gearHit,dmgPlayer,restoreRun,resumeSnapshot,requestBasicAttack,startTownTraining,finishTownTraining,dodge,magicarpePanel,choosePower,specialRoom,exitDoors,enterDoor,plannedRoutes,routePanel,interaction,interact,snapshot,receive,settingsPanel,closeLocal,role:role=>{coop={role};partner=role==="host"?makePlayer(205,365):null},state:()=>({p,mode,floor,enemies,shots,run,modal,save,room,effects,hazards,shownEssence,souls,jonathanDialogue,clear,clock,localOpen}),closeModal};'
  vm.runInContext(read('game.js').replace(/\}\)\(\);\s*$/,hook+'})();'),sandbox)
- return {B:sandbox.VBBlops,P:sandbox.VBProgression,T:sandbox.VBTwins,U:sandbox.VBUndead,J:sandbox.VBJonathan,H:sandbox.VBEncounterHealth,A:sandbox.VBAmore,els,t:window.__test}
+ return {B:sandbox.VBBlops,P:sandbox.VBProgression,T:sandbox.VBTwins,U:sandbox.VBUndead,J:sandbox.VBJonathan,H:sandbox.VBEncounterHealth,A:sandbox.VBAmore,X:sandbox.VBExpansion,N:sandbox.VBNewArt,D:sandbox.VBDungeonLayouts,M:sandbox.VBMonsterMotion,forest:sandbox.VBForestLayout,happenings:sandbox.VBHappenings,els,t:window.__test}
 }
 function acceptTwinIntro({t,els}){
  while(t.state().run.twinIntroProgress<11)els.get('modal').children[1].children[0].onclick()
@@ -26,12 +26,78 @@ test('individual equipment persists and cards apply only to compatible equipped 
  assert.equal(stats.damage,24);assert.equal(stats.crit,.1);assert.equal(stats.fireResist,.08);assert.equal(stats.hp,16)
  assert.equal(B.stats(s,'archer').damage,0);assert.ok(B.unsocket(s,sword.id,0));assert.equal(s.cards.bleu,1)
 })
-test('first ten floors use the planned enemy lineup and the royal boss stays on 15',()=>{
- const {B,t}=setup();t.begin()
- for(let n=1;n<=10;n++){t.loadFloor(n);assert.equal(t.state().enemies.map(e=>e.blop).join(),B.floors[n].join())}
- t.loadFloor(15);assert.equal(t.state().enemies[0].blop,'rouge')
- t.loadFloor(16);assert.ok(t.state().enemies.length>0);t.loadFloor(20);assert.ok(t.state().enemies.some(e=>e.type==='boss'))
+test('floors 1–15 use the forest art and only Blop encounters, including elites',()=>{
+ const {B,X,t}=setup();t.begin()
+ for(let n=1;n<=15;n++){
+  for(const route of ['combat','elite']){
+   t.loadFloor(n,route);
+   const state=t.state();
+   assert.equal(state.room.mapArt,'forest');
+   assert.equal(state.enemies.map(e=>e.blop).join(),B.floors[n].join());
+   assert.ok(state.enemies.every(e=>!e.undead));
+   assert.equal(X.biome(n),0);
+   assert.equal(X.musicZone(n),0);
+  }
+ }
+ t.loadFloor(16);
+ assert.ok(t.state().enemies.length>0&&t.state().enemies.every(e=>e.undead));
+ assert.match(t.state().room.name,/Crypte des morts-vivants/);
+ t.loadFloor(20);assert.equal(t.state().enemies.map(e=>e.twin).join(),'jole,noan');
+ assert.match(X.regionName(21),/Cimetière/);
+ assert.notEqual(X.musicZone(20),X.musicZone(21));
 })
+test('a resumed legacy forest encounter replaces the remaining undead and keeps awarded progress',()=>{
+ const {B,U,t,D,forest}=setup();t.begin();t.loadFloor(13,'elite');
+ const saved=JSON.parse(JSON.stringify(t.resumeSnapshot()));
+ saved.room=D.layout(13,saved.run.seed,null,true);
+ saved.p.x=0;saved.p.y=0;saved.run.loot=17;saved.run.earned=21;saved.run.kills=2;
+ saved.enemies=[U.create('goule',41,180,210,13),U.create('spectre',42,210,210,13)];
+ saved.enemies[0].hp=Math.floor(saved.enemies[0].max/2);
+ saved.enemies[0].champion=true;
+ saved.uid=42;
+ const state=t.state();state.save.essence=23;
+ const sword=drop(B,state.save.blops,'rose');
+ const item={...sword,id:'b99'};
+ saved.run.groundLoot={floor:13,drops:[{x:0,y:0,readyAt:1,item}]};
+ assert.ok(t.restoreRun(saved));
+ const resumed=t.state();
+ assert.equal(resumed.room.mapArt,'forest');
+ assert.equal(resumed.enemies.map(e=>e.blop).join(),'bleu,orange');
+ assert.equal(resumed.enemies.map(e=>e.id).join(),'41,42');
+ assert.ok(resumed.enemies.every(e=>!e.undead&&e.elite));
+ assert.ok(resumed.enemies[0].hp<resumed.enemies[0].max&&resumed.enemies[0].champion);
+ assert.equal(resumed.run.loot,17);
+ assert.equal(resumed.run.earned,21);
+ assert.equal(resumed.run.kills,2);
+ assert.equal(resumed.save.essence,23);
+ assert.equal(resumed.save.blops.gear.length,1);
+ assert.equal(resumed.save.blops.gear[0].id,sword.id);
+ const [ground]=resumed.run.groundLoot.drops;
+ assert.equal(ground.item.id,item.id);
+ assert.ok(forest.free(resumed.room,ground.x,ground.y,resumed.p.r));
+ assert.ok(forest.free(resumed.room,resumed.p.x,resumed.p.y,resumed.p.r));
+ const after=JSON.parse(JSON.stringify(t.resumeSnapshot()));
+ assert.ok(t.restoreRun(after));
+ assert.equal(t.state().enemies.map(e=>e.blop).join(),'bleu,orange');
+ assert.equal(t.state().run.kills,2);
+ assert.equal(t.state().run.groundLoot.drops.length,1);
+});
+test('new forest biome events use the dew source and an already offered legacy event keeps its reward',()=>{
+ const {t,els}=setup();t.begin();t.loadFloor(12,'biome-event');
+ let buttons=els.get('modal').children;
+ assert.ok(buttons.some(b=>b.dataset.action==='biome-drink'));
+ assert.ok(!buttons.some(b=>b.dataset.action==='biome-offer'));
+ const saved=JSON.parse(JSON.stringify(t.resumeSnapshot()));
+ delete saved.run.biomeEventIndex;
+ assert.ok(t.restoreRun(saved));
+ buttons=els.get('modal').children;
+ const offer=buttons.find(b=>b.dataset.action==='biome-offer');
+ const dust=t.state().save.expansion.dust;
+ assert.ok(offer);
+ offer.onclick();offer.onclick();
+ assert.equal(t.state().save.expansion.dust,dust+6);
+ assert.equal(t.state().run.specialResolved,12);
+});
 test('violet fires organic fragments and telegraphs poison before impact',()=>{
  const {t}=setup();t.begin();t.loadFloor(8);const e=t.state().enemies[0]
  e.cd=0;t.enemyThink(e,.01);assert.equal(e.cast.kind,'fan')
@@ -52,7 +118,7 @@ test('royal waves, locked charges and a separate bounded summoning attack',()=>{
 })
 test('blue Blops retain ranged pressure with matching fragments',()=>{
  const {t}=setup();t.begin();t.loadFloor(9);const s=t.state(),e=s.enemies.find(e=>e.blop==='bleu')
- s.p.x=180;s.p.y=300;e.x=180;e.y=250;e.cd=0;t.enemyThink(e,.01)
+ s.room.blocks=[];s.p.x=180;s.p.y=300;e.x=180;e.y=250;e.cd=0;t.enemyThink(e,.01)
  assert.equal(e.cast?.kind,'fan');t.enemyThink(e,1.2);assert.equal(t.state().shots.filter(s=>s.gel==='bleu').length,2)
  t.town();t.gearPanel();assert.ok(t.state().modal);t.closeModal();t.draw()
 })
@@ -119,9 +185,12 @@ test('live tick: both elimination orders and simultaneous death release loot onl
  b.hp=37;t.hit(a,1000,false);assert.equal(s.save.essence,essence);assert.equal(b.enraged,false)
  t.tick(.016);assert.equal(b.enraged,true);assert.equal(b.damage,first===0?24:16);assert.equal(b.hp,37);assert.equal(t.state().run.loot,0)
  t.tick(.016);assert.equal(b.damage,first===0?24:16)
- t.hit(b,1000,false);t.tick(.016);assert.ok(t.state().run.loot>0);assert.ok(t.state().save.essence>essence)
+ t.hit(b,1000,false);t.tick(.016);assert.equal(t.state().run.loot,0)
+ for(let i=0;i<80;i++)t.tick(1/60);
+ assert.ok(t.state().run.loot>0);assert.ok(t.state().save.essence>essence)
  }
- const fixture=setup(),u=fixture.t;u.begin();u.loadFloor(20);acceptTwinIntro(fixture);const e=u.state().enemies;u.hit(e[0],1000,false);u.hit(e[1],1000,false);u.tick(.016);assert.equal(e[0].enraged,false);assert.equal(e[1].enraged,false);assert.ok(u.state().run.loot>0)
+ const fixture=setup(),u=fixture.t;u.begin();u.loadFloor(20);acceptTwinIntro(fixture);const e=u.state().enemies;u.hit(e[0],1000,false);u.hit(e[1],1000,false);for(let i=0;i<80;i++)u.tick(1/60);
+ assert.equal(e[0].enraged,false);assert.equal(e[1].enraged,false);assert.ok(u.state().run.loot>0)
 })
 test('live plane collision consumes projectile on first contact; burger target is fixed',()=>{
  const fixture=setup(),{T,t}=fixture;t.begin();t.loadFloor(20);acceptTwinIntro(fixture);let s=t.state(),p=s.p,a=s.enemies[0],b=s.enemies[1]
@@ -130,7 +199,45 @@ test('live plane collision consumes projectile on first contact; burger target i
  const hp=p.hp;t.tick(.016);assert.equal(p.hp,hp-8);assert.equal(t.state().shots.filter(x=>x.twinProjectile==='plane').length,0)
  p.inv=0;b.cast=T.stage(b,p,'rain',0,()=>true);const targetX=b.cast.zones[0].x;p.x=targetX-60
  t.enemyThink(b,.87);assert.equal(p.hp,hp-8);assert.equal(b.cast.index,1)
+ assert.ok(t.state().hazards.some(x=>x.x===targetX&&x.delay>0))
+ assert.ok(!t.state().effects.some(x=>x.kind==='twin-impact'))
+ for(let i=0;i<30;i++)t.tick(1/60);
  assert.ok(t.state().effects.some(x=>x.kind==='twin-impact'&&x.x===targetX))
+})
+
+test('a twin release is idempotent and interruptions cannot fire delayed attacks',()=>{
+ const {T}=setup(),joe=T.create('jole',1,180,170),target={x:225,y:330};
+ const cast=T.stage(joe,target,'gold',0,()=>true),events=[];
+ joe.cast=cast;
+ const emit=event=>events.push(event);
+ assert.notEqual(cast.zones[0].x,joe.x);
+ assert.equal(T.release(joe,cast,emit),false);
+ cast.time=-.3;
+ assert.equal(T.release(joe,cast,emit),true);
+ assert.equal(T.release(joe,cast,emit),false);
+ const interrupted=T.stage(joe,target,'squadron',0,()=>true);
+ interrupted.time=-1;joe.cast=null;
+ assert.equal(T.release(joe,interrupted,emit),false);
+ assert.deepEqual(events,['releaseProjectile']);
+})
+
+test('gold interruption and healing resolve at their animation cues',()=>{
+ const fixture=setup(),{T,t}=fixture;
+ t.begin();t.loadFloor(20);acceptTwinIntro(fixture);
+ const state=t.state(),[joe,noan]=state.enemies;
+ joe.cast=T.stage(joe,state.p,'gold',0,()=>true);
+ t.hit(joe,30,false,state.p,true);
+ assert.equal(joe.twinAnimation.clip,'stagger');
+ assert.equal(joe.cast,null);
+ t.enemyThink(joe,.25);
+ assert.ok(!t.state().shots.some(shot=>shot.gold));
+ noan.hp=noan.max/2;
+ const hp=noan.hp;
+ noan.cast=T.stage(noan,state.p,'debt',0,()=>true);
+ t.enemyThink(noan,1.3);
+ assert.equal(noan.hp,hp);
+ t.enemyThink(noan,.4);
+ assert.equal(noan.hp,hp+noan.max*.14);
 })
 
 test('twins dialogue resumes at the same line and pauses the encounter',()=>{
@@ -235,8 +342,8 @@ test('the two Uniques combine only when equipped, launch cargo and cap emergency
 })
 
 test('outdoor practice follows the real windup, hits once, and buffers unlocked combo steps',()=>{
- const {t}=setup(),s=t.state(),p=s.p;
- Object.assign(p,{x:268,y:614,fx:0,fy:-1,face:4});
+ const {A,t}=setup(),s=t.state(),p=s.p,{x,y}=A.dummyPoints[0];
+ Object.assign(p,{x,y:y+30,fx:0,fy:-1,face:4});
  t.startTownTraining('sword');
  assert.equal(t.state().mode,'town')
  t.requestBasicAttack();
@@ -270,8 +377,8 @@ test('outdoor practice follows the real windup, hits once, and buffers unlocked 
 })
 
 test('the first overshoot is nonmodal, recovers, and is remembered even in practice',()=>{
- const storage=new Map(),{t}=setup(storage),p=t.state().p;
- Object.assign(p,{x:268,y:614,fx:0,fy:-1,face:4,mastery:10});
+ const storage=new Map(),{A,t}=setup(storage),p=t.state().p,{x,y}=A.dummyPoints[0];
+ Object.assign(p,{x,y:y+30,fx:0,fy:-1,face:4,mastery:10});
  t.startTownTraining()
  t.requestBasicAttack()
  assert.equal(p.overshoot,true)
@@ -285,14 +392,120 @@ test('the first overshoot is nonmodal, recovers, and is remembered even in pract
 })
 
 test('a practice roll buffers the flying kick and spends mastery',()=>{
- const {t}=setup(),{p,save}=t.state();
+ const {A,t}=setup(),{p,save}=t.state();
  save.paragonV3.owned=['celerity-1','celerity-2'];
- Object.assign(p,{x:321,y:651,fx:0,fy:-1,face:4});
+ Object.assign(p,{...A.stations.find(s=>s.id==='training').approach,fx:0,fy:-1,face:4});
  t.startTownTraining('gloves');
  t.dodge();assert.ok(p.dash>0&&p.mastery<100)
  t.requestBasicAttack();
  for(let i=0;i<16;i++)t.tick(1/60)
  assert.equal(p.flowSwing?.move.name,'Coup de pied volant')
+})
+
+test('power choices preview the existing rank cap and debit a single reroll',()=>{
+ const {t,els}=setup();t.begin();
+ const {run}=t.state();
+ run.level=3;run.pending=1;run.ranks.ember=2;run.powers.add('ember');run.offerIds=['ember','fang','acid'];
+ assert.equal(t.choosePower(),true);
+ const [, ,grid,footer]=els.get('modal').children,[ember]=grid.children;
+ const meter=ember.children[2].children[0];
+ assert.deepEqual(meter.children.map(x=>x.dataset.state),['filled','filled','next','empty','empty']);
+ const reroll=footer.children[0];
+ assert.equal(reroll.children[1].textContent,'×1');
+ reroll.onclick();
+ reroll.onclick();
+ assert.equal(run.rerolls,0);
+ assert.ok(run.offerIds.every(id=>!['ember','fang','acid'].includes(id)));
+ const nextReroll=els.get('modal').children[3].children[0];
+ assert.equal(nextReroll.disabled,true);
+ run.offerIds=['ember'];t.choosePower();
+ els.get('modal').children[2].children[0].onclick();
+ assert.equal(run.ranks.ember,3);
+ assert.equal(run.pending,0);
+})
+
+test('a happening persists its trade once and never awards equipment',()=>{
+ const {X,t,els,happenings}=setup();t.begin();
+ const {run,save}=t.state();
+ let seed=0;
+ while(happenings.select(2,seed)||!X.happening(2,seed).choices.some(v=>v.rerolls))seed++;
+ run.seed=seed;save.essence=10;
+ t.loadFloor(2,'event');
+ assert.equal(t.state().enemies.length,0);
+ assert.equal(t.exitDoors().length,0);
+ const trade=els.get('modal').children.find(b=>b.dataset.action==='event-trade');
+ trade.onclick();trade.onclick();
+ assert.equal(save.essence,4);
+ assert.equal(run.rerolls,2);
+ assert.equal(run.specialResolved,2);
+ assert.equal(save.blops.gear.length,0);
+ assert.ok(t.exitDoors().length>=2);
+ t.specialRoom();
+ assert.equal(save.essence,4);
+ t.loadFloor(3,'treasure');
+ els.get('modal').children[2].onclick();
+ assert.equal(save.expansion.dust,3);
+ assert.equal(save.blops.gear.length,0);
+})
+
+test('forest trials resolve their own attempts once and leave inventory rewards to real encounters',()=>{
+ for(const id of ['arena','mirror','golden','agility','nest']){
+  const {t,els,happenings}=setup();t.begin();
+  let seed=0;while(happenings.select(4,seed)?.id!==id)seed++;
+  t.state().run.seed=seed;t.loadFloor(4,'event');
+  els.get('modal').children.find(b=>b.dataset.action==='happening-play').onclick();
+  const {run,save,p}=t.state();
+  assert.equal(run.happening.id,id);
+  if(id==='agility'){
+   for(const {x,y} of run.happening.points){p.x=x;p.y=y;t.tick(1/60)}
+  }else{
+   const steps=happenings.byId[id].waves.length;
+   for(let i=0;i<steps;i++){
+    const active=t.state().enemies.slice();
+    assert.ok(active.length>0&&active.every(e=>e.summoned));
+    for(const enemy of active)t.hit(enemy,1e6,false,p,false);
+   }
+  }
+  assert.equal(run.specialResolved,4);
+  assert.equal(run.earned,happenings.byId[id].reward);
+  assert.equal(save.blops.gear.length,0);
+  assert.ok(t.exitDoors().length>=2);
+  t.roomCleared();
+  assert.equal(run.earned,happenings.byId[id].reward);
+ }
+})
+
+test('door signs separate room categories without changing mandatory destinations',()=>{
+ const {N}=setup();
+ const ordinary=N.chooseDoors([{id:'combat'},{id:'elite'}],1,3,null,false);
+ const doors=['event','rest','camille','pact','treasure','secret'].map(id=>N.chooseDoors([{id}],1,3,null,false).find(d=>d.id===id));
+ const boss=N.chooseDoors([{id:'event'}],1,7,'boss',false);
+ const checkpoint=N.chooseDoors([],1,4,'checkpoint',false);
+ const back=N.chooseDoors([],1,5,null,true).find(d=>d.id==='return');
+ assert.equal(new Set([...ordinary,...doors,boss[0],checkpoint[0],back].map(d=>d.icon)).size,11);
+ assert.ok(boss.every(d=>d.id==='boss'&&d.route==='combat'));
+ assert.ok(checkpoint.every(d=>d.id==='checkpoint'&&d.route==='combat'));
+ assert.equal(back.route,'return');
+})
+
+test('Magicarpe requires an eligible player and confirmation before applying the existing rebirth',()=>{
+ const {t,els}=setup(),{save}=t.state();
+ const offer=()=>els.get('modal').children[1].children[0];
+ t.magicarpePanel();
+ assert.equal(offer().disabled,true);
+ save.expansion.cleared=30;save.expansion.bosses=[8,15,30];save.essence=100;
+ save.rescues.lucine={done:true};
+ t.magicarpePanel();
+ assert.equal(offer().disabled,false);
+ offer().onclick();
+ assert.equal(save.expansion.prestige,0);
+ assert.equal(save.essence,100);
+ offer().onclick();
+ assert.equal(save.expansion.prestige,1);
+ assert.equal(save.expansion.cleared,0);
+ assert.equal(save.expansion.lifetimeCleared,30);
+ assert.equal(save.essence,0);
+ assert.equal(save.rescues.lucine.done,true);
 })
 
 test('radial paragon retains original ranks and extends to 72 non-overlapping nodes',()=>{
@@ -324,10 +537,135 @@ test('undead atlas grid uses both rows; attack holds pose without inventing fram
 })
 test('revenant telegraph is fixed and damages on release',()=>{
  const {t}=setup();t.begin();t.loadFloor(19);const s=t.state(),e=s.enemies.find(e=>e.undead==='revenant')
- e.x=180;e.y=250;s.p.x=180;s.p.y=300;s.p.inv=0;e.cd=0
- t.enemyThink(e,.016);assert.equal(e.cast.kind,'circle');assert.equal(e.cast.time,1.15);assert.equal(e.cast.y,300)
+ s.room.blocks=[];e.x=180;e.y=250;s.p.x=180;s.p.y=300;s.p.inv=0;e.cd=0;e.monsterTurn=1
+ t.enemyThink(e,.016);assert.equal(e.cast.kind,'circle');assert.equal(e.cast.y,298)
  const hp=s.p.hp;s.p.x=245;t.enemyThink(e,1.16);assert.equal(s.p.hp,hp);assert.equal(e.cast,null)
+ assert.equal(s.shots.length,3);t.enemyThink(e,.016);assert.equal(s.shots.length,3)
 })
+
+test('procedural rooms reproduce their seed, vary all fifteen shapes and connect the gates to every enemy spawn',()=>{
+ const {D}=setup(),seen=new Set();
+ for(let seed=0;seed<128;seed++){
+  let prior;
+  for(let f=1;f<=3;f++){
+   const elite=seed%9===0&&f===2,room=D.layout(f,seed,prior,elite),nav=D.survey(room.blocks);
+   assert.deepEqual(room,D.layout(f,seed,prior,elite));assert.notEqual(room.layout,prior);
+   assert.ok(nav);assert.equal(room.spawn.length,10);
+   for(const [x,y] of room.spawn)assert.ok(D.free(room.blocks,x,y,18)&&nav.seen.has(y/12*30+x/12));
+   seen.add(room.layout);prior=room.layout;
+  }
+ }
+ assert.equal(seen.size,15);
+});
+
+test('elite resume repairs a wall spawn without changing health, loot or clearing the room',()=>{
+ const {t,D}=setup();t.begin();t.loadFloor(17,'elite');
+ const snapshot=t.resumeSnapshot();snapshot.enemies[0].x=0;snapshot.enemies[0].y=0;
+ snapshot.enemies[0].hp=12;snapshot.run.loot=17;
+ assert.ok(t.restoreRun(snapshot));
+ const s=t.state();assert.equal(s.run.route,'elite');assert.equal(s.clear,false);assert.equal(s.run.loot,17);
+ assert.equal(s.enemies[0].hp,12);
+ assert.ok(s.enemies.every(e=>D.free(s.room.blocks,e.x,e.y,e.r)));
+});
+
+test('real elite waves populate every advertised monster and open connected doors only after the last kill',()=>{
+ const {t,D,forest}=setup();t.begin();
+ for(let seed=0;seed<24;seed++){
+  for(const [floor,population] of [[6,3],[14,4],[17,3],[24,4],[28,5],[34,6]]){
+   t.state().run.seed=seed;t.loadFloor(floor,'elite');
+   const s=t.state();
+   assert.equal(s.enemies.length,population);assert.equal(s.run.route,'elite');
+   assert.ok(s.enemies.every(e=>s.room.forest?forest.free(s.room,e.x,e.y,e.r):D.free(s.room.blocks,e.x,e.y,e.r)));
+   assert.equal(t.exitDoors().length,0);
+  }
+ }
+ const s=t.state();for(const e of s.enemies)t.hit(e,100000,false,s.p,false);
+ for(let i=0;i<24&&s.run.pending;i++){
+  t.choosePower();t.closeModal();s.run.pending=0;
+ }
+ t.roomCleared();assert.ok(t.state().clear);
+ const door=t.exitDoors()[0];assert.ok(door);
+ s.p.x=door.x;s.p.y=132;
+ assert.ok(t.enterDoor(door));assert.equal(t.state().floor,s.floor+1);
+});
+
+test('Gwerotaur victory grants the existing run yield bonus once and records the lore with Camille',()=>{
+ const {t,els}=setup();t.begin();t.loadFloor(25);
+ const s=t.state();s.run.next=1000000;assert.equal(s.save.camilleLore.gwer,'met');
+ assert.equal(s.enemies.find(e=>e.gwer)?.name,'Gwerotaur');
+ for(const e of s.enemies)t.hit(e,100000,false,s.p,false);
+ s.run.pending=0;t.closeModal();
+ for(let i=0;i<60&&!t.state().clear;i++)t.tick(1/60);
+ assert.equal(t.state().save.camilleLore.gwer,'beaten');
+ assert.equal(t.state().clear,true);assert.equal(t.exitDoors().length,0);
+ const descend=els.get('modal').children[0].children.at(-1).children[1].onclick;
+ descend();const streak=s.run.streak;assert.equal(streak,1);
+ descend();assert.equal(s.run.streak,streak);
+ const saved=t.resumeSnapshot();assert.ok(t.restoreRun(saved));
+ assert.equal(t.state().run.streak,streak);
+ assert.ok(t.exitDoors().length);
+});
+
+test('co-op host and guest share the elite room, spawned enemies and unlocked exits',()=>{
+ const host=setup().t,guest=setup().t;
+ host.role('host');host.begin();host.loadFloor(17,'elite');guest.role('guest');
+ const transfer=()=>guest.receive(JSON.parse(JSON.stringify(host.snapshot())));
+ transfer();guest.draw();
+ assert.equal(guest.state().room.id,host.state().room.id);
+ assert.equal(guest.state().enemies.map(e=>e.id).join(),host.state().enemies.map(e=>e.id).join());
+ const s=host.state();s.run.next=1000000;
+ for(const e of s.enemies)host.hit(e,100000,false,s.p,false);
+ host.roomCleared();transfer();
+ assert.ok(host.state().clear&&guest.state().clear);
+ assert.equal(guest.exitDoors().map(d=>d.id).join(),host.exitDoors().map(d=>d.id).join());
+});
+
+test('inventory favorites survive normalization and protect the piece from recycling',()=>{
+ const {B,X}=setup(),bag=B.normalize({});
+ const item=drop(B,bag,'rose');item.locked=true;
+ const saved=B.normalize(JSON.parse(JSON.stringify(bag)));
+ const character={blops:saved,expansion:X.normalize({})};
+ assert.equal(saved.gear[0].locked,true);assert.equal(X.recycle(character,item.id),false);
+ assert.equal(saved.gear.length,1);
+});
+
+test('Archer and Mage saves resume as Anzalone with their gear, cards and progress intact',()=>{
+ const key='valebrume-ultimate-roguelite-v1';
+ for(const [role,kind] of [['archer','bow'],['mage','staff']]){
+  const original=setup();original.t.begin();
+  const resume=original.t.resumeSnapshot();resume.p.role=role;resume.p.weaponKind=kind;
+  resume.p.damage=904;resume.p.hp=50;resume.p.max=100;resume.p.mastery=23;resume.run.loot=17;
+  const sword=drop(original.B,original.t.state().save.blops,'rose');
+  const archived={id:'legacy-'+kind,name:'Arme ancienne',templateId:'obsolete-'+kind,kind,rarity:3,enchant:4,cards:['cyan']};
+  const input={...original.t.state().save,role,essence:231,resume};
+  input.blops.gear.push(archived);input.blops.cards.rose=5;input.blops.equipped[kind]=archived.id;
+  const {t,B}=setup(new Map([[key,JSON.stringify(input)]]));
+  const state=t.state();
+  assert.equal(state.save.role,'warrior');assert.equal(state.p.role,'warrior');
+  assert.equal(state.p.weaponKind,'gloves');assert.equal(state.p.damage,19);
+  assert.equal(state.p.mastery,23);assert.equal(state.p.hp,58);assert.equal(state.run.loot,17);
+  assert.equal(state.save.essence,231);assert.equal(state.save.blops.cards.rose,5);
+  assert.ok(state.save.blops.gear.some(e=>e.id===sword.id));
+  const item=state.save.blops.gear.find(e=>e.id===archived.id);
+  assert.equal(item.enchant,4);assert.equal(item.cards[0],'cyan');assert.equal(B.equip(state.save.blops,item.id),false);
+  const roundTrip=B.normalize(JSON.parse(JSON.stringify(state.save.blops)));
+  assert.equal(roundTrip.gear.find(e=>e.id===archived.id).cards[0],'cyan');
+  assert.equal(roundTrip.cards.cyan,0);
+ }
+});
+
+test('settings pause a solo fight and leave the cooperative simulation running',()=>{
+ for(const online of [false,true]){
+  const {t}=setup();if(online)t.role('host');
+  t.begin();
+  const clock=t.state().clock;
+  t.settingsPanel();assert.equal(t.state().localOpen,true);assert.equal(t.snapshot().paused,false);
+  t.tick(.025);
+  assert.equal(t.state().clock>clock,online);
+  t.closeLocal();t.tick(.025);
+  assert.ok(t.state().clock>clock);
+ }
+});
 
 test('Jonathan dialogue pauses both phases and threshold hit never rolls',()=>{
  const {J,t,els}=setup();t.begin();t.loadFloor(30);let s=t.state(),e=s.enemies[0]
@@ -370,3 +708,53 @@ test('Jonathan palm and stomp geometry, normal red/violet distinct from mini, sa
  s=t.state();assert.equal(s.enemies.filter(a=>a.jonathanSummon==='normal'&&a.type==='boss').length,0);assert.equal(s.enemies.filter(a=>a.jonathanSummon==='mini'&&a.type==='boss').length,1)
  e.pending={time:.2};t.hit(e,10000,false);assert.equal(e.pending,null);assert.equal(t.state().enemies.filter(a=>a.hp>0).length,0);assert.equal(t.state().clear,true);assert.ok(t.state().run.loot>0)
 })
+
+test('closing the door menu preserves the actual door offers, loot and the cleared room',()=>{
+ const {t,els}=setup();
+ t.begin();
+ for(const e of t.state().enemies)e.hp=0;
+ t.roomCleared();
+ const original=t.state(),routes=t.plannedRoutes();
+ assert.equal(routes,t.exitDoors());
+ assert.ok(routes.length>=2);
+ const rewards=[original.run.conquests,original.run.loot,original.run.earned,original.run.streak];
+ t.interaction();
+ t.interact();
+ assert.equal(t.state().modal,true);
+ const [firstMenu]=els.get('modal').children;
+ const staleChoice=firstMenu.children[1].children[0];
+ firstMenu.children[2].children[1].onclick();
+ assert.equal(t.state().modal,false);
+ assert.equal(t.state().floor,1);
+ assert.equal(t.state().room,original.room);
+ assert.equal(t.plannedRoutes(),routes);
+ assert.deepEqual([original.run.conquests,original.run.loot,original.run.earned,original.run.streak],rewards);
+ staleChoice.onclick();
+ assert.equal(t.state().floor,1);
+ t.interact();
+ const [reopened]=els.get('modal').children;
+ const buttons=reopened.children[1].children;
+ assert.deepEqual(buttons.map(b=>b.dataset.action),Array.from(routes,r=>'route-'+r.id));
+ buttons.find(b=>b.dataset.action==='route-combat').onclick();
+ assert.equal(t.state().floor,2);
+ assert.equal(t.state().run.route,'combat');
+ assert.equal(t.state().clear,false);
+ assert.deepEqual([original.run.conquests,original.run.loot,original.run.earned,original.run.streak],rewards);
+});
+
+test('legacy rooms can reopen the same routes from the cleared room and a checkpoint is only credited on departure',()=>{
+ const {t,els}=setup();
+ t.begin();t.loadFloor(5);t.state().room.mapArt='legacy';
+ for(const e of t.state().enemies)e.hp=0;
+ t.roomCleared();
+ const original=t.state().run,streak=original.streak;
+ const [firstMenu]=els.get('modal').children;
+ assert.ok(t.plannedRoutes().some(r=>r.id==='return'));
+ firstMenu.children[0].children[3].onclick();
+ assert.equal(t.state().floor,5);
+ assert.equal(original.streak,streak);
+ t.interact();
+ els.get('modal').children[0].children[1].children.find(b=>b.dataset.action==='route-combat').onclick();
+ assert.equal(t.state().floor,6);
+ assert.equal(original.streak,streak+1);
+});

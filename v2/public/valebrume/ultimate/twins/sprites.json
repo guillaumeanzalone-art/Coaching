@@ -1,5 +1,11 @@
 {
   "boss": {
+    "animationRegistry": "animation-data.js",
+    "animationAtlases": "animations/",
+    "characterIds": {
+      "jole": "80247eac-5fff-42f4-bcd9-778e6a3be97a",
+      "noan": "1f059ad4-3c28-4305-a2e2-36f9c60baab7"
+    },
     "cell": [
       64,
       64
@@ -16,6 +22,11 @@
     }
   },
   "projectiles": {
+    "separate": {
+      "goldPlane": { "file": "gold-plane.png", "pixelLab": "a6340b01-806e-4a07-9a17-447870f19d2d" },
+      "pizza": { "file": "pizza.png", "pixelLab": "c747b77d-af97-4819-af5c-7dfb33fc1726" },
+      "fries": { "file": "fries.png", "pixelLab": "0a764229-b8a0-462c-ac17-be323d2e4f3e" }
+    },
     "cell": [
       18,
       18

@@ -5,7 +5,7 @@ import vm from 'node:vm'
 
 const root = new URL('../public/valebrume/ultimate/', import.meta.url)
 const context = vm.createContext({})
-for (const name of ['combat-flow.js','amore.js','saint-cyr.js','new-art/weapon-anchors.js']) {
+for (const name of ['combat-flow.js','amore.js','rescues.js','saint-cyr.js','new-art/weapon-anchors.js']) {
   vm.runInContext(readFileSync(new URL(name, root), 'utf8'), context)
 }
 const { VBCombatFlow: flow, VBSaintCyr: town, VBAmore: map, VBWeaponAnchors: anchors } = context
@@ -66,10 +66,12 @@ test('the river blocks movement and old and new Amore destinations remain reacha
       seen.add(id);q.push([a,b])
     }
   }
-  assert.ok(map.W<1504&&map.H<1003)
-  assert.equal(town.free(811,335,9),false)
+  assert.ok(map.W>1136&&map.H>848)
+  assert.equal(town.free(1058,540,9),false)
+  assert.equal(town.free(map.pond.x,map.pond.y,9),false)
   for (const bridge of map.bridges) {
-    assert.equal(town.free(811,bridge.y+bridge.h/2,9),true)
+    const y=bridge.y+bridge.h/2
+    for(let x=bridge.x+12;x<bridge.x+bridge.w-12;x+=6)assert.equal(town.free(x,y,9),true)
     assert.ok(bridge.h>=56)
   }
   assert.equal(town.free(town.fountain.x,town.fountain.y-31),false)
@@ -77,5 +79,31 @@ test('the river blocks movement and old and new Amore destinations remain reacha
     assert.equal(town.free(actor.approach.x,actor.approach.y,9),true,actor.id)
     assert.ok(q.some(([x,y])=>Math.hypot(x*unit-actor.approach.x,y*unit-actor.approach.y)<11),actor.id)
   }
-  assert.ok(q.some(([x,y])=>x*unit>930&&y*unit>500),'forge bank loop')
+  assert.ok(q.some(([x,y])=>x*unit>1220&&y*unit>660),'forge bank loop')
+  const lou=town.stations.find(s=>s.id==='lou')
+  assert.notEqual(town.stationNear(lou.approach,{})?.id,'lou')
+  assert.equal(town.stationNear(lou.approach,{lou:{done:true}})?.id,'lou')
+  assert.equal(town.free(lou.x,lou.y,9,{}),true)
+  assert.equal(town.free(lou.x,lou.y,9,{lou:{done:true}}),false)
+})
+
+test('Amore terrain and bridges share the actual banks and every Wang atlas includes all corners', () => {
+  const sandbox={window:{}}
+  vm.runInNewContext(readFileSync(new URL('town/amore-v4/tiles.js',root),'utf8'),sandbox)
+  const tiles=sandbox.VBAmoreTiles
+  assert.deepEqual(Object.keys(tiles),['river','dirt','join','plaza','torment','wild'])
+  for(const [name,{cells}] of Object.entries(tiles)){
+    const png=readFileSync(new URL('town/amore-v4/'+name+'.png',root))
+    assert.equal(new Set(cells.map(JSON.stringify)).size,16,name)
+    assert.equal(png.readUInt32BE(16),64)
+    assert.equal(png.readUInt32BE(20),64)
+    for (const [x,y] of cells) assert.ok(x%16===0&&y%16===0&&x<64&&y<64)
+  }
+  for(const bridge of map.bridges){
+    const x=1061,y=bridge.y+bridge.h/2
+    assert.equal(map.groundAt(x,y),'water')
+    assert.equal(map.terrain(x,y),true)
+    assert.equal(map.terrain(x,bridge.y),false)
+  }
+  assert.equal(map.groundAt(567,662),'torment')
 })

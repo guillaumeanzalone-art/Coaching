@@ -2,13 +2,19 @@
 (function expansion(root){
 'use strict';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),seeded=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296},int=(n,max=1e8)=>Number.isFinite(n)?clamp(Math.floor(n),0,max):0;
-const biome=f=>f<=10||f===15?0:f<=30?1:f<=45?2:3;
+const firstCryptFloor=16,lastCryptFloor=30,firstGraveyardFloor=21;
+const isForestFloor=f=>f>=1&&f<firstCryptFloor;
+const isUndeadFloor=f=>f>=firstCryptFloor&&f<=lastCryptFloor;
+const isGraveyardFloor=f=>f>=firstGraveyardFloor&&f<=lastCryptFloor;
+const biome=f=>f<firstCryptFloor?0:f<=lastCryptFloor?1:f<=45?2:3;
 const biomes=[
- {name:'Grotte des Blops',floor:['#35483b','#3e5341'],line:'#293d33',wall:'#1f3029',accent:'#8ab96d',light:'#b8e889',names:['Galerie moussue','Source des Blops','Jardin de sève']},
+ {name:'Forêt des Malices',floor:['#35483b','#3e5341'],line:'#293d33',wall:'#1f3029',accent:'#8ab96d',light:'#b8e889',names:['Galerie moussue','Source des Blops','Jardin de sève']},
  {name:'Crypte des morts-vivants',floor:['#373845','#3e3d4c'],line:'#2e2e38',wall:'#242430',accent:'#8d76b0',light:'#c4a4ef',names:['Ossuaire','Cloître des ombres','Autel oublié']},
  {name:'Terres de Cendre',floor:['#44302d','#50362f'],line:'#302320',wall:'#241b1b',accent:'#c95f3a',light:'#ffb05d',names:['Forges englouties','Galerie du magma','Temple calciné']},
  {name:'Le Néant',floor:['#262c44','#30364e'],line:'#1d2439',wall:'#171a2c',accent:'#8378d2',light:'#b9b3ff',names:['Faille astrale','Observatoire brisé','Sanctuaire du vide']}
 ];
+const regionName=f=>isGraveyardFloor(f)?'Cimetière maudit':biomes[biome(f)].name;
+const musicZone=f=>isGraveyardFloor(f)?4:biome(f);
 const slots=[[52,148],[112,148],[180,148],[248,148],[308,148],[52,205],[308,205],[52,260],[308,260],[52,315],[308,315],[112,318],[248,318],[180,265],[180,205],[112,260],[248,260]];
 const cells=[[110,205],[250,205],[110,278],[250,278],[180,235],[78,236],[282,236],[180,295]];
 const patterns=[[0,1],[2,3],[0,3],[1,2],[4,7],[5,6],[0,1,7],[2,3,4],[0,3,6],[1,2,5]];
@@ -43,7 +49,26 @@ function eliteAffix(f,seed){if(f<6)return null;const keys=Object.keys(eliteAffix
 const routes=[{id:'combat',name:'⚔ Combat',desc:'Rencontre standard'},{id:'elite',name:'♛ Élite',desc:'Ennemis plus puissants'},{id:'rest',name:'♥ Repos',desc:'Récupère 22 % des PV · pas de gain fictif'},{id:'treasure',name:'◆ Trésor',desc:'Poussières de forge'},{id:'event',name:'? Événement',desc:'Pacte : risque ou répit'}];
 const secrets={sentinel:{name:'La Sentinelle Colon Beau oubliée',theme:'#70a9d8',color:'ambre',trait:'forgottenGuard',kind:'armor',base:145,scale:15,damage:14},oracle:{name:'L’Oracle des cendres',theme:'#d6a0d8',color:'violet',trait:'oracleEdge',kind:'weapon',base:230,scale:19,damage:20}};
 const curses={frailty:{name:'Marque de fragilité',desc:'+20 % de dégâts subis pendant les 3 prochaines salles de combat.',hurt:1.2,heal:1},thirst:{name:'Soif des ombres',desc:'−30 % de soins reçus jusqu’à la fin des 3 prochaines salles de combat, repos inclus.',hurt:1,heal:.7}};
-function secretFor(f){return f<16?'sentinel':'oracle'}
+const eventRerollCap=2;
+const happenings=[
+ {name:'La cloche fendue',desc:'Une voix derrière la pierre te propose de racheter une décision.',choices:[
+  {id:'trade',name:'Offrir 6 essences',desc:'+1 relance',spend:6,rerolls:1},
+  {id:'listen',name:'Écouter la cloche',desc:'+12 % PV maximum en soins',heal:.12}
+ ]},
+ {name:'Le reliquaire qui respire',desc:'Des essences dansent sous le couvercle. Pour l’ouvrir, il faut lui donner un peu de toi.',choices:[
+  {id:'blood',name:'Ouvrir le reliquaire',desc:'−15 % des PV max · +10 essences',cost:.15,essence:10},
+  {id:'seal',name:'Sceller le reliquaire',desc:'+15 points de maîtrise',mastery:15}
+ ]},
+ {name:'L’encre des nuits sans lune',desc:'Un parchemin tremble sur un lutrin. Son auteur promet un savoir qu’il n’a pas su maîtriser.',choices:[
+  {id:'read',name:'Lire jusqu’au bout',desc:'+22 XP · malédiction pendant 3 combats',xp:22,curse:true},
+  {id:'burn',name:'Brûler la page',desc:'+8 % PV maximum en soins',heal:.08}
+ ]}
+];
+function happening(floor,seed){
+ const rng=spawnRng(floor,(seed^0x2f436e17)>>>0);
+ return happenings[Math.floor(rng()*happenings.length)];
+}
+function secretFor(f){return f<firstCryptFloor?'sentinel':'oracle'}
 function curseFor(f,seed){return ((seed>>>0)^f)&1?'frailty':'thirst'}
 const pets={mousse:{name:'Mousselet',desc:'PV récupérés après une salle',stat:'heal',color:'#9cc479',unlock:1,base:1,step:1,skill:'Sève protectrice · soin de 5 % des PV max.'},braise:{name:'Braise miniature',desc:'Dégâts de base',stat:'damage',color:'#f5aa65',unlock:12,base:.02,step:.01,skill:'Étincelle · brûlure de 12 % des dégâts de base par seconde pendant 3 s.'},astre:{name:'Lueur astrale',desc:'Vitesse de déplacement',stat:'speed',color:'#c6b3f5',unlock:30,base:.02,step:.01,skill:'Voile astral · 0,7 s d’invulnérabilité.'}};
 const petLevels=[0,5,15,35,70];
@@ -69,20 +94,20 @@ function contractProgress(a,d){return a.contracts.active===d.id?Math.min(d.goal,
 function acceptContract(s,id){const a=s.expansion,d=contracts.find(d=>d.id===id);if(!d||a.contracts.active||a.contracts.done.includes(id)||a.lifetimeCleared<d.unlock)return false;a.contracts.active=id;a.contracts.baseline=contractTotal(a,d);return true}
 function claimContract(s,id){const a=s.expansion,d=contracts.find(d=>d.id===id);if(!d||a.contracts.active!==id||a.contracts.done.includes(id)||contractProgress(a,d)<d.goal)return false;a.contracts.done.push(id);a.contracts.active=null;a.contracts.baseline=0;a.dust+=d.dust;s.blops.seals+=d.seals||0;return true}
 const codexMilestones=[1,10,25],codexRewards=[2,5,10];
-const codex={rose:'Blop Rose',orange:'Blop Orange',ambre:'Blop Ambre',cyan:'Blop Cyan',bleu:'Blop Bleu',violet:'Blop Violet',rouge:'Roi Blop Rouge',vert:'Blop Vert',squelette:'Squelette',goule:'Goule',spectre:'Spectre',revenant:'Revenant',jole:'Joé',noan:'Noan',jonathan:'Jonathan',cinder:'Golem de braise',demon:'Diablotin',flare:'Feu follet de cendre',hollow:'Sentinelle du vide',shade:'Ombre fracturée',prism:'Prisme astral',sentinel:'La Sentinelle Colon Beau oubliée',oracle:'Oracle des cendres',boss35:'Titan de Cendre',boss40:'Mère des Flammes',boss45:'Roi des Cendres',boss50:'Veilleur Astral',boss55:'Dévoreur du Vide',boss60:'Le Sans-Nom',guardian:'Gardien du Seuil',night65:'Geôlier des songes',night70:'Éclipse vivante',night75:'Roi des cauchemars',grove:'Sylvain pétrifié',crypt:'Gardien des serments',rift:'Architecte du Vide'};
+const codex={rose:'Blop Rose',orange:'Blop Orange',ambre:'Blop Ambre',cyan:'Blop Cyan',bleu:'Blop Bleu',violet:'Blop Violet',rouge:'Roi Blop Rouge',vert:'Blop Vert',squelette:'Squelette',goule:'Goule',spectre:'Spectre',revenant:'Revenant',jole:'Joé',noan:'Noan',jonathan:'Jonathan',gwer:'Gwerotaur',cinder:'Golem de braise',demon:'Diablotin',flare:'Feu follet de cendre',hollow:'Sentinelle du vide',shade:'Ombre fracturée',prism:'Prisme astral',sentinel:'La Sentinelle Colon Beau oubliée',oracle:'Oracle des cendres',boss35:'Titan de Cendre',boss40:'Mère des Flammes',boss45:'Roi des Cendres',boss50:'Veilleur Astral',boss55:'Dévoreur du Vide',boss60:'Le Sans-Nom',guardian:'Gardien du Seuil',night65:'Geôlier des songes',night70:'Éclipse vivante',night75:'Roi des cauchemars',grove:'Sylvain pétrifié',crypt:'Gardien des serments',rift:'Architecte du Vide'};
 // Modest affinities affect only the matching status, never ordinary strikes.
 const affinities={goule:{burn:1.15},spectre:{poison:.8},revenant:{burn:1.15},cinder:{burn:.8,frost:1.2},demon:{burn:.8,frost:1.2},flare:{burn:.8,frost:1.2},hollow:{poison:.8},shade:{burn:1.15},prism:{frost:.8,poison:1.15}};
 const elementNames={burn:'Brûlure',poison:'Poison',frost:'Ralentissement'};
 function affinity(e,element,f){return affinities[codexKey(e,f)]?.[element]||1}
 function affinityText(id){return Object.entries(affinities[id]||{}).map(([k,v])=>elementNames[k]+' '+(v>1?'+':'−')+Math.round(Math.abs(v-1)*100)+' %'+(k==='frost'?' durée':' dégâts')).join(' · ')}
-function codexKey(e,f){if(!e||e.dummy||e.summoned||e.jonathanSummon)return null;const k=e.nightmarePattern||e.secret||e.twin||(e.jonathan?'jonathan':null)||e.blop||e.undead||e.expansionKind||(e.type==='boss'?(Object.hasOwn(codex,'boss'+f)?'boss'+f:'guardian'):null);return Object.hasOwn(codex,k)?k:null}
+function codexKey(e,f){if(!e||e.dummy||e.summoned||e.jonathanSummon)return null;const k=e.nightmarePattern||e.secret||e.twin||(e.jonathan?'jonathan':e.gwer?'gwer':null)||e.blop||e.undead||e.expansionKind||(e.type==='boss'?(Object.hasOwn(codex,'boss'+f)?'boss'+f:'guardian'):null);return Object.hasOwn(codex,k)?k:null}
 function codexState(raw){return Object.fromEntries(Object.keys(codex).filter(k=>raw?.[k]&&typeof raw[k]==='object').map(k=>{const n=int(raw[k].kills),claimed=Math.min(int(raw[k].claimed,3),codexMilestones.filter(v=>n>=v).length);return [k,{kills:n,claimed}]}))}
 function codexAdd(s,k,n=1){if(!Object.hasOwn(codex,k)||!Number.isSafeInteger(n)||n<=0)return;const v=s[k]||(s[k]={kills:0,claimed:0});v.kills=Math.min(1e8,v.kills+n)}
 function codexKill(s,e,f){const k=codexKey(e,f);if(k)codexAdd(s,k);return k}
 function receiptKills(raw){return Object.fromEntries(Object.keys(codex).filter(k=>Number.isSafeInteger(raw?.[k])&&raw[k]>0).map(k=>[k,int(raw[k],100000)]))}
 function claimCodex(s,k){const v=s.codex[k];if(!v||v.claimed>=3||v.kills<codexMilestones[v.claimed])return 0;const n=codexRewards[v.claimed++];s.dust+=n;return n}
 function activeCurse(run){return run?.curse?.remaining>0?curses[run.curse.id]||null:null}
-function routeOptions(next,seed,flags={}){const r=seeded((seed+Math.imul(next,2654435761))>>>0),pool=routes.slice(1),a=pool.splice(Math.floor(r()*pool.length),1)[0],b=pool.splice(Math.floor(r()*pool.length),1)[0],out=[routes[0],a,b].map(v=>v.id==='elite'&&flags.solo&&eliteAffix(next,seed)?{...v,name:'♛ Élite · '+eliteAffixes[eliteAffix(next,seed)].name,desc:eliteAffixes[eliteAffix(next,seed)].desc+' en plus du bonus élite'+(next>=16&&!flags.challenge?' · Champion':'')}:v.id==='event'&&flags.solo?{id:'biome-event',name:'✧ '+biomeEvents[biome(next)].name,desc:'Rencontre propre à ce biome · choix facultatif'}:v);if(flags.solo&&next>=3&&!flags.pactSeen&&r()<.20)out.push({id:'pact',name:'☽ Sanctuaire interdit',desc:'Pacte facultatif · 8 poussières après 3 combats'});if(flags.solo&&next>=6&&!flags.secretSeen&&(next===6&&!flags.challenge||r()<.12)){const variant=secretFor(next);out.push({id:'secret',variant,name:variant==='sentinel'?'Chambre de l’Oubliée':'✧ Passage dissimulé',desc:variant==='sentinel'?'Défi facultatif · essences bleues et trésors oubliés':'Gardien secret · maîtrise du Codex'})}if(flags.solo&&!flags.challenge&&root.VBCamille?.offer(next,seed,flags.lastCamilleFloor))out.push({id:'camille',name:'Chez Camille',desc:'Préparations et récupération · salle sûre'});return out}
+function routeOptions(next,seed,flags={}){const r=seeded((seed+Math.imul(next,2654435761))>>>0),pool=routes.slice(1),a=pool.splice(Math.floor(r()*pool.length),1)[0],b=pool.splice(Math.floor(r()*pool.length),1)[0],out=[routes[0],a,b].map(v=>v.id==='elite'&&flags.solo&&eliteAffix(next,seed)?{...v,name:'♛ Élite · '+eliteAffixes[eliteAffix(next,seed)].name,desc:eliteAffixes[eliteAffix(next,seed)].desc+' en plus du bonus élite'+(next>=16&&!flags.challenge?' · Champion':'')}:v.id==='event'&&flags.solo&&spawnRng(next,seed)()<.5?{id:'biome-event',name:'✧ '+biomeEvents[biome(next)].name,desc:'Rencontre propre à ce biome · choix facultatif'}:v);if(flags.solo&&next>=3&&!flags.pactSeen&&r()<.20)out.push({id:'pact',name:'☽ Sanctuaire interdit',desc:'Pacte facultatif · 8 poussières après 3 combats'});if(flags.solo&&next>=6&&!flags.secretSeen&&(next===6&&!flags.challenge||r()<.12)){const variant=secretFor(next);out.push({id:'secret',variant,name:variant==='sentinel'?'Chambre de l’Oubliée':'✧ Passage dissimulé',desc:variant==='sentinel'?'Défi facultatif · essences bleues et trésors oubliés':'Gardien secret · maîtrise du Codex'})}if(flags.solo&&!flags.challenge&&root.VBCamille?.offer(next,seed,flags.lastCamilleFloor))out.push({id:'camille',name:'Chez Camille',desc:'Préparations et récupération · salle sûre'});return out}
 const power=(id,name,icon,desc,mods,requires)=>({id,name,icon,desc,mods,requires});
 const powers=[
 power('ember','Braises voraces','✹','Brûlure : 8 % des dégâts de base par seconde.',{burn:.08}),
@@ -125,7 +150,25 @@ function powerCap(p){return p.levels?.length|| (p.requires?1:5)}
 function rankWeight(rank){return Math.min(2,Math.max(0,rank))+Math.max(0,Math.min(5,rank)-2)*.5}
 const synergies=[{id:'kindle',name:'Brasier concentré',requires:['ember','inferno'],desc:'+6 % dégâts directs',mods:{damage:.06}},{id:'winterguard',name:'Rempart hivernal',requires:['icearmor','iceveil'],desc:'+1 armure et −4 % dégâts reçus',mods:{armor:1,reduce:.04}},{id:'bloodrush',name:'Pulsation rouge',requires:['fang','surge'],desc:'+5 % cadence et +1 % vol de vie',mods:{haste:.05,steal:.01}}];
 function activeSynergies(run){return synergies.filter(s=>s.requires.every(k=>(run?.ranks?.[k]||0)>=3&&run?.powers?.has(k)))}
-function mods(run){const out={};for(const p of powers){const r=rankWeight(Math.min(powerCap(p),run?.ranks?.[p.id]||0));if(r)for(const [k,v] of Object.entries(p.mods))out[k]=(out[k]||0)+v*r}for(const s of activeSynergies(run))for(const [k,v] of Object.entries(s.mods))out[k]=(out[k]||0)+v;return out}
+const evolutions=[
+ {id:'infernalTrail',name:'Traînée infernale',requires:['ember','blink'],desc:'La roulade embrase les ennemis frôlés pendant 3 s. Brûlure à 12 % des dégâts de base par seconde.'},
+ {id:'riposte',name:'Riposte du maître',requires:['blink','surge'],desc:'Après une esquive parfaite, la prochaine frappe réussie inflige +25 % de dégâts et rend 10 points de maîtrise.'},
+ {id:'bloodCurse',name:'Chevalier maudit',requires:['fang','venom'],desc:'+2 points de vol de vie et +12 % de dégâts contre les ennemis empoisonnés.',mods:{steal:.02,toxic:.12}},
+ {id:'royalGuard',name:'Gardien royal',requires:['fortress','granite'],desc:'+1 armure et −6 % de dégâts reçus.',mods:{armor:1,reduce:.06}},
+ {id:'emberBerserk',name:'Berserker incandescent',requires:['ember','desperate'],desc:'+12 % de dégâts directs sous 40 % des PV.',mods:{low:.12}},
+ {id:'goldenCadence',name:'Cadence du pilote',requires:['stormeye','surge'],desc:'+4 % de cadence et +2 points de critique.',mods:{haste:.04,crit:.02}}
+];
+function evolutionState(run){
+ return evolutions.map(e=>{
+  const progress=e.requires.map(id=>({id,rank:run?.powers?.has(id)?run.ranks?.[id]||0:0,cap:powerCap(powers.find(p=>p.id===id))}));
+  return {...e,progress,active:progress.every(p=>p.rank>=p.cap)};
+ });
+}
+function evolves(run,id){
+ const e=evolutions.find(v=>v.id===id);
+ return !!e&&e.requires.every(k=>run?.powers?.has(k)&&(run.ranks?.[k]||0)>=powerCap(powers.find(p=>p.id===k)));
+}
+function mods(run){const out={};for(const p of powers){const r=rankWeight(Math.min(powerCap(p),run?.ranks?.[p.id]||0));if(r)for(const [k,v] of Object.entries(p.mods))out[k]=(out[k]||0)+v*r}for(const s of activeSynergies(run))for(const [k,v] of Object.entries(s.mods))out[k]=(out[k]||0)+v;for(const e of evolutions)if(e.mods&&evolves(run,e.id))for(const [k,v] of Object.entries(e.mods))out[k]=(out[k]||0)+v;return out}
 const powerSchools=[{name:'Braise',tone:'#efad70'},{name:'Givre',tone:'#9edbe6'},{name:'Tempête',tone:'#c7b7ef'},{name:'Vitalité',tone:'#a8d399'},{name:'Venin',tone:'#adc479'},{name:'Bastion',tone:'#dbc398'}];
 const schools=[['ember','inferno','combust','flameheart','meteor','wildfire','frostfire'],['frost','rime','shatter','icearmor','iceveil','winter','polar'],['ricochet','split','pierce','surge','chain','velocity','blink','stormeye','polar'],['fang','bloodwell','harvest','desperate','vessel','heal','bloodstone'],['venom','corrosion','spores','acid','rot','venomstorm'],['granite','colossus','fortress','crusher','quake','shield','shock']];
 const ultimatePaths={warrior:{name:'Avatar de granit',requires:['granite','fortress','crusher'],stat:'reduce',value:.10,tone:'#e9c27e',desc:'+10 points de pourcentage de réduction des dégâts reçus'},archer:{name:'Chasseur astral',requires:['surge','velocity','stormeye'],stat:'haste',value:.12,tone:'#b5e7cc',desc:'+12 % cadence'},mage:{name:'Archimage des éléments',requires:['ember','rime','acid'],stat:'damage',value:.10,tone:'#c7a8ef',desc:'+10 % dégâts directs'}};
@@ -142,16 +185,21 @@ const recordModes=['normal','nightmare','grove','crypt','rift'],recordRoles=['wa
 function recordsState(raw){const out={};for(const role of recordRoles){out[role]={};for(const k of recordModes){const r=raw?.[role]?.[k];out[role][k]={runs:int(r?.runs),wins:int(r?.wins),depth:int(r?.depth),kills:int(r?.kills),rooms:int(r?.rooms),bestSeconds:int(r?.bestSeconds),bestDepth:int(r?.bestDepth),prizes:Array.isArray(r?.prizes)?[...new Set(r.prizes.filter(n=>[15,30,45,60,75].includes(n)))]:[]}}}return out}
 function expeditionMode(run){return run.side|| (run.nightmare?'nightmare':'normal')}
 function recordExpedition(s,run,depth,success,role,eligible){const result={dust:0,records:[],mode:expeditionMode(run)};if(!eligible||run.challenge||run.training||!recordRoles.includes(role)||!recordModes.includes(result.mode))return result;const r=s.records[role][result.mode],rooms=int(run.conquests),kills=int(run.kills),seconds=Math.max(1,Math.floor(run.seconds||0)),cleared=int(run.deepestCleared);
-r.runs++;if(success)r.wins++;for(const [key,val,label] of [['depth',cleared,'Profondeur conquise'],['kills',kills,'Éliminations'],['rooms',rooms,'Salles conquises']])if(val>r[key]){r[key]=val;result.records.push(label)}
-if(success&&run.start===(result.mode==='nightmare'?61:1)&&cleared>0&&(cleared>r.bestDepth||cleared===r.bestDepth&&(!r.bestSeconds||seconds<r.bestSeconds))){r.bestDepth=cleared;r.bestSeconds=seconds;result.records.push('Temps du meilleur retour')}
+if(!run.torment){
+ r.runs++;if(success)r.wins++;
+ for(const [key,val,label] of [['depth',cleared,'Profondeur conquise'],['kills',kills,'Éliminations'],['rooms',rooms,'Salles conquises']])if(val>r[key]){r[key]=val;result.records.push(label)}
+ if(success&&run.start===(result.mode==='nightmare'?61:1)&&cleared>0&&(cleared>r.bestDepth||cleared===r.bestDepth&&(!r.bestSeconds||seconds<r.bestSeconds))){r.bestDepth=cleared;r.bestSeconds=seconds;result.records.push('Temps du meilleur retour')}
+}
 if(success&&result.mode==='normal'&&cleared===depth&&[15,30,45,60].includes(depth)&&!r.prizes.includes(depth)){r.prizes.push(depth);result.dust=depth/3}
 if(success&&result.mode==='nightmare'&&cleared===depth&&depth===75&&!r.prizes.includes(75)){r.prizes.push(75);result.dust=30}
 s.dust+=result.dust;return result}
 function recordRun(s,run,depth,success,role){s.history.push({floor:depth,seconds:Math.max(1,Math.floor(run.seconds||0)),success:!!success,role,challenge:run.challenge?.id||'',nightmare:!!run.nightmare,side:run.side||null});if(s.history.length>20)s.history.shift()}
 const weapon=role=>role==='warrior'?'sword':role==='mage'?'staff':'bow';
-function prestige(s){if(s.expansion.cleared<30||s.expansion.prestige>=10||s.essence<100)return false;s.essence-=100;s.expansion.prestige++;s.expansion.lifetimeCleared=Math.max(s.expansion.lifetimeCleared||0,s.expansion.cleared);s.expansion.cleared=0;s.expansion.bosses=[];return true}
+const prestigeRules=Object.freeze({floor:30,essence:100,maxRank:10});
+function canPrestige(s){return s.expansion.cleared>=prestigeRules.floor&&s.expansion.prestige<prestigeRules.maxRank&&s.essence>=prestigeRules.essence}
+function prestige(s){if(!canPrestige(s))return false;s.essence-=prestigeRules.essence;s.expansion.prestige++;s.expansion.lifetimeCleared=Math.max(s.expansion.lifetimeCleared||0,s.expansion.cleared);s.expansion.cleared=0;s.expansion.bosses=[];return true}
 function guestDelta(s,reward){if(!reward||typeof reward.id!=='string'||!/^[a-f0-9-]{36}$/.test(reward.id))return null;const earned=int(reward.earned),loot=int(reward.loot),secured=Math.min(loot,int(reward.secured)),rooms=int(reward.rooms),old=s.coopReceipts[reward.id]||{earned:0,loot:0,secured:0,rooms:0,kills:{},bosses:[]};if(earned<old.earned||loot<old.loot||secured<old.secured||rooms<(old.rooms||0))return null;const bosses=Array.isArray(reward.bosses)?[...new Set(reward.bosses.filter(n=>Number.isSafeInteger(n)&&n>0))].slice(0,200):[],fresh=bosses.filter(n=>!old.bosses.includes(n));const kills=receiptKills(reward.kills),prev=old.kills||{},newKills={...prev},deltaKills={};for(const [k,n] of Object.entries(kills)){if(n>(prev[k]||0)){deltaKills[k]=n-(prev[k]||0);newKills[k]=n}}const delta={earned:earned-old.earned,loot:loot-old.loot,secured:secured-old.secured,rooms:rooms-(old.rooms||0),bosses:fresh,kills:deltaKills};if(!delta.earned&&!delta.loot&&!delta.secured&&!delta.rooms&&!fresh.length&&!Object.keys(deltaKills).length)return null;s.coopReceipts[reward.id]={earned,loot,secured,rooms,kills:newKills,bosses:[...new Set([...old.bosses,...bosses])]};return delta}
-function recycle(s,id){const e=s.blops.gear.find(e=>e.id===id);if(!e||Object.values(s.blops.equipped).includes(id)||e.cards.length)return false;s.blops.gear=s.blops.gear.filter(v=>v!==e);s.expansion.dust+=recycleValue(s.expansion,e);return true}
+function recycle(s,id){const e=s.blops.gear.find(e=>e.id===id);if(!e||e.legacy||e.locked||Object.values(s.blops.equipped).includes(id)||e.cards.length)return false;s.blops.gear=s.blops.gear.filter(v=>v!==e);s.expansion.dust+=recycleValue(s.expansion,e);return true}
 const enemies={cinder:{name:'Golem de braise',type:'slime',hp:155,speed:30,r:17,damage:24,color:'#c85a38'},demon:{name:'Diablotin',type:'wolf',hp:110,speed:76,r:12,damage:22,color:'#e08c51'},flare:{name:'Feu follet de cendre',type:'wisp',hp:95,speed:40,r:11,damage:20,color:'#f0a76b'},hollow:{name:'Sentinelle du vide',type:'slime',hp:210,speed:36,r:17,damage:30,color:'#7979bb'},shade:{name:'Ombre fracturée',type:'wolf',hp:145,speed:70,r:13,damage:28,color:'#a997e6'},prism:{name:'Prisme astral',type:'wisp',hp:130,speed:42,r:12,damage:26,color:'#a1d0ef'}};
 const bosses={35:['Titan de Cendre','#dc7950',660],40:['Mère des Flammes','#ee9754',790],45:['Roi des Cendres','#f4bd6d',950],50:['Veilleur Astral','#9990ef',1120],55:['Dévoreur du Vide','#8cc3e9',1320],60:['Le Sans-Nom','#c6a9ff',1600]};
 const bossPatterns={grove:['tremor','cross','charge'],crypt:['fan','meteor','devour'],rift:['ring','cross','devour','fan'],night65:['charge','cross','devour'],night70:['ring','meteor','cross','fan'],night75:['devour','cross','ring','meteor','fan'],sentinel:['cross','tremor','charge'],oracle:['meteor','ring','fan'],
@@ -191,9 +239,6 @@ const indoorStations=[{id:'exit',name:'Sortie',x:180,y:380,symbol:'↓',color:'#
 function indoorFree(x,y){return x>=42&&x<=318&&y>=150&&y<=384}
 function indoorNear(p){return indoorStations.filter(s=>Math.hypot(s.x-p.x,s.y-p.y)<=30).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0]}
 function drawInterior(g,clock){g.fillStyle='#201b1a';g.fillRect(0,0,360,500);g.fillStyle='#4b3529';g.fillRect(26,104,308,300);for(let y=130;y<400;y+=13){g.fillStyle=y%2?'#72513c':'#805b43';g.fillRect(28,y,304,12);for(let x=28+(y%3)*26;x<332;x+=57){g.fillStyle='#523c30';g.fillRect(x,y,1,12)}}g.fillStyle='#7d4e42';g.fillRect(136,150,88,225);g.strokeStyle='#c39862';g.strokeRect(140,154,80,217);g.fillStyle='#332624';g.fillRect(28,108,304,35);for(let x=42;x<330;x+=32){g.fillStyle='#a37c55';g.fillRect(x,108,3,30)}for(const s of indoorStations){g.fillStyle='#372821';g.fillRect(s.x-24,s.y-6,48,13);g.strokeStyle='#9b77503d';g.strokeRect(s.x-24,s.y-6,48,13)}}
-let context=null,enabled=true,lastMusic=-10,lastSound=-10;
-function audioEnabled(v){enabled=v}
-function tone(type,clock=0){if(!enabled)return;try{const AC=root.AudioContext||root.webkitAudioContext;if(!AC)return;if(!context)context=new AC();if(context.state==='suspended')void context.resume().catch(()=>{});if(context.state!=='running')return;const notes={blade:[310,.075,.038],punch:[126,.055,.05],heavy:[83,.10,.063],hit:[210,.06,.035],crit:[520,.12,.06],kill:[130,.16,.045],dodge:[350,.11,.04],loot:[740,.22,.055],active:[420,.24,.055],death:[95,.45,.06],room:[620,.23,.05]};const [hz,dur,vol]=notes[type]||notes.hit;if(type==='hit'&&clock-lastSound<.09)return;if(type==='hit')lastSound=clock;const o=context.createOscillator(),gain=context.createGain(),t=context.currentTime;o.type=['hit','punch','heavy'].includes(type)?'triangle':'sine';o.frequency.setValueAtTime(hz,t);o.frequency.exponentialRampToValueAtTime(hz*(type==='death'?.5:1.25),t+dur);gain.gain.setValueAtTime(vol,t);gain.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(gain);gain.connect(context.destination);o.start(t);o.stop(t+dur)}catch{}}
-function music(f,clock){if(!enabled||!context||context.state!=='running'||clock-lastMusic<2.8)return;lastMusic=clock;try{const notes=[[196,247,294],[146,174,220],[110,131,165],[164,196,233]][biome(f)];for(const [i,n] of notes.entries()){const o=context.createOscillator(),g=context.createGain(),t=context.currentTime+i*.14;o.type='sine';o.frequency.value=n;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.012,t+.35);g.gain.exponentialRampToValueAtTime(.0001,t+2.3);o.connect(g).connect(context.destination);o.start(t);o.stop(t+2.4)}}catch{}}
-root.VBExpansion={ultimatePaths,ultimateEvolution,awakenedMods,recordModes,expeditionMode,recordExpedition,affinities,affinity,affinityText,eliteAffixes,eliteAffix,synergies,activeSynergies,contracts,contractProgress,acceptContract,claimContract,professions,chooseProfession,brewPrice,recycleValue,sideDungeons,potions,brew,biomeEvents,nightmareBosses,waveSize,lateGuardianHP,nightmareScale,quests,questProgress,acceptQuest,claimQuest,achievements,achievementProgress,claimAchievement,pets,petLevels,petRank,petBonus,petAdvance,codex,codexMilestones,codexRewards,codexKill,codexAdd,claimCodex,secrets,curses,secretFor,curseFor,activeCurse,bossPatterns,bossStage,bossPlan,zoneHits,ambient,drawLights,decorDetails,indoorStations,indoorFree,indoorNear,drawInterior,biomes,biome,templates,slots,layout,spawnRng,routes,routeOptions,powers,mods,offers,powerCap,rankWeight,powerSchool,normalize,daily,recordRun,weapon,prestige,recycle,guestDelta,enemies,bosses,drawFloor,audioEnabled,tone,music};
+const tone=(type,clock)=>root.VBGameAudio?.tone(type,clock);
+root.VBExpansion={ultimatePaths,ultimateEvolution,awakenedMods,recordModes,expeditionMode,recordExpedition,affinities,affinity,affinityText,eliteAffixes,eliteAffix,synergies,activeSynergies,evolves,evolutionState,contracts,contractProgress,acceptContract,claimContract,professions,chooseProfession,brewPrice,recycleValue,sideDungeons,potions,brew,biomeEvents,nightmareBosses,waveSize,lateGuardianHP,nightmareScale,quests,questProgress,acceptQuest,claimQuest,achievements,achievementProgress,claimAchievement,pets,petLevels,petRank,petBonus,petAdvance,codex,codexMilestones,codexRewards,codexKill,codexAdd,claimCodex,secrets,curses,secretFor,curseFor,activeCurse,bossPatterns,bossStage,bossPlan,zoneHits,ambient,drawLights,decorDetails,indoorStations,indoorFree,indoorNear,drawInterior,biomes,biome,regionName,musicZone,isForestFloor,isUndeadFloor,isGraveyardFloor,templates,slots,layout,spawnRng,routes,routeOptions,happening,eventRerollCap,powers,mods,offers,powerCap,rankWeight,powerSchool,normalize,daily,recordRun,weapon,prestige,prestigeRules,canPrestige,recycle,guestDelta,enemies,bosses,drawFloor,tone};
 })(globalThis);

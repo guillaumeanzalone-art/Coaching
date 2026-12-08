@@ -1,0 +1,55 @@
+﻿{
+  "provider": "PixelLab",
+  "new": {
+    "combat": {
+      "jobId": "f708866c-49ca-4be9-9097-f4ade6df8d4c",
+      "assetId": "c73fadb9-7602-5ddf-b658-3cefb07afd57"
+    },
+    "rest": {
+      "jobId": "d8cc3002-0e92-4366-83f0-0bdafb15c04c",
+      "assetId": "9526b1ec-4f8e-5e8f-950b-a62904434b94"
+    },
+    "camille": {
+      "jobId": "03734616-2a5c-40d2-a26f-a25f4e641d85",
+      "assetId": "68666310-1712-5dd8-9306-8c0877b424fc"
+    },
+    "pact": {
+      "jobId": "3eeb1d97-93d2-4621-a590-1297ed8f7e20",
+      "assetId": "c4a49711-3b8b-5ea9-8ad4-44de340c3a20"
+    },
+    "event": {
+      "jobId": "b6d8bdb9-ff87-4ca4-bd12-2ff5854c9c02",
+      "assetId": "a6ed7f4e-c030-5296-b1eb-bea75b39f04f"
+    },
+    "boss": {
+      "jobId": "d4627212-b4ec-4c73-ae84-a54409d63cb5",
+      "assetId": "c7e7fd20-e575-5cd7-98c2-7b488cc6b641"
+    },
+    "secret": {
+      "jobId": "2fb5e05d-529c-479a-a9d4-f1e6b5182df1",
+      "assetId": "4a3651b4-746d-5b8c-896d-7c8cc500c241"
+    },
+    "treasure": {
+      "jobId": "c36d5d65-92de-4a1b-a1e9-515469f3cb30",
+      "assetId": "a65acec4-ee54-59c4-bc2f-adc8f343ee74"
+    },
+    "return": {
+      "jobId": "c548d85f-0afe-4526-824f-643ec6f43e52",
+      "assetId": "bf1f53e4-f47e-560e-8942-9be1285ac862"
+    }
+  },
+  "reused": {
+    "elite": {
+      "assetId": "ff1080cb-8910-5bf0-82e8-5f69fcb52f04"
+    },
+    "framing": [
+      "../run-art/end-frame.png",
+      "../run-art/end-background.png",
+      "../run-art/augment-frame.png",
+      "../run-art/fusion-frame.png",
+      "../run-art/room.png",
+      "../run-art/amore-button.png"
+    ],
+    "framingManifest": "../run-art/sources.json"
+  }
+}

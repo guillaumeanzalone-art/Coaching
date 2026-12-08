@@ -34,7 +34,7 @@ g.restore();g.save();g.translate(Math.round(e.x),Math.round(e.y));if(!boss&&!e.d
 const louIdle=new Image();let louIdleReady=false;louIdle.onload=()=>{louIdleReady=louIdle.naturalWidth===256&&louIdle.naturalHeight===256};louIdle.src='lou/idle-v3.png';
 function louIdleFrame(clock,reduced=false){return reduced?0:Math.floor(Math.max(0,Number(clock)||0)*6+1e-8)%16}
 const npcs={lou:{hair:'#674039',robe:'#ad664d',trim:'#f1ca8f',skin:'#e3ae89'},forge:{hair:'#a77c63',robe:'#665c53',trim:'#cb9c63',skin:'#dcb69b'},paragon:{hair:'#d1c2d7',robe:'#73538c',trim:'#d7b6f6',skin:'#e4c4ae'}};
-// The canvas is stretched to fill the stage. Preserve Lou's native pixel proportions.
+// Kept for older callers, with matched canvas/backing ratios in the standard renderer.
 function louPixelAspect(canvas){const sx=canvas?.clientWidth/canvas?.width,sy=canvas?.clientHeight/canvas?.height;return Number.isFinite(sx)&&sx>0&&Number.isFinite(sy)&&sy>0?sy/sx:1}
 function drawLou(g,s,clock,aspect=1){
  if(!louIdleReady)return false;
@@ -43,7 +43,9 @@ function drawLou(g,s,clock,aspect=1){
  const lift=s.moving&&!reduced?Math.abs(Math.round(Math.sin(clock*20)*2)):0;
  g.save();g.translate(Math.round(s.x),Math.round(s.y));g.fillStyle='#21191a88';g.beginPath();g.ellipse(0,0,11,3,0,0,Math.PI*2);g.fill();
  g.scale(s.direction===-1?-aspect:aspect,1);g.imageSmoothingEnabled=false;
- g.drawImage(louIdle,(frame%4)*64,Math.floor(frame/4)*64,64,64,-32,-63-lift,64,64);g.restore();return true;
+ if(root.VBFeet)root.VBFeet.draw(g,louIdle,(frame%4)*64,Math.floor(frame/4)*64,64,64,0,-lift);
+ else g.drawImage(louIdle,(frame%4)*64,Math.floor(frame/4)*64,64,64,-32,-63-lift,64,64);
+ g.restore();return true;
 }
 function drawStation(g,s,clock,near=false){g.save();g.translate(s.x,s.y);const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},poly=(pts,c)=>{g.fillStyle=c;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()},oval=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill()};
 if(near){g.strokeStyle='#e7d0a5';g.lineWidth=1;g.beginPath();g.ellipse(0,0,21,9,0,0,Math.PI*2);g.stroke()}

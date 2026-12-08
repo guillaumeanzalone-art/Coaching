@@ -1,0 +1,126 @@
+{
+  "tileSize": 16,
+  "tilesets": {
+    "river": {
+      "id": "70e1dbb9-1a0b-47bf-84fa-7dfdf1d142fb",
+      "file": "river.png",
+      "new": false
+    },
+    "dirt": {
+      "id": "f2bab975-4f8c-4de1-a826-5ff59316c481",
+      "file": "dirt.png",
+      "new": true
+    },
+    "join": {
+      "id": "e9e955cf-b993-4b01-88d4-0df04f04c0b4",
+      "file": "join.png",
+      "new": true
+    },
+    "plaza": {
+      "id": "51de67ff-a45a-436c-aa7e-f70044183121",
+      "file": "plaza.png",
+      "new": true
+    },
+    "torment": {
+      "id": "1736ca6c-06f3-4177-8fed-182107ae696c",
+      "file": "torment.png",
+      "new": true
+    },
+    "wild": {
+      "id": "f0003917-e772-4928-ab17-034699f9b0b9",
+      "file": "wild.png",
+      "new": true
+    }
+  },
+  "palette": "Meadow tones harmonized together across the terrain atlases. Sheet positions, silhouettes and texture details use the PixelLab exports.",
+  "newImages": {
+    "altar": {
+      "jobId": "e9280a43-ebb5-46c0-8a68-9f4bc55c2292",
+      "assetId": "e06195ff-9adf-589d-9c03-3e7a7612ae00"
+    },
+    "banner": {
+      "jobId": "b13b0182-26d5-4fa2-92c4-29244e925cbb",
+      "assetId": "3491d6c2-88b7-58c1-a009-cb14b4f7e58f"
+    },
+    "bird": {
+      "jobId": "b67b6a30-2953-4e6e-8fbe-4dad7b4c0827",
+      "assetId": "572c4313-0dbd-5667-a902-6a2b5c62216c"
+    },
+    "flowerbeds": {
+      "jobId": "2d2b4313-ec71-413e-9e7e-32ad6d544e87",
+      "assetId": "fba7ee3e-51a5-581a-b161-6d6f05ea88ba"
+    },
+    "forgeKit": {
+      "jobId": "dbfe3379-a463-4ae5-97fe-9595639a159c",
+      "assetId": "5a324ef9-0486-5693-bcdc-1a1f5d65e68c"
+    },
+    "heroHouse": {
+      "jobId": "3e3dddc5-e674-4b9f-bc0b-8786ea9440ff",
+      "assetId": "de1f7234-7e37-5430-8769-0e61fc47fd33"
+    },
+    "bridgex": {
+      "jobId": "b0291ac5-cfd7-4741-ab12-1bf2947c5a0c",
+      "assetId": "7d5c3209-b8c4-59f4-a7ff-3b5f7bbb55d0"
+    },
+    "workbench": {
+      "jobId": "973a2ada-f601-4321-8cfe-4ae81ecf0277",
+      "assetId": "5f9fd5e8-e1ae-5cb1-9f27-752c6ddce343"
+    },
+    "woodFence": {
+      "jobId": "a340b432-1f0d-42c0-b645-b3cfbda72ccb",
+      "assetId": "fb20825d-9e3d-5db5-adb0-c9c2eb7f8eff"
+    },
+    "redCrystal": {
+      "jobId": "427489c2-d495-4970-9ad4-bdacfb4a92d8",
+      "assetId": "d442b830-a764-515a-ab39-f9b1ea99fdd4"
+    },
+    "smoke": {
+      "jobId": "b097e26e-1b65-4d2a-8042-1eaf3240bc50",
+      "assetId": "a58750f0-40fb-566f-8eda-fe4c54999406"
+    },
+    "louCottage": {
+      "jobId": "a1920c9c-0d25-4088-abd3-876970192172",
+      "assetId": "9f70beb7-0c6c-52bd-8480-130cb5e377ab"
+    },
+    "insect2": {
+      "jobId": "b3494616-0993-4a95-94a5-52edab2c1c0d",
+      "assetId": "4462f879-dc47-5c6c-b694-d89432012ea9"
+    }
+  },
+  "newAnimations": {
+    "lantern": {
+      "objectId": "6f302ad5-c44d-4a94-9cdc-e425ddf7718d",
+      "groupId": "cb137afb-0224-4c2e-be5c-dd8a13a5dabf",
+      "frames": 4,
+      "file": "lantern-loop.png"
+    }
+  },
+  "reused": {
+    "woodBridge": "5fe327d3-916e-42fa-920b-cef15b91f646",
+    "lantern": "6f302ad5-c44d-4a94-9cdc-e425ddf7718d",
+    "forge": "174a0489-5414-48fb-9e22-4f08d2c45d87",
+    "local": [
+      "town/amore-v2/tree.png",
+      "town/amore-v2/house.png",
+      "town/amore-v2/market.png",
+      "town/amore-v2/shrine.png",
+      "town/amore-v3/forge.png",
+      "town/amore-v3/cottage.png",
+      "town/amore-v3/bush.png",
+      "town/portal-animated.png",
+      "town/lucine-house.png",
+      "town/hugo-idle.png",
+      "town/rescues/aria-sun.png",
+      "forest/canopy.png",
+      "forest/crystal.png",
+      "forest/boulder.png",
+      "new-art/fountain.png",
+      "endgame-art/pedestal.png"
+    ]
+  },
+  "rejected": {
+    "waterReflections": "01bd13c3-0213-4e91-9e68-890580b2dc54",
+    "butterfly": "d62c38eb-cc64-4411-adad-c5d43e9289c9",
+    "reason": "Opaque cutouts. River reflections reuse the water texture and a second butterfly export passed the alpha check."
+  }
+}

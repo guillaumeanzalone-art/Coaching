@@ -78,17 +78,13 @@ test('old victories and already used services migrate; fresh saves require real 
   assert.equal(rescues.unlocked(rescues.normalize(plain(current), blank), 'lucine'), true)
 })
 
-test('Hugo uses real materials and saves the deterministic equipment he makes', () => {
-  const save = {expansion:{dust:22}, blops:blops.normalize(), forgeOre:4, rescues:{}}
-  assert.equal(blops.craftHugo(save, 'sword'), null)
-  save.rescues.hugo = {done:true}
-  const sword = blops.craftHugo(save, 'sword')
-  const armor = blops.craftHugo(save, 'armor')
-  assert.equal(save.expansion.dust, 0)
-  assert.equal(save.forgeOre, 0)
-  assert.equal(blops.craftHugo(save, 'sword'), null)
-  assert.notEqual(sword.id, armor.id)
-  assert.deepEqual(plain(blops.normalize(plain(save.blops)).gear), plain([sword,armor]))
+test('old forge equipment survives loading while new pieces come from kills', () => {
+  const old = {id:'b1',templateId:'hugo-bord-sword',kind:'sword',color:'ambre',rarity:1,attraitStat:'haste',attrait:.02,enchant:2,cards:[]}
+  const bag = blops.normalize({gear:[old],equipped:{sword:old.id}})
+  assert.deepEqual(plain(bag.gear), [old])
+  assert.equal(blops.name(bag.gear[0]), 'Épée du Bord de l’Eau +2')
+  assert.equal(blops.craftHugo, undefined)
+  assert.ok(blops.collectKillLoot(bag,{hp:0,blop:'rose'},1,0,()=>0).some(item=>item.kind==='sword'))
 })
 
 test('poison ticks once per target and summoned protectors stay reward-free', () => {

@@ -13,10 +13,10 @@ class Image {
   }
 }
 const context = vm.createContext({Image})
-for (const name of ['encounter-health.js','twins.js','jonathan.js','boss-visuals.js']) {
+for (const name of ['encounter-health.js','twins.js','twins/animation-data.js','twins/animation.js','jonathan.js','boss-visuals.js']) {
   vm.runInContext(readFileSync(new URL(name, root), 'utf8'), context)
 }
-const {VBEncounterHealth: health, VBBossVisuals: art, VBJonathan: jonathan} = context
+const {VBEncounterHealth: health, VBBossVisuals: art, VBJonathan: jonathan,VBTwins: twins,VBTwinAnimation: animation,VBTwinClipData: clips} = context
 
 test('ordinary growth is bounded and high health is reserved for the elite leader', () => {
   const mob = {type:'wolf',undead:'goule'}
@@ -45,18 +45,31 @@ test('boss, optional and endless budgets are separate, and death survives migrat
   assert.equal(live.speed,22)
 })
 
-test('both twins have separate health pools and the original clips match their attack phases', () => {
+test('both twins have separate health pools and their atlases match the locked pose at release', () => {
   assert.equal(health.hp({type:'boss',twin:'jole'},20),250)
   assert.equal(health.hp({type:'boss',twin:'noan'},20),365)
   assert.notEqual(art.portrait('jole'),art.portrait('noan'))
-  const joe = {cast:{step:'fan',time:.3,max:.8}}
-  const noan = {cast:{step:'heal',time:.3,max:.8}}
-  for (const [id,e] of [['jole',joe],['noan',noan]]) {
-    assert.equal(art.pose(id,e).useClip,true,id)
-    assert.equal(art.pose(id,e,true).cell,64,id)
-    e.cast=null
-    e.release=.24
-    assert.equal(art.pose(id,e).useClip,true,id)
+  for (const [id,patterns] of [['jole',['squadron','gold','storm','circle']],['noan',['rain','delivery','buffet','debt','thanksgiving']]]) {
+    for (const [key,clip] of Object.entries(clips[id])) {
+      const png=readFileSync(new URL('twins/animations/'+id+'-'+key+'.png',root))
+      assert.equal(clip.directions.length,8,id+' '+key)
+      assert.equal(png.readUInt32BE(16),clip.cell[0]*clip.frames)
+      assert.equal(png.readUInt32BE(20),clip.cell[1]*clip.directions.length)
+      assert.ok(clip.feet.every(row=>row.length===clip.frames&&row.every(y=>y>0&&y<=clip.cell[1])))
+    }
+    for(const pattern of patterns){
+      const boss=twins.create(id,1,180,180);
+      boss.cast=twins.stage(boss,{x:300,y:180},pattern,0,()=>true);
+      const {clip,recovery}=twins.motion[boss.cast.step];
+      const cue=animation.cueFrame(id,clip,boss.cast.face);
+      boss.cast.time=.001;
+      assert.equal(animation.pose(id,boss,2).key,clip);
+      assert.ok(animation.pose(id,boss,2).index<cue);
+      const face=boss.cast.face;
+      boss.cast=null;
+      animation.play(boss,clip,2,recovery,face,cue);
+      assert.equal(animation.pose(id,boss,2).index,cue);
+    }
   }
 })
 

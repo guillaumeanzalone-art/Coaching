@@ -1,0 +1,129 @@
+.run-icon {
+  --icon-size: 32px;
+  display: inline-block;
+  flex: none;
+  inline-size: var(--icon-size);
+  block-size: var(--icon-size);
+  background: url('ui/run-icons.png') calc(var(--icon-offset) * var(--icon-size)) 0 / calc(19 * var(--icon-size)) var(--icon-size) no-repeat;
+  image-rendering: pixelated;
+}
+
+#modal.run-choices {
+  --panel-gold: #b39161;
+  width: min(720px, 100%);
+  max-width: 720px;
+  padding: clamp(10px, 3vw, 22px);
+  display: grid;
+  gap: 12px;
+  overflow: auto;
+  background: radial-gradient(ellipse at top, #303346 0%, #171a28 58%);
+  border: 1px solid var(--panel-gold);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 3px #201c26, inset 0 0 0 4px #55444c, 0 12px 40px #0a0719c4;
+  animation: run-choices-in 170ms ease-out both;
+}
+
+#modal.run-choices > :is(h2, p) { margin: 0; text-align: center; }
+#modal.run-choices > h2 { color: #ffe2aa; font-size: clamp(24px, 5vw, 34px); line-height: 1.06; }
+#modal.run-choices > h2:focus { outline: none; }
+#modal.run-choices > p { color: #d8d8e6; font-size: 13px; line-height: 1.35; }
+.run-choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; }
+
+#modal.run-choices button.run-choice {
+  --rarity: #dac491;
+  position: relative;
+  display: grid;
+  grid-template-areas: 'medal detail' 'meter meter';
+  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  align-items: start;
+  gap: 8px 10px;
+  margin: 0;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid color-mix(in srgb, var(--rarity) 53%, #302635);
+  border-top: 2px solid var(--rarity);
+  border-radius: 4px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--rarity) 13%, #262537), #1b2030 77%);
+  box-shadow: inset 0 0 0 2px #15162195, 0 3px #10101a;
+  color: #f7e9d2;
+  text-align: left;
+  touch-action: manipulation;
+  transition: background-color 140ms, translate 140ms, box-shadow 140ms;
+}
+
+#modal.run-choices button.run-choice:is(:hover, :focus-visible) {
+  outline: 2px solid var(--rarity);
+  outline-offset: 1px;
+  box-shadow: inset 0 0 17px color-mix(in srgb, var(--rarity) 17%, transparent), 0 3px #10101a;
+}
+#modal.run-choices button.run-choice:active { translate: 0 2px; filter: brightness(1.23); }
+#modal.run-choices button.run-choice[data-milestone] { border-bottom-color: #e6bd77; }
+.run-medallion {
+  grid-area: medal;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border: 1px solid color-mix(in srgb, var(--rarity) 44%, #352f4a);
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--rarity) 20%, #282336), #151a2a);
+  box-shadow: inset 0 0 0 2px #1a1928;
+}
+.run-medallion small { font-size: 12px; }
+.run-choice-copy { grid-area: detail; display: grid; gap: 4px; min-width: 0; }
+#modal.run-choices .run-choice-copy strong { font-size: 15px; color: #fff0d6; line-height: 1.15; overflow-wrap: anywhere; }
+#modal.run-choices .run-choice-copy small { color: #d8dbe5; font-size: 12px; line-height: 1.31; margin: 0; overflow-wrap: anywhere; }
+#modal.run-choices .run-choice-copy .run-tag { color: var(--rarity); font: 700 10px/1.2 system-ui; letter-spacing: .06em; text-transform: uppercase; }
+.power-progression { grid-area: meter; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 3px 8px; }
+.power-progress { display: flex; gap: 3px; }
+.power-progress i { flex: 1; height: 7px; background: #101523; border: 1px solid #676577; }
+.power-progress i[data-state=filled] { background: var(--rarity); border-color: var(--rarity); box-shadow: inset 0 -2px #24253855; }
+.power-progress i[data-state=next] { background: color-mix(in srgb, var(--rarity) 25%, #171927); border-color: var(--rarity); }
+.power-ranks { color: #f3e7d2; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.power-milestone { grid-column: 1/-1; color: #f8d194; font-size: 11px; font-weight: 700; }
+.run-choice-footer { display: flex; justify-content: center; }
+#modal.run-choices .run-reroll {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: auto; min-width: 76px; min-height: 44px; margin: 0; padding: 4px 10px;
+  border: 1px solid #ac8b5a; border-radius: 4px; color: #ffe0aa; background: #2b2638;
+  font-variant-numeric: tabular-nums;
+}
+.run-reroll .run-icon { --icon-size: 24px; }
+#modal.run-choices .run-reroll:focus-visible { outline: 2px solid #f6d794; outline-offset: 2px; }
+#modal.run-choices .run-reroll:not(:disabled):hover .run-icon { rotate: 35deg; transition: rotate 160ms; }
+#modal.run-choices .run-reroll:disabled { opacity: .63; }
+
+#modal.run-choices .room-choice { min-height: 70px; align-items: center; grid-template-rows: auto; }
+#modal.run-choices .run-event-heading { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: clamp(20px, 4vw, 28px); }
+#modal.run-choices .run-event-heading .run-icon { --icon-size: 24px; }
+#modal.run-choices.run-event > button {
+  margin: 0;
+  min-height: 44px;
+  border-color: #837096;
+  border-radius: 4px;
+  background: linear-gradient(110deg, #39324b, #232639);
+}
+#modal.run-choices.run-event > button.secondary { border-color: #686174; background: #222230; }
+#modal.run-choices.run-event > button:is(:hover, :focus-visible):not(:disabled) {
+  border-color: #d3b2ed;
+  background: #483959;
+}
+#roomEntrance.run-entrance:not([hidden]) { display: grid !important; inset: 62px 10% auto; }
+#stage:has(#overlay:not([hidden])) #roomEntrance.run-entrance { display: none !important; }
+.room-entrance-card .run-icon { justify-self: center; }
+.room-entrance-card strong { color: var(--entrance-tone, #f6dca5); }
+.room-entrance-card[data-feedback] { background: #242337ee; border-block: 1px solid var(--entrance-tone, #dcb277); min-width: 156px; }
+@keyframes run-choices-in { from { opacity: .6; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+@media (min-width: 570px) and (min-height: 540px) {
+  #modal.run-choices button.power-choice { grid-template-areas: 'medal' 'detail' 'meter'; grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; min-height: 164px; }
+  .power-choice .run-medallion { width: 52px; height: 52px; }
+}
+@media (max-width: 484px) {
+  #modal.run-choices { gap: 8px; }
+  .run-choice-grid { grid-template-columns: 1fr; gap: 6px; }
+  #modal.run-choices button.power-choice { padding: 8px 10px; gap: 5px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #modal.run-choices, #modal.run-choices button { animation: none; transition: none; }
+  #roomEntrance.run-entrance .room-entrance-card { animation: none; }
+}

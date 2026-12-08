@@ -35,6 +35,36 @@ const patterns={
 };
 const order={jole:['squadron','storm','circle','gold'],noan:['rain','delivery','buffet','debt','thanksgiving']};
 const isAirStep=step=>['fan','crosswind','cargo','gold','orbit'].includes(step);
+const motion={
+ fan:{clip:'fan',event:'releaseProjectile',recovery:.3},
+ crosswind:{clip:'command',event:'releaseProjectile',recovery:.32},
+ cargo:{clip:'command',event:'releaseProjectile',recovery:.32},
+ orbit:{clip:'orbit',event:'releaseProjectile',recovery:.36},
+ gold:{clip:'gold',event:'releaseProjectile',recovery:.46},
+ burger:{clip:'burger',event:'releaseProjectile',recovery:.33,flight:.38,arc:33},
+ pizza:{clip:'pizza',event:'releaseProjectile',recovery:.33,flight:.31,arc:22},
+ fries:{clip:'fries',event:'releaseProjectile',recovery:.33,flight:.34,arc:28},
+ charge:{clip:'charge',event:'startDash',recovery:.42},
+ heal:{clip:'heal',event:'completeHeal',recovery:.35},
+ feast:{clip:'ritual',event:'applyDamage',recovery:.34},
+};
+const directions=['south','south-east','east','north-east','north','north-west','west','south-west'];
+const direction=(dx,dy)=>(Math.round(Math.atan2(dx,dy)/(Math.PI/4))+8)%8;
+const handOffsets=[[13,6],[17,0],[20,-2],[13,-7],[-10,-9],[-14,-8],[-19,-2],[-16,1]];
+// The ground position drives collisions. The muzzle has a separate visual height.
+function hand(actor,face,clip){
+ const own=root.VBTwinClipData?.[actor.twin]?.[clip]?.hands?.[directions[face]];
+ const [x,y,height]=own||[...handOffsets[face],24];
+ return {x:actor.x+x,y:actor.y+y,height};
+}
+function release(actor,cast,emit){
+ if(actor.cast!==cast||actor.hp<=0||cast.queued||cast.waitingForPlanes||cast.waitingForFood||cast.released||cast.time>1e-8)return false;
+ const action=motion[cast.step];
+ if(!action)return false;
+ cast.released=true;
+ emit(action.event,action);
+ return true;
+}
 const GRID={boss:{w:72,h:72,baseline:66},projectile:{w:18,h:18}};
 const isTwin=e=>Object.hasOwn(CONFIG,e?.twin);
 function create(kind,id,x,y){const d=CONFIG[kind];return {id,type:'boss',twin:kind,x,y,r:d.r,hp:d.hp,max:d.hp,speed:d.speed,damage:d.damage,cd:d.first,slow:0,cast:null,phase:0,flash:0,release:0,rageFlash:0,enraged:false}}
@@ -64,13 +94,16 @@ function stage(actor,target,id,index,free){
  const extra=actor.enraged&&steps.length>=3?1:0;
  if(index>=steps.length+extra)return null;
  const step=steps[index%steps.length];
- const {x,y}=actor,angle=Math.atan2(target.y-y,target.x-x);
+ const {x,y}=actor,angle=Math.atan2(target.y-y,target.x-x),face=direction(target.x-x,target.y-y);
  const rage=actor.enraged,damage=Math.min(19,Math.round(actor.damage*(rage?.75:1)));
+ const muzzle=hand(actor,face,motion[step].clip);
+ const point=free(muzzle.x,muzzle.y,3)?muzzle:{x,y,height:muzzle.height};
  const cast={kind:'twin-pattern',pattern:id,step,index,label:def.label,damage,enraged:rage,interrupt:def.interrupt||0,
-  stagger:0,time:rage?.70:.86,zones:[]};
+  stagger:0,time:rage?.70:.86,zones:[],face,origin:point};
  if(step==='fan'){
   const angles=rage?[-.52,-.26,0,.26,.52]:[-.30,0,.30];
-  cast.zones=angles.map(offset=>lane(x,y,angle+offset,6,free));
+  const aim=Math.atan2(target.y-point.y,target.x-point.x);
+  cast.zones=angles.map(offset=>lane(point.x,point.y,aim+offset,6,free));
  }else if(step==='crosswind'||step==='cargo'){
   const horizontal=index%2===0, offsets=rage?[-58,0,58]:[-36,36],sign=index%4<2?1:-1;
   cast.zones=offsets.map(offset=>horizontal
@@ -85,7 +118,7 @@ function stage(actor,target,id,index,free){
   });
  }else if(step==='gold'){
   cast.time=1.65;cast.damage=22;
-  cast.zones=[lane(x,y,angle,12,free)];
+  cast.zones=[lane(point.x,point.y,Math.atan2(target.y-point.y,target.x-point.x),12,free)];
  }else if(step==='charge'){
   cast.time=.95;
   const ray=lane(x,y,angle,14,free),distance=Math.min(155,ray.length);
@@ -102,5 +135,5 @@ function stage(actor,target,id,index,free){
  return cast;
 }
 function pose(e){return {row:e.enraged?1:0,col:e.twinDash||e.release>0?2:e.cast?1:0}}
-root.VBTwins={FLOOR,CONFIG,GRID,dialogue,rageLines,patterns,isAirStep,isTwin,create,resolveRage,pose,pick,stage};
+root.VBTwins={FLOOR,CONFIG,GRID,dialogue,rageLines,patterns,motion,directions,direction,hand,release,isAirStep,isTwin,create,resolveRage,pose,pick,stage};
 })(globalThis);

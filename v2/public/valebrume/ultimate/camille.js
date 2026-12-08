@@ -84,8 +84,9 @@ function normalizeRun(run){
  run.lastCamilleFloor=Math.max(0,...Object.keys(shops).map(Number));
 }
 function getShop(run,floor){
- run.camilleShops??={};
- return run.camilleShops[floor]??=(validShop(null,run.seed,floor));
+ if(!run.camilleShops)run.camilleShops={};
+ if(!run.camilleShops[floor])run.camilleShops[floor]=validShop(null,run.seed,floor);
+ return run.camilleShops[floor];
 }
 function purchased(run,id){
  let count=0;
@@ -112,7 +113,7 @@ function apply(p,mods,{addHealth=false}={}){
  p.camilleFactors=next;
  p.camilleHaste=mods.haste;
  p.camilleHeal=mods.heal;
- p.masteryMax=Math.round(root.VBCombatFlow.tuning.max*(1+mods.mastery));
+ p.masteryMax=Math.round(root.VBCombatFlow.tuning.max*(1+(p.statueMastery||0)+mods.mastery));
  p.masteryCost=1+mods.cost;
  p.masteryRecovery=1+mods.recovery;
  root.VBCombatFlow.normalize(p);
@@ -151,7 +152,8 @@ function drawCamille(g,x,y,t){
  if(!loaded(sprite))return;
  const reduced=root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
  const frame=reduced?0:Math.floor(Math.max(0,t)*9)%13;
- g.drawImage(sprite,frame*88,0,88,88,Math.round(x)-44,Math.round(y)-76,88,88);
+ if(root.VBFeet)root.VBFeet.draw(g,sprite,frame*88,0,88,88,x,y);
+ else g.drawImage(sprite,frame*88,0,88,88,Math.round(x)-44,Math.round(y)-76,88,88);
 }
 function draw(g,clock,run,floor,p){
  g.imageSmoothingEnabled=false;

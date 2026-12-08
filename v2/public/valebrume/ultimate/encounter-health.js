@@ -34,7 +34,7 @@ function baseHealth(e,floor,side,nightmare){
  if(e.expansionKind&&c.expansion[e.expansionKind])return growth(c.expansion[e.expansionKind],floor,['cinder','flare','demon'].includes(e.expansionKind)?a.cinder:a.void);
  return growth(c.common[e.type]||c.common.slime,floor,a.other);
 }
-function hp(e,floor,{coop=false,side=null,nightmare=false,eliteAffix=1}={}){
+function hp(e,floor,{coop=false,side=null,nightmare=false,eliteAffix=1,tormentHealth=1}={}){
  const c=config;
  let max=baseHealth(e,floor,side,nightmare);
  if(e.summoned)max*=c.summoned;
@@ -42,7 +42,7 @@ function hp(e,floor,{coop=false,side=null,nightmare=false,eliteAffix=1}={}){
  else if(e.elite)max*=c.elite.escort*eliteAffix;
  if(nightmare&&e.type!=='boss'&&!e.summoned)max*=c.nightmare.ordinary;
  if(coop)max*=c.coop;
- return Math.max(1,Math.round(max));
+ return Math.max(1,Math.round(max*tormentHealth));
 }
 function apply(e,floor,options,preserve=false){
  if(e.dummy||e.jonathanSummon)return e;

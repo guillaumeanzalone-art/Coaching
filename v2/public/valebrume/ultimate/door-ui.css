@@ -1,0 +1,90 @@
+#modal.route-panel {
+  width: min(940px,100%); max-width: 100%; padding: 0;
+  background: #17151e url('ui/run-art/end-background.png') center / cover no-repeat;
+  border: 12px solid transparent;
+  border-image: url('ui/run-art/end-frame.png') 23 / 12px stretch;
+  border-radius: 0; box-shadow: 0 16px 55px #0e0a15ce;
+  color: #f9edd8;
+  animation: route-reveal 150ms ease-out both;
+}
+.route-sheet { padding: clamp(10px,2.4vw,25px); background: #15121de6; }
+.route-head { position: relative; display: grid; grid-template-columns: minmax(0,1fr); justify-items: center; gap: 5px; padding: 0 42px 12px; }
+.route-crest { width: 31px; height: 31px; object-fit: contain; image-rendering: pixelated; }
+#modal.route-panel .route-head h2 {
+  margin: 0; color: #ffe2a8; font: bold clamp(21px,4vw,38px)/1.08 Georgia,serif; text-align: center;
+}
+#modal.route-panel .route-head h2:focus { outline: none; }
+#modal.route-panel .route-context { margin: 0; color: #d7c8b8; font: 500 13px/1.3 system-ui,sans-serif; text-align: center; }
+#modal.route-panel button { margin: 0; min-height: 44px; touch-action: manipulation; }
+#modal.route-panel .route-close-top {
+  position: absolute; top: 0; right: 0; width: 44px; height: 44px; padding: 0;
+  display: grid; place-items: center;
+  border: 1px solid #aa8d64; border-radius: 3px; background: #282131; color: #ffdfa2; font-size: 26px; line-height: 1;
+}
+.route-grid {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(164px,1fr);
+  gap: clamp(6px,1.3vw,15px); max-width: 100%; overflow-x: auto; overflow-y: hidden;
+  padding: 4px; scrollbar-color: #9c8059 #201827; scroll-snap-type: x proximity; touch-action: pan-x pan-y;
+}
+.route-grid[data-count="1"] { width: min(100%,335px); margin-inline: auto; }
+.route-grid[data-count="2"] { width: min(100%,660px); margin-inline: auto; }
+#modal.route-panel .route-card {
+  position: relative; isolation: isolate; display: grid; grid-template-rows: auto 1fr auto;
+  min-width: 0; padding: 4px 11px 9px; gap: 5px;
+  color: #f5e8d2; text-align: center; cursor: pointer; scroll-snap-align: start;
+  border: 8px solid transparent; border-image: url('ui/run-art/augment-frame.png') 23 / 8px stretch;
+  border-radius: 0;
+  background: #211d2b;
+  transition: filter 120ms, transform 120ms, box-shadow 120ms;
+}
+#modal.route-panel .route-card[data-room-type=boss] { border-image-source: url('ui/run-art/fusion-frame.png'); }
+.route-illustration {
+  min-width: 0; position: relative; display: grid; justify-items: center; align-items: end;
+  min-height: 133px; background: radial-gradient(ellipse at 50% 70%,#514356 0%,transparent 70%);
+  background: radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--route-tone) 30%,#272135) 0%,transparent 70%);
+}
+.route-picture { height: 128px; max-width: 100%; object-fit: contain; image-rendering: pixelated; transition: filter 120ms; }
+.route-position {
+  position: absolute; inset: auto auto 2px; padding: 1px 5px; color: #eee2d5;
+  background: #171520ed; font: 600 10px/1.3 system-ui,sans-serif;
+}
+.route-copy { display: grid; gap: 4px; justify-items: center; align-content: start; min-width: 0; }
+#modal.route-panel .route-name { color: var(--route-tone); font: bold 19px/1.14 Georgia,serif; overflow-wrap: anywhere; }
+.route-desc { color: #f0e2d0; font: 400 13px/1.28 system-ui,sans-serif; }
+.route-modifier { display: block; color: var(--route-tone); font: 650 11px/1.25 system-ui,sans-serif; }
+.route-enter { color: #e7cc9d; font: 650 11px/1.25 system-ui,sans-serif; padding: 8px 0 1px; border-top: 1px solid #745e5680; }
+#modal.route-panel button:focus-visible { outline: 2px solid #ffdfa1; outline-offset: 0; }
+#modal.route-panel .route-card:focus-visible { outline-color: var(--route-tone); box-shadow: inset 0 0 19px #ffcd8b30; }
+@media (hover:hover) {
+  #modal.route-panel .route-card:hover { box-shadow: inset 0 0 20px #ffcd8b32; }
+  .route-card:hover .route-picture { filter: brightness(1.13) drop-shadow(0 0 6px var(--route-tone)); }
+}
+#modal.route-panel .route-card:active { transform: translateY(2px); filter: brightness(1.19); }
+.route-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 12px; margin-top: 9px; }
+#modal.route-panel .route-help { margin: 0; color: #d9c9b8; font: 400 12px/1.25 system-ui,sans-serif; }
+#modal.route-panel .route-close-bottom {
+  width: 119px; padding: 5px 16px; border: 0; border-radius: 0; text-align: center;
+  background: url('ui/run-art/amore-button.png') center / 100% 100% no-repeat;
+  color: #ffe4ab; font-weight: 700;
+}
+#stage #interact[data-door-menu] {
+ min-width: 123px; min-height: 44px; padding: 4px 12px; border: 0; border-radius: 0;
+ background: url('ui/run-art/amore-button.png') center / 100% 100% no-repeat;
+ color: #ffe4ab;
+}
+@keyframes route-reveal { from { opacity: .6; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (max-height: 470px) and (min-aspect-ratio:23/20) {
+  .route-sheet { padding: 7px 9px; }
+  .route-head { padding-bottom: 5px; gap: 3px; }
+  .route-crest { width: 21px; height: 21px; }
+  #modal.route-panel .route-head h2 { font-size: clamp(20px,4vw,27px); }
+  .route-illustration { min-height: 86px; }
+  .route-picture { height: 86px; }
+  #modal.route-panel .route-card { padding: 3px 8px 6px; gap: 4px; }
+  #modal.route-panel .route-name { font-size: 17px; }
+  .route-footer { margin-top: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #modal.route-panel, #modal.route-panel .route-card, .route-picture { animation: none; transition: none; }
+}
+[data-ui-motion=off] #modal.route-panel, [data-ui-motion=off] #modal.route-panel .route-card, [data-ui-motion=off] .route-picture { animation: none; transition: none; }

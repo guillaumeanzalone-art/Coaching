@@ -1,0 +1,191 @@
+html,body{overscroll-behavior:none}
+#app{width:100%;height:100vh;height:100dvh;max-width:none;padding:0;gap:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#app>header,#app>#coopbar,#app>.hint{display:none}
+#app #stage{width:100%;height:100%;max-height:none;min-height:0;border:0;border-radius:0;touch-action:auto}
+#game,#touch :is(button,#stick),#miniMenu button,#arsenalDock button,#interact{touch-action:none}
+#overlay,#modal,#localOverlay,#localPanel,.arsenal-body{touch-action:pan-y;overscroll-behavior:contain}
+#modal input,#localPanel input[type=range]{accent-color:#e8bc78}
+#rotateDevice{position:absolute;inset:0;z-index:3000;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 40%,#27263c,#141722 74%);text-align:center;color:#fff0d4}
+#rotateDevice>div{display:grid;gap:10px;justify-items:center;max-width:320px}
+#rotateDevice strong{font:700 clamp(20px,7vw,32px) Georgia,serif;color:#ffdb99}
+#rotateSymbol .vb-pixel-icon{width:56px;height:56px}
+#rotateDevice button{min-height:44px;background:#282c43;border:1px solid #9d8259;padding:7px 12px;color:#fff0ce}
+.vb-pixel-icon{display:inline-block;width:24px;height:24px;flex:none;image-rendering:pixelated}
+.vb-hud-icon{display:block;width:36px;height:36px;flex:none;background-repeat:no-repeat;background-size:400% 400%;image-rendering:pixelated;pointer-events:none}
+.vb-hud-icon[data-icon=fist]{background-image:url('ui/hud/fist.png');background-position:0 100%}
+.vb-hud-icon[data-icon=sword]{background-image:url('ui/hud/sword.png');background-position:0 0}
+.vb-hud-icon[data-icon=inventory]{background-image:url('ui/hud/inventory.png');background-position:33.333% 0}
+.vb-hud-icon[data-icon=stats]{background-image:url('ui/hud/stats.png');background-position:0 0}
+.vb-hud-icon[data-icon=settings]{background-image:url('ui/hud/settings.png');background-position:66.667% 66.667%}
+#miniMenu :is([data-icon=inventory],[data-icon=stats]){animation:hud-icon-hop 4.4s steps(2,end) infinite}
+#miniMenu [data-icon=stats]{animation-delay:.9s}
+#miniMenu [data-icon=settings]{animation:hud-gear-tick 4.4s steps(2,end) 1.8s infinite}
+#basicAttack .vb-hud-icon{width:34px;height:34px;margin-inline:auto}
+[data-ui-motion=off] #miniMenu .vb-hud-icon{animation:none}
+@keyframes hud-icon-hop{0%,83%,100%{transform:none}89%{transform:translateY(-2px)}95%{transform:translateY(1px)}}
+@keyframes hud-gear-tick{0%,83%,100%{transform:none}89%{transform:rotate(12deg)}95%{transform:rotate(-8deg)}}
+@media(prefers-reduced-motion:reduce){#miniMenu .vb-hud-icon{animation:none}}
+#stage #miniMenu{display:flex;align-items:center;gap:4px;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top))}
+#stage #miniMenu button,#stage #arsenalDock button{width:44px;height:44px;min-height:44px;display:grid;place-items:center;color:#f5d090;background:#232437ed;border:1px solid #a68c61;border-radius:5px;padding:0;box-shadow:inset 0 0 0 2px #4e4044;pointer-events:auto}
+#stage #overlay{z-index:15}
+#stage #jonathan-dialogue{z-index:16}
+#stage #miniMenu button:focus-visible,#stage #arsenalDock button:focus-visible{outline:2px solid #ffe6aa;outline-offset:2px}
+#touch{opacity:var(--controls-opacity,.92)}
+#stage #touch #stick{width:calc(clamp(76px,16vh,108px)*var(--stick-scale,1));height:calc(clamp(76px,16vh,108px)*var(--stick-scale,1))}
+#stage #touch #combatActions>button{width:calc(clamp(44px,12vh,73px)*var(--buttons-scale,1));height:calc(clamp(44px,12vh,73px)*var(--buttons-scale,1));min-width:40px;min-height:40px}
+[data-stick-position=inset] #stage #stick{margin-left:clamp(14px,4vw,36px);margin-bottom:14px}
+#overlay:has(.vb-portal-panel){background:#11152296}
+#modal.vb-portal-panel,#localPanel{--vb-border:#9e825b;width:min(760px,100%);max-width:760px;max-height:100%;border:1px solid var(--vb-border);border-radius:8px;box-shadow:inset 0 0 0 2px #323247,0 16px 55px #10101bc4;background:linear-gradient(145deg,#2c2d44,#1d2032 64%);color:#ede6dc;padding:0;overflow:auto}
+.vb-portal{display:grid;grid-template-columns: minmax(110px,29%) minmax(0,1fr);align-items:stretch;min-height:210px;position:relative}
+.vb-portal-art{display:grid;place-items:center;padding:6px;min-width:0;background:radial-gradient(ellipse at 50% 56%,#373759,#211f38 66%);border-right:1px solid #5b5063;overflow:hidden}
+.vb-portal-art canvas{width:min(100%,178px);height:auto;aspect-ratio:124/152;image-rendering:pixelated;filter:drop-shadow(0 0 14px #7474bf78)}
+.vb-portal-copy{min-width:0;padding:16px 16px 13px}
+#modal.vb-portal-panel h2,#localPanel h2{color:#ffe0a2;font:700 clamp(19px,4.2vw,28px) Georgia,serif;margin:0 40px 2px 0}
+#modal.vb-portal-panel h2{text-transform:uppercase;letter-spacing:.047em}
+#modal.vb-portal-panel p{margin:4px 0 12px;color:#cfd0db}
+.vb-portal-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#modal .vb-button,#localPanel .vb-button{display:flex;align-items:center;gap:7px;min-height:43px;margin:0;padding:5px 8px;border:1px solid #706078;border-radius:4px;background:#302c41;color:#f9e3be;text-align:left;box-shadow:none}
+#modal .vb-button:hover:not(:disabled),#localPanel .vb-button:hover:not(:disabled){background:#40354a;border-color:#deb780}
+#modal .vb-button:disabled{opacity:.52}
+#modal .vb-portal-card{display:block;overflow:hidden;padding:0}
+.vb-portal-card img{display:block;width:100%;height:clamp(58px,15vh,110px);object-fit:cover;image-rendering:pixelated;background:#232337}
+.vb-card-copy{display:grid;grid-template-columns:24px minmax(0,1fr);gap:3px 6px;padding:7px;align-items:center}
+.vb-card-copy .arsenal-icon{--pixel-size:22px}
+.vb-card-copy .vb-pixel-icon{width:22px;height:22px}
+#modal .vb-card-copy strong{font-size:clamp(11px,2.1vw,15px);color:#ffdc9c}
+#modal .vb-card-copy small{grid-column:2;font-size:11px;margin:0}
+.vb-portal-trials{margin:9px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#modal .vb-portal-trials .vb-button{display:grid;grid-template-columns:22px minmax(0,1fr);font-size:13px;font-weight:700;gap:2px 6px}
+.vb-portal-trials .vb-button small{grid-column:2}
+.vb-portal-copy>.vb-button{width:auto!important}
+#modal .vb-close,#localPanel .vb-close{flex:none;width:40px;height:40px;min-height:40px;padding:0;justify-content:center}
+.vb-close .vb-pixel-icon{width:18px;height:18px}
+.vb-portal>.vb-close{position:absolute;top:7px;right:7px}
+#localOverlay{position:absolute;inset:0;z-index:22;background:#12101d9c;display:grid;place-items:center;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+#localPanel{width:min(700px,100%)}
+.vb-interface-head{padding:9px 13px;border-bottom:1px solid #78657b}
+.vb-settings-layout,.vb-stats-layout{display:grid;grid-template-columns:minmax(105px,26%) minmax(0,1fr);gap:10px;padding:10px}
+.vb-panel-tabs{display:grid;align-content:start;gap:4px}
+.vb-panel-tabs .vb-button[aria-pressed=true],.vb-stat-tabs .vb-button[aria-pressed=true]{border-color:#e4b575!important;background:#49374b!important}
+.vb-settings-body{min-width:0;display:grid;align-content:start;gap:4px}
+.vb-setting-row{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:35px;padding:3px 6px;border-bottom:1px solid #3e3a51;font-size:13px}
+.vb-range{display:flex;align-items:center;gap:8px;min-width:0}
+.vb-range input{width:clamp(75px,24vw,200px)}
+.vb-range output{min-width:36px;text-align:right;font-size:12px}
+.vb-setting-row input[type=checkbox]{width:22px;height:22px}
+.vb-setting-row select{min-height:32px;background:#222337;border:1px solid #74667c;color:#fff1d2;padding:1px 5px}
+.vb-stats-hero{display:grid;place-items:center;background:radial-gradient(ellipse,#424b62,#28283d 65%);border:1px solid #62566e}
+.vb-stats-hero canvas{width:min(100%,152px);height:auto;image-rendering:pixelated}
+.vb-stat-pages{min-width:0}
+.vb-stat-tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px}
+#localPanel .vb-stat-tabs .vb-button{font-size:12px;min-height:36px}
+.vb-stat-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:0;gap:2px 6px;font-size:13px}
+.vb-stat-grid :is(dt,dd){margin:0;padding:4px 5px;overflow-wrap:anywhere}
+.vb-stat-grid dt{color:#e0d9e3}
+.vb-stat-grid dd{text-align:right;font-weight:700;color:#fff1cf}
+.vb-stat-grid :is(dt,dd):nth-of-type(odd){background:#242237}
+[data-ui-motion=off] :is(#modal,#localPanel,#roomEntrance,#lootReveal){animation:none!important}
+[data-ui-motion=off] :is(#modal,#localPanel,#roomEntrance) *{animation:none!important;transition:none!important}
+[data-ui-motion=off] .loot-reveal-card{animation:vb-still-loot 3.2s steps(1,end) both!important}
+@keyframes vb-still-loot{from{opacity:1}to{opacity:0}}
+@media(max-aspect-ratio:23/20){
+ .vb-portal{grid-template-columns:1fr}
+ .vb-portal-art{min-height:108px;max-height:128px;border-right:0;border-bottom:1px solid #5b5063}
+ .vb-portal-art canvas{width:103px}
+ .vb-portal-copy{padding:10px}
+}
+@media(min-aspect-ratio:23/20){
+ #stage #hud{top:max(7px,env(safe-area-inset-top));left:32%;right:32%;grid-template-columns:1fr;text-align:center;justify-items:center;gap:2px;z-index:4}
+ #stage #hud .location{grid-column:1/-1;background:#171b28b9;padding:3px 8px;border-radius:4px;max-width:100%}
+ #stage #hud .location strong{font:700 clamp(12px,2vw,18px) Georgia,serif}
+ #stage #hud .location small{display:none}
+ #stage #hud :is(.twinbar,#bossbar){width:100%;grid-column:1/-1;margin:0;font-size:11px}
+ #stage #hud :is(#powers,#combatStatus){display:none}
+ #stage #hud #buildBtn{width:auto;font-size:10px;min-height:26px;padding:2px 7px}
+ #stage #miniMenu{position:fixed;left:auto;bottom:auto;margin:0;z-index:7}
+ #stage #miniMenu #screenBtn{display:none}
+ #stage #heroEffects{width:auto}
+ body #stage #playerBadge.hero-hud{position:absolute;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:auto;bottom:auto;transform:none;width:min(235px,29vw);min-width:0;min-height:61px;grid-template-columns:44px minmax(0,1fr);z-index:6}
+ body #stage #playerBadge .hero-portrait-frame{width:44px;min-width:44px}
+ body #stage #playerBadge #playerBadgeIcon{width:38px;height:36px}
+ #stage #miniMapPanel{left:max(10px,env(safe-area-inset-left));top:84px;right:auto;opacity:.9}
+ body #stage #touch{left:max(19px,calc(env(safe-area-inset-left) + 10px));right:max(19px,calc(env(safe-area-inset-right) + 10px));bottom:max(15px,calc(env(safe-area-inset-bottom) + 9px));z-index:5}
+ #stage #combatActions{display:grid;grid-template-columns:repeat(3,auto);gap:5px;align-items:end}
+ #stage #combatActions #dodge{grid-column:2;grid-row:2}
+ #stage #combatActions #basicAttack{grid-column:3;grid-row:2}
+ #stage #combatActions #activeSkill{grid-column:3;grid-row:1}
+ #stage #combatActions #ultimateSkill{grid-column:2;grid-row:1}
+ #stage #combatActions #cycleTech{grid-column:1;grid-row:1}
+ #stage #combatActions #potionBtn{grid-column:1;grid-row:2}
+ #stage #interaction{bottom:max(48px,calc(env(safe-area-inset-bottom) + 31px))}
+ #stage #roomEntrance.run-entrance:not([hidden]){inset:48px 30% auto}
+ #stage .room-entrance-card{padding:5px 8px;gap:3px}
+ #stage .room-entrance-card strong{font-size:clamp(12px,1.8vw,16px)}
+ #stage #toast{top:72px;left:28%;right:28%}
+ #stage #lootReveal{top:11%;left:29%;right:29%}
+ #overlay,#jonathan-dialogue{padding:max(7px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+ #modal{max-height:100%;max-width:min(91vw,810px)}
+ #modal.run-choices .run-choice-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #modal.run-choices button.power-choice{min-height:112px}
+ #modal.npc-dialogue .npc-dialogue-scene,.jonathan-box .npc-dialogue-scene{grid-template-columns:90px minmax(0,1fr)}
+ #modal.victory-panel .victory-content{padding:7px 10px;gap:5px}
+ #modal.victory-panel .victory-banner{min-height:36px}
+ #modal.victory-panel .victory-banner h2{font-size:clamp(24px,6vh,48px)}
+ .victory-card img{height:clamp(42px,18vh,110px)}
+ #modal.arsenal-panel .arsenal-body{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+ #modal.arsenal-panel .arsenal-body :is(.arsenal-equipment,.arsenal-inventory){display:block}
+ #modal.arsenal-panel .arsenal-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #modal.arsenal-panel .arsenal-detail{grid-column:2}
+ #modal.arsenal-panel .arsenal-inventory-detail{display:block}
+ #modal.vb-codex,#modal.run-event{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px}
+ #modal:is(.vb-codex,.run-event)>:is(h2,p){grid-column:1/-1}
+ #modal.vb-codex>button{margin:0;min-height:44px}
+ #modal.forge-panel .forge-body{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}
+ #modal:is(.lou-shortcuts,.camille-counter) .npc-choices{max-height:58vh;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-height:350px) and (min-aspect-ratio:23/20){
+ #stage #miniMapPanel{display:none!important}
+ body #stage #playerBadge.hero-hud{width:26vw}
+ #stage #arsenalDock button,#stage #miniMenu button{width:42px}
+ .vb-portal-art canvas{width:min(100%,140px)}
+ .vb-portal-copy{padding:10px}
+}
+
+/* Full-width scene, with HUD clear of the host WebView's unsafe edges. */
+:root {
+ --vb-safe-top:max(env(safe-area-inset-top,0px),var(--vb-parent-top,0px));
+ --vb-safe-right:max(env(safe-area-inset-right,0px),var(--vb-parent-right,0px));
+ --vb-safe-bottom:max(env(safe-area-inset-bottom,0px),var(--vb-parent-bottom,0px));
+ --vb-safe-left:max(env(safe-area-inset-left,0px),var(--vb-parent-left,0px));
+}
+body #app #stage > #game { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; image-rendering:pixelated; }
+@media (min-aspect-ratio:23/20) {
+ body #stage #hud { top:max(9px,var(--vb-safe-top)); left:31%;right:31%; }
+ body #stage #hud .location { display:block!important; min-width:0; max-width:100%; overflow:hidden; }
+ body #stage #hud .location strong { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:clamp(12px,1.5vw,17px); }
+ body #stage #hud #tormentBadge:not([hidden]) { position:static; translate:none; }
+ body #stage #miniMenu { top:max(7px,var(--vb-safe-top));right:max(8px,var(--vb-safe-right)); }
+ body #stage #playerBadge.hero-hud { top:max(7px,var(--vb-safe-top));left:max(8px,var(--vb-safe-left)); }
+ body #stage #miniMapPanel { left:max(8px,var(--vb-safe-left));top:calc(max(7px,var(--vb-safe-top)) + 68px); }
+ body #stage #touch, body:not(.saint-cyr-hub) #stage #touch {
+  left:calc(var(--vb-safe-left) + 15px);right:calc(var(--vb-safe-right) + 15px);
+  bottom:calc(var(--vb-safe-bottom) + 10px);
+ }
+ body #stage #touch #stick { width:calc(clamp(76px,20vh,108px)*var(--stick-scale,1));height:calc(clamp(76px,20vh,108px)*var(--stick-scale,1)); }
+ body #stage #touch #combatActions>button { width:calc(clamp(44px,12vh,66px)*var(--buttons-scale,1));height:calc(clamp(44px,12vh,66px)*var(--buttons-scale,1));min-width:44px;min-height:44px; }
+ body #stage #interaction { bottom:calc(var(--vb-safe-bottom) + 16px); }
+ #stage #overlay,#stage #localOverlay,#stage #jonathan-dialogue {
+  padding:max(7px,var(--vb-safe-top)) max(8px,var(--vb-safe-right)) max(7px,var(--vb-safe-bottom)) max(8px,var(--vb-safe-left));
+ }
+ #stage #modal:is(.arsenal-panel,.run-choices,.vb-collection-panel,.vb-workshop,.vb-torment) {
+  width:min(100%,920px); max-width:100%;
+ }
+ #paragonPage.vb-essence-tree:not([hidden]) {
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(155px,26vw,290px);grid-template-rows:auto auto minmax(0,1fr);
+  padding:max(7px,var(--vb-safe-top)) max(8px,var(--vb-safe-right)) max(7px,var(--vb-safe-bottom)) max(8px,var(--vb-safe-left));
+ }
+ #paragonPage .et-head { grid-column:1/-1; }
+ #paragonPage .et-tools { grid-column:1/-1; }
+ #paragonPage .et-view { grid-column:1; min-height:0; }
+ #paragonPage .et-detail { grid-column:2;align-content:start;overflow-y:auto; }
+}

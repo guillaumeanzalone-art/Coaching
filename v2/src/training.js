@@ -551,6 +551,32 @@ function formatLoadRange(
     .trim()
 }
 
+const SESSION_GAUGES = {
+  sleepHours: { label: 'Sommeil', icon: 'sleep', steps: 10, minimum: 1 },
+  // Each bottle represents one litre, so the step is the stored volume.
+  hydrationLiters: { label: 'Hydratation', icon: 'water', steps: 6, minimum: 1 },
+  painUpper: { label: 'Douleur upper', icon: 'pain', steps: 10, minimum: 0 },
+  painLower: { label: 'Douleur lower', icon: 'pain', steps: 10, minimum: 0 },
+}
+
+function sessionGaugeValue(value) {
+  if (value == null || value === '') return null
+  const number = Number(String(value).replace(',', '.'))
+  return Number.isFinite(number) ? number : null
+}
+
+function sessionGaugeLabel(field, value) {
+  if (value === null) return 'Non renseigné'
+  const display = String(value).replace('.', ',')
+  if (field === 'hydrationLiters') {
+    const { minimum, steps } = SESSION_GAUGES.hydrationLiters
+    return Number.isInteger(value) && value >= minimum && value <= steps
+      ? `${value} bouteille${value === 1 ? '' : 's'}`
+      : `${display} L`
+  }
+  return field === 'sleepHours' ? `${display} h` : `${display}/10`
+}
+
 export function mountTraining(
   root,
   onBack,
@@ -8211,6 +8237,73 @@ export function mountTraining(
   }
 
 
+  function renderSessionGauge(field, value, weekIndex, dayIndex) {
+    const { label, icon, steps, minimum } = SESSION_GAUGES[field]
+    const labelId = `training-session-gauge-${field}-label`
+    const hintId = `training-session-gauge-${field}-hint`
+    const selected = sessionGaugeValue(value)
+    const isPain = icon === 'pain'
+    const isWater = icon === 'water'
+    const spritePath = `/training/session-gauges/${icon}`
+
+    return `
+      <fieldset
+        class="training-session-gauge"
+        data-field="${field}"
+        data-week-index="${weekIndex}"
+        data-day-index="${dayIndex}"
+        aria-labelledby="${labelId}"
+        ${isPain || isWater ? `aria-describedby="${hintId}"` : ''}
+        ${canEdit ? '' : 'disabled'}
+      >
+        <legend>
+          <span class="training-session-gauge__heading">
+            <span id="${labelId}">${label}</span>
+            <span class="training-session-gauge__value" role="status" data-recorded="${selected !== null}">${sessionGaugeLabel(field, selected)}</span>
+          </span>
+        </legend>
+        <div class="training-session-gauge__options">
+          ${Array.from({ length: steps }, (_, index) => {
+            const score = index + 1
+            let buttonLabel = `${score} heure${score === 1 ? '' : 's'}`
+            if (isPain) buttonLabel = `${label} : ${score} sur ${steps}`
+            if (isWater) buttonLabel = `${label} : ${sessionGaugeLabel(field, score)}`
+            return `
+              <button
+                class="training-session-gauge__option"
+                type="button"
+                data-action="session-gauge"
+                data-value="${score}"
+                data-filled="${selected !== null && selected >= score}"
+                aria-pressed="${selected === score}"
+                aria-label="${buttonLabel}"
+              >
+                <img src="${spritePath}-empty.png" alt="" width="24" height="24" draggable="false">
+                <img src="${spritePath}-full.png" alt="" width="24" height="24" draggable="false">
+                <span aria-hidden="true">${score}</span>
+              </button>
+            `
+          }).join('')}
+        </div>
+        ${isWater ? `<div id="${hintId}" class="training-session-gauge__hint">1 bouteille = 1 L</div>` : ''}
+        ${minimum === 0 ? `
+          <div id="${hintId}" class="training-session-gauge__hint">
+            <span>1 = très légère</span>
+            <span>10 = très forte</span>
+          </div>
+          <button
+            class="training-session-gauge__zero"
+            type="button"
+            data-action="session-gauge"
+            data-value="0"
+            aria-pressed="${selected === 0}"
+            aria-label="${label} : aucune douleur, 0 sur 10"
+          >Aucune douleur</button>
+        ` : ''}
+      </fieldset>
+    `
+  }
+
   function renderSessionTracking(
     week,
     day
@@ -8311,93 +8404,12 @@ export function mountTraining(
             </div>
           </label>
 
-          <label>
-            <span>Hydratation</span>
-            <div>
-              <input
-                type="number"
-                min="0"
-                max="20"
-                step="0.1"
-                inputmode="decimal"
-                data-action="session-metric"
-                data-field="hydrationLiters"
-                data-week-index="${weekIndex}"
-                data-day-index="${dayIndex}"
-                value="${escapeHtml(
-                  session.hydrationLiters ?? ''
-                )}"
-                ${canEdit ? '' : 'disabled'}
-              >
-              <small>L</small>
-            </div>
-          </label>
-
-          <label>
-            <span>Sommeil</span>
-            <div>
-              <input
-                type="number"
-                min="0"
-                max="24"
-                step="0.1"
-                inputmode="decimal"
-                data-action="session-metric"
-                data-field="sleepHours"
-                data-week-index="${weekIndex}"
-                data-day-index="${dayIndex}"
-                value="${escapeHtml(
-                  session.sleepHours ?? ''
-                )}"
-                ${canEdit ? '' : 'disabled'}
-              >
-              <small>h</small>
-            </div>
-          </label>
-
-          <label>
-            <span>Douleur upper</span>
-            <div>
-              <input
-                type="number"
-                min="0"
-                max="10"
-                step="1"
-                inputmode="numeric"
-                data-action="session-metric"
-                data-field="painUpper"
-                data-week-index="${weekIndex}"
-                data-day-index="${dayIndex}"
-                value="${escapeHtml(
-                  session.painUpper ?? ''
-                )}"
-                ${canEdit ? '' : 'disabled'}
-              >
-              <small>/10</small>
-            </div>
-          </label>
-
-          <label>
-            <span>Douleur lower</span>
-            <div>
-              <input
-                type="number"
-                min="0"
-                max="10"
-                step="1"
-                inputmode="numeric"
-                data-action="session-metric"
-                data-field="painLower"
-                data-week-index="${weekIndex}"
-                data-day-index="${dayIndex}"
-                value="${escapeHtml(
-                  session.painLower ?? ''
-                )}"
-                ${canEdit ? '' : 'disabled'}
-              >
-              <small>/10</small>
-            </div>
-          </label>
+          <div class="training-session-gauges">
+            ${renderSessionGauge('sleepHours', session.sleepHours, weekIndex, dayIndex)}
+            ${renderSessionGauge('hydrationLiters', session.hydrationLiters, weekIndex, dayIndex)}
+            ${renderSessionGauge('painUpper', session.painUpper, weekIndex, dayIndex)}
+            ${renderSessionGauge('painLower', session.painLower, weekIndex, dayIndex)}
+          </div>
 
         </div>
 
@@ -10824,6 +10836,7 @@ export function mountTraining(
       (
         actionName === 'reset' ||
         actionName === 'session-timer-reset' ||
+        actionName === 'session-gauge' ||
         actionName === 'toggle' ||
         actionName === 'skip-set' ||
         actionName === 'training-quick-rpe' ||
@@ -10897,6 +10910,41 @@ export function mountTraining(
         resetCurrentSessionTimer()
       }
 
+      return
+    }
+
+    if (actionName === 'session-gauge') {
+      const gauge = action.closest('.training-session-gauge')
+      if (!gauge) return
+
+      const { field, weekIndex: week, dayIndex: day } = gauge.dataset
+      if (!Object.hasOwn(SESSION_GAUGES, field)) return
+
+      const { steps, minimum } = SESSION_GAUGES[field]
+      const score = Number(action.dataset.value)
+      const weekIndex = Number(week)
+      const dayIndex = Number(day)
+
+      if (
+        !Number.isInteger(score) || score < minimum || score > steps ||
+        !block.weeks[weekIndex]?.days[dayIndex]
+      ) return
+
+      const current = getSessionState(weekIndex, dayIndex)
+      if (current[field] === score) return
+
+      const next = setSessionState(weekIndex, dayIndex, { ...current, [field]: score })
+      persist()
+      for (const button of gauge.querySelectorAll('button[data-action="session-gauge"]')) {
+        button.setAttribute('aria-pressed', String(button === action))
+      }
+      for (const button of gauge.querySelectorAll('.training-session-gauge__option')) {
+        button.dataset.filled = String(Number(button.dataset.value) <= score)
+      }
+      const gaugeValue = gauge.querySelector('.training-session-gauge__value')
+      gaugeValue.dataset.recorded = 'true'
+      gaugeValue.textContent = sessionGaugeLabel(field, score)
+      queueSessionState(weekIndex, dayIndex, next)
       return
     }
 

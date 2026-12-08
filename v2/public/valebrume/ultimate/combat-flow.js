@@ -34,13 +34,16 @@ function spend(p,amount,now){
  p.effortAt=now;
  return setMastery(p,p.mastery-amount*(p.masteryCost||1));
 }
+function recoveryRate(p,{combat=false,sanctuary=false}={}){
+ const rate=sanctuary?tuning.recoverySanctuary:combat?tuning.recoveryFight:tuning.recoveryPeace;
+ return rate*(p.masteryRecovery||1)*(p.moving&&combat?.72:1);
+}
 function recover(p,dt,now,{combat=false,sanctuary=false}={}){
  normalize(p);
  const exerting=combat&&now-p.effortAt<tuning.recoveryDelay;
  p.pressure=Math.max(0,p.pressure+dt*(exerting?1:-2.2));
  if(exerting)return p.pressure>tuning.sustainedAfter&&setMastery(p,p.mastery-tuning.sustainedDrain*dt*(p.masteryCost||1));
- const rate=sanctuary?tuning.recoverySanctuary:combat?tuning.recoveryFight:tuning.recoveryPeace;
- return setMastery(p,p.mastery+dt*rate*(p.masteryRecovery||1)*(p.moving&&combat?.72:1));
+ return setMastery(p,p.mastery+dt*recoveryRate(p,{combat,sanctuary}));
 }
 function restore(p,amount){normalize(p);return setMastery(p,p.mastery+amount)}
 const moveScale=p=>p.overshoot?1-tuning.movePenalty:1;
@@ -70,6 +73,23 @@ const intermediateSword=[
 const charged=strike('Coup chargé','sword',.37,.32,.38,1.88,52,.24,7,18,3);
 const lunge=strike('Entaille en sortie de roulade','sword',.32,.12,.25,1.24,53,.28,2.8,11,2);
 const dashKick=strike('Coup de pied volant','kick',.37,.09,.26,1.35,48,.35,2.5,12,1);
+const otherBlades={
+ dagger:[
+  strike('Pointe vive','sword',.34,.10,.27,1,32,.59,1.3,3),
+  strike('Revers rapproché','sword',.31,.10,.28,1.08,33,.38,1.7,4,2,[8,7,5,4,2,0]),
+  strike('Pas tranchant','sword',.38,.13,.28,1.21,37,.50,2.4,6,2)
+ ],
+ axe:[
+  strike('Fendoir','sword',.38,.28,.62,1,48,.05,2.8,11,3),
+  strike('Balayage lourd','sword',.36,.25,.64,1.12,53,-.25,3.8,14,4,[8,7,6,4,3,1]),
+  strike('Brise-garde','sword',.42,.34,.65,1.24,55,.0,5,17,5)
+ ],
+ spear:[
+  strike('Pointe d’allonge','sword',.32,.19,.53,1,76,.79,2,6,2),
+  strike('Double allonge','sword',.35,.20,.49,1.13,78,.86,2.9,8,2,[0,2,3,5,7,8]),
+  strike('Dernier estoc','sword',.41,.29,.52,1.24,83,.86,3.8,11,3)
+ ]
+};
 function comboLimit(has){
  if(!has('reverse'))return 1;
  if(!has('whirl'))return 2;
@@ -78,10 +98,12 @@ function comboLimit(has){
 }
 function startSwing(p,now,{style,limit,variant='',speed=1}){
  const chain=p.flowChain;
- const step=variant?0:chain?.style===style&&now<=chain.until?(chain.step+1)%limit:0;
- const list=style==='sword'?(limit===4?intermediateSword:sword):fists;
- const move=variant==='charged'?(style==='sword'?charged:{...charged,anim:'uppercut',range:39})
-  :variant==='lunge'?lunge:variant==='kick'?dashKick:list[step];
+ const blade=otherBlades[style],chainLimit=blade?Math.min(limit,blade.length):limit;
+ const step=variant?0:chain?.style===style&&now<=chain.until?(chain.step+1)%chainLimit:0;
+ const list=blade||(style==='sword'?(limit===4?intermediateSword:sword):fists);
+ const move=variant==='charged'?(blade?{...blade[0],name:'Frappe chargée',windup:blade[0].windup+.1,mult:1.55,cost:5}:style==='sword'?charged:{...charged,anim:'uppercut',range:39})
+  :variant==='lunge'?(blade?{...blade[0],name:'Frappe en sortie de roulade',range:blade[0].range+7,mult:1.18}:lunge)
+   :variant==='kick'?dashKick:list[step];
  const windup=move.windup/speed,recovery=move.recovery/speed,impact=now+windup,end=impact+recovery;
  p.flowSwing={style,step,variant,move,at:now,impact,end,face:p.face,fx:p.fx,fy:p.fy,done:false};
  p.flowChain={style,step,until:end+tuning.chainIdle};
@@ -97,5 +119,5 @@ function cancel(p,keepChain=false,now=0){
  if(!keepChain||p.flowChain?.until<now)p.flowChain=null;
  else if(p.flowChain)p.flowChain.until=now+.9;
 }
-root.VBCombatFlow={tuning,thoughts,normalize,capacity,spend,recover,restore,moveScale,attackScale,comboLimit,startSwing,cancel};
+root.VBCombatFlow={tuning,thoughts,recoveryRate,normalize,capacity,spend,recover,restore,moveScale,attackScale,comboLimit,startSwing,cancel};
 })(globalThis);

@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(
             RestTimerNativePlugin.class
         );
+        registerPlugin(ValebrumeDisplayPlugin.class);
 
         super.onCreate(
             savedInstanceState

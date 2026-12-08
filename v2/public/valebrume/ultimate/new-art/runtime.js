@@ -47,7 +47,8 @@ function drawFrames(g,id,kind,dir,ms,x,y,scale=1,frames=null){
  const f=frameAt(frames||info.frames,ms,info.loop&&!frames);
  if(!f)return false;
  g.save();g.imageSmoothingEnabled=false;
- g.drawImage(img,f.x,f.y,f.w,f.h,Math.round(x-m.originPx.x*scale),Math.round(y-m.originPx.y*scale),f.w*scale,f.h*scale);
+ if(id==='lucine'&&root.VBFeet)root.VBFeet.draw(g,img,f.x,f.y,f.w,f.h,x,y,scale,m.originPx.x);
+ else g.drawImage(img,f.x,f.y,f.w,f.h,Math.round(x-m.originPx.x*scale),Math.round(y-m.originPx.y*scale),f.w*scale,f.h*scale);
  g.restore();return true;
 }
 const isSword=p=>p.weaponEquipped!==false&&(!p.weaponKind||p.weaponKind==='sword');
@@ -108,16 +109,19 @@ function drawWarriorAnimation(g,p,x,y,t){
  if(p.npcGuide||!hasAnimation('idle'))return false;
  const a=animationPose(p,t,reduced());if(!hasAnimation(a.kind))return false;
  const pose={face:a.face,bob:0,active:false,progress:0,stage:0};
+ const grounds=root.VBFeet&&['idle','walk','run'].includes(a.kind);
+ const bodyY=grounds?y+80-root.VBFeet.anchor(animSheets[a.kind],a.frame*96,a.row*96,96,96,48).y:y;
  const anchors=root.VBWeaponAnchors;
  const hand=isSword(p)?(anchors?.[a.kind]?.[a.row]?.[a.frame]||anchors?.idle?.[a.row]?.[0]):null;
  const anchor=hand&&a.bladeTilt?[hand[0],hand[1],hand[2]+(a.row>4?-a.bladeTilt:a.bladeTilt),hand[3]]:hand;
- if(anchor?.[3])drawAnchoredSword(g,p,x,y,anchor);
+ if(anchor?.[3])drawAnchoredSword(g,p,x,bodyY,anchor);
  const armor=p.armorId==='ambre-armor'&&a.kind==='idle'&&a.row===0&&!p.hit?amberIdle():null;
  g.save();g.imageSmoothingEnabled=false;
- if(armor)g.drawImage(armor,Math.round(x)-32,Math.round(y)-64);
- else g.drawImage(animSheets[a.kind],a.frame*96,a.row*96,96,96,Math.round(x)-48,Math.round(y)-80,96,96);
+ if(armor&&root.VBFeet)root.VBFeet.draw(g,armor,0,0,64,64,x,y);
+ else if(armor)g.drawImage(armor,Math.round(x)-32,Math.round(y)-64);
+ else g.drawImage(animSheets[a.kind],a.frame*96,a.row*96,96,96,Math.round(x)-48,Math.round(bodyY)-80,96,96);
  g.restore();
- if(anchor&&!anchor[3])drawAnchoredSword(g,p,x,y,anchor);
+ if(anchor&&!anchor[3])drawAnchoredSword(g,p,x,bodyY,anchor);
  if(p.weaponEquipped&&p.weaponKind==='gloves'&&['idle','walk','run'].includes(a.kind))drawSkinGloves(g,p,x,y,pose);
  return true;
 }
@@ -188,7 +192,7 @@ function drawWarrior(g,p,x,y,t){
  const anim=p.moving?'walk':'idle';return drawFrames(g,'anzalone',anim,dir,still?0:t*1000,x,y,1.12);
 }
 function drawLucine(g,s,p,t=0){const dx=p.x-s.x,dy=p.y-s.y,face=Math.hypot(dx,dy)>115||Math.hypot(dx,dy)<1?0:(Math.round(Math.atan2(dx,dy)/(Math.PI/4))+8)%8;return drawFrames(g,'lucine','idle',directions[face],reduced()?0:t*1000,s.x,s.y,1.12)}
-function drawCelia(g,s,p){if(!ready(images.celia))return false;const dx=p.x-s.x,dy=p.y-s.y,i=Math.hypot(dx,dy)>115||Math.hypot(dx,dy)<1?0:(Math.round(Math.atan2(dx,dy)/(Math.PI/4))+8)%8;g.save();g.imageSmoothingEnabled=false;g.drawImage(images.celia,i*48,0,48,48,s.x-36,s.y-69,72,72);g.restore();return true}
+function drawCelia(g,s,p){if(!ready(images.celia))return false;const dx=p.x-s.x,dy=p.y-s.y,i=Math.hypot(dx,dy)>115||Math.hypot(dx,dy)<1?0:(Math.round(Math.atan2(dx,dy)/(Math.PI/4))+8)%8;g.save();g.imageSmoothingEnabled=false;if(root.VBFeet)root.VBFeet.draw(g,images.celia,i*48,0,48,48,s.x,s.y,1.35);else g.drawImage(images.celia,i*48,0,48,48,s.x-36,s.y-69,72,72);g.restore();return true}
 function flopPose(s,p,t,reduce=false){
  const dx=(p?.x??s.x)-s.x,dy=(p?.y??s.y+100)-s.y,d=Math.hypot(dx,dy),face=d>115||d<1?0:(Math.round(Math.atan2(dx,dy)/(Math.PI/4))+8)%8;
  const phase=((Math.max(0,Number(t)||0)%12)+12)%12;
@@ -201,18 +205,17 @@ const caveBlocks=Object.freeze([{x:29,y:132,w:57,h:20},{x:263,y:111,w:67,h:17},{
 function caveRoom(room){return {...room,mapArt:'cave-v1',blocks:caveBlocks.map(b=>({...b}))}}
 function caveFree(x,y,r){if(x-r<22||x+r>338||y-r<108||y+r>400)return false;return caveBlocks.every(b=>Math.hypot(x-Math.max(b.x,Math.min(x,b.x+b.w)),y-Math.max(b.y,Math.min(y,b.y+b.h)))>=r)}
 const caveSlots=Object.freeze(Array.from({length:6},(_,j)=>Array.from({length:7},(_,i)=>[60+i*40,158+j*36])).flat().filter(([x,y])=>Math.hypot(x-180,y-365)>55&&caveFree(x,y,18)));
-const doorKinds=Object.freeze({camille:{icon:'✿',color:'#f9c173',name:'Chez Camille'},combat:{icon:'⚔',color:'#e4e9f1',name:'Combat normal'},elite:{icon:'♛',color:'#f59a58',name:'Élite'},rest:{icon:'✚',color:'#8cf0aa',name:'Fontaine de soin'},treasure:{icon:'◆',color:'#ffd36d',name:'Trésor'},secret:{icon:'?',color:'#ba9bf8',name:'Salle secrète'},event:{icon:'!',color:'#9bd8f6',name:'Événement'},'biome-event':{icon:'✧',color:'#9bd8f6',name:'Événement'},pact:{icon:'☽',color:'#e28ba9',name:'Pacte'},boss:{icon:'☠',color:'#f27878',name:'Boss / palier obligatoire'},return:{icon:'⌂',color:'#c6ecdc',name:'Retour au village'}});
 const doorPositions=Object.freeze([123.75,213.75]);
 function chooseDoors(options,seed,floor,nextRequired,canReturn){
  const normal={id:'combat'},rare=options.filter(v=>['secret','pact'].includes(v.id)),other=options.filter(v=>v.id!=='combat'),n=(((seed>>>0)^Math.imul(floor,0x9e3779b1))>>>0);
  const pick=pool=>pool.length?pool[n%pool.length]:normal;
  const camille=options.find(v=>v.id==='camille'),sentinel=options.find(v=>v.variant==='sentinel');
- const advance=nextRequired?{id:'boss'}:(camille||sentinel||pick(rare.length?rare:canReturn?options:other));
- const pair=canReturn?[{id:'return'},advance]:nextRequired?[{id:'boss'},{id:'boss'}]:[normal,advance];
+ const advance=nextRequired?{id:nextRequired}:(camille||sentinel||pick(rare.length?rare:canReturn?options:other));
+ const pair=canReturn?[{id:'return'},advance]:nextRequired?[advance,advance]:[normal,advance];
  if(!nextRequired&&camille&&sentinel)pair.splice(1,0,sentinel);
  if(n&1)pair.reverse();
  const positions=pair.length===3?[108,178,248]:doorPositions;
- return pair.map((d,i)=>({...doorKinds[d.id],...(d.variant==='sentinel'?{name:'Chambre de l’Oubliée',icon:'✧',color:'#9cddf5'}:{}),route:d.id==='boss'?'combat':d.id,id:d.id,x:positions[i],y:125}));
+ return pair.map((d,i)=>({...root.VBRunUI.room(d.id,d.variant),route:['boss','checkpoint'].includes(d.id)?'combat':d.id,id:d.id,variant:d.variant,x:positions[i],y:125}));
 }
 function doorAt(doors,p){return doors.find(d=>Math.abs(p.x-d.x)<=11&&p.y<=130&&p.y>=105)||null}
 function drawDoors(g,doors,clock){
@@ -223,9 +226,17 @@ function drawDoors(g,doors,clock){
  g.fillStyle='#141221';g.fillRect(x,30,22.5,76.6);
  for(let y=56;y<107;y+=25)g.drawImage(images.cave,80,80,16,16,x,y,22.5,25);
  const shade=g.createLinearGradient(0,30,0,85);shade.addColorStop(0,'#141221');shade.addColorStop(1,'#14122100');g.fillStyle=shade;g.fillRect(x,30,22.5,55);
- g.fillStyle='#4b405e';g.fillRect(x-2,33,2,73);g.fillRect(x+22.5,33,2,73);
- g.fillStyle='#211c30';g.fillRect(d.x-12,112,24,24);g.strokeStyle=d.color;g.lineWidth=1.5;g.strokeRect(d.x-11.5,112.5,23,23);
- g.fillStyle=d.color;g.font='bold 17px system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(d.icon,d.x,124);
+ g.fillStyle=d.color;g.globalAlpha=.5;g.fillRect(Math.round(x-2),34,2,73);g.fillRect(Math.round(x+22.5),34,2,73);g.globalAlpha=1;
+ const bx=Math.round(d.x)-13;
+ g.fillStyle='#1b1729';g.fillRect(bx,94,26,25);g.strokeStyle=d.color;g.lineWidth=1;g.strokeRect(bx+.5,94.5,25,24);
+ g.fillStyle=d.color;
+ for(const [dx,dy] of [[-1,-1],[24,-1],[-1,23],[24,23]])g.fillRect(bx+dx,94+dy,3,3);
+ root.VBRunUI.drawIcon(g,d.icon,bx+5,98,16);
+ g.font='bold 8px system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';
+ const short=d.name==='Chambre de l’Oubliée'?'L’Oubliée':d.name==='Sanctuaire interdit'?'Sanctuaire':d.name==='Retour au village'?'Retour':d.name;
+ const width=Math.ceil(g.measureText(short).width)+10;
+ g.fillStyle='#171723e9';g.fillRect(Math.round(d.x-width/2),119,width,13);
+ g.fillStyle=d.color;g.fillText(short,d.x,126);
  }
  g.restore();
 }
@@ -259,5 +270,5 @@ function drawIslandBase(g,floor,seed,room){
  g.restore();return true;
 }
 function drawWater(g,floor,seed,t){if(reduced())return;const a=island(floor,seed);g.save();g.fillStyle='#a1d6ce';for(const r of a.ripples){const alpha=.05+.055*(1+Math.sin(t*1.35+r.phase))/2;g.globalAlpha=alpha;g.fillRect(Math.round(r.x+Math.sin(t*.7+r.phase)*2),Math.round(r.y),4,1)}g.restore()}
-root.VBNewArt={direction,frameAt,readyWarrior:()=>ready(images.warrior),usesCombo,drawWarrior,animationPose,drawWarriorAnimation,warriorSkinPose,drawWarriorSkin,drawLucine,drawCelia,drawFlop,flopPose,caveRoom,caveFree,caveSlots,drawCave,chooseDoors,doorAt,drawDoors,doorKinds,caveReady:()=>ready(images.cave),drawForge,drawFountain,island,freeIsland,drawIslandBase,drawWater,shoreReady:()=>ready(images.shore)};
+root.VBNewArt={direction,frameAt,readyWarrior:()=>ready(images.warrior),usesCombo,drawWarrior,animationPose,drawWarriorAnimation,warriorSkinPose,drawWarriorSkin,drawLucine,drawCelia,drawFlop,flopPose,caveRoom,caveFree,caveSlots,drawCave,chooseDoors,doorAt,drawDoors,caveReady:()=>ready(images.cave),drawForge,drawFountain,island,freeIsland,drawIslandBase,drawWater,shoreReady:()=>ready(images.shore)};
 })(globalThis);

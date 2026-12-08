@@ -52,11 +52,12 @@ const equipment = {
  revenant:piece('revenant-armor','Armure du défunt','armor',.003,'physicalResist','🛡️','violet'),
 };
 const byId = new Map(Object.values(equipment).map(item=>[item.id,item]));
-const hugoRecipes={
+// Existing items keep their original definitions when an older save is loaded.
+const legacyForgeGear={
  sword:{id:'hugo-bord-sword',name:'Épée du Bord de l’Eau',kind:'sword',color:'ambre',icon:'🗡️',rarity:1,attrait:'haste',ore:2,dust:10},
  armor:{id:'hugo-bord-armor',name:'Armure du Bord de l’Eau',kind:'armor',color:'bleu',icon:'🛡️',rarity:1,attrait:'physicalResist',ore:2,dust:12},
 };
-for(const recipe of Object.values(hugoRecipes))byId.set(recipe.id,recipe);
+for(const recipe of Object.values(legacyForgeGear))byId.set(recipe.id,recipe);
 const twinEquipment={
  jole:{id:'orangecoca-heirloom',name:'L’Héritage d’Orangecoca',kind:'gloves',color:'ambre',icon:'🥊',rate:.005,
   bonuses:{damagePct:.20,haste:.10,crit:.10},passive:'Fortune envolée',details:'Un avion tous les 5 coups réussis. Chaque critique a 30 % de chance de donner +5 % de puissance pendant 6 s, cumulable 3 fois.'},
@@ -65,7 +66,7 @@ const twinEquipment={
 };
 for(const item of Object.values(twinEquipment))byId.set(item.id,item);
 const uniqueGrade={name:'Unique',color:'#f9cb6b',slots:2,bonus:0};
-const grade = e => byId.get(e.templateId)?.passive ? uniqueGrade : rarity[e.rarity];
+const grade = e => byId.get(e.templateId)?.passive ? uniqueGrade : rarity[e.rarity]||rarity[0];
 const cardRate = .0005;
 const card = (name,bonus) => ({name,bonus,rate:cardRate});
 const cards = {
@@ -91,9 +92,26 @@ const kinds = [...Object.keys(weapons),'armor',...accessorySlots];
 const defaultWeapon = role=>role==='warrior'?'sword':role==='mage'?'staff':'bow';
 const usable = (kind,role)=>kind==='armor'||accessorySlots.includes(kind)||weapons[kind]?.role===role;
 function activeWeapon(s,role){
- return s.gear.find(e=>weapons[e.kind]?.role===role&&s.equipped[e.kind]===e.id)||null;
+ return s.gear.find(e=>!e.legacy&&weapons[e.kind]?.role===role&&s.equipped[e.kind]===e.id)||null;
 }
-const floors=[null,['rose','rose','rose'],['rose','rose','rose','orange'],['rose','orange','rose','orange'],['rose','orange','orange'],['ambre','rose','orange'],['ambre','cyan','rose'],['ambre','cyan','orange','vert'],['violet'],['bleu','cyan','orange','vert'],['bleu','ambre','cyan','vert']];
+const floors=[
+ null,
+ ['rose','rose','rose'],
+ ['rose','rose','rose','orange'],
+ ['rose','orange','rose','orange'],
+ ['rose','orange','ambre'],
+ ['ambre','rose','orange'],
+ ['ambre','cyan','rose'],
+ ['ambre','cyan','orange','vert'],
+ ['violet'],
+ ['bleu','cyan','orange','vert'],
+ ['bleu','ambre','cyan','vert'],
+ ['ambre','bleu','vert'],
+ ['ambre','cyan','orange'],
+ ['ambre','vert','bleu','orange'],
+ ['ambre','cyan','vert','bleu'],
+ ['rouge']
+];
 const bossFloor = n=>n===8||n===15||n>15&&n%5===0;
 const checkpoint = n=>bossFloor(n)||n===5||n===10;
 function rollRarity(rng){
@@ -115,20 +133,24 @@ function rollEquipment(monster,rng,bonus,multiplier){
  const grade=rollRarity(rng);
  return {templateId:item.id,kind:item.kind,color:item.color,rarity:grade,attraitStat:item.attrait,attrait:curves[item.attrait][grade]};
 }
-function rollKillLoot(enemy,floor,bonus=0,rng=Math.random,multiplier=1){
+const royalSealRate=.01;
+function cardForEnemy(enemy,floor){
+ return enemy.twin||enemy.blop||enemy.undead||(enemy.expansionKind?(floor<=45?'orange':'cyan'):null);
+}
+function rollKillLoot(enemy,floor,bonus=0,rng=Math.random,multiplier=1,equipmentMultiplier=1){
  if(!enemy||enemy.hp!==0||enemy.lootResolved||enemy.dummy||enemy.summoned||enemy.jonathanSummon||enemy.jonathan)return [];
  enemy.lootResolved=true;
  const species=enemy.twin||enemy.blop||enemy.undead;
  // Higher biomes keep the original orange/cyan card chances for expansions.
- const cardId=species||(enemy.expansionKind?(floor<=45?'orange':'cyan'):null);
+ const cardId=cardForEnemy(enemy,floor);
  const drops=[];
  if(Object.hasOwn(cards,cardId)&&rng()<Math.min(1,cards[cardId].rate*multiplier))drops.push({kind:'card',cardId});
  const unique=Object.hasOwn(twinEquipment,species)?twinEquipment[species]:null;
  const gear=unique
-  ? (rng()<equipmentRate(unique.rate,bonus,multiplier)?{templateId:unique.id,kind:unique.kind,color:unique.color,rarity:5}:null)
-  : rollEquipment(species,rng,bonus,multiplier);
+  ? (rng()<equipmentRate(unique.rate,bonus,multiplier*equipmentMultiplier)?{templateId:unique.id,kind:unique.kind,color:unique.color,rarity:5}:null)
+  : rollEquipment(species,rng,bonus,multiplier*equipmentMultiplier);
  if(gear)drops.push(gear);
- if(species==='rouge'&&rng()<.01)drops.push({kind:'seal'});
+ if(species==='rouge'&&rng()<royalSealRate)drops.push({kind:'seal'});
  return drops;
 }
 function normalize(s){
@@ -139,21 +161,25 @@ function normalize(s){
   ids.add(e.id);
   const template=byId.get(e.templateId);
   if(!template){
-   // Migrate old equipment once. Return cards that were socketed on it.
-   for(const id of Array.isArray(e.cards)?e.cards:[]){
-    if(Object.hasOwn(cards,id))inventoryCards[id]=count(inventoryCards[id]+1);
-   }
+   // The old piece and its sockets stay in the bag, even if its rules no longer exist.
+   gear.push({...e,legacy:true,kind:typeof e.kind==='string'?e.kind:'legacy',
+    cards:Array.isArray(e.cards)?e.cards.slice():[],enchant:count(e.enchant)});
    continue;
   }
   if(!Number.isInteger(e.rarity)||!rarity[e.rarity])continue;
   if(!template.passive&&(!Number.isFinite(e.attrait)||e.attrait<=0||e.attrait>1))continue;
   gear.push({id:e.id,templateId:template.id,kind:template.kind,color:template.color,rarity:e.rarity,
+   ...(e.locked===true?{locked:true}:{}),...(e.fresh===true?{fresh:true}:{}),
    ...(!template.passive&&{attraitStat:Object.hasOwn(curves,e.attraitStat)?e.attraitStat:template.attrait,attrait:e.attrait}),
    enchant:Math.min(15,count(e.enchant)),
    cards:(Array.isArray(e.cards)?e.cards:[]).filter(id=>Object.hasOwn(cards,id)).slice(0,grade(e).slots)});
  }
- const state={cards:inventoryCards,gear,seals:count(s?.seals),equipped:{},next:Math.max(1,Number.isSafeInteger(s?.next)?s.next:1)};
- for(const kind of kinds)state.equipped[kind]=gear.find(e=>e.id===s?.equipped?.[kind]&&e.kind===kind)?.id||null;
+ const discoveredCards={};
+ for(const id of Object.keys(cards)){
+  if(s?.discoveredCards?.[id]===true||inventoryCards[id]>0||gear.some(item=>item.cards.includes(id)))discoveredCards[id]=true;
+ }
+ const state={cards:inventoryCards,discoveredCards,gear,seals:count(s?.seals),equipped:{},next:Math.max(1,Number.isSafeInteger(s?.next)?s.next:1)};
+ for(const kind of kinds)state.equipped[kind]=gear.find(e=>!e.legacy&&e.id===s?.equipped?.[kind]&&e.kind===kind)?.id||null;
  for(const role of ['warrior','archer','mage']){
   const active=activeWeapon(state,role);
   for(const kind of Object.keys(weapons)){
@@ -163,29 +189,28 @@ function normalize(s){
  return state;
 }
 function count(value){return Math.max(0,Math.min(99999,Math.floor(Number(value)||0)))}
-function addGear(s,drop){
+function makeLootGear(s,drop){
  let id;
  do{id='b'+s.next++}while(s.gear.some(e=>e.id===id));
- const item={...drop,id,enchant:0,cards:[]};
- s.gear.push(item);return item;
+ return {...drop,id,enchant:0,cards:[],fresh:true};
 }
-function craftHugo(save,id){
- if(!Object.hasOwn(hugoRecipes,id)||save.rescues?.hugo?.done!==true)return null;
- const recipe=hugoRecipes[id];
- if(save.forgeOre<recipe.ore||save.expansion.dust<recipe.dust)return null;
- save.forgeOre-=recipe.ore;save.expansion.dust-=recipe.dust;
- return addGear(save.blops,{templateId:recipe.id,kind:recipe.kind,color:recipe.color,rarity:recipe.rarity,attraitStat:recipe.attrait,attrait:curves[recipe.attrait][recipe.rarity]});
-}
-function collectKillLoot(s,enemy,floor,bonus,rng,multiplier){
- return rollKillLoot(enemy,floor,bonus,rng,multiplier).map(drop=>{
+function collectKillLoot(s,enemy,floor,bonus,rng,multiplier,onEquipment,equipmentMultiplier=1){
+ return rollKillLoot(enemy,floor,bonus,rng,multiplier,equipmentMultiplier).map(drop=>{
   if(drop.kind==='seal'){s.seals=count(s.seals+1);return drop}
-  if(drop.kind==='card'){s.cards[drop.cardId]=count(s.cards[drop.cardId]+1);return drop}
-  return addGear(s,drop);
+  if(drop.kind==='card'){
+   s.cards[drop.cardId]=count(s.cards[drop.cardId]+1);
+   (s.discoveredCards||(s.discoveredCards={}))[drop.cardId]=true;
+   return drop;
+  }
+  const item=makeLootGear(s,drop);
+  if(onEquipment)onEquipment(item);
+  else s.gear.push(item);
+  return item;
  });
 }
 function equip(s,id){
  const e=s.gear.find(e=>e.id===id);
- if(!e)return false;
+ if(!e||e.legacy)return false;
  const was=s.equipped[e.kind]===id;
  const weapon=weapons[e.kind];
  if(weapon)for(const kind of Object.keys(weapons)){
@@ -196,12 +221,12 @@ function equip(s,id){
 }
 function socket(s,id,cardId){
  const e=s.gear.find(e=>e.id===id);
- if(!e||!Object.hasOwn(cards,cardId)||!s.cards[cardId]||e.cards.length>=grade(e).slots)return false;
+ if(!e||e.legacy||!Object.hasOwn(cards,cardId)||!s.cards[cardId]||e.cards.length>=grade(e).slots)return false;
  e.cards.push(cardId);s.cards[cardId]--;return true;
 }
 function unsocket(s,id,index){
  const e=s.gear.find(e=>e.id===id);
- if(!e||!Number.isInteger(index)||index<0||index>=e.cards.length)return false;
+ if(!e||!Number.isInteger(index)||index<0||index>=e.cards.length||!Object.hasOwn(cards,e.cards[index]))return false;
  const idOfCard=e.cards.splice(index,1)[0];s.cards[idOfCard]=count(s.cards[idOfCard]+1);return true;
 }
 function baseBonus(e){
@@ -240,7 +265,7 @@ function stats(s,role){
 function name(e){
  if(e.kind==='seal')return 'Sceau royal de sûreté';
  if(e.kind==='card')return cards[e.cardId].name;
- return (byId.get(e.templateId)?.name||'Équipement')+(e.enchant?' +'+e.enchant:'');
+ return (byId.get(e.templateId)?.name||(e.legacy&&typeof e.name==='string'?e.name:'Équipement ancien'))+(e.enchant?' +'+e.enchant:'');
 }
 function icon(e){return byId.get(e.templateId)?.icon||'✦'}
 const number = new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2});
@@ -256,8 +281,13 @@ function itemDetails(e){
  return bonusText({[e.attraitStat]:e.attrait});
 }
 function gearInfo(e){return [bonusText(baseBonus(e)),itemDetails(e)].filter(Boolean).join(' · ')}
+function itemInfo(e){
+ const source=Object.entries(equipment).find(([,v])=>v.id===e.templateId)||
+  Object.entries(twinEquipment).find(([,v])=>v.id===e.templateId);
+ return {source:source?.[0]||null,template:byId.get(e.templateId),base:baseBonus(e),attrait:itemDetails(e)};
+}
 
-root.VBBlops={skills,weapons,usable,activeWeapon,defaultWeapon,colors,cards,rarity,equipment,twinEquipment,grade,curves,hugoRecipes,craftHugo,
+root.VBBlops={skills,weapons,usable,activeWeapon,defaultWeapon,colors,cards,rarity,equipment,twinEquipment,grade,curves,royalSealRate,cardForEnemy,
  accessorySlots,floors,bossFloor,checkpoint,equipmentRate,rollRarity,rollKillLoot,collectKillLoot,
- normalize,equip,socket,unsocket,stats,name,icon,bonusText,itemDetails,gearInfo};
+ normalize,equip,socket,unsocket,stats,name,icon,bonusText,itemDetails,gearInfo,itemInfo};
 })(globalThis);

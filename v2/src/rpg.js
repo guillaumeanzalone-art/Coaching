@@ -1,4 +1,5 @@
 import {preloadAnzalone} from './rpg-world-anzalone.js'
+import { mountValebrumePresentation } from './valebrume-presentation.js'
 import {
   createRpgLeaderboardState,
   loadRpgLeaderboard,
@@ -1271,7 +1272,7 @@ export async function mountRpg(
     if (activeTab === 'ultimate') {
       const url = (import.meta.env?.BASE_URL || '/') + 'valebrume/ultimate/index.html?profile=' + encodeURIComponent(selectedSlug)
       content = canEdit()
-        ? '<div class="rpg-ultimate-mount"><button type="button" class="rpg-ultimate-full" data-ultimate-full>⛶ Plein écran</button><iframe title="Valebrume – Le Donjon Ultime" src="' + esc(url) + '" class="rpg-ultimate-frame" allow="fullscreen"></iframe><p class="rpg-ultimate-note">Progression locale distincte de Valebrume classique. Termine ta run avant de changer d’onglet.</p></div>'
+        ? '<div class="rpg-ultimate-mount"><button type="button" class="rpg-ultimate-full" data-ultimate-full>Ouvrir Valebrume</button><iframe title="Valebrume – Le Donjon Ultime" src="' + esc(url) + '" class="rpg-ultimate-frame" allow="fullscreen" allowfullscreen></iframe></div>'
         : placeholderHtml('🔒', 'Donjon Ultime', 'Ce profil ne peut pas être modifié.')
     }
 
@@ -1401,9 +1402,20 @@ export async function mountRpg(
     if(activeTab==='ultimate'){
       const wrap=root.querySelector('.rpg-ultimate-mount'),frame=wrap?.querySelector('iframe'),full=wrap?.querySelector('[data-ultimate-full]');
       if(frame&&full){
-        full.onclick=()=>{const on=wrap.classList.toggle('is-fullscreen');full.textContent=on?'✕ Quitter le plein écran':'⛶ Plein écran';document.body.classList.toggle('vb-ultimate-lock',on)};
+        const presentation=mountValebrumePresentation(wrap,frame,full);
         const listener=async e=>{
           if(e.origin!==location.origin||e.source!==frame.contentWindow)return;
+          if(e.data?.type==='vb-ultimate-profile-level'){
+            if(canEdit()&&progress?.athlete_slug===selectedSlug){
+              const level=Math.floor(Math.max(1,number(progress.level,1),xpProgressFromTotal(number(progress.xp_total)).level));
+              frame.contentWindow?.postMessage({type:'vb-ultimate-profile-level-response',level},location.origin);
+            }
+            return;
+          }
+          if(e.data?.type==='vb-ultimate-presentation'){
+            presentation.handle(e.data.action);
+            return;
+          }
           if(e.data?.type==='vb-ultimate-save'){
             const {id,action,expected,payload}=e.data;
             if(!Number.isSafeInteger(id)||!['get','put'].includes(action))return;
@@ -1437,7 +1449,7 @@ export async function mountRpg(
         };
         window.addEventListener('message',listener);
         const observer=new MutationObserver(()=>{if(!wrap.isConnected)dispose()});observer.observe(root,{childList:true});
-        function dispose(){observer.disconnect();window.removeEventListener('message',listener);document.body.classList.remove('vb-ultimate-lock')}
+        function dispose(){observer.disconnect();window.removeEventListener('message',listener);presentation.dispose()}
         disposeWorld=dispose;
       }
     }
