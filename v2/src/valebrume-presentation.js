@@ -1,9 +1,11 @@
 import { Capacitor, registerPlugin } from '@capacitor/core'
 
 const Display = registerPlugin('ValebrumeDisplay')
+const SystemBars = registerPlugin('SystemBars')
 
 export function mountValebrumePresentation(wrap, frame, launch) {
   const native = Capacitor.isNativePlatform()
+  const ios = Capacitor.getPlatform() === 'ios'
   const gameUrl = frame.getAttribute('src')
   let open = false
   let disposed = false
@@ -31,7 +33,15 @@ export function mountValebrumePresentation(wrap, frame, launch) {
 
   function applyNative(active) {
     if (!native) return
-    pending = pending.then(() => active ? Display.enter() : Display.exit()).catch(() => {})
+    pending = pending.then(async () => {
+      await (active ? Display.enter() : Display.exit())
+      if (ios) await setHomeIndicator(active)
+    }).catch(() => {})
+  }
+
+  function setHomeIndicator(hidden) {
+    const options = { bar: 'NavigationBar' }
+    return hidden ? SystemBars.hide(options) : SystemBars.show(options)
   }
 
   function expand() {
@@ -58,7 +68,11 @@ export function mountValebrumePresentation(wrap, frame, launch) {
   function toggle() {
     if (native) {
       immersive = !immersive
-      pending = pending.then(() => Display.fullscreen({ active: immersive })).catch(() => {})
+      const active = immersive
+      pending = pending.then(async () => {
+        await Display.fullscreen({ active })
+        if (ios) await setHomeIndicator(active)
+      }).catch(() => {})
       return
     }
     if (document.fullscreenElement === wrap) {

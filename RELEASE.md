@@ -15,6 +15,8 @@ Le code actif et le fichier de verrouillage npm sont dans `v2/`. Capacitor est e
 
 Les workflows du commit de départ `e8ff8e6` ne montrent aucune compilation. Les derniers runs publics du workflow manuel précédant ce chantier sont historiques et ne justifient aucune affirmation de publication 2.9. Le candidat doit être construit à partir d’un SHA distant explicite et vérifié, avec `platform=ios`, `version=2.9` et `publish=false`.
 
+Le [premier essai du chapitre](https://github.com/guillaumeanzalone-art/Coaching/actions/runs/48095139555) a révélé une incompatibilité à la compilation Swift. `prefersHomeIndicatorAutoHidden` est publique et non surchargeable dans Capacitor 8. Le pont Valebrume masque et rétablit l’indicateur de navigation avec `SystemBars`. Le verrouillage paysage et la barre d’état gardent leur gestion native.
+
 ## Vérification locale
 
 Depuis la racine du dépôt, travailler sur `develop/valebrume` ou un commit précis de cette branche. Dans `v2/` :

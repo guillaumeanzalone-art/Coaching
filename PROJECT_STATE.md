@@ -32,7 +32,7 @@ Entrée autonome · [index.html](v2/public/valebrume/ultimate/index.html). Les s
 
 ## Preuves et limites
 
-- Le build Vite, l’APK Android de débogage et les 460 tests de `node --test` ont réussi pour le chapitre des Catacombes et des Terres de Cendre. [Historique des vérifications](CHANGELOG.md).
+- Le build Vite, l’APK Android de débogage et les 461 tests de `node --test` ont réussi pour le chapitre des Catacombes et des Terres de Cendre. [Historique des vérifications](CHANGELOG.md).
 - Les captures récentes proviennent d’un navigateur local et d’un profil QA. Certaines scènes sont préparées avec un étage ou un déblocage choisi pour la capture. [Galerie et méthode](docs/screenshots/README.md).
 - La WebView Chrome 83 de l’ancien émulateur Android échoue sur le bundle principal de GA Coaching. Le moteur du Donjon Ultime y a été validé directement avec le pont Capacitor, avec passage natif de 412 × 843 à 915 × 412, retour portrait, et vérification de six salles et d’une composition volcanique. Le prochain contrôle doit inclure une WebView récente et la navigation depuis un compte connecté.
 - Les fonctionnalités prévues et les validations restantes figurent dans [ROADMAP.md](ROADMAP.md). Les builds de développement et les versions publiées sont suivis séparément dans [RELEASE.md](RELEASE.md).

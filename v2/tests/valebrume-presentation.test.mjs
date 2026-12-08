@@ -5,6 +5,32 @@ import {readFileSync} from 'node:fs'
 
 const source=name=>readFileSync(new URL('../public/valebrume/ultimate/'+name,import.meta.url),'utf8')
 
+test('native Valebrume uses SystemBars for the iOS home indicator and restores it on exit',async()=>{
+ const host=readFileSync(new URL('../src/valebrume-presentation.js',import.meta.url),'utf8')
+  .replace(/^import .*\n/,'').replace('export function','function')
+ for(const platform of ['ios','android']){
+  const calls=[],noOp=()=>{},classList={add:noOp,remove:noOp}
+  const plugins={
+   ValebrumeDisplay:{enter:()=>calls.push('enter'),exit:()=>calls.push('exit'),
+    fullscreen:({active})=>calls.push('fullscreen '+active)},
+   SystemBars:{hide:({bar})=>calls.push('hide '+bar),show:({bar})=>calls.push('show '+bar)},
+  }
+  const ctx={Capacitor:{isNativePlatform:()=>true,getPlatform:()=>platform},registerPlugin:id=>plugins[id],
+   document:{createElement:()=>({style:{setProperty:noOp},remove:noOp}),body:{classList}},
+   window:{addEventListener:noOp,removeEventListener:noOp},getComputedStyle:()=>({getPropertyValue:()=>''}),
+   location:{origin:'https://localhost'}}
+  const mount=vm.runInNewContext(host+'\nmountValebrumePresentation',ctx)
+  const wrap={classList,append:noOp},frame={getAttribute:()=>'/game',setAttribute:noOp,contentWindow:{postMessage:noOp},
+   addEventListener:noOp,removeEventListener:noOp}
+  const game=mount(wrap,frame,{focus:noOp})
+  game.handle('toggle');game.handle('toggle');game.handle('exit');game.dispose()
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.deepEqual(calls,platform==='ios'?
+   ['enter','hide NavigationBar','fullscreen false','show NavigationBar','fullscreen true','hide NavigationBar','exit','show NavigationBar']:
+   ['enter','fullscreen false','fullscreen true','exit'])
+ }
+})
+
 test('landscape projects a full physical arena with one scale and preserves the saved preferences',()=>{
  const app={};vm.runInNewContext(source('presentation.js'),app)
  const {view,preferences}=app.VBPresentation

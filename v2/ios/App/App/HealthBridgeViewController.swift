@@ -19,10 +19,6 @@ class HealthBridgeViewController: CAPBridgeViewController {
         valebrumeFullscreen || super.prefersStatusBarHidden
     }
 
-    override var prefersHomeIndicatorAutoHidden: Bool {
-        valebrumeFullscreen || super.prefersHomeIndicatorAutoHidden
-    }
-
     fileprivate func setValebrumeDisplay(_ active: Bool) {
         guard active != valebrumeActive else { return }
         let scene = view.window?.windowScene
@@ -47,7 +43,6 @@ class HealthBridgeViewController: CAPBridgeViewController {
     fileprivate func setValebrumeFullscreen(_ active: Bool) {
         valebrumeFullscreen = valebrumeActive && active
         setNeedsStatusBarAppearanceUpdate()
-        setNeedsUpdateOfHomeIndicatorAutoHidden()
     }
 }
 
