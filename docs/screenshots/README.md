@@ -14,6 +14,10 @@ Profil QA isolé, prises dans le Canvas réel. Les vues des anciens étages cons
 | Fin du Royaume des Blops | [Vol de la couronne](boss-roi-blop-vol-couronne.png) |
 | Nouvelles étapes | [Célia](boss-celia-vide.png) · [Le Sans-Nom](boss-six-seven.png) · [Flop](boss-flop-honeypixel.png) · [Louis](boss-louis.png) · [Maxence](boss-maxence.png) |
 
+## Commandes tactiles
+
+[Combat en 844 × 390 avec zones d’encoche simulées](mobile-commandes-paysage.png) · [Message de rotation au-dessus du Parangon en 390 × 844](mobile-rotation-parangon.png). Captures Edge dans un profil de contrôle.
+
 ## Amore
 
 [Plan complet, PNG exporté en 1 632 × 1 216](amore-carte-complete.png)

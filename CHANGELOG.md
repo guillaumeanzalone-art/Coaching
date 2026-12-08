@@ -1,5 +1,12 @@
 # Historique des modifications
 
+## 8 décembre 2026 · Commandes tactiles en paysage
+
+- Sur WebView Android 83, l’arrivée d’un deuxième doigt annulait les pointeurs du jeu. Le départ d’un geste tactile est intercepté sur le joystick et l’attaque, ainsi que pour les appuis multiples sur la scène. Les menus gardent leur défilement vertical.
+- Les protections contre la sélection, le glisser natif et les menus contextuels couvrent aussi le Parangon. Le message de rotation s’affiche devant les menus, y compris si Android annonce un pointeur principal non tactile.
+- Vérifiés en navigateur sur quatre formats paysage avec encoches simulées. Sur l’APK de débogage, cinq frappes réussies pendant le maintien du joystick via les événements tactiles natifs de l’émulateur Android. Appui long, absence de zoom, retour portrait et défilement des réglages contrôlés. Compilation web et APK réussies, 462 tests sur 462. [Captures](docs/screenshots/README.md#commandes-tactiles)
+
+
 ## 8 décembre 2026 · Catacombes, Terres de Cendre et nouvelle chronologie
 
 - Les Catacombes occupent les étages 16 à 30, puis les Terres de Cendre les étages 31 à 45. Quatre atlas PixelLab, quinze formes de salles et sept espèces volcaniques animent ces secteurs. L’Adorateur du Soleil reste en attente de son export identifiable.

@@ -32,6 +32,11 @@ Entrée autonome · [index.html](v2/public/valebrume/ultimate/index.html). Les s
 
 ## Preuves et limites
 
+### Commandes tactiles et orientation
+
+- Edge en 568 × 320, 667 × 375, 844 × 390 et 932 × 430. Joystick maintenu et frappes simultanées, zoom et défilement de la page stables, relâchement du joystick, appui long sur le HUD et le Parangon. Défilement tactile des réglages préservé.
+- Android 30 sur émulateur, saisie tactile native dans la WebView embarquée, présentation en 915 × 412. Cinq frappes réussies avec le joystick maintenu, menu contextuel bloqué, texte sans sélection et zoom à 1. Le message de rotation réapparaît au retour portrait. Vérification en navigateur de son affichage au-dessus du Parangon.
+
 ### Validation de jouabilité du 8 décembre
 
 - Candidat du build iOS `fb4bcd1` et arbre de jeu identique au commit `a79b37b`. `npm run build` réussi et 461 tests sur 461.

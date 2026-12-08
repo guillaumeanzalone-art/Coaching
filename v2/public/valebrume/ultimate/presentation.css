@@ -1,11 +1,12 @@
 html,body{overscroll-behavior:none}
-#app{width:100%;height:100vh;height:100dvh;max-width:none;padding:0;gap:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#app{width:100%;height:100vh;height:100dvh;max-width:none;padding:0;gap:0}
+body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #app>header,#app>#coopbar,#app>.hint{display:none}
 #app #stage{width:100%;height:100%;max-height:none;min-height:0;border:0;border-radius:0;touch-action:auto}
-#game,#touch :is(button,#stick),#miniMenu button,#arsenalDock button,#interact{touch-action:none}
+#game,#touch button,#stick,#hud,#playerBadge,#miniMapPanel,#interact{touch-action:none}
 #overlay,#modal,#localOverlay,#localPanel,.arsenal-body{touch-action:pan-y;overscroll-behavior:contain}
 #modal input,#localPanel input[type=range]{accent-color:#e8bc78}
-#rotateDevice{position:absolute;inset:0;z-index:3000;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 40%,#27263c,#141722 74%);text-align:center;color:#fff0d4}
+#rotateDevice{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 40%,#27263c,#141722 74%);text-align:center;color:#fff0d4}
 #rotateDevice>div{display:grid;gap:10px;justify-items:center;max-width:320px}
 #rotateDevice strong{font:700 clamp(20px,7vw,32px) Georgia,serif;color:#ffdb99}
 #rotateSymbol .vb-pixel-icon{width:56px;height:56px}

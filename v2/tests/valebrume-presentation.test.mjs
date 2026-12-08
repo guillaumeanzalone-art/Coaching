@@ -5,6 +5,27 @@ import {readFileSync} from 'node:fs'
 
 const source=name=>readFileSync(new URL('../public/valebrume/ultimate/'+name,import.meta.url),'utf8')
 
+test('touch protection cancels browser gestures while leaving menu scrolling and text editing available',()=>{
+ const app={};vm.runInNewContext(source('presentation.js'),app)
+ const handlers=new Map()
+ app.VBPresentation.guard({addEventListener:(type,fn)=>handlers.set(type,fn)})
+ function prevented(type,target={},touches=[]){
+  let blocked=false
+  handlers.get(type)({target,touches,preventDefault:()=>{blocked=true}})
+  return blocked
+ }
+ for(const type of ['contextmenu','dblclick','dragstart','gesturestart','gesturechange','selectstart']){
+  assert.equal(prevented(type),true,type)
+ }
+ assert.equal(prevented('selectstart',{closest:()=>({})}),false)
+ assert.equal(prevented('touchstart',{id:'game'},[{}]),false)
+ assert.equal(prevented('touchstart',{id:'game'},[{},{}]),true)
+ assert.equal(prevented('touchstart',{closest:selector=>selector==='#stick,#basicAttack'},[{}]),true)
+ assert.equal(prevented('touchstart',{closest:selector=>selector==='#stick,#basicAttack'},[{},{}]),true)
+ assert.equal(prevented('touchstart',{id:'dodge'},[{}]),false)
+ assert.equal(prevented('touchstart',{id:'localPanel'},[{}]),false)
+})
+
 test('native Valebrume uses SystemBars for the iOS home indicator and restores it on exit',async()=>{
  const host=readFileSync(new URL('../src/valebrume-presentation.js',import.meta.url),'utf8')
   .replace(/^import .*\n/,'').replace('export function','function')

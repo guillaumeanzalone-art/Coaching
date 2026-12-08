@@ -95,8 +95,8 @@ function send(action){
  root.parent?.postMessage?.({type:'vb-ultimate-presentation',action},root.location.origin);
  return !!root.parent?.postMessage;
 }
-function guard(stage){
- if(!stage?.addEventListener)return;
+function guard(app){
+ if(!app?.addEventListener)return;
  if(root.parent&&root.parent!==root)root.addEventListener?.('message',e=>{
   if(e.source!==root.parent||e.origin!==root.location.origin||e.data?.type!=='vb-ultimate-safe-area')return;
   for(const edge of ['top','right','bottom','left']){
@@ -104,12 +104,17 @@ function guard(stage){
    if(Number.isFinite(amount)&&amount>=0&&amount<=120)root.document.documentElement.style.setProperty('--vb-parent-'+edge,amount+'px');
   }
  });
- stage.addEventListener('contextmenu',e=>e.preventDefault());
- stage.addEventListener('dblclick',e=>e.preventDefault());
- stage.addEventListener('touchstart',e=>{
-  if(e.touches.length>1&&e.target?.id==='game')e.preventDefault();
+ for(const event of ['contextmenu','dblclick','dragstart','gesturestart','gesturechange']){
+  app.addEventListener(event,e=>e.preventDefault(),{passive:false});
+ }
+ app.addEventListener('selectstart',e=>{
+  if(!e.target?.closest?.('input,textarea,[contenteditable]'))e.preventDefault();
+ });
+ app.addEventListener('touchstart',e=>{
+  // Older WebViews can cancel both pointers when a second finger joins a native gesture.
+  const control=e.target?.closest?.('#stick,#basicAttack');
+  if(control||e.touches.length>1&&e.target?.id==='game')e.preventDefault();
  },{passive:false});
- for(const event of ['gesturestart','gesturechange'])stage.addEventListener(event,e=>e.preventDefault(),{passive:false});
 }
 root.VBPresentation={defaults,preferences,applyOptions,landscape,worldView,view,surface,prepare,fullscreen,send,guard};
 })(globalThis);
