@@ -139,5 +139,9 @@ function torment(panel,state,onSet,onBack){
  }
  render();
 }
-root.VBEndgameArt={path,prepareNpc,drawNpc,drawDisplay,displays,workshop,torment};
+function townArtReady(state){
+ const placed=state?displays(state).map(d=>d.id):[];
+ return Promise.all(['clara','marvin','pedestal',...placed].map(id=>image(id).decode()));
+}
+root.VBEndgameArt={path,prepareNpc,drawNpc,drawDisplay,displays,workshop,torment,townArtReady};
 })(globalThis);

@@ -1,0 +1,55 @@
+# Mécaniques de Valebrume
+
+Les liens pointent vers les configurations exécutées dans le jeu. Si une valeur change, mettre à jour le code, la vérification correspondante et cette documentation.
+
+## Déplacement et combat
+
+- Anzalone est le héros jouable. L’arme et les compétences déterminent le style de combat. Les anciennes catégories internes compatibles avec les sauvegardes peuvent rester dans le code sans être des classes sélectionnables.
+- Le dash est disponible dans la ville et le donjon. Le coup de pied après un dash fait partie des options aux poings. Les attaques séparent préparation, impacts et récupération. Un coup suit les cibles déjà touchées et les actions annulées cessent de produire leurs événements.
+- La maîtrise se dépense selon les attaques et le rythme. L’Overshoot s’active sous 10 % et prend fin au-dessus de 35 %. Le déplacement baisse de 25 % et la cadence de 15 %. Le premier dialogue est mémorisé par profil. [Accordages de combat et maîtrise](v2/public/valebrume/ultimate/combat-flow.js)
+- Les ennemis ont des PV par catégorie et étage. Le Tourment applique des coefficients verrouillés pour l’expédition. Les statistiques d’Anzalone ne déterminent pas les PV de l’ennemi. [PV des rencontres](v2/public/valebrume/ultimate/encounter-health.js)
+
+## Salles, transitions et expéditions
+
+- Le choix des portes est généré par la run. La fermeture via Échap ou les boutons de fermeture rend le contrôle au joueur et garde les options. Les mêmes données pilotent les passages et leur présentation. Le changement de salle ne se produit qu’après un choix valide. [Orchestration du donjon](v2/public/valebrume/ultimate/game.js) · [Présentation des portes](v2/public/valebrume/ultimate/door-ui.js)
+- La Forêt des Malices propose quinze familles de géométrie, des variantes déterministes et une validation des passages et points d’apparition. Le Blop Violet et le Roi Blop ont leurs arènes. Les autres biomes utilisent les layouts et thèmes généraux. [Layouts de forêt](v2/public/valebrume/ultimate/forest/layout.js) · [Layouts généraux](v2/public/valebrume/ultimate/dungeon-layouts.js)
+- Les salles proposent des séquences de combat, élites et boss, repos, Camille, événements et rencontres particulières. Les sorties suivent l’état du combat. La sécurisation et les extractions suivent les paliers, sans extraction ordinaire à l’étage 8. La poursuite au palier concerné ajoute 15 points de rendement. [Progression du donjon](v2/public/valebrume/ultimate/progression.js) · [Happenings](v2/public/valebrume/ultimate/happenings.js)
+- Les augmentations et relances sont temporaires. Leurs rangs, évolutions, fusions et effets d’arme emploient les identifiants du moteur. Les écrans affichent les paliers, les prérequis, les synergies et la progression. [Effets de run](v2/public/valebrume/ultimate/run-effects.js) · [Augmentations des armes](v2/public/valebrume/ultimate/warrior-augments.js) · [Synergies](v2/public/valebrume/ultimate/expansion.js)
+
+## Équipement, cartes et économie
+
+- Un kill éligible déclenche le jet d’équipement de l’espèce. Le succès détermine ensuite le grade, sauf pour les pièces Unique des Jumeaux. Les poids conditionnels dans l’ordre Commun, Peu commun, Rare, Super rare, Épique, Légendaire, Mythique et Abyssal sont 65 %, 22 %, 8 %, 3 %, 0,89 %, 1 %, 0,1 % et 0,01 %. Légendaire est légèrement plus fréquent qu’Épique dans cette table. [Tables de butin](v2/public/valebrume/ultimate/blops.js)
+- La pièce créée conserve son identifiant et ses valeurs. Elle apparaît au sol avec la présentation de sa rareté, reste récupérable à la reprise de la salle et rejoint le sac avec la même instance. La transition avertit si elle abandonne un drop au sol. L’inventaire permet d’équiper les possessions et protège les objets concernés lors des opérations de recyclage. [Butin au sol](v2/public/valebrume/ultimate/ground-loot.js) · [Inventaire](v2/public/valebrume/ultimate/arsenal-ui.js)
+- Les cartes utilisent un jet séparé et alimentent l’album, les révélations et le sertissage. Les taux de base sont de 0,05 % pour les douze cartes de la table principale et de 3 % pour chaque Jumeau. Le Roi Blop a un jet séparé de 1 % pour le Sceau royal de sûreté. Les bonus équipés sont relatifs. La bénédiction de la Sentinelle double les chances éligibles de carte et d’équipement pour le reste de la run. [Tables et résolution](v2/public/valebrume/ultimate/blops.js) · [Collection](v2/public/valebrume/ultimate/collection.js)
+- Les salles, dialogues et achats de Camille fournissent des contreparties hors équipement. Les systèmes d’amélioration utilisent les objets possédés. [Camille](v2/public/valebrume/ultimate/camille.js)
+
+## Progression permanente
+
+L’arbre d’essence, la renaissance, le Parangon, le bestiaire, les sauvetages, les équipements et la collection ont leurs propres états sauvegardés. Les statues complètent ces systèmes. Une victoire éligible donne une pièce manquante jusqu’à complétion. Une statue terminée applique son effet permanent et peut être exposée à Amore. Les scènes debug n’alimentent pas la progression. [Arbre d’essence](v2/public/valebrume/ultimate/essence-tree.js) · [Parangon](v2/public/valebrume/ultimate/paragon.js) · [Statues et Tourments](v2/public/valebrume/ultimate/endgame.js)
+
+| Statue | Pièces | Effet permanent |
+|---|---:|---|
+| Blop Violet | 4 | +3 % de dégâts |
+| Roi Blop Rouge | 5 | +5 % de PV maximum |
+| Joé | 5 | +3 points de chance de critique |
+| Noan | 5 | +3 % de soins reçus |
+| Gwerotaur | 6 | +5 % de maîtrise maximum |
+| Jonathan | 6 | +5 % de dégâts de l’ultime |
+
+Le service de Marvin s’ouvre au niveau permanent 60. L’accès à un rang demande aussi d’avoir conquis les paliers requis des rangs précédents. Le rang est fixé au départ. Le bonus de Tourment se compose avec les autres multiplicateurs éligibles lors du premier jet d’équipement, sans modifier la répartition des grades, les cartes ni le Sceau royal. Le registre local conserve les étages conquis par rang. [Configuration et conditions des Tourments](v2/public/valebrume/ultimate/endgame.js)
+
+| Rang | PV ennemis | Dégâts ennemis | Chance d’équipement | Étage conquis pour passer au rang suivant |
+|---|---:|---:|---:|---:|
+| Normal | ×1 | ×1 | ×1 | 15 |
+| I | ×1,10 | ×1,08 | ×1,20 | 15 |
+| II | ×1,21 | ×1,16 | ×1,40 | 20 |
+| III | ×1,34 | ×1,24 | ×1,65 | 20 |
+| IV | ×1,48 | ×1,33 | ×2 | 25 |
+| V | ×1,63 | ×1,43 | ×2,40 | 25 |
+| VI | ×1,79 | ×1,54 | ×2,80 | 30 |
+| VII | ×1,96 | ×1,65 | ×3,30 | 30 |
+| VIII | ×2,14 | ×1,77 | ×3,80 | 30 |
+| IX | ×2,33 | ×1,90 | ×4,40 | 30 |
+| X | ×2,54 | ×2,04 | ×5 | Dernier rang configuré |
+
+À partir de III, le système autorise des affixes supplémentaires. Les rangs élevés peuvent ajouter des ennemis, notamment en élite, dans les limites des positions de spawn valides. Les réglages du rang Normal restent à ×1. Les validations de réseau et de publication restent dans la [feuille de route](ROADMAP.md).

@@ -185,6 +185,6 @@ function air(g,c,t,w,h,quality){
   sprite(g,'butterfly',x+Math.sin(a)*16,y-14+Math.cos(a*1.17)*8,10+Math.round(Math.abs(Math.cos(t*18))*6));
  }
 }
-root.VBAmoreArt={ground,scenery,dummy,selection,air};
+root.VBAmoreArt={ground,scenery,dummy,selection,air,ready:()=>Promise.all([...Object.values(im),...Object.values(tiles)].map(img=>img.decode()))};
 })(globalThis);
 

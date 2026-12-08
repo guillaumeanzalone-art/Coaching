@@ -88,5 +88,5 @@ function drawNewWarrior(g,p,x,y,clock,idle=warriorIdle,combo=warriorCombo,reduce
  else g.drawImage(combo,0,0,90,90,-40.5,-69.3,81,81);
  g.restore();return true;
 }
-root.VBArt={drawEnemy,drawStation,drawPet,drawWeapon,drawGearAura,bossKinds,drawLou,louPixelAspect,louIdleFrame,startWarriorCombo,warriorComboFrame,drawNewWarrior,comboReady:()=>validCombo(warriorCombo)};
+root.VBArt={louArtReady:()=>louIdle.decode(),drawEnemy,drawStation,drawPet,drawWeapon,drawGearAura,bossKinds,drawLou,louPixelAspect,louIdleFrame,startWarriorCombo,warriorComboFrame,drawNewWarrior,comboReady:()=>validCombo(warriorCombo)};
 })(globalThis);

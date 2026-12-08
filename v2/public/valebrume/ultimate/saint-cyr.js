@@ -88,15 +88,17 @@ function drawLucineHouse(g,img){
  if(!img?.complete||img.naturalWidth!==71||img.naturalHeight!==95)return false;
  g.save();g.imageSmoothingEnabled=false;g.drawImage(img,x-w/2,y-h,w,h);g.restore();return true;
 }
-function draw(canvas,g,p,actors,heroArt,clock,{dummies=[],paintTraining=null,shake=0,rescues={},endgame,options={}}={}){
+function draw(canvas,g,p,actors,heroArt,clock,{dummies=[],paintTraining=null,shake=0,rescues={},endgame,options={},overview=false}={}){
  assets();
- const frame=root.VBPresentation.surface(canvas,g,options.quality);
+ const frame=overview?{w:W,h:H,dx:1,dy:1}:root.VBPresentation.surface(canvas,g,options.quality);
  const {w,h,dx,dy}=frame;
- const animated=options.animations!==false&&!root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
- const t=animated?clock:0,near=stationNear(p,rescues),c=followCamera(canvas,w,h,p,clock,animated);
+ const animated=!overview&&options.animations!==false&&!root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+ const t=animated?clock:0,near=overview?null:stationNear(p,rescues);
+ const c=overview?{scale:1,x:0,y:0}:followCamera(canvas,w,h,p,clock,animated);
  const x=Math.round((-c.x+Math.sin(t*115)*(animated?shake:0))*dx);
  const y=Math.round((-c.y+Math.cos(t*95)*(animated?shake*.75:0))*dy);
  const density=Math.min(dx,dy);
+ g.imageSmoothingEnabled=false;
  g.setTransform(c.scale*density,0,0,c.scale*density,x,y);
  const lucine=available(stations[2],rescues),hugoActive=available(stations[3],rescues);
  A.drawGround(g,c,t,w,h);
@@ -121,10 +123,10 @@ function draw(canvas,g,p,actors,heroArt,clock,{dummies=[],paintTraining=null,sha
  for(const s of stations){
   if(A.stations.includes(s))continue;
   if(!available(s,rescues)){
-   if(s.door&&near?.id===s.id)actor(s,()=>{},s.id==='lucine'?'Maison silencieuse':'Forge ferm?e',0,24);
+   if(s.door&&near?.id===s.id)actor(s,()=>{},s.id==='lucine'?'Maison silencieuse':'Forge fermée',0,24);
    continue;
   }
-  if(s.id==='lucine')actor(s,()=>drawLucineNpc(g,lucineNpc,s,p,t),'Lucine B?thune');
+  if(s.id==='lucine')actor(s,()=>drawLucineNpc(g,lucineNpc,s,p,t),'Lucine Béthune');
   else if(s.id==='forge')actor(s,()=>{
    if(drawHugoIdle(g,hugoIdle,s,t,!animated))return;
    if(hugo.complete&&hugo.naturalWidth)root.VBFeet.draw(g,hugo,0,0,hugo.naturalWidth,hugo.naturalHeight,s.x,s.y,64/hugo.naturalHeight);
@@ -138,5 +140,17 @@ function draw(canvas,g,p,actors,heroArt,clock,{dummies=[],paintTraining=null,sha
  paintTraining?.();
  g.setTransform(1,0,0,1,0,0);
 }
-root.VBSaintCyr={free,stationNear,nearLou,lou,stations,spawn,houseExit,allySpawn,name,zoneAt,point,camera,draw,hugoFrame,drawHugoIdle,drawLucineHouse,lucineHouse,portalFrame,drawPortal,guideForRole,guideFace,drawLucineNpc,fountain,celia,flop,isSanctuary:A.isSanctuary,isTraining:A.isTraining};
+async function exportMap({rescues={},endgame}={}){
+ assets();
+ await Promise.all([
+  root.VBAmoreArt.ready(),root.VBNewArt.townArtReady(),root.VBArt.louArtReady(),
+  root.VBEndgameArt.townArtReady(endgame),
+  ...[hugo,hugoIdle,portalArt,lucineNpc].map(img=>img.decode())
+ ]);
+ const canvas=root.document.createElement('canvas');
+ canvas.width=W;canvas.height=H;
+ draw(canvas,canvas.getContext('2d'),spawn(),[],null,0,{rescues,endgame,overview:true});
+ return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG indisponible')),'image/png'));
+}
+root.VBSaintCyr={free,stationNear,nearLou,lou,stations,spawn,houseExit,allySpawn,name,zoneAt,point,camera,draw,exportMap,hugoFrame,drawHugoIdle,drawLucineHouse,lucineHouse,portalFrame,drawPortal,guideForRole,guideFace,drawLucineNpc,fountain,celia,flop,isSanctuary:A.isSanctuary,isTraining:A.isTraining};
 })(globalThis);

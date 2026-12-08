@@ -158,6 +158,10 @@ html,body{overscroll-behavior:none}
  --vb-safe-bottom:max(env(safe-area-inset-bottom,0px),var(--vb-parent-bottom,0px));
  --vb-safe-left:max(env(safe-area-inset-left,0px),var(--vb-parent-left,0px));
 }
+body #stage #amore-map-export {
+ position:absolute;z-index:8;inset:auto max(12px,var(--vb-safe-right)) max(12px,var(--vb-safe-bottom)) auto;
+ min-height:44px;padding:8px 14px;background:#282135;border:1px solid #ba9c67;color:#ffdfa8;
+}
 body #app #stage > #game { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; image-rendering:pixelated; }
 @media (min-aspect-ratio:23/20) {
  body #stage #hud { top:max(9px,var(--vb-safe-top)); left:31%;right:31%; }

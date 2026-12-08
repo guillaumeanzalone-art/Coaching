@@ -1,0 +1,45 @@
+# Valebrume · Captures du 8 décembre 2026
+
+43 PNG issus du moteur courant en navigateur Chromium local. Les vues de jeu ont été prises en 932 × 430 px avec un profil QA isolé. Les déblocages, combats et interfaces ont été préparés pour montrer leurs états réels à l’écran. Ces profils fictifs ne représentent aucune progression de compte. Les captures attestent le rendu et complètent les tests fonctionnels.
+
+## Amore
+
+[Plan complet, PNG exporté en 1 632 × 1 216](amore-carte-complete.png)
+
+| Quartier ou scène | Capture |
+|---|---|
+| Place, fontaine et HUD | [Place d’Amore](amore-place-et-hud.png) |
+| Forge de Hugo | [Forge](amore-forge.png) |
+| Maison de Lucine et enchantements | [Enchanteuse](amore-enchantements.png) |
+| Atelier et statues de Clara | [Quartier de Magicarpe](amore-atelier-clara.png) |
+| Autel des Tourments | [Marvin](amore-autel-marvin.png) |
+| Seuil du Donjon Ultime | [Portail en ville](amore-seuil.png) |
+| Maison d’Anzalone | [Maison](amore-maison-anzalone.png) |
+| Arène d’entraînement | [Arène](amore-arene.png) |
+
+## Donjon Ultime
+
+[Forêt des Malices](donjon-foret-des-malices.png) · [Crypte](donjon-crypte.png) · [Cimetière](donjon-cimetiere.png) · [Terres de Cendre](donjon-terres-de-cendre.png) · [Néant](donjon-neant.png) · [Cauchemar](donjon-cauchemar.png)
+
+## Boss
+
+- [Blop Violet](boss-blop-violet.png) et [Roi Blop Rouge](boss-roi-blop.png).
+- Les Jumeaux de la Crypte, [dialogue](boss-jumeaux-dialogue.png) et [combat](boss-jumeaux-combat.png).
+- [Gwerotaur](boss-gwerotaur.png) et Jonathan, [dialogue](boss-jonathan-dialogue.png) et [combat](boss-jonathan-combat.png).
+- [Titan de Cendre](boss-titan-de-cendre.png), [Mère des Flammes](boss-mere-des-flammes.png) et [Roi des Cendres](boss-roi-des-cendres.png).
+- [Veilleur Astral](boss-veilleur-astral.png), [Dévoreur du Vide](boss-devoreur-du-vide.png) et [Le Sans-Nom](boss-le-sans-nom.png).
+
+- [Sentinelle de l’Oubliée](boss-sentinelle.png) et [Oracle des cendres](boss-oracle-des-cendres.png).
+- [Geôlier des songes](boss-geolier-des-songes.png), [Éclipse vivante](boss-eclipse-vivante.png) et [Roi des cauchemars](boss-roi-des-cauchemars.png).
+
+## Interfaces
+
+[Portail](ui-portail.png) · [Inventaire](ui-inventaire.png) · [Augmentations](ui-augmentations.png) · [Parangon](ui-parangon.png) · [Atelier de Magicarpe](ui-magicarpe.png) · [Tourments de Marvin](ui-tourments-marvin.png) · [Bestiaire](ui-bestiaire.png) · [Paramètres](ui-parametres.png) · [Victoire](ui-recompenses-boss.png) · [Portes](ui-portes.png)
+
+## Refaire l’export d’Amore
+
+1. Depuis `v2/`, lancer `npm run dev -- --host 127.0.0.1`.
+2. Ouvrir [Amore en mode QA local](http://127.0.0.1:5173/valebrume/ultimate/?debug=amore&rescued=1). Le paramètre `rescued=1` rend visibles les habitants débloqués dans le profil de prévisualisation.
+3. Cliquer sur **Exporter Amore en PNG**. Le jeu attend le décodage des assets et dessine le monde entier à résolution native, sans HUD ni position de caméra.
+
+Pour renouveler les vues d’interface, utiliser un profil QA local. Remplacer les captures pertinentes et dater les vues mises à jour dans ce registre. [État du projet](../../PROJECT_STATE.md)

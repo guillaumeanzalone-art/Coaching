@@ -270,5 +270,5 @@ function drawIslandBase(g,floor,seed,room){
  g.restore();return true;
 }
 function drawWater(g,floor,seed,t){if(reduced())return;const a=island(floor,seed);g.save();g.fillStyle='#a1d6ce';for(const r of a.ripples){const alpha=.05+.055*(1+Math.sin(t*1.35+r.phase))/2;g.globalAlpha=alpha;g.fillRect(Math.round(r.x+Math.sin(t*.7+r.phase)*2),Math.round(r.y),4,1)}g.restore()}
-root.VBNewArt={direction,frameAt,readyWarrior:()=>ready(images.warrior),usesCombo,drawWarrior,animationPose,drawWarriorAnimation,warriorSkinPose,drawWarriorSkin,drawLucine,drawCelia,drawFlop,flopPose,caveRoom,caveFree,caveSlots,drawCave,chooseDoors,doorAt,drawDoors,caveReady:()=>ready(images.cave),drawForge,drawFountain,island,freeIsland,drawIslandBase,drawWater,shoreReady:()=>ready(images.shore)};
+root.VBNewArt={townArtReady:()=>Promise.all([images.fountain,images.celia,images.flop,images.lucine].map(img=>img.decode())),direction,frameAt,readyWarrior:()=>ready(images.warrior),usesCombo,drawWarrior,animationPose,drawWarriorAnimation,warriorSkinPose,drawWarriorSkin,drawLucine,drawCelia,drawFlop,flopPose,caveRoom,caveFree,caveSlots,drawCave,chooseDoors,doorAt,drawDoors,caveReady:()=>ready(images.cave),drawForge,drawFountain,island,freeIsland,drawIslandBase,drawWater,shoreReady:()=>ready(images.shore)};
 })(globalThis);

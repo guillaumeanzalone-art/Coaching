@@ -1,0 +1,34 @@
+# État réel du projet · 8 décembre 2026
+
+Référence de développement · `develop/valebrume`. Cette branche réunit le lot de développement local (`89ca24c`) et les trois commits de publication présents sur `origin/release-valebrume` jusqu’à `c4c4409`, intégrés dans `fe6e1de`. `main` contient un historique distinct avec des fichiers hérités. Les builds actuels partent de `v2/`.
+
+## Application GA Coaching
+
+| Domaine | Code actif | État observé |
+|---|---|---|
+| Accueil, navigation, comptes et profils | [main.js](v2/src/main.js), [auth.js](v2/src/auth.js), [athletes.js](v2/src/athletes.js), [home-web.js](v2/src/home-web.js) | Routage, profils, état d’authentification, menus et tableaux de progression implémentés. Les parcours authentifiés de cette version sur appareils physiques restent à reprendre. |
+| Programmes, blocs et suivi | [training.js](v2/src/training.js), [training-session-sync.js](v2/src/training-session-sync.js), [program-importer.js](v2/src/program-importer.js) | Saisie des séries, RPE, chronomètre, historique, import et édition. Le bilan utilise les six PNG de `public/training/session-gauges/` pour sommeil, hydratation et douleurs. Une bouteille représente un litre. |
+| Espace coach, PR et activité | [coach-hq.js](v2/src/coach-hq.js), [home-pr-feed.js](v2/src/home-pr-feed.js), [home-live.js](v2/src/home-live.js) | Espace coach, listes d’athlètes, progression et flux de PR implémentés. Les tests utilisent des données isolées. |
+| Water Cut, cours, récupération | [cut-v2.js](v2/src/cut-v2.js), [courses.js](v2/src/courses.js), [recovery.js](v2/src/recovery.js) | Suivi Water Cut, bibliothèque de cours et écrans de récupération en code. |
+| Collection TCG et monde RPG | [tcg-catalog.js](v2/src/tcg-catalog.js), [tcg-arena.js](v2/src/tcg-arena.js), [rpg.js](v2/src/rpg.js), [rpg-world-menu.js](v2/src/rpg-world-menu.js) | Collection, arène, monde et accès au Donjon Ultime. Le monde de l’application et le Donjon Ultime ont leurs propres systèmes de déplacement et de progression. |
+| Mobile | [Intégration de Valebrume](v2/src/valebrume-presentation.js), [Android](v2/android/app/src/main/java/com/gacoaching/app/ValebrumeDisplayPlugin.java), [iOS](v2/ios/App/App/HealthBridgeViewController.swift) | Capacitor 8. Paysage et retour au portrait vérifiés sur émulateur Android avec le moteur embarqué. Vérification native iOS et parcours Android authentifié à compléter. |
+
+La frontière entre données de coaching et jeu passe notamment par `src/rpg.js`. L’accueil embarque le Donjon Ultime dans une iframe. Les échanges d’origine identique portent sur le profil, la présentation et la sauvegarde privée. Le code et les migrations du dépôt suffisent pour étudier ces intégrations sans lire les données des utilisateurs.
+
+## Donjon Ultime
+
+Entrée autonome · [index.html](v2/public/valebrume/ultimate/index.html). Les scripts sont des modules classiques dont l’ordre de chargement compte. [game.js](v2/public/valebrume/ultimate/game.js) orchestre l’expédition, les transitions, le rendu et la sauvegarde.
+
+- **Ville** · Amore en 1 632 × 1 216, caméra paysage, grille de tuiles 16 × 16, ancrage des sprites, forge, maisons, arène, portail, atelier, Tourments et quartiers distincts. L’export PNG local passe par le moteur lui-même.
+- **Combat** · Anzalone, combos à l’épée ou aux poings, dash et coup de pied, Parangon, maîtrise et Overshoot, élites et affrontements dédiés. Huit directions pour les animations disponibles. Voir [GAME_DESIGN.md](GAME_DESIGN.md).
+- **Donjon** · Forêt des Malices, crypte, cimetière, Terres de Cendre, Néant et accès Cauchemar. Salles reproductibles depuis une graine, contrôle de connectivité, interactions et boss. Voir [VALEBRUME_LORE.md](VALEBRUME_LORE.md).
+- **Interfaces** · HUD, inventaire et équipement, portail, portes refermables, bestiaire et cartes, augmentations et synergies, résultats d’expédition, paramètres, atelier de Magicarpe et Tourments de Marvin.
+- **Persistance** · Progression du profil et sauvegarde du Donjon Ultime par profil, migrations de sauvegarde, reprise d’expédition, équipement au sol et prévention des doublons. Les modes de prévisualisation locaux utilisent leur propre espace de sauvegarde.
+- **Coopération** · Code hôte/invité, réplication des salles, état et récompenses implémentés. Vérification automatisée par simulation. Une campagne de bout en bout avec deux comptes authentifiés reste à faire.
+
+## Preuves et limites
+
+- Le build Vite, l’APK Android de débogage et les 450 tests de `node --test` ont réussi pour l’initialisation. [Historique des vérifications](CHANGELOG.md).
+- Les captures récentes proviennent d’un navigateur local et d’un profil QA. Certaines scènes sont préparées avec un étage ou un déblocage choisi pour la capture. [Galerie et méthode](docs/screenshots/README.md).
+- La WebView Chrome 83 de l’ancien émulateur Android échoue sur le bundle principal de GA Coaching. Le moteur du Donjon Ultime y a été validé directement avec le pont Capacitor. Le prochain contrôle doit inclure une WebView récente et la navigation depuis un compte connecté.
+- Les fonctionnalités prévues et les validations restantes figurent dans [ROADMAP.md](ROADMAP.md). Les builds de développement et les versions publiées sont suivis séparément dans [RELEASE.md](RELEASE.md).
