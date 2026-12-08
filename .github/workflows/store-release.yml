@@ -180,7 +180,8 @@ jobs:
   ios:
     name: iOS IPA
     if: ${{ inputs.platform == 'both' || inputs.platform == 'ios' }}
-    runs-on: macos-26
+    # Nonpublishing control builds use the standard Intel pool.
+    runs-on: ${{ inputs.publish && 'macos-26' || 'macos-26-intel' }}
 
     defaults:
       run:

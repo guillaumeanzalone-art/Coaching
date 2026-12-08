@@ -17,6 +17,8 @@ Les workflows du commit de départ `e8ff8e6` ne montrent aucune compilation. Les
 
 Le [premier essai du chapitre](https://github.com/guillaumeanzalone-art/Coaching/actions/runs/48095139555) a révélé une incompatibilité à la compilation Swift. `prefersHomeIndicatorAutoHidden` est publique et non surchargeable dans Capacitor 8. Le pont Valebrume masque et rétablit l’indicateur de navigation avec `SystemBars`. Le verrouillage paysage et la barre d’état gardent leur gestion native.
 
+Le [contrôle sur macOS ARM](https://github.com/guillaumeanzalone-art/Coaching/actions/runs/48096519339) a ensuite été annulé par GitHub avant compilation faute d’exécuteur. Le workflow manuel utilise désormais le pool standard `macos-26-intel` pour les builds sans publication. Les builds avec publication gardent leur configuration. [Exécuteurs GitHub](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+
 ## Vérification locale
 
 Depuis la racine du dépôt, travailler sur `develop/valebrume` ou un commit précis de cette branche. Dans `v2/` :
