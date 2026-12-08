@@ -84,6 +84,7 @@ const cards = {
  revenant:card('Cœur du revenant',{hpPct:.06}),
  jole:{name:'Joé — Le Pilote Fortuné',rate:.03,bonus:{rangedDamage:.12,essenceProc:.08},
   description:'Une fortune immense, des ambitions démesurées… et un compte bancaire entièrement contrôlé par Orangecoca.'},
+ portier:{name:'Alexandre Portier — Le Pyromane fou',rate:.03,bonus:{fireResist:.08},description:'Un briquet, de la fumée et beaucoup trop de gaz.'},
  noan:{name:'Noan — Le Débiteur Affamé',rate:.03,bonus:{potionHeal:.25,potionDamage:.12},
   description:'Criblé de dettes, il affrontera même le plus puissant des guerriers pour financer le prochain repas de sa bien-aimée.'},
 };
@@ -112,8 +113,8 @@ const floors=[
  ['ambre','cyan','vert','bleu'],
  ['rouge']
 ];
-const bossFloor = n=>n===8||n===15||n>15&&n%5===0;
-const checkpoint = n=>bossFloor(n)||n===5||n===10;
+const bossFloor = n=>root.VBChapterRoster?.bossFloor(n)??(n===8||n===15||n>15&&n%5===0);
+const checkpoint = n=>root.VBChapterRoster?.checkpoint(n)??(bossFloor(n)||n===5||n===10);
 function rollRarity(rng){
  const ticket = rng();
  let upper = 0;
@@ -135,7 +136,7 @@ function rollEquipment(monster,rng,bonus,multiplier){
 }
 const royalSealRate=.01;
 function cardForEnemy(enemy,floor){
- return enemy.twin||enemy.blop||enemy.undead||(enemy.expansionKind?(floor<=45?'orange':'cyan'):null);
+ return (enemy.chapterKind==='portier'?'portier':null)||enemy.twin||enemy.blop||enemy.undead||(enemy.expansionKind||root.VBChapterRoster?.lava[enemy.chapterKind]?(floor<=45?'orange':'cyan'):null);
 }
 function rollKillLoot(enemy,floor,bonus=0,rng=Math.random,multiplier=1,equipmentMultiplier=1){
  if(!enemy||enemy.hp!==0||enemy.lootResolved||enemy.dummy||enemy.summoned||enemy.jonathanSummon||enemy.jonathan)return [];

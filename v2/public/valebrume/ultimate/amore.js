@@ -6,9 +6,9 @@ const W=1632,H=1216, tileSize=16;
 const landmarks={
  plaza:{x:704,y:497},fountain:{x:704,y:474},portal:{x:704,y:235},
  lucine:{x:316,y:420,w:107,h:143},lou:{x:436,y:334},home:{x:522,y:415},
- forge:{x:1244,y:412},sanctuary:{x:766,y:835},dock:{x:768,y:970},
+ forge:{x:1244,y:412},sanctuary:{x:766,y:835},dock:{x:782,y:965},
  spawn:{x:704,y:570},celia:{x:615,y:465},flop:{x:786,y:484},
- shortcut:{x:814,y:289},market:{x:891,y:420},marvin:{x:567,y:662},
+ shortcut:{x:814,y:289},market:{x:891,y:420},marvin:{x:574,y:682},
  workshop:{x:688,y:908}
 };
 const bridges=[
@@ -139,7 +139,7 @@ const footprints=[
  ...buildings.map(([kind,x,y,w])=>[x-w*.31,y-(kind==='altar'?18:kind==='forge'?47:kind==='shrine'?12:33),x+w*.31,y-3]),
  ...treePlots.map(([x,y])=>[x-6,y-9,x+6,y+3]),
  ...objects.filter(([type])=>['anvil','cart','rack','furnace','bench','woodFence','market'].includes(type)).map(([type,x,y,w])=>[x-w*.34,y-(type==='market'?18:6),x+w*.34,y+1]),
- ...[[565,874],[602,895],[624,924],[876,878],[893,909],[893,943]].map(([x,y])=>[x-15,y-14,x+15,y+2])
+ ...[[565,874],[602,895],[624,924],[876,878],[893,909],[893,943],[927,975]].map(([x,y])=>[x-15,y-14,x+15,y+2])
 ];
 // The gallery plinths are always present; construction changes only the display above them.
 const serviceLots=[{id:'camille',name:'Marché des préparations',x:966,y:389},{id:'river-house',name:'Maison des Bateliers',x:1356,y:680}];

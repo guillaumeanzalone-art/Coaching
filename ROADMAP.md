@@ -4,9 +4,17 @@
 
 - Coaching · programmes et suivi de séance, bilan à jauges, PR, activité, espace coach, La Toile, Water Cut et bibliothèque de cours.
 - Amore · terrain et transitions modulaires, HUD paysage, accès aux services selon les sauvetages, forge, enchantements, entraînement, Magicarpe, Marvin et export PNG local.
-- Donjon · progression des Blops jusqu’au Roi de l’étage 15, morts-vivants dès le 16, Jumeaux, cimetière, Gwerotaur, Jonathan et biomes suivants. Layouts déterministes, sorties et menu des portes refermable.
+- Donjon · progression des Blops jusqu’au Roi de l’étage 15, morts-vivants dès le 16, Jumeaux, Catacombes, Jonathan, Terres de Cendre et la chronologie actuelle jusqu’à Maxence. Layouts déterministes, sorties et menu des portes refermable.
 - Combat et progression · poings et épée, maîtrise, Overshoot, effets de run, synergies, Parangon, sauvegardes, loot au sol, inventaire et bestiaire, cartes, statues, Tourments et événement de Clémence.
 - Présentation · art de portail, choix de portes, interfaces et résultats, sprites animés selon les ressources effectivement disponibles. Les captures d’initialisation sont indexées. [Galerie](docs/screenshots/README.md)
+
+- Nouvelle bande musicale en lecture différée depuis les MP3 existants. [Catalogue](VALEBRUME_AUDIO.md)
+
+## En attente d’assets ou de décision
+
+- Le catalogue MCP expose sept espèces volcaniques. L’Adorateur du Soleil, un deuxième atlas de forteresse et des frames de magma n’ont pas été identifiés dans les exports accessibles. Le magma intégré est statique.
+- Des clips dédiés restent à associer pour les attaques du Colosse et du Lion, les mouvements de Célia militaire, Flop/Honeypixel, le geste 6-7 et la projection du Sans-Nom, les gestes de Louis, le rire, le briquet et la collision de Portier, ainsi que les séquences du nouveau Roi Blop. Certains combats utilisent une pose disponible avec un télégraphe à côté du personnage.
+- La transformation aquatique du palier 125 attend les deux formes et les animations spécifiques. Les étages exacts et les séquences de Clara Metaknight, Dorian et Kaoutar sont à confirmer. Les références récupérées sont dans [le manifeste](v2/public/valebrume/ultimate/chapter/animations.js).
 
 ## À vérifier avant une nouvelle publication
 

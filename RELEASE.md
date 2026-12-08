@@ -11,6 +11,10 @@
 
 Le code actif et le fichier de verrouillage npm sont dans `v2/`. Capacitor est en version 8. Les valeurs de version de secours des projets natifs diffèrent du numéro commercial. Les workflows injectent la version souhaitée à la compilation. [Projet Android](v2/android/app/build.gradle) · [Projet iOS](v2/ios/App/App.xcodeproj/project.pbxproj)
 
+## Préparation de la 2.9
+
+Les workflows du commit de départ `e8ff8e6` ne montrent aucune compilation. Les derniers runs publics du workflow manuel précédant ce chantier sont historiques et ne justifient aucune affirmation de publication 2.9. Le candidat doit être construit à partir d’un SHA distant explicite et vérifié, avec `platform=ios`, `version=2.9` et `publish=false`.
+
 ## Vérification locale
 
 Depuis la racine du dépôt, travailler sur `develop/valebrume` ou un commit précis de cette branche. Dans `v2/` :

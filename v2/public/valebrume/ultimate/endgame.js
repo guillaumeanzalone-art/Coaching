@@ -6,7 +6,8 @@ const statues={
  rouge:{name:'Roi Blop Rouge',floor:15,parts:5,stat:'hp',value:.05,label:'+5 % de PV maximum',display:[602,895]},
  jole:{name:'Joé',floor:20,parts:5,stat:'crit',value:.03,label:'+3 points de critique',display:[624,924]},
  noan:{name:'Noan',floor:20,parts:5,stat:'heal',value:.03,label:'+3 % de soins reçus',display:[876,878]},
- gwer:{name:'Gwerotaur',floor:25,parts:6,stat:'mastery',value:.05,label:'+5 % de maîtrise maximum',display:[893,909]},
+ gwer:{name:'Gwerotaur',floor:30,parts:6,stat:'mastery',value:.05,label:'+5 % de maîtrise maximum',display:[893,909]},
+ portier:{name:'Alexandre Portier',floor:38,parts:6,stat:'mastery',value:.03,label:'+3 % de maîtrise maximum',display:[927,975]},
  jonathan:{name:'Jonathan',floor:30,parts:6,stat:'ultimate',value:.05,label:'+5 % de dégâts de l’ultime',display:[893,943]},
 };
 const roman=['','I','II','III','IV','V','VI','VII','VIII','IX','X'];
@@ -79,7 +80,7 @@ function bonuses(s){
 function bossId(e,floor){
  if(!e||e.type!=='boss'||e.summoned||e.jonathanSummon||e.secret||e.dummy)return null;
  const id=e.statueId||e.blop||e.twin||(e.gwer?'gwer':e.jonathan?'jonathan':null);
- return id&&Object.hasOwn(statues,id)&&statues[id].floor===floor?id:null;
+ return id&&Object.hasOwn(statues,id)&&(statues[id].floor===floor||id==='gwer'&&e.gwer&&floor===25)?id:null;
 }
 function guestBricks(s,receipt){
  if(!receipt||typeof receipt.id!=='string'||!/^[a-f0-9-]{36}$/i.test(receipt.id)||!Array.isArray(receipt.brickBosses))return [];

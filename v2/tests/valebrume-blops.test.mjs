@@ -10,7 +10,7 @@ function setup(storage=new Map()){
  const els=new Map(),window={addEventListener:noop},document={body:el(),hidden:false,getElementById:k=>{if(!els.has(k))els.set(k,el());return els.get(k)},createElement:el,addEventListener:noop}
  const sandbox=vm.createContext({window,document,parent:window,location:{search:'?test=1',origin:'https://test.invalid'},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},Image:class{},performance:{now:()=>1000},setInterval:noop,setTimeout:noop,clearTimeout:noop,requestAnimationFrame:noop,URLSearchParams})
  for(const [,file] of read('index.html').matchAll(/<script src="([^"?]+)(?:\?[^"]*)?"/g))if(file!=='game.js')vm.runInContext(read(file),sandbox)
- const hook='window.__test={begin,loadFloor,enemyThink,hit,tick,draw,jonathanSpawn,jonathanSafe,roomCleared,gearPanel,town,lucine,paragon,forge,advanceSouls,gearHit,dmgPlayer,restoreRun,resumeSnapshot,requestBasicAttack,startTownTraining,finishTownTraining,dodge,magicarpePanel,choosePower,specialRoom,exitDoors,enterDoor,plannedRoutes,routePanel,interaction,interact,snapshot,receive,settingsPanel,closeLocal,role:role=>{coop={role};partner=role==="host"?makePlayer(205,365):null},state:()=>({p,mode,floor,enemies,shots,run,modal,save,room,effects,hazards,shownEssence,souls,jonathanDialogue,clear,clock,localOpen}),closeModal};'
+ const hook='window.__test={begin,loadFloor,enemyThink,hit,tick,draw,startBossRush,jonathanSpawn,jonathanSafe,roomCleared,gearPanel,town,lucine,paragon,forge,advanceSouls,gearHit,dmgPlayer,restoreRun,resumeSnapshot,requestBasicAttack,startTownTraining,finishTownTraining,dodge,magicarpePanel,choosePower,specialRoom,exitDoors,enterDoor,plannedRoutes,routePanel,interaction,interact,snapshot,receive,settingsPanel,closeLocal,role:role=>{coop={role};partner=role==="host"?makePlayer(205,365):null},state:()=>({p,mode,floor,enemies,shots,run,modal,save,room,effects,hazards,shownEssence,souls,jonathanDialogue,clear,clock,localOpen}),closeModal};'
  vm.runInContext(read('game.js').replace(/\}\)\(\);\s*$/,hook+'})();'),sandbox)
  return {B:sandbox.VBBlops,P:sandbox.VBProgression,T:sandbox.VBTwins,U:sandbox.VBUndead,J:sandbox.VBJonathan,H:sandbox.VBEncounterHealth,A:sandbox.VBAmore,X:sandbox.VBExpansion,N:sandbox.VBNewArt,D:sandbox.VBDungeonLayouts,M:sandbox.VBMonsterMotion,forest:sandbox.VBForestLayout,happenings:sandbox.VBHappenings,els,t:window.__test}
 }
@@ -41,9 +41,9 @@ test('floors 1–15 use the forest art and only Blop encounters, including elite
  }
  t.loadFloor(16);
  assert.ok(t.state().enemies.length>0&&t.state().enemies.every(e=>e.undead));
- assert.match(t.state().room.name,/Crypte des morts-vivants/);
+ assert.match(t.state().room.name,/Cryptes oubliées/);
  t.loadFloor(20);assert.equal(t.state().enemies.map(e=>e.twin).join(),'jole,noan');
- assert.match(X.regionName(21),/Cimetière/);
+ assert.match(X.regionName(21),/Catacombes/);
  assert.notEqual(X.musicZone(20),X.musicZone(21));
 })
 test('a resumed legacy forest encounter replaces the remaining undead and keeps awarded progress',()=>{
@@ -242,7 +242,7 @@ test('gold interruption and healing resolve at their animation cues',()=>{
 
 test('twins dialogue resumes at the same line and pauses the encounter',()=>{
  const fixture=setup(),{T,t,els}=fixture;t.begin();t.loadFloor(20);
- assert.equal(t.state().room.mapArt,'twins-crypt')
+ assert.equal(t.state().room.chapter.variant,'crypt')
  const clock=t.state().clock;t.tick(.2);assert.equal(t.state().clock,clock)
  const line=()=>els.get('modal').children[0].children[1].children[1].textContent
  assert.match(line(),/extrêmement riche/)
@@ -524,8 +524,84 @@ test('crypt waves use four new species, retain twins, bosses and endless floors'
   assert.ok(t.state().enemies.every(e=>e.hp>0))
  }
  t.loadFloor(20);assert.equal(t.state().enemies.map(e=>e.twin).join(),'jole,noan')
- for(const n of [25]){t.loadFloor(n);assert.ok(t.state().enemies.some(e=>e.type==='boss'));assert.ok(t.state().enemies.some(e=>e.undead==='revenant'))}
- t.loadFloor(30);assert.ok(t.state().enemies.some(e=>e.jonathan));t.loadFloor(31);assert.ok(t.state().enemies.length>0)
+ t.loadFloor(25);assert.ok(t.state().enemies.every(e=>e.undead&&e.type!=='boss'))
+ t.loadFloor(30);assert.ok(t.state().enemies.some(e=>e.chapterKind==='jonathan'));t.loadFloor(31);assert.ok(t.state().enemies.length>0)
+})
+
+test('chapter boss floors use the official roster and keep the old checkpoints navigable',()=>{
+ const {t}=setup();t.begin()
+ for(const [floor,kind] of [[25,null],[30,'jonathan'],[35,null],[38,'portier'],[40,null],[45,'yannick'],[50,null],[55,'celia'],[60,null],[67,'nameless'],[85,'flop'],[95,'louis'],[110,'jester']]){
+  t.loadFloor(floor)
+  const live=t.state().enemies
+  assert.equal(live.find(e=>e.type==='boss')?.chapterKind??null,kind,`Floor ${floor}`)
+  if(kind==='nameless')assert.equal(live[0].hp,1)
+ }
+})
+
+test('Portier summons at impact, keeps a three-child limit and clears them after defeat',()=>{
+ const {t}=setup();t.begin();t.loadFloor(38)
+ let s=t.state(),e=s.enemies[0];s.run.next=1000000;s.p.inv=100
+ for(let i=0;i<215;i++)t.tick(1/60)
+ e.chapter.turn=2;e.cd=0
+ t.tick(1/60);assert.equal(e.chapter.action.event,'summon')
+ assert.equal(s.enemies.length,1)
+ for(let i=0;i<50;i++)t.tick(1/60)
+ assert.equal(s.enemies.length,1)
+ for(let i=0;i<24;i++)t.tick(1/60)
+ s=t.state()
+ assert.ok(s.enemies.filter(a=>a.chapterOwner===e.id).length>=2)
+ assert.ok(s.enemies.filter(a=>a.chapterOwner===e.id).length<=3)
+ const snapshot=JSON.parse(JSON.stringify(t.resumeSnapshot()))
+ assert.ok(t.restoreRun(snapshot))
+ t.closeModal()
+ s=t.state();e=s.enemies[0];e.cd=0;e.chapter.turn=2
+ for(let i=0;i<72;i++)t.tick(1/60)
+ assert.ok(t.state().enemies.filter(a=>a.chapterOwner===e.id&&a.hp>0).length<=3)
+ const before=s.run.conquests||0
+ t.hit(e,1e6,false,s.p,false)
+ assert.equal(t.state().enemies.some(a=>a.chapterOwner===e.id&&a.hp>0),false)
+ assert.equal(t.state().clear,false)
+ for(let i=0;i<150&&!t.state().clear;i++)t.tick(1/60)
+ assert.equal(t.state().clear,true)
+ assert.equal(t.state().run.conquests,before+1)
+})
+
+test('Yannick cannot be killed during the human phase or damaged during the transformation',()=>{
+ const {t}=setup();t.begin();t.loadFloor(45)
+ let s=t.state(),e=s.enemies[0];s.run.next=1000000;s.p.inv=100
+ for(let i=0;i<180;i++)t.tick(1/60)
+ t.hit(e,1e6,false,s.p,false)
+ assert.equal(e.hp,Math.ceil(e.max/2))
+ assert.ok(e.chapter.changeUntil>s.clock)
+ t.hit(e,1e6,false,s.p,false)
+ assert.equal(e.hp,Math.ceil(e.max/2))
+ assert.ok(t.restoreRun(JSON.parse(JSON.stringify(t.resumeSnapshot()))))
+ t.closeModal()
+ for(let i=0;i<145;i++)t.tick(1/60)
+ s=t.state();e=s.enemies[0];assert.equal(e.chapter.solar,true)
+ t.hit(e,1e6,false,s.p,false)
+ assert.equal(e.hp,0);assert.equal(t.state().clear,false)
+ for(let i=0;i<155;i++)t.tick(1/60)
+ assert.equal(t.state().clear,true)
+})
+
+test('Maxence unlocks a practice sequence that adds no loot, Codex kills or expedition records',()=>{
+ const {t,els}=setup()
+ t.startBossRush();assert.equal(t.state().mode,'town')
+ t.state().save.expansion.bossRushUnlocked=true
+ const progress=JSON.stringify(t.state().save)
+ t.startBossRush()
+ let s=t.state();assert.equal(s.floor,30);assert.equal(s.run.training,true)
+ s.p.inv=100
+ for(let i=0;i<165;i++)t.tick(1/60)
+ s=t.state();t.hit(s.enemies[0],1e6,false,s.p,false)
+ for(let i=0;i<100&&!t.state().clear;i++)t.tick(1/60)
+ assert.equal(t.state().clear,true)
+ assert.equal(JSON.stringify(t.state().save),progress)
+ els.get('modal').children.find(e=>e.dataset?.action==='rush-next').onclick()
+ assert.equal(t.state().floor,38)
+ assert.equal(t.state().run.earned,0)
+ assert.equal(JSON.stringify(t.state().save),progress)
 })
 test('undead atlas grid uses both rows; attack holds pose without inventing frames',()=>{
  const {U}=setup()
@@ -559,23 +635,23 @@ test('procedural rooms reproduce their seed, vary all fifteen shapes and connect
 });
 
 test('elite resume repairs a wall spawn without changing health, loot or clearing the room',()=>{
- const {t,D}=setup();t.begin();t.loadFloor(17,'elite');
+ const {t,forest}=setup();t.begin();t.loadFloor(17,'elite');
  const snapshot=t.resumeSnapshot();snapshot.enemies[0].x=0;snapshot.enemies[0].y=0;
  snapshot.enemies[0].hp=12;snapshot.run.loot=17;
  assert.ok(t.restoreRun(snapshot));
  const s=t.state();assert.equal(s.run.route,'elite');assert.equal(s.clear,false);assert.equal(s.run.loot,17);
  assert.equal(s.enemies[0].hp,12);
- assert.ok(s.enemies.every(e=>D.free(s.room.blocks,e.x,e.y,e.r)));
+ assert.ok(s.enemies.every(e=>forest.free(s.room,e.x,e.y,e.r)));
 });
 
 test('real elite waves populate every advertised monster and open connected doors only after the last kill',()=>{
  const {t,D,forest}=setup();t.begin();
  for(let seed=0;seed<24;seed++){
-  for(const [floor,population] of [[6,3],[14,4],[17,3],[24,4],[28,5],[34,6]]){
+  for(const [floor,population] of [[6,3],[14,4],[17,3],[24,4],[28,5],[34,4]]){
    t.state().run.seed=seed;t.loadFloor(floor,'elite');
    const s=t.state();
    assert.equal(s.enemies.length,population);assert.equal(s.run.route,'elite');
-   assert.ok(s.enemies.every(e=>s.room.forest?forest.free(s.room,e.x,e.y,e.r):D.free(s.room.blocks,e.x,e.y,e.r)));
+   assert.ok(s.enemies.every(e=>s.room.forest||s.room.chapter?forest.free(s.room,e.x,e.y,e.r):D.free(s.room.blocks,e.x,e.y,e.r)));
    assert.equal(t.exitDoors().length,0);
   }
  }
@@ -583,19 +659,21 @@ test('real elite waves populate every advertised monster and open connected door
  for(let i=0;i<24&&s.run.pending;i++){
   t.choosePower();t.closeModal();s.run.pending=0;
  }
+ for(let i=0;i<90&&!t.state().clear;i++)t.tick(1/60);
  t.roomCleared();assert.ok(t.state().clear);
  const door=t.exitDoors()[0];assert.ok(door);
  s.p.x=door.x;s.p.y=132;
  assert.ok(t.enterDoor(door));assert.equal(t.state().floor,s.floor+1);
 });
 
-test('Gwerotaur victory grants the existing run yield bonus once and records the lore with Camille',()=>{
- const {t,els}=setup();t.begin();t.loadFloor(25);
+test('Jonathan as the real Gwerotaur grants the run yield bonus once and records the lore with Camille',()=>{
+ const {t,els}=setup();t.begin();t.loadFloor(30);
  const s=t.state();s.run.next=1000000;assert.equal(s.save.camilleLore.gwer,'met');
- assert.equal(s.enemies.find(e=>e.gwer)?.name,'Gwerotaur');
+ assert.equal(s.enemies.find(e=>e.chapterKind==='jonathan')?.name,'Jonathan, Le vrai Gwerotaur');
+ for(let i=0;i<180;i++)t.tick(1/60);
  for(const e of s.enemies)t.hit(e,100000,false,s.p,false);
  s.run.pending=0;t.closeModal();
- for(let i=0;i<60&&!t.state().clear;i++)t.tick(1/60);
+ for(let i=0;i<120&&!t.state().clear;i++)t.tick(1/60);
  assert.equal(t.state().save.camilleLore.gwer,'beaten');
  assert.equal(t.state().clear,true);assert.equal(t.exitDoors().length,0);
  const descend=els.get('modal').children[0].children.at(-1).children[1].onclick;
@@ -667,8 +745,14 @@ test('settings pause a solo fight and leave the cooperative simulation running',
  }
 });
 
-test('Jonathan dialogue pauses both phases and threshold hit never rolls',()=>{
- const {J,t,els}=setup();t.begin();t.loadFloor(30);let s=t.state(),e=s.enemies[0]
+function resumeLegacyJonathan(J,t){
+ t.begin();t.loadFloor(30);
+ const snapshot=t.resumeSnapshot();
+ snapshot.enemies=[J.create(1,180,254)];snapshot.jonathanDialogue=1;
+ assert.ok(t.restoreRun(snapshot));
+}
+test('legacy Jonathan dialogue pauses both phases and threshold hit never rolls',()=>{
+ const {J,t,els}=setup();resumeLegacyJonathan(J,t);let s=t.state(),e=s.enemies[0]
  assert.equal(e.jonathan,true);assert.equal(s.enemies.length,1);assert.equal(s.jonathanDialogue,1);assert.equal(s.modal,true)
  assert.equal(els.get('jonathan-line').textContent,J.DIALOGUES[0]);const time=s.clock;t.tick(.05);assert.equal(t.state().clock,time)
  t.hit(e,100,false);assert.equal(e.hp,e.max)
@@ -695,8 +779,8 @@ test('Jonathan shuffled colors exhaust all eight once before reshuffle',()=>{
  for(let i=0;i<8;i++){const q=J.roll(e,i*3,[],()=>({x:60,y:160}),()=>.1);colors.push(q.color);assert.ok(J.complete(e,i*3+.5,()=>true))}
  assert.equal(new Set(colors).size,8);assert.ok(J.COLORS.every(k=>colors.includes(k)));assert.equal(e.bag.length,0)
 })
-test('Jonathan palm and stomp geometry, normal red/violet distinct from mini, safe spawn and death cleanup',()=>{
- const {J,t,els}=setup();t.begin();t.loadFloor(30);let s=t.state(),e=s.enemies[0]
+test('legacy Jonathan palm and stomp geometry, normal red/violet distinct from mini, safe spawn and death cleanup',()=>{
+ const {J,t,els}=setup();resumeLegacyJonathan(J,t);let s=t.state(),e=s.enemies[0]
  els.get('jonathan-continue').onclick();const c=J.cast(e,{x:e.x,y:e.y+70});assert.equal(c.kind,'jonathan-cone');assert.ok(J.hits({x:e.x,y:e.y+70,r:9},c));assert.equal(J.hits({x:e.x,y:e.y-70,r:9},c),false)
  assert.equal(J.cast(e,s.p).kind,'circle');assert.equal(t.jonathanSafe(s.p.x,s.p.y,17),false)
  t.hit(e,e.max/2,false);els.get('jonathan-continue').onclick()

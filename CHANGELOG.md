@@ -1,5 +1,13 @@
 # Historique des modifications
 
+## 8 décembre 2026 · Catacombes, Terres de Cendre et nouvelle chronologie
+
+- Les Catacombes occupent les étages 16 à 30, puis les Terres de Cendre les étages 31 à 45. Quatre atlas PixelLab, quinze formes de salles et sept espèces volcaniques animent ces secteurs. L’Adorateur du Soleil reste en attente de son export identifiable.
+- Jonathan est le vrai Gwerotaur à l’étage 30. Portier, Yannick à deux formes, Célia et le Sans-Nom prennent les étages 38, 45, 55 et 67. Flop, Louis et Maxence deviennent jouables aux étages 85, 95 et 110. Les anciennes rencontres déjà engagées restent reprenables. L’étage 125 est réservé à la transformation de Magicarpe et les trois derniers affrontements restent à programmer.
+- Maxence dérobe la couronne du Roi Blop à l’étage 15. Louis rejoint l’entraînement et Maxence ouvre un Boss Rush après leur défaite. Portier rejoint la collection de cartes et de statues.
+- Amore utilise les frames natives complètes de Marvin et Clara Magicarpe, alignées au pied. Le gestionnaire musical sélectionne, joue et fond les MP3 du dépôt selon la scène. [Catalogue audio](VALEBRUME_AUDIO.md)
+- Vérifiés sur ce lot · build Vite, APK Android de débogage et 460 tests réussis, dont 540 générations de salles. Essais de rendu et de lecture des MP3 dans Edge avec un profil QA en 844 × 390. [Captures](docs/screenshots/README.md)
+
 ## 8 décembre 2026 · Changement de salle
 
 - Les variantes teintées des atlas forestiers sont calculées une seule fois. La construction du sol de chaque salle réutilise ces atlas sans filtre par tuile. Le bandeau d’entrée dure 800 ms et reste décoratif.

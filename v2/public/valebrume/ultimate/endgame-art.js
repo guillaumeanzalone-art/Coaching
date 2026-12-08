@@ -10,8 +10,13 @@ function image(name){
  }
  return images.get(name);
 }
-function prepareNpc(name){image(name);image(name+'-motion')}
+function prepareNpc(name){image(name);image(name+'-motion');if(name==='marvin'||name==='clara')root.VBChapterArt?.preload(name);}
 function drawNpc(g,name,x,y,clock,size=64){
+ const art=root.VBChapterArt;
+ if(art&&(name==='marvin'||name==='clara')){
+  const clip=clock?'gesture':'base',frame=art.sequence(name,clip,clock,true);
+  if(art.draw(g,name,clip,'south',frame,x,y,size/64))return true;
+ }
  const still=image(name),sheet=image(name+'-motion');
  if(clock&&sheet?.complete&&sheet.naturalWidth===576){
   const frame=Math.floor(clock*6)%9;
@@ -141,7 +146,9 @@ function torment(panel,state,onSet,onBack){
 }
 function townArtReady(state){
  const placed=state?displays(state).map(d=>d.id):[];
- return Promise.all(['clara','marvin','pedestal',...placed].map(id=>image(id).decode()));
+ const art=root.VBChapterArt;
+ return Promise.all(['clara','marvin','pedestal',...placed].map(id=>image(id).decode()).concat(
+  art?['clara','marvin'].map(id=>art.image(id+'/base.png').decode()):[]));
 }
 root.VBEndgameArt={path,prepareNpc,drawNpc,drawDisplay,displays,workshop,torment,townArtReady};
 })(globalThis);

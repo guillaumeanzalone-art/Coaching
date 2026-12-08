@@ -78,8 +78,9 @@ function lane(x,y,angle,width,free){
  while(length<420&&free(tx+dx*3,ty+dy*3,2)){tx+=dx*3;ty+=dy*3;length+=3}
  return {kind:'line',x,y,tx,ty,dx,dy,width,length};
 }
-function circle(x,y,radius,food){
- return {kind:'circle',x:Math.max(46,Math.min(314,x)),y:Math.max(132,Math.min(374,y)),radius,food};
+const defaultArena={x:22,y:108,w:316,h:292};
+function circle(x,y,radius,food,b){
+ return {kind:'circle',x:Math.max(b.x+24,Math.min(b.x+b.w-24,x)),y:Math.max(b.y+24,Math.min(b.y+b.h-26,y)),radius,food};
 }
 function pick(actor, duoCount, hasPartner){
  if(hasPartner&&(duoCount===4||duoCount===9||duoCount>9&&(duoCount-9)%7===0))return duoCount===4?'airlift':'bankruptcy';
@@ -89,7 +90,7 @@ function pick(actor, duoCount, hasPartner){
  if(id==='debt'&&actor.hp>actor.max*.82)id='thanksgiving';
  return id;
 }
-function stage(actor,target,id,index,free){
+function stage(actor,target,id,index,free,b=defaultArena){
  const def=patterns[id],steps=def?.steps;if(!steps)return null;
  const extra=actor.enraged&&steps.length>=3?1:0;
  if(index>=steps.length+extra)return null;
@@ -107,14 +108,14 @@ function stage(actor,target,id,index,free){
  }else if(step==='crosswind'||step==='cargo'){
   const horizontal=index%2===0, offsets=rage?[-58,0,58]:[-36,36],sign=index%4<2?1:-1;
   cast.zones=offsets.map(offset=>horizontal
-   ?lane(sign>0?24:336,Math.max(125,Math.min(387,target.y+offset)),sign>0?0:Math.PI,7,free)
-   :lane(Math.max(38,Math.min(322,target.x+offset)),sign>0?110:398,sign>0?Math.PI/2:-Math.PI/2,7,free));
+   ?lane(sign>0?b.x+2:b.x+b.w-2,Math.max(b.y+17,Math.min(b.y+b.h-13,target.y+offset)),sign>0?0:Math.PI,7,free)
+   :lane(Math.max(b.x+16,Math.min(b.x+b.w-16,target.x+offset)),sign>0?b.y+2:b.y+b.h-2,sign>0?Math.PI/2:-Math.PI/2,7,free));
  }else if(step==='orbit'){
   cast.time=1.30;
   const count=rage?6:4,offset=angle+.35;
   cast.zones=Array.from({length:count},(_,i)=>{
    const a=offset+i*Math.PI*2/count;
-   return lane(Math.max(25,Math.min(335,x+Math.cos(a)*25)),Math.max(111,Math.min(396,y+Math.sin(a)*25)),a,5,free);
+   return lane(Math.max(b.x+3,Math.min(b.x+b.w-3,x+Math.cos(a)*25)),Math.max(b.y+3,Math.min(b.y+b.h-4,y+Math.sin(a)*25)),a,5,free);
   });
  }else if(step==='gold'){
   cast.time=1.65;cast.damage=22;
@@ -127,9 +128,9 @@ function stage(actor,target,id,index,free){
   cast.time=1.65;
  }else if(step==='feast'){
   cast.time=rage?.78:1;
-  cast.zones=[circle(target.x,target.y,30,'burger'),circle(target.x+(index%2?-1:1)*64,target.y-40,24,'pizza')];
+  cast.zones=[circle(target.x,target.y,30,'burger',b),circle(target.x+(index%2?-1:1)*64,target.y-40,24,'pizza',b)];
  }else{
-  cast.zones=[circle(target.x,target.y,rage?29:25,step)];
+  cast.zones=[circle(target.x,target.y,rage?29:25,step,b)];
  }
  cast.max=cast.time;
  return cast;

@@ -12,15 +12,25 @@ Les liens pointent vers les configurations exécutées dans le jeu. Si une valeu
 ## Salles, transitions et expéditions
 
 - Le choix des portes est généré par la run. La fermeture via Échap ou les boutons de fermeture rend le contrôle au joueur et garde les options. Les mêmes données pilotent les passages et leur présentation. Le changement de salle ne se produit qu’après un choix valide. [Orchestration du donjon](v2/public/valebrume/ultimate/game.js) · [Présentation des portes](v2/public/valebrume/ultimate/door-ui.js)
-- La Forêt des Malices propose quinze familles de géométrie, des variantes déterministes et une validation des passages et points d’apparition. Le Blop Violet et le Roi Blop ont leurs arènes. Les autres biomes utilisent les layouts et thèmes généraux. [Layouts de forêt](v2/public/valebrume/ultimate/forest/layout.js) · [Layouts généraux](v2/public/valebrume/ultimate/dungeon-layouts.js)
+- La Forêt des Malices utilise quinze familles de géométrie. Les Catacombes et les Terres de Cendre reprennent les quinze formes du générateur avec plusieurs tailles, des portes alignées, des emplacements filtrés et un plan de secours validé. Les Jumeaux, Jonathan, Portier et Yannick ont des arènes dédiées. [Layouts de forêt](v2/public/valebrume/ultimate/forest/layout.js) · [Layouts généraux](v2/public/valebrume/ultimate/dungeon-layouts.js)
 - Les salles proposent des séquences de combat, élites et boss, repos, Camille, événements et rencontres particulières. Les sorties suivent l’état du combat. La sécurisation et les extractions suivent les paliers, sans extraction ordinaire à l’étage 8. La poursuite au palier concerné ajoute 15 points de rendement. [Progression du donjon](v2/public/valebrume/ultimate/progression.js) · [Happenings](v2/public/valebrume/ultimate/happenings.js)
 - Les augmentations et relances sont temporaires. Leurs rangs, évolutions, fusions et effets d’arme emploient les identifiants du moteur. Les écrans affichent les paliers, les prérequis, les synergies et la progression. [Effets de run](v2/public/valebrume/ultimate/run-effects.js) · [Augmentations des armes](v2/public/valebrume/ultimate/warrior-augments.js) · [Synergies](v2/public/valebrume/ultimate/expansion.js)
+
+## Combats du chapitre
+
+- Jonathan a 3 280 PV de référence. Une charge suit un trajet verrouillé et un contact avec un mur ouvre une fenêtre de 1,95 s. L’agressivité augmente sous 35 %.
+- Portier a 1 950 PV de référence, trois invocations actives au maximum et une attaque majeure à usage unique sous 30 %. Les zones de gaz et les délais sont conservés à la reprise.
+- Yannick a 2 630 PV de référence. Les dégâts sont plafonnés au seuil de 50 % sur sa forme humaine. Pendant 2,25 s ses attaques et les dégâts reçus sont suspendus. Les enchaînements solaires se renforcent sous 20 %.
+- Célia suspend ses attaques et dissipe les trous noirs et tirs restants durant sa fenêtre de 4 s. Le Sans-Nom reste à 1 PV, quel que soit le Tourment.
+- Le Boss Rush de Maxence enchaîne sept combats pratiqués en solo. Les victoires n’alimentent ni les records, ni le Codex, ni les récompenses persistantes. À Amore, Louis remplace le premier mannequin après sa défaite.
+
+Les attaques utilisent des événements à la frame, des traces de collision distinctes, un état sérialisable et l’autorité du moteur hôte. [Roster](v2/public/valebrume/ultimate/chapter/roster.js) · [Combat](v2/public/valebrume/ultimate/chapter/combat.js)
 
 ## Équipement, cartes et économie
 
 - Un kill éligible déclenche le jet d’équipement de l’espèce. Le succès détermine ensuite le grade, sauf pour les pièces Unique des Jumeaux. Les poids conditionnels dans l’ordre Commun, Peu commun, Rare, Super rare, Épique, Légendaire, Mythique et Abyssal sont 65 %, 22 %, 8 %, 3 %, 0,89 %, 1 %, 0,1 % et 0,01 %. Légendaire est légèrement plus fréquent qu’Épique dans cette table. [Tables de butin](v2/public/valebrume/ultimate/blops.js)
 - La pièce créée conserve son identifiant et ses valeurs. Elle apparaît au sol avec la présentation de sa rareté, reste récupérable à la reprise de la salle et rejoint le sac avec la même instance. La transition avertit si elle abandonne un drop au sol. L’inventaire permet d’équiper les possessions et protège les objets concernés lors des opérations de recyclage. [Butin au sol](v2/public/valebrume/ultimate/ground-loot.js) · [Inventaire](v2/public/valebrume/ultimate/arsenal-ui.js)
-- Les cartes utilisent un jet séparé et alimentent l’album, les révélations et le sertissage. Les taux de base sont de 0,05 % pour les douze cartes de la table principale et de 3 % pour chaque Jumeau. Le Roi Blop a un jet séparé de 1 % pour le Sceau royal de sûreté. Les bonus équipés sont relatifs. La bénédiction de la Sentinelle double les chances éligibles de carte et d’équipement pour le reste de la run. [Tables et résolution](v2/public/valebrume/ultimate/blops.js) · [Collection](v2/public/valebrume/ultimate/collection.js)
+- Les cartes utilisent un jet séparé et alimentent l’album, les révélations et le sertissage. Les taux de base sont de 0,05 % pour les douze cartes de la table principale et de 3 % pour chaque Jumeau et pour Portier. La carte de Portier donne +8 % de résistance au feu. Le Roi Blop a un jet séparé de 1 % pour le Sceau royal de sûreté. Les bonus équipés sont relatifs. La bénédiction de la Sentinelle double les chances éligibles de carte et d’équipement pour le reste de la run. [Tables et résolution](v2/public/valebrume/ultimate/blops.js) · [Collection](v2/public/valebrume/ultimate/collection.js)
 - Les salles, dialogues et achats de Camille fournissent des contreparties hors équipement. Les systèmes d’amélioration utilisent les objets possédés. [Camille](v2/public/valebrume/ultimate/camille.js)
 
 ## Progression permanente
@@ -35,6 +45,9 @@ L’arbre d’essence, la renaissance, le Parangon, le bestiaire, les sauvetages
 | Noan | 5 | +3 % de soins reçus |
 | Gwerotaur | 6 | +5 % de maîtrise maximum |
 | Jonathan | 6 | +5 % de dégâts de l’ultime |
+| Alexandre Portier | 6 | +3 % de maîtrise maximum |
+
+Jonathan alimente les deux collections historiques de Jonathan et du Gwerotaur en conservant les pièces déjà gagnées.
 
 Le service de Marvin s’ouvre au niveau permanent 60. L’accès à un rang demande aussi d’avoir conquis les paliers requis des rangs précédents. Le rang est fixé au départ. Le bonus de Tourment se compose avec les autres multiplicateurs éligibles lors du premier jet d’équipement, sans modifier la répartition des grades, les cartes ni le Sceau royal. Le registre local conserve les étages conquis par rang. [Configuration et conditions des Tourments](v2/public/valebrume/ultimate/endgame.js)
 

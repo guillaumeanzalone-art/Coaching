@@ -169,13 +169,13 @@ function ambient(g,room,clock,density,camera){
  }
 }
 function camera(w,h,room,actor,previous,smooth=true){
- const b=room.forest.bounds;
- const scale=Math.min(h/(w/h>=1.15?350:462),w/326);
+ const b=room.forest?.bounds||room.chapter.bounds;
+ const scale=Math.min(h/(w/h>=1.15?(room.chapter?410:350):462),w/326);
  const halfX=w/(2*scale),halfY=h/(2*scale);
  const aim=(value,lo,hi,half)=>lo+half>hi-half?(lo+hi)/2:clamp(value,lo+half,hi-half);
  const x=aim(actor.x+(actor.fx||0)*18,b.x-48,b.x+b.w+48,halfX);
  const y=aim(actor.y-18+(actor.fy||0)*15,b.y-59,b.y+b.h+42,halfY);
- const factor=previous?.room===room&&smooth?.16:1;
+ const factor=previous?.room?.id===room.id&&smooth?.16:1;
  const cx=(previous?.x??x)+(x-(previous?.x??x))*factor,cy=(previous?.y??y)+(y-(previous?.y??y))*factor;
  return {room,scale,x:cx,y:cy,left:cx-halfX,right:cx+halfX,top:cy-halfY,bottom:cy+halfY};
 }

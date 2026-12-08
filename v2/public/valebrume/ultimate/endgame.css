@@ -20,10 +20,10 @@
 .endgame-image { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; pointer-events: none; image-rendering: pixelated; }
 .endgame-npc-sprite {
   display: block; width: 64px; height: 64px; image-rendering: pixelated;
-  background-image: url('endgame-art/marvin-motion.png'); background-size: 576px 64px; background-repeat: no-repeat;
+  background-image: url('chapter/marvin/gesture.png'); background-size: 576px 64px; background-repeat: no-repeat;
   animation: endgame-idle 1.65s steps(9,end) infinite;
 }
-.endgame-npc-sprite[data-actor="clara"] { background-image: url('endgame-art/clara-motion.png'); animation-iteration-count: 1; }
+.endgame-npc-sprite[data-actor="clara"] { background-image: url('chapter/clara/gesture.png'); animation-iteration-count: 1; }
 @keyframes endgame-idle { to { background-position: -576px 0; } }
 .npc-portrait-frame.clemence-cry { position: relative; }
 .npc-portrait-frame.clemence-cry .npc-portrait { visibility: hidden; }

@@ -1,0 +1,19 @@
+{
+  "provider": "PixelLab",
+  "folders": {
+    "lava": "821f383b-115d-4c6f-850f-16f4c90a89b0",
+    "catacombs": "bdb60e6d-740e-4424-9e3e-2317641cc176"
+  },
+  "effects": {
+    "rock": "8020b53a-472d-5fb2-abc5-dfc86c3b2679",
+    "lighter": "98aa6c4a-2732-53d6-9e21-e6808cb28452",
+    "gas": "a6b740e8-bba7-5ab4-9cc0-32b7816f510f",
+    "blast": "a3ede5b5-b690-5d0a-a0e9-6df8c1d81f2f",
+    "cone": "40cbcf07-f41d-5d89-8f08-24731c5a9829",
+    "smoke": "c59b61ed-d77f-5b9c-a5d4-1aa2d0f7b995",
+    "trail": "b1b8b492-12dc-54ad-bf52-9eb22eef8c17",
+    "summon": "546bfc0c-aba3-51dd-a9ad-d1381c58fef7",
+    "statue": "2bee5eb2-cc19-568e-a20d-0c288906499f",
+    "card": "08c1e791-6f7f-5937-b641-282b970fd1cf"
+  }
+}

@@ -117,10 +117,11 @@ function catAt(t){
  return [ax+(bx-ax)*mix,ay+(by-ay)*mix,ax>bx,mix<1];
 }
 function dummy(g,d,active){
+ if(d.louis&&root.VBChapterArt?.draw(g,'louis','base','south',0,d.x,d.y,.8))return;
  sprite(g,'dummy',d.x,d.y,38);
  if(active&&d.flash>0){g.save();g.globalAlpha=.52;g.filter='brightness(1.9)';sprite(g,'dummy',d.x,d.y,38);g.restore();}
 }
-function scenery(g,c,t,w,h,showDummies,{lucine=false,hugo=false,hero}={}){
+function scenery(g,c,t,w,h,showDummies,{lucine=false,hugo=false,hero,louis=false}={}){
  const batch=[];
  const put=(name,x,y,width,foreground=false,flip=false)=>{
   if(!A.onScreen(c,x,y,w,h,width*1.35))return;
@@ -170,7 +171,7 @@ function scenery(g,c,t,w,h,showDummies,{lucine=false,hugo=false,hero}={}){
    sprite(g,'forgeSparks',1295,423-phase*22,20);g.restore();
   }});
  }
- if(showDummies)for(const d of A.dummyPoints)if(A.onScreen(c,d.x,d.y,w,h))batch.push({y:d.y,draw:()=>dummy(g,d)});
+ if(showDummies)for(const [i,d] of A.dummyPoints.entries())if(A.onScreen(c,d.x,d.y,w,h))batch.push({y:d.y,draw:()=>dummy(g,{...d,louis:louis&&i===0})});
  return batch;
 }
 function air(g,c,t,w,h,quality){

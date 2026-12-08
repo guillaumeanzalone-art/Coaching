@@ -52,39 +52,49 @@ test('fixed size sprite cells align to visible feet and ignore detached animatio
  assert.deepEqual({...measure(image(3),32,32)},{x:15.5,y:23})
 })
 
-test('music and effects have separate channels and muting the music stops its active notes',()=>{
- const gains=[],oscillators=[]
+test('MP3 music crossfades on its own channel and preserves SFX and device pause',()=>{
+ const gains=[],oscillators=[],tracks=[]
  class Context{
   constructor(){this.currentTime=1;this.state='running';this.destination={}}
+  suspend(){this.state='suspended';return Promise.resolve()}
+  resume(){this.state='running';return Promise.resolve()}
   createGain(){
    const state={value:0,connect(){},disconnect(){}}
    state.gain={setValueAtTime:n=>{state.value=n},exponentialRampToValueAtTime(){}}
-   gains.push(state)
-   return state
+   gains.push(state);return state
   }
+  createMediaElementSource(){return {connect(){},disconnect(){}}}
   createOscillator(){
-   const state={stops:0,frequency:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},disconnect(){},start(){},stop(){this.stops++}}
-   oscillators.push(state)
-   return state
+   const state={frequency:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},disconnect(){},start(){},stop(){}}
+   oscillators.push(state);return state
   }
  }
- const app={AudioContext:Context};vm.runInNewContext(source('game-audio.js'),app)
- const audio=app.VBGameAudio
- audio.unlock();audio.options({master:50,musicVolume:30,sfxVolume:70})
- audio.music(0,0);audio.tone('blade',0)
- assert.equal(oscillators.length,4)
- assert.deepEqual(gains.slice(0,3).map(g=>g.value),[.5,.3,.7])
- audio.options({music:false});audio.music(0,3);audio.tone('hit',3)
- assert.equal(oscillators.length,5)
- assert.deepEqual(oscillators.slice(0,4).map(o=>o.stops),[2,2,2,1])
- assert.deepEqual(gains.slice(0,3).map(g=>g.value),[.5,0,.7])
- audio.options({music:true,sfx:false});audio.music(0,6);audio.tone('blade',6)
- assert.equal(oscillators.length,8)
- assert.deepEqual(gains.slice(0,3).map(g=>g.value),[.5,.3,0])
- audio.music(1,6.1)
- assert.equal(oscillators.length,11)
- assert.deepEqual(oscillators.slice(5,8).map(o=>o.stops),[2,2,2])
- audio.music(4,6.2)
- assert.equal(oscillators.length,14)
- assert.deepEqual(oscillators.slice(8,11).map(o=>o.stops),[2,2,2])
+ class Media{
+  constructor(){this.paused=true;tracks.push(this)}
+  play(){this.paused=false;return Promise.resolve()}
+  pause(){this.paused=true}
+  removeAttribute(name){delete this[name]}
+  load(){}
+ }
+ const app=vm.createContext({AudioContext:Context,Audio:Media});
+ for(const name of ['chapter/music.js','game-audio.js'])vm.runInContext(source(name),app);
+ const audio=app.VBGameAudio;
+ audio.music('amore',0);assert.equal(tracks.length,0);
+ audio.unlock();audio.options({master:50,musicVolume:30,sfxVolume:70});audio.tone('blade',0);
+ audio.music('amore',.8);
+ assert.equal(oscillators.length,1);
+ assert.ok(tracks[0].src.endsWith('main-menu.mp3')&&!tracks[0].paused);
+ assert.deepEqual(gains.slice(0,3).map(g=>g.value),[.5,.3,.7]);
+ audio.music('elite',1);audio.music('elite',1.33);
+ assert.ok(gains[3].value>0&&gains[4].value>0);
+ audio.music('elite',1.7);assert.equal(tracks[0].src,undefined);
+ audio.suspend();assert.equal(tracks[1].paused,true);
+ audio.resume();assert.equal(tracks[1].paused,false);
+ audio.options({music:false});audio.tone('hit',2);
+ assert.equal(tracks[1].src,undefined);assert.equal(oscillators.length,2);
+ assert.deepEqual(gains.slice(0,3).map(g=>g.value),[.5,0,.7]);
+ audio.options({music:true,sfx:false});audio.tone('blade',3);
+ assert.equal(tracks.length,3);assert.equal(oscillators.length,2);
+ assert.deepEqual(gains.slice(0,3).map(g=>g.value),[.5,.3,0]);
+ audio.cut();assert.equal(tracks[2].src,undefined);
 })

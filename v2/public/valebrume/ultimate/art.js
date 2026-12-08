@@ -1,11 +1,11 @@
 /* Original procedural pixel-art silhouettes for the expansion. */
 (function art(root){
 'use strict';
-const bossKinds={35:'titan',40:'mother',45:'king',50:'watcher',55:'devourer',60:'nameless'};
+const legacyBossKinds={35:'titan',40:'mother',45:'king',50:'watcher',55:'devourer',60:'nameless'};
 const palettes={cinder:['#291b20','#593b35','#a54e37','#f18748','#ffdb83'],demon:['#2c2029','#773d3b','#b95d47','#eea269','#fff0a7'],flare:['#512b35','#b3462d','#ec7239','#ffb54e','#fff3ae'],hollow:['#1e2138','#3a4267','#6776a6','#a2b9d1','#d4f4ff'],shade:['#1a192e','#3d3158','#7663a1','#b49cda','#f0dcff'],prism:['#222a43','#455e83','#749bc5','#a6dcf3','#f0feff']};
-function drawEnemy(g,e,clock,floor){const kind=e.nightmareArt||e.secret||e.expansionKind||((e.type==='boss'&&e.theme)?bossKinds[floor]:null);if(!kind&&!e.dummy)return false;g.save();g.translate(Math.round(e.x),Math.round(e.y));let c=kind==='sentinel'?['#28262c','#6a6051','#a28c65','#d7c49b','#fff1c1']:kind==='oracle'?['#2a2339','#543e66','#9577ae','#d0a6de','#ffe0f5']:palettes[kind]||palettes[floor<=45?'cinder':'shade'],[dark,mid,base,light,glow]=c;
+function drawEnemy(g,e,clock,floor){const kind=e.nightmareArt||e.secret||e.expansionKind||(e.legacyChapter?legacyBossKinds[floor]:null);if(!kind&&!e.dummy)return false;g.save();g.translate(Math.round(e.x),Math.round(e.y));let c=kind==='sentinel'?['#28262c','#6a6051','#a28c65','#d7c49b','#fff1c1']:kind==='oracle'?['#2a2339','#543e66','#9577ae','#d0a6de','#ffe0f5']:palettes[kind]||palettes[floor<=45?'cinder':'shade'],[dark,mid,base,light,glow]=c;
 const r=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},p=(pts,color)=>{g.fillStyle=color;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(Math.round(x),Math.round(y)):g.moveTo(Math.round(x),Math.round(y)));g.closePath();g.fill()},oval=(x,y,rx,ry,color)=>{g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill()};
-const boss=(!!e.nightmareArt||!!e.secret||!!bossKinds[floor])&&e.type==='boss'&&!e.dummy,bob=Math.round(Math.sin(clock*5+e.id)*2),walk=e.cast?0:Math.round(Math.sin(clock*8+e.id)*3),pulse=Math.sin(clock*5+e.id);
+const boss=(!!e.nightmareArt||!!e.secret||!!(e.legacyChapter&&legacyBossKinds[floor]))&&e.type==='boss'&&!e.dummy,bob=Math.round(Math.sin(clock*5+e.id)*2),walk=e.cast?0:Math.round(Math.sin(clock*8+e.id)*3),pulse=Math.sin(clock*5+e.id);
 oval(0,1,e.r+6,5,'#12141b99');if(e.elite){g.strokeStyle='#e2b875';g.lineWidth=1;g.beginPath();g.ellipse(0,1,e.r+8,7,0,0,Math.PI*2);g.stroke()}
 if(e.nightmare){g.strokeStyle='#e291b6';g.globalAlpha=.72;g.lineWidth=1;g.beginPath();g.ellipse(0,0,e.r+7,7,0,0,Math.PI*2);g.stroke();g.globalAlpha=1}if(e.flash>0)g.globalAlpha=.76;
 function stone(x,y,w,h){r(x,y,w,h,dark);r(x+2,y+2,w-4,h-4,base);r(x+2,y+2,w-4,3,light);r(x+w-4,y+4,2,h-7,mid)}
@@ -88,5 +88,5 @@ function drawNewWarrior(g,p,x,y,clock,idle=warriorIdle,combo=warriorCombo,reduce
  else g.drawImage(combo,0,0,90,90,-40.5,-69.3,81,81);
  g.restore();return true;
 }
-root.VBArt={louArtReady:()=>louIdle.decode(),drawEnemy,drawStation,drawPet,drawWeapon,drawGearAura,bossKinds,drawLou,louPixelAspect,louIdleFrame,startWarriorCombo,warriorComboFrame,drawNewWarrior,comboReady:()=>validCombo(warriorCombo)};
+root.VBArt={louArtReady:()=>louIdle.decode(),drawEnemy,drawStation,drawPet,drawWeapon,drawGearAura,drawLou,louPixelAspect,louIdleFrame,startWarriorCombo,warriorComboFrame,drawNewWarrior,comboReady:()=>validCombo(warriorCombo)};
 })(globalThis);

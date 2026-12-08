@@ -19,6 +19,11 @@ const config={
 function growth(base,floor,anchor){return base*(1+Math.min(config.ordinary.cap,Math.max(0,floor-anchor)*config.ordinary.growth))}
 function baseHealth(e,floor,side,nightmare){
  const c=config,a=c.ordinary.anchors;
+ if(e.chapterKind){
+  const R=root.VBChapterRoster,definition=R.lava[e.chapterKind];
+  if(definition)return growth(definition.hp,floor,definition.first);
+  const boss=R.custom(floor);if(boss?.id===e.chapterKind)return boss.hp;
+ }
  if(e.twin)return c.twins[e.twin];
  if(e.jonathan)return c.bosses[30];
  if(e.secret&&c.secret[e.secret]){
@@ -37,6 +42,7 @@ function baseHealth(e,floor,side,nightmare){
 function hp(e,floor,{coop=false,side=null,nightmare=false,eliteAffix=1,tormentHealth=1}={}){
  const c=config;
  let max=baseHealth(e,floor,side,nightmare);
+ if(e.chapterKind==='nameless')return 1;
  if(e.summoned)max*=c.summoned;
  else if(e.champion)max=Math.max(max*c.elite.resistantBaseFactor,c.elite.leaderMinimum+Math.min(floor,c.elite.leaderMaxFloor)*c.elite.leaderPerFloor)*eliteAffix;
  else if(e.elite)max*=c.elite.escort*eliteAffix;

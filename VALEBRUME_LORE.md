@@ -1,6 +1,6 @@
 # Valebrume · lieux, personnages et rencontres
 
-Ce document décrit ce qui est présent en jeu au 8 décembre 2026. Pour les répliques complètes ou les conditions exactes, suivre les liens vers le code.
+Ce document suit la chronologie validée le 8 décembre 2026. Le tableau distingue les combats jouables et les rencontres en attente. Pour les répliques complètes ou les conditions exactes, suivre les liens vers le code.
 
 ## Amore
 
@@ -29,18 +29,27 @@ Sources · [Plan et acteurs d’Amore](v2/public/valebrume/ultimate/saint-cyr.js
 | 8 | Blop Violet | Mini-boss du Repaire. Phase finale et sauvetage de Lucine et d’Aria Sun. Aucun warp d’extraction au palier 8. |
 | 9–11 | Les Ruines englouties | Forêt de plus en plus ancienne, avec des vagues de Blops. |
 | 12–14 | Le Domaine royal | Dernières vagues de Blops et salles élite avant le Roi. |
-| 15 | Roi Blop Rouge | Fin de la Forêt des Malices, trône royal et sauvetage de Hugo. |
-| 16–19 | Crypte des morts-vivants | Squelette, Goule, Spectre et Revenant. |
+| 15 | Roi Blop Rouge | Jouable. À sa défaite, Maxence vole sa couronne avant le sauvetage de Hugo. La même couronne réapparaît à l’étage 110. |
+| 16–19 | Cryptes oubliées | Squelette, Goule, Spectre et Revenant dans les Catacombes oubliées. |
 | 20 | Les Jumeaux de la Crypte | Joé utilise notamment des avions. Noan attaque avec de la nourriture. Le survivant change de comportement. Lou intervient après la victoire. |
-| 21–24 et 26–29 | Cimetière maudit | Même famille de morts-vivants dans une autre ambiance. |
-| 25 | Gwerotaur | Boss du cimetière lié au récit de Camille. |
-| 30 | Jonathan, Colosse de Cendre | Dialogue d’ouverture, seconde phase, frappes de zone et invocations spécifiques. |
-| 31–45 | Terres de Cendre | Boss aux étages 35, 40 et 45 · Titan de Cendre, Mère des Flammes et Roi des Cendres. |
-| 46–60 | Le Néant | Boss aux étages 50, 55 et 60 · Veilleur Astral, Dévoreur du Vide et Le Sans-Nom. |
-| 61 et plus | Cauchemar et progression de haut niveau | Le mode Cauchemar est accessible après la conquête du palier 60. Le Geôlier des songes, L’Éclipse vivante et Le Roi des cauchemars gardent les étages 65, 70 et 75. |
+| 21–29 | Profondeurs maudites | Catacombes délabrées. L’étage 25 est un palier traversé avec des morts-vivants. |
+| 30 | Jonathan, Le vrai Gwerotaur | Jouable. Charge contre les murs, deux balayages, piétinement, rugissement, bond et agressivité accrue sous 35 %. Camille reconnaît l’ancienne malédiction. |
+| 31–37 | Cavernes incandescentes | Groupes de lave et passages sur le basalte. |
+| 38 | Alexandre Portier, le Pyromane fou | Mini-boss jouable. Introduction au briquet, cône, propulsion, Magmablobs, chaîne de gaz et attaque majeure sous 30 %. |
+| 39–44 | Forteresse solaire | Les groupes de lave évoluent. Le Lion du Zénith apparaît en élite entre 42 et 44. |
+| 45 | Yannick, le Démon du Soleil | Jouable. À mi-vie, « Il est midi. » déclenche la forme solaire. Yannick redevient humain à la défaite et disparaît dans la fumée. |
+| 55 | Célia, Manipulatrice du Vide | Jouable avec ses poses PixelLab. Trous noirs, rafales et quatre secondes de vulnérabilité après la prise de conscience. |
+| 67 | Le Sans-Nom — 6-7 | Jouable. Un seul PV, tirade sur les athlètes, projection au mur et coupure musicale. |
+| 85 | Flop / Honeypixel | Jouable avec le sprite de Flop. Il révèle qu’il est parti dans son délire et doit s’excuser auprès de sa femme. |
+| 95 | Louis | Jouable. Feintes, charge et attaques de zone. Il devient une cible d’entraînement à Amore. |
+| 110 | Maxence, le faux Roi Démon | Jouable. Reprend la couronne volée. Kaoutar le démasque. Il ouvre le Boss Rush d’Amore. |
+| 125 | Magicarpe / Léviator | Étage validé. Transformation et combat aquatique en attente de leurs sprites spécifiques. |
+| À définir | Clara Metaknight | Affrontement scénarisé à préparer. Sa corruption se brisera avec l’intervention d’Aria Sun. Personnage distinct de Clara Magicarpe. |
+| Après 125 | Dorian, le Chevalier blanc | Étage exact à définir. Le protecteur de Kaoutar précède son combat. |
+| Après Dorian | Kaoutar, la Reine | Étage exact à définir. Attaques solaires et lunaires, puis révélation que le Donjon Ultime subsiste. |
 
 La Chambre de l’Oubliée offre un duel facultatif contre la Sentinelle Colon Beau oubliée. Sa victoire donne des essences et la Bénédiction de l’Oubliée, active jusqu’à la fin de l’expédition. L’Oracle des cendres est une autre rencontre secrète définie dans le même registre.
 
 Sources · [Étages et palettes](v2/public/valebrume/ultimate/expansion.js), [Forêt](v2/public/valebrume/ultimate/forest/layout.js), [Blops](v2/public/valebrume/ultimate/blops.js), [Jumeaux et dialogues](v2/public/valebrume/ultimate/twins.js), [Jonathan et dialogues](v2/public/valebrume/ultimate/jonathan.js).
 
-Les noms, scènes et paliers du tableau sont présents dans le moteur. Les variantes de lore simplement proposées dans une conversation restent hors du canon jusqu’à leur intégration et leur validation.
+Les paliers d’extraction historiques restent disponibles. Les boss génériques ont quitté la progression principale. Une ancienne salle de boss déjà engagée peut se terminer avec sa sauvegarde d’origine. Les rencontres spécifiques au mode Cauchemar sont distinctes de la chronologie normale. [Registre du chapitre](v2/public/valebrume/ultimate/chapter/roster.js)

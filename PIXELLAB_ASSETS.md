@@ -14,10 +14,17 @@ L’inventaire couvre les fichiers d’exécution présents dans Git et les réf
 | Jumeaux | [Combat et événements](v2/public/valebrume/ultimate/twins.js), [planches des Jumeaux](v2/public/valebrume/ultimate/twins) | Joé utilise les exports de Noé et Noan ceux de Jolan. Le registre distingue les deux acteurs, leurs projectiles et leurs portraits. |
 | Jonathan et autres boss | [Registre de rendu](v2/public/valebrume/ultimate/boss-visuals.js), [Jonathan](v2/public/valebrume/ultimate/jonathan), [exports d’acteurs](v2/public/valebrume/ultimate/boss-characters) | Costumes et animations utilisés pour les boss concernés. Des visuels des boss tardifs restent génériques. |
 | Équipement | [Correspondances des PNG](v2/public/valebrume/ultimate/ground-loot.js), [fichiers d’interface](v2/public/valebrume/ultimate/ui) | Quatorze correspondances, dont les deux Uniques des Jumeaux. Le moteur réemploie le même visuel pour chaque grade d’une pièce. Les icônes sont distinctes des sprites portés. |
-| Cartes | [Cadre et planches](v2/public/valebrume/ultimate/cards), [registre des illustrations](v2/public/valebrume/ultimate/cards/assets.js) | Quatorze entrées et leur cadre. Textes, descriptions et bonus restent des données du jeu. |
+| Cartes | [Cadre et planches](v2/public/valebrume/ultimate/cards), [registre des illustrations](v2/public/valebrume/ultimate/cards/assets.js) | Quinze entrées, dont Portier, et leur cadre. Textes, descriptions et bonus restent des données du jeu. |
 | Interface | [Portail et récompenses](v2/public/valebrume/ultimate/ui/expedition-sources.json), [portes](v2/public/valebrume/ultimate/ui/door-art/sources.json), [augmentations et fin de run](v2/public/valebrume/ultimate/ui/run-art/sources.json), [HUD](v2/public/valebrume/ultimate/ui/hud) | Visuels dynamiques par type de salle, carte d’augmentation, icônes HUD et composants de résultat. |
 | Atelier, Tourments et Clémence | [Manifeste PixelLab](v2/public/valebrume/ultimate/endgame-art/sources.json), [rendu](v2/public/valebrume/ultimate/endgame-art.js) | Acteurs, statues, cadres, emblèmes et décors. Les pièces utilisent des régions de la statue correspondante. |
 | Bilan GA Coaching | [Six PNG de jauge](v2/public/training/session-gauges) | Paires sommeil, hydratation et douleur réutilisées sur les quatre jauges de séance. |
+
+## Chapitre du 8 décembre
+
+- [Registre des exports](v2/public/valebrume/ultimate/chapter/animations.js) · UUID de chaque acteur et de chaque groupe d’animation, dimensions natives et des cellules, ordre des directions et nombre de frames par ligne. `frameMs` est le tempo d’intégration choisi quand l’export ne livre pas la durée. Les frames sont conservées à l’échelle native, regroupées par clip. Les rotations complètent les directions dont le clip est absent, avec miroir pour les paires est/ouest disponibles.
+- [Catacombes et lave](v2/public/valebrume/ultimate/chapter/terrain.js) · quatre atlas, seize masques Wang par planche. Catacombes `634071b8-9d96-4fc6-a591-d0c3eb968353`, profondeurs `9267063e-4104-4721-af81-4673888e654b`, crypte `47bccd5b-6f37-49ff-88c7-a0b52e14cc69` et lave/basalte `2776a032-c095-4a29-aa2b-e068f202d70f`.
+- [Effets et dossiers](v2/public/valebrume/ultimate/chapter/sources.json) · effets raster de Portier issus des générations déjà lancées, et couronne découpée dans le sprite natif du Roi Blop. Le MCP expose le nom des dossiers mais aucun inventaire de leurs membres. Les fiches ont été retrouvées par type d’asset et par prompt. Aucune nouvelle génération n’a été lancée durant ce lot.
+- Marvin et Clara utilisent leurs cellules 88 × 88 entières. Dans les anciens exports de 64 px, le bas des chaussures était rogné lors de la découpe des frames. Le rendu pose chaque frame sur la ligne de pied mesurée, avec ombre, occlusion et coordonnées d’interaction du monde.
 
 ## Quelques identifiants conservés
 
@@ -35,7 +42,7 @@ L’inventaire couvre les fichiers d’exécution présents dans Git et les réf
 | Porte élite | `ff1080cb-8910-5bf0-82e8-5f69fcb52f04` |
 | Porte boss | `c7e7fd20-e575-5cd7-98c2-7b488cc6b641` |
 
-Les manifests détaillent les autres UUID, les IDs de jobs et les sources réutilisées quand ces métadonnées ont été conservées. Les 14 illustrations d’équipement et les 14 entrées de cartes ont une correspondance locale. Certaines illustrations héritées ne disposent pas d’un ID PixelLab attesté dans Git. Ajouter le lien d’origine quand l’export a été vérifié.
+Les manifests détaillent les autres UUID, les IDs de jobs et les sources réutilisées quand ces métadonnées ont été conservées. Les 14 illustrations d’équipement et les 15 entrées de cartes ont une correspondance locale. Certaines illustrations héritées ne disposent pas d’un ID PixelLab attesté dans Git. Ajouter le lien d’origine quand l’export a été vérifié.
 
 ## Ajout d’un export
 

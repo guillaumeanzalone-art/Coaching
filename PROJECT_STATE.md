@@ -21,15 +21,18 @@ Entrée autonome · [index.html](v2/public/valebrume/ultimate/index.html). Les s
 
 - **Ville** · Amore en 1 632 × 1 216, caméra paysage, grille de tuiles 16 × 16, ancrage des sprites, forge, maisons, arène, portail, atelier, Tourments et quartiers distincts. L’export PNG local passe par le moteur lui-même.
 - **Combat** · Anzalone, combos à l’épée ou aux poings, dash et coup de pied, Parangon, maîtrise et Overshoot, élites et affrontements dédiés. Huit directions pour les animations disponibles. Voir [GAME_DESIGN.md](GAME_DESIGN.md).
-- **Donjon** · Forêt des Malices, crypte, cimetière, Terres de Cendre, Néant et accès Cauchemar. Salles reproductibles depuis une graine, contrôle de connectivité, interactions et boss. Voir [VALEBRUME_LORE.md](VALEBRUME_LORE.md).
+- **Donjon** · Forêt des Malices, Catacombes oubliées, Terres de Cendre, Néant et accès Cauchemar. Salles reproductibles depuis une graine, contrôle de connectivité, interactions et boss. Voir [VALEBRUME_LORE.md](VALEBRUME_LORE.md).
 - **Transitions** · Les atlas forestiers teintés sont réutilisés et le bandeau d’entrée dure 800 ms. Les transitions par menu et passage physique sont vérifiées dans Edge en paysage. [Mesures](CHANGELOG.md)
 - **Interfaces** · HUD, inventaire et équipement, portail, portes refermables, bestiaire et cartes, augmentations et synergies, résultats d’expédition, paramètres, atelier de Magicarpe et Tourments de Marvin.
 - **Persistance** · Progression du profil et sauvegarde du Donjon Ultime par profil, migrations de sauvegarde, reprise d’expédition, équipement au sol et prévention des doublons. Les modes de prévisualisation locaux utilisent leur propre espace de sauvegarde.
 - **Coopération** · Code hôte/invité, réplication des salles, état et récompenses implémentés. Vérification automatisée par simulation. Une campagne de bout en bout avec deux comptes authentifiés reste à faire.
 
+- **Chapitre du Donjon** · Nouveau registre des étages, combats jouables jusqu’à Maxence et Boss Rush d’entraînement. Les secteurs aux ressources manquantes sont suivis dans la feuille de route.
+- **Musique** · MP3 existants, fondus et canaux séparés. [Catalogue et validation](VALEBRUME_AUDIO.md)
+
 ## Preuves et limites
 
-- Le build Vite, l’APK Android de débogage et les 450 tests de `node --test` ont réussi pour l’initialisation. [Historique des vérifications](CHANGELOG.md).
+- Le build Vite, l’APK Android de débogage et les 460 tests de `node --test` ont réussi pour le chapitre des Catacombes et des Terres de Cendre. [Historique des vérifications](CHANGELOG.md).
 - Les captures récentes proviennent d’un navigateur local et d’un profil QA. Certaines scènes sont préparées avec un étage ou un déblocage choisi pour la capture. [Galerie et méthode](docs/screenshots/README.md).
 - La WebView Chrome 83 de l’ancien émulateur Android échoue sur le bundle principal de GA Coaching. Le moteur du Donjon Ultime y a été validé directement avec le pont Capacitor. Le prochain contrôle doit inclure une WebView récente et la navigation depuis un compte connecté.
 - Les fonctionnalités prévues et les validations restantes figurent dans [ROADMAP.md](ROADMAP.md). Les builds de développement et les versions publiées sont suivis séparément dans [RELEASE.md](RELEASE.md).

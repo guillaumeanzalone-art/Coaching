@@ -2,6 +2,17 @@
 
 43 PNG issus du moteur courant en navigateur Chromium local. Les vues de jeu ont été prises en 932 × 430 px avec un profil QA isolé. Les déblocages, combats et interfaces ont été préparés pour montrer leurs états réels à l’écran. Ces profils fictifs ne représentent aucune progression de compte. Les captures attestent le rendu et complètent les tests fonctionnels.
 
+## Nouveau chapitre · navigateur Edge en 844 × 390
+
+Profil QA isolé, prises dans le Canvas réel. Les vues des anciens étages conservées plus bas documentent le rendu précédant ce chapitre.
+
+| Secteur | Captures |
+|---|---|
+| Pieds et ombres à Amore | [Marvin](amore-marvin-ancrage.png) · [Clara Magicarpe](amore-magicarpe-ancrage.png) |
+| Catacombes | [Cryptes oubliées](donjon-catacombes-chapitre.png) · [Profondeurs](donjon-profondeurs-chapitre.png) · [Jonathan](boss-jonathan-gwerotaur.png) |
+| Terres de Cendre | [Salle volcanique](donjon-terres-cendre-chapitre.png) · [Portier, introduction](boss-portier-introduction.png) · [Portier, invocations](boss-portier-fournaise.png) · [Yannick solaire](boss-yannick-solaire.png) |
+| Nouvelles étapes | [Célia](boss-celia-vide.png) · [Le Sans-Nom](boss-six-seven.png) · [Flop](boss-flop-honeypixel.png) · [Louis](boss-louis.png) · [Maxence](boss-maxence.png) |
+
 ## Amore
 
 [Plan complet, PNG exporté en 1 632 × 1 216](amore-carte-complete.png)

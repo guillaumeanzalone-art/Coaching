@@ -8,8 +8,8 @@ const stations=Object.freeze([
  {id:'lou',name:'Lou',...P.shortcut,r:10,color:'#e4c08a',approach:{x:815,y:310}},
  {id:'lucine',name:'Maison de Lucine',x:299,y:445,r:11,color:'#e0c3ff',approach:{x:299,y:477},door:{x:P.lucine.x,y:P.lucine.y}},
  {id:'forge',name:'Hugo',x:1277,y:434,r:11,color:'#f2c78e',approach:{x:1277,y:464},door:{x:1265,y:414}},
- {id:'magicarpe',name:'Clara Magicarpe',...P.dock,r:12,color:'#b3e9ee',approach:{x:770,y:999}},
- {id:'marvin',name:'Marvin · Tourments',...P.marvin,r:12,color:'#e6b079',approach:{x:597,y:669}},
+ {id:'magicarpe',name:'Clara Magicarpe',...P.dock,r:12,color:'#b3e9ee',approach:{x:782,y:994}},
+ {id:'marvin',name:'Marvin · Tourments',...P.marvin,r:12,color:'#e6b079',approach:{x:608,y:683}},
  ...A.stations,
 ]);
 const lou=stations[1],spawn=()=>({...P.spawn}),houseExit=spawn,point=(_id,x,y)=>({x,y});
@@ -88,7 +88,7 @@ function drawLucineHouse(g,img){
  if(!img?.complete||img.naturalWidth!==71||img.naturalHeight!==95)return false;
  g.save();g.imageSmoothingEnabled=false;g.drawImage(img,x-w/2,y-h,w,h);g.restore();return true;
 }
-function draw(canvas,g,p,actors,heroArt,clock,{dummies=[],paintTraining=null,shake=0,rescues={},endgame,options={},overview=false}={}){
+function draw(canvas,g,p,actors,heroArt,clock,{dummies=[],paintTraining=null,shake=0,rescues={},endgame,options={},overview=false,louis=false,maxence=false}={}){
  assets();
  const frame=overview?{w:W,h:H,dx:1,dy:1}:root.VBPresentation.surface(canvas,g,options.quality);
  const {w,h,dx,dy}=frame;
@@ -102,7 +102,7 @@ function draw(canvas,g,p,actors,heroArt,clock,{dummies=[],paintTraining=null,sha
  g.setTransform(c.scale*density,0,0,c.scale*density,x,y);
  const lucine=available(stations[2],rescues),hugoActive=available(stations[3],rescues);
  A.drawGround(g,c,t,w,h);
- const visible=[...A.scenery(g,c,t,w,h,!dummies.length,{lucine,hugo:hugoActive,hero:p}),
+ const visible=[...A.scenery(g,c,t,w,h,!dummies.length,{lucine,hugo:hugoActive,hero:p,louis}),
   ...actors.map(a=>({y:a.actor.y,draw:()=>heroArt(a.actor,a.role)}))];
  const collection=root.VBEndgameArt;
  if(endgame&&collection)for(const d of collection.displays(endgame,true)){
@@ -117,6 +117,7 @@ function draw(canvas,g,p,actors,heroArt,clock,{dummies=[],paintTraining=null,sha
    if(near?.id===s.id&&labelText)label(g,s.x,s.y-margin,labelText);
   }});
  }
+ if(maxence)actor({x:435,y:804},()=>root.VBChapterArt?.draw(g,'jester','base','south',0,435,804,.83),'Maxence');
  actor(fountain,()=>root.VBNewArt?.drawFountain(g,fountain,t),'',0);
  actor(celia,()=>root.VBNewArt?.drawCelia(g,celia,p));
  actor(flop,()=>root.VBNewArt?.drawFlop(g,flop,t,p));

@@ -1,5 +1,6 @@
 /* Native PixelLab exports and selection identifiers. */
 globalThis.VBCardAssets=Object.freeze({
+ "portier": {"path":"cards/portier.png","pixelLabId":"08c1e791-6f7f-5937-b641-282b970fd1cf","job":"043fa2c7-3103-410c-92cd-fc8836aecb52"},
  "orange": {
   "path": "cards/orange.png",
   "pixelLabId": "853c0cec-55bf-5fa8-abd0-38bfae705f0c",

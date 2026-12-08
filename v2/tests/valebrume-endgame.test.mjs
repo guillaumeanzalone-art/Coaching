@@ -12,14 +12,14 @@ const roll=(values,...args)=>B.rollKillLoot({type:'boss',blop:'rouge',hp:0},15,0
 test('one distinct brick per victory, placement is idempotent and only complete statues have bonuses',()=>{
  let state=E.normalize(null)
  for(const [id,d] of Object.entries(E.statues)){
-  assert.equal(E.bonuses(state)[d.stat],0)
+  const baseline=E.bonuses(state)[d.stat]
   for(let index=0;index<d.parts;index++){
    assert.equal(E.place(state,id,index),false)
    assert.deepEqual(E.grant(state,id),{id,index})
    state=resume(state)
    assert.equal(E.place(state,id,index),true)
    assert.equal(E.place(state,id,index),false)
-   assert.equal(E.bonuses(state)[d.stat],index===d.parts-1?d.value:0)
+   assert.equal(E.bonuses(state)[d.stat],baseline+(index===d.parts-1?d.value:0))
   }
   assert.equal(E.grant(state,id),null)
   assert.equal(E.complete(resume(state),id),true)

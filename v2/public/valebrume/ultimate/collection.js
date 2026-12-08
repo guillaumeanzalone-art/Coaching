@@ -3,7 +3,7 @@
 const B=root.VBBlops,X=root.VBExpansion,U=root.VBUndead;
 const color={rose:'#ff9db7',orange:'#f2a060',ambre:'#e4b66e',cyan:'#9ddae9',bleu:'#82c5f8',vert:'#a7d18b',violet:'#cca3f5',rouge:'#ffad7e'};
 const zones={
- forest:'Forêt des Malices',crypt:'Crypte des morts-vivants',graveyard:'Cimetière maudit',cinder:'Terres de Cendre',
+ forest:'Forêt des Malices',crypt:'Catacombes oubliées',graveyard:'Profondeurs maudites',cinder:'Terres de Cendre',
  void:'Néant',nightmare:'Cauchemar',secret:'Rencontres secrètes',side:'Donjons secondaires'
 };
 const labels={
@@ -26,6 +26,16 @@ const filters=(bag,id)=>{
  return {available,socketed,total:available+socketed,known:bag.discoveredCards?.[id]===true||available+socketed>0};
 };
 function encounter(id){
+ const roster=root.VBChapterRoster;
+ const custom=roster&&Object.entries(roster.boss).find(([,v])=>v.id===id&&v.implemented&&v.hp);
+ const lava=roster?.lava[id];
+ if(custom||lava){
+  const floor=custom?Number(custom[0]):lava.first;
+  const zone=floor<=30?'crypt':floor<=45?'cinder':'void';
+  const floors=custom?[floor]:Array.from({length:lava.last-floor+1},(_,i)=>floor+i).filter(f=>!roster.custom(f));
+  const sample={chapterKind:id,type:custom?'boss':'wolf'};
+  return {zone,areas:[zone],floors,boss:!!custom,hp:root.VBEncounterHealth.hp(sample,floor),attacks:roster.attacks[id],cardId:B.cardForEnemy(sample,floor)};
+ }
  const blop=Object.hasOwn(B.colors,id),undead=Object.hasOwn(U.catalogue,id);
  const floors=Object.entries(blop?B.floors:undead?U.waves:{}).filter(([,v])=>v?.includes(id)).map(([f])=>Number(f));
  const fixed={rouge:15,jole:root.VBTwins.FLOOR,noan:root.VBTwins.FLOOR,jonathan:root.VBJonathan.CONFIG.floor,gwer:25};
@@ -71,7 +81,14 @@ function picture(id,{known=true,animated=false,card=true}={}){
  if(bg){const img=node('img','vb-collection-bg');img.src=bg;img.alt='';frame.append(img)}
  if(!known){frame.append(node('span','vb-collection-unknown','?'));return frame}
  if(!card||id!=='rose'){
-  if(root.VBBossVisuals?.skins[id]){
+  const actor=root.VBChapterArt?.assets[id];
+  if(actor){
+   const canvas=node('canvas','vb-collection-sprite');canvas.width=96;canvas.height=96;frame.append(canvas);
+   const g=canvas.getContext('2d'),start=root.performance.now();
+   const draw=t=>{if(!canvas.isConnected||!g)return;g.clearRect(0,0,96,96);const art=root.VBChapterArt;
+    if(!art.draw(g,id,'idle','south',art.sequence(id,'idle',animated?(t-start)/1000:0,true),48,83,.78)||animated)root.requestAnimationFrame(draw);};
+   root.requestAnimationFrame(draw);
+  }else if(root.VBBossVisuals?.skins[id]){
    const img=node('img','vb-collection-sprite');img.src=root.VBBossVisuals.portrait(id);img.alt='';frame.append(img);
   }else if(B.colors[id]||U.catalogue[id]||id==='gwer'||id==='cinder'){
    const canvas=node('canvas','vb-collection-sprite');canvas.width=96;canvas.height=96;frame.append(canvas);

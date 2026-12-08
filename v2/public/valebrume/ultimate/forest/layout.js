@@ -6,7 +6,7 @@ const title={glade:'La Clairière des Malices',grove:'Le Bosquet farceur',violet
 const hash=(a,b)=>{let n=(a^Math.imul(b,0x9e3779b9))>>>0;n=Math.imul(n^(n>>>16),0x7feb352d);return (n^(n>>>15))>>>0};
 const absolute=(bounds,x,y)=>[Math.round(bounds.x+x*bounds.w),Math.round(bounds.y+y*bounds.h)];
 function free(room,x,y,r){
- const b=room.forest.bounds;
+ const b=room.forest?.bounds||room.chapter.bounds;
  if(x-r<b.x||x+r>b.x+b.w||y-r<b.y||y+r>b.y+b.h)return false;
  for(const o of room.blocks){
   const dx=x-Math.max(o.x,Math.min(x,o.x+o.w)),dy=y-Math.max(o.y,Math.min(y,o.y+o.h));
@@ -17,12 +17,12 @@ function free(room,x,y,r){
 const step=16;
 const neighbors=[[1,0],[-1,0],[0,1],[0,-1]];
 function survey(room,r=20){
- const b=room.forest.bounds,cols=Math.floor(b.w/step)+1,rows=Math.floor(b.h/step)+1;
+ const geometry=room.forest||room.chapter,b=geometry.bounds,cols=Math.floor(b.w/step)+1,rows=Math.floor(b.h/step)+1;
  const pos=id=>[b.x+id%cols*step,b.y+Math.floor(id/cols)*step];
  const index=(x,y)=>Math.round((y-b.y)/step)*cols+Math.round((x-b.x)/step);
  const seen=new Set(),queue=[];
  const add=id=>{seen.add(id);queue.push(id)};
- const entry=index(...room.forest.entry);
+ const entry=index(...geometry.entry);
  if(!free(room,...pos(entry),r))return null;
  add(entry);
  for(let i=0;i<queue.length;i++){
