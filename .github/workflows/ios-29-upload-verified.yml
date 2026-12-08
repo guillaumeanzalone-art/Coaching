@@ -1,0 +1,52 @@
+name: Upload verified iOS 2.9 to App Store Connect
+on:
+  push:
+    branches: ['release/ios-2.9-upload']
+    paths: ['.github/workflows/ios-29-upload-verified.yml']
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: ios-29-verified-upload
+  cancel-in-progress: false
+jobs:
+  upload:
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    steps:
+      - name: Download exact signed control build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 48149386337 --repo "$GITHUB_REPOSITORY" --name ga-coaching-ios-2.9-run-11 --dir "$RUNNER_TEMP/verified-ipa"
+          IPA_PATH="$(find "$RUNNER_TEMP/verified-ipa" -name '*.ipa' -type f -print -quit)"
+          test -n "$IPA_PATH"
+          export IPA_PATH
+          python3 - <<'PY'
+          import zipfile, plistlib, os, re
+          with zipfile.ZipFile(os.environ['IPA_PATH']) as z:
+              names = [n for n in z.namelist() if re.fullmatch(r'Payload/[^/]+\.app/Info\.plist', n)]
+              assert len(names) == 1, names
+              p = plistlib.loads(z.read(names[0]))
+              assert p['CFBundleIdentifier'] == 'com.gacoaching.app'
+              assert p['CFBundleShortVersionString'] == '2.9'
+              print('Verified bundle:', p['CFBundleIdentifier'], 'version:', p['CFBundleShortVersionString'], 'build:', p['CFBundleVersion'])
+          PY
+          echo "IPA_PATH=$IPA_PATH" >> "$GITHUB_ENV"
+      - name: Upload signed IPA to Apple (no review submission)
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$APP_STORE_CONNECT_KEY_ID"
+          test -n "$APP_STORE_CONNECT_ISSUER_ID"
+          test -n "$APP_STORE_CONNECT_PRIVATE_KEY"
+          umask 077
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          key="$HOME/.appstoreconnect/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_ID}.p8"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$key"
+          xcrun altool --upload-app --type ios --file "$IPA_PATH" --apiKey "$APP_STORE_CONNECT_KEY_ID" --apiIssuer "$APP_STORE_CONNECT_ISSUER_ID"
