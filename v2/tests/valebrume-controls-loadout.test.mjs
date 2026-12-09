@@ -79,3 +79,21 @@ test('world music persists through ordinary fights and elites, with distinct res
   for(const id of available(floor,clear,solar))assert.match(clip(id).file,/chapter\/cinematics\/clip-\d\d\.mp4$/)
  }
 })
+
+test('all fourteen story films have distinct numbered sources and seen films leave the automatic queue',()=>{
+ const {VBCinematics:films}=load('chapter/cinematics.js')
+ const stages=[[1,false,false],[8,false,false],[15,false,false],[15,true,false],[20,false,false],[20,true,false],
+  [30,false,false],[30,true,false],[38,false,false],[38,true,false],[45,false,false],[45,false,true],[45,true,true]]
+ const ids=stages.flatMap(stage=>films.available(...stage))
+ assert.equal(new Set(ids).size,14)
+ ids.forEach((id,index)=>{
+  const {file}=films.clip(id)
+  assert.ok(file.endsWith('clip-'+String(index+1).padStart(2,'0')+'.mp4'))
+  const video=readFileSync(new URL('../public/valebrume/ultimate/'+file,import.meta.url))
+  assert.equal(video.toString('ascii',4,8),'ftyp')
+ })
+ assert.deepEqual([...films.unseen(films.available(1,false,false),['intro'])],['forest'])
+ assert.deepEqual([...films.unseen(films.available(1,false,false),{old:true})],['intro','forest'])
+ assert.equal(films.hasFloor(16),false)
+ assert.equal(films.clip('constructor'),null)
+})

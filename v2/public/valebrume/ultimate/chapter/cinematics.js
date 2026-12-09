@@ -7,6 +7,7 @@ const clips={
  portier:[10,'Alexandre Portier, le Pyromane fou'],portierWon:[11,'La dernière étincelle de Portier'],
  yannick:[12,'Yannick'],solar:[13,'Le Démon du Soleil'],solarWon:[14,'Les cendres de Yannick'],
 };
+const floors=new Set([1,8,15,20,30,38,45]);
 function available(floor,clear,solar){
  if(floor===1&&!clear)return ['intro','forest'];
  if(floor===8&&!clear)return ['violet'];
@@ -18,9 +19,12 @@ function available(floor,clear,solar){
  return [];
 }
 function clip(id){
- const entry=clips[id];if(!entry)return null;
+ const entry=Object.hasOwnProperty.call(clips,id)?clips[id]:null;if(!entry)return null;
  const [number,title]=entry;
  return {title,file:'chapter/cinematics/clip-'+String(number).padStart(2,'0')+'.mp4'};
 }
-root.VBCinematics={available,clip};
+function unseen(ids,seen){
+ return ids.filter(id=>!Array.isArray(seen)||!seen.includes(id));
+}
+root.VBCinematics={available,clip,unseen,hasFloor:floor=>floors.has(floor)};
 })(globalThis);

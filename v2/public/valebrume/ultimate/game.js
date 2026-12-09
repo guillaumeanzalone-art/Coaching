@@ -222,8 +222,8 @@ function owned(id){return !!run?.powers.has(id)}
 function rank(id){return run?.ranks[id]||0}
 const upgradeDesc={ricochet:'Rebond plus puissant (+10 % de dégâts de base).',pierce:'Une cible supplémentaire traversée / frappée.',shock:'Onde plus large de 8 px et plus puissante.',shield:'Recharge du bouclier réduite de 2 s.',split:'Projectiles ou frappes secondaires plus puissants.',frost:'Ralentissement plus long de 0,5 s.',execute:'Seuil d’exécution augmenté de 2,5 points.',heal:'Récupère 2 PV de plus après chaque salle.'}
 let modalEpoch=0;
-function showModal(title,desc,buttons){releaseCinema();if(localOpen)closeLocal();const epoch=++modalEpoch;disposeParagon?.();disposeParagon=null;jonathanDialogue=0;$('jonathan-dialogue').hidden=true;$('paragonPage').hidden=true;modal=true;resetInput();$('overlay').hidden=false;$('overlay').classList.remove('npc-overlay');const m=$('modal');m.classList.remove('camille-dialogue','camille-counter','refuge-menu','expedition-result','power-map-modal','build-pixel-panel','synergy-pixel-panel','lou-dialogue','npc-dialogue','fountain-dialogue','augment-panel','forge-panel','portal-selection','rescue-dialogue','lou-shortcuts','run-choices','power-panel','route-panel','run-event','endgame-panel','vb-workshop','vb-torment','arsenal-panel','victory-panel','vb-portal-panel','vb-codex','vb-collection-panel','skill-manager','cinema-panel');$('interaction').hidden=true;m.replaceChildren();let h=document.createElement('h2');h.textContent=title;m.append(h);let d=document.createElement('p');d.textContent=desc;m.append(d);for(const b of buttons){let btn=document.createElement('button');if(b.id)btn.dataset.action=b.id;btn.disabled=!!b.disabled;if(b.tone){btn.style.borderLeft='4px solid '+b.tone;btn.style.setProperty('--rarity',b.tone)}if(b.secondary)btn.className='secondary';if(b.illustration){const img=document.createElement('img');img.className='vb-gear-choice-icon';img.src=b.illustration;img.alt='';img.width=32;img.height=32;btn.classList.add('vb-gear-choice');btn.append(img)}let strong=document.createElement('strong');strong.textContent=b.title;btn.append(strong);if(b.desc){let small=document.createElement('small');small.textContent=b.desc;btn.append(small)}btn.onclick=()=>{if(!btn.disabled&&modal&&epoch===modalEpoch)b.fn()};m.append(btn)}}
-function closeModal(){releaseCinema();modalEpoch++;disposeParagon?.();disposeParagon=null;jonathanDialogue=0;$('jonathan-dialogue').hidden=true;$('paragonPage').hidden=true;modal=false;$('overlay').hidden=true;$('overlay').classList.remove('npc-overlay');resetInput();focusGame()}
+function showModal(title,desc,buttons){if(localOpen)closeLocal();const epoch=++modalEpoch;disposeParagon?.();disposeParagon=null;jonathanDialogue=0;$('jonathan-dialogue').hidden=true;$('paragonPage').hidden=true;modal=true;resetInput();$('overlay').hidden=false;$('overlay').classList.remove('npc-overlay');const m=$('modal');m.classList.remove('camille-dialogue','camille-counter','refuge-menu','expedition-result','power-map-modal','build-pixel-panel','synergy-pixel-panel','lou-dialogue','npc-dialogue','fountain-dialogue','augment-panel','forge-panel','portal-selection','rescue-dialogue','lou-shortcuts','run-choices','power-panel','route-panel','run-event','endgame-panel','vb-workshop','vb-torment','arsenal-panel','victory-panel','vb-portal-panel','vb-codex','vb-collection-panel','skill-manager');$('interaction').hidden=true;m.replaceChildren();let h=document.createElement('h2');h.textContent=title;m.append(h);let d=document.createElement('p');d.textContent=desc;m.append(d);for(const b of buttons){let btn=document.createElement('button');if(b.id)btn.dataset.action=b.id;btn.disabled=!!b.disabled;if(b.tone){btn.style.borderLeft='4px solid '+b.tone;btn.style.setProperty('--rarity',b.tone)}if(b.secondary)btn.className='secondary';if(b.illustration){const img=document.createElement('img');img.className='vb-gear-choice-icon';img.src=b.illustration;img.alt='';img.width=32;img.height=32;btn.classList.add('vb-gear-choice');btn.append(img)}let strong=document.createElement('strong');strong.textContent=b.title;btn.append(strong);if(b.desc){let small=document.createElement('small');small.textContent=b.desc;btn.append(small)}btn.onclick=()=>{if(!btn.disabled&&modal&&epoch===modalEpoch)b.fn()};m.append(btn)}}
+function closeModal(){modalEpoch++;disposeParagon?.();disposeParagon=null;jonathanDialogue=0;$('jonathan-dialogue').hidden=true;$('paragonPage').hidden=true;modal=false;$('overlay').hidden=true;$('overlay').classList.remove('npc-overlay');resetInput();focusGame()}
 let guestTwinLine=-1;
 function openTwinIntro(guest=false){
  const [id,line]=T.dialogue[run.twinIntroProgress]||[];
@@ -2317,7 +2317,7 @@ function expansionBossThink(e,dt){
 }
 function enemyThinkCore(e,dt){if(e.chapter){Chapter.think(e,dt,chapterArena);return}if(e.undead||e.expansionKind==='cinder'||e.gwer&&!e.nightmarePattern){monsterMotion.think(e,dt,monsterArena);return}if(e.expansionKind==='shade'&&phaseShade(e,dt))return;if(e.nightmarePattern||e.secret||e.legacyChapter&&X.bossPatterns[floor]){expansionBossThink(e,dt);return}if(e.jonathan){jonathanThink(e,dt);return}if(T.isTwin(e)){twinThink(e,dt);return}if(e.blop){G.think(e,dt,gelArena);return}e.cd-=dt;e.slow=Math.max(0,e.slow-dt);e.flash=Math.max(0,e.flash-dt);if(e.cast){e.cast.time-=dt;if(e.cast.time<=0){const c=e.cast;e.cast=null;if(c.kind==='bluezone'){hazards.push({...c,kind:'circle',life:2});effects.push({kind:'jam',x:c.x,y:c.y,r:c.radius,t:2,max:2,color:'#789bfa'});for(const a of [p,...(partner?.hp>0?[partner]:[])])if(dist(a,c)<c.radius+a.r){if(a===p)dmgPlayer(e.damage,enemyDamageType(e));else hurtPartner(e.damage,enemyDamageType(e))}}else if(c.kind==='fan'){for(let i=-c.spread;i<=c.spread;i++){let a=c.angle+i*.25;shots.push({x:e.x,y:e.y,vx:Math.cos(a)*110,vy:Math.sin(a)*110,d:e.damage,enemy:true,ttl:3,r:5})}}else{hazards.push({...c,life:.20});let danger=c.kind==='circle'?dist(p,c)<c.radius+p.r:segmentDist(p,c)<c.width+p.r;if(danger)dmgPlayer(e.damage,enemyDamageType(e));if(partner&&partner.hp>0&&(c.kind==='circle'?dist(partner,c)<c.radius+partner.r:segmentDist(partner,c)<c.width+partner.r))hurtPartner(e.damage,enemyDamageType(e))}e.cd=e.type==='boss'?(e.hp/e.max<.5?1.1:1.65):e.type==='wolf'?1.3:1.1}return}const focus=partner?.hp>0&&dist(e,partner)<dist(e,p)?partner:p;let d=dist(e,focus),v=unit(focus.x-e.x,focus.y-e.y),speed=e.speed*(e.slow?.7:1);if(e.undead==='revenant'){if(e.cd<=0&&d<125&&lineClear(e,focus)){e.cast={kind:'circle',x:focus.x,y:focus.y,radius:36,time:1.15,max:1.15};return}if(d>75)pursuit(e,v,speed,dt,focus)}else if(e.type==='boss'){if(e.cd<=0){e.phase++;let tier=Math.floor((floor-1)/5),rush=e.phase%2===0;if(rush){const len=225;e.cast=attackLine(e,v,len,21+Math.min(9,tier*2),1.05)}else e.cast={kind:'circle',x:focus.x,y:focus.y,radius:43+Math.min(15,tier*3),time:1.12,max:1.12};return}if(d>90)move(e,v.x*speed*dt,v.y*speed*dt)}else if(e.type==='wisp'){if(e.cd<=0&&d<230&&lineClear(e,focus)){e.cast={kind:'fan',x:e.x,y:e.y,angle:Math.atan2(v.y,v.x),spread:floor>=11?2:floor>=6?1:0,time:.8,max:.8};return}if(d>115||!lineClear(e,focus))pursuit(e,v,speed,dt,focus);else if(d<70)move(e,-v.x*speed*dt,-v.y*speed*dt)}else if(e.cd<=0&&d<(e.type==='wolf'?88:39)&&lineClear(e,focus)){e.cast=e.type==='wolf'?attackLine(e,v,95,13,.68):{kind:'circle',x:e.x,y:e.y,radius:29,time:.65,max:.65};return}else if(d>e.r+focus.r+4)pursuit(e,v,speed,dt,focus)}
 function segmentDist(a,c){let dx=c.tx-c.x,dy=c.ty-c.y,t=clamp(((a.x-c.x)*dx+(a.y-c.y)*dy)/(dx*dx+dy*dy||1),0,1);return hyp(a.x-c.x-dx*t,a.y-c.y-dy*t)}
-function tick(dt){if(coop?.role==='guest'||modal||rescueScene||document.hidden||localOpen&&!coop||rotationBlocked()&&!coop)return;p.hitPause=Math.max(0,(p.hitPause||0)-dt);clock+=dt;if(p.camilleScene&&camilleRoom()){advanceCamilleMassage(dt);return}if(mode==='dungeon'&&run){run.seconds=(run.seconds||0)+dt;if(run.training&&run.limit&&run.seconds>=run.limit){endTraining();return}}let d=direction();p.moving=hyp(d.x,d.y)>.13;if(save.role==='warrior'&&F.recover(p,dt,clock,{combat:combatMode()&&!clear,sanctuary:mode==='town'&&!insideHouse&&S.isSanctuary?.(p)}))masteryThought();updateRunning(p,hyp(d.x,d.y),dt);p.inv=Math.max(0,p.inv-dt);p.hit=Math.max(0,p.hit-dt);p.attack=Math.max(0,p.attack-dt);p.attackAnim=Math.max(0,(p.attackAnim||0)-dt);p.dodge=Math.max(0,p.dodge-dt);p.shieldAt=Math.max(0,p.shieldAt-dt);if(p.dash>0){p.dash-=dt;move(p,p.dx*320*dt,p.dy*320*dt);if(p.treeCharge){for(const e of enemies){if(e.hp>0&&!p.treeChargeHits.includes(e.id)&&dist(e,p)<e.r+16){p.treeChargeHits.push(e.id);hit(e,techniqueDamage('charge'),false,p,true);if(modal||clear)break}}if(p.dash<=0)p.treeCharge=false}warriorDashStep();igniteDashTrail();if(p.dash<=0){if(p.kickArmed){p.dashFollowUntil=clock+.65;p.kickArmed=false;p.kickUntil=clock+.65;p.fx=p.dx;p.fy=p.dy;p.face=(Math.round(Math.atan2(-p.dx,p.dy)/(Math.PI/4))+8)%8}warriorDashEnd();}if(modal||clear&&mode==='result')return;if(p.dash<=0&&p.paragon?.counter&&clock>=(p.counterReadyAt||0))p.counterArmed=true;if(p.dash<=0&&owned('shock')){effects.push({kind:'ring',x:p.x,y:p.y,r:62+8*(rank('shock')-1),t:.35,max:.35,color:'#a4dfcd'});for(const e of enemies){if(dist(e,p)<62+8*(rank('shock')-1)+e.r)hit(e,p.damage*(.8+.15*(rank('shock')-1)),false,p,false);if(modal||clear)return}}}else if(p.moving){move(p,d.x*p.speed*dt*(p.chapterChill>clock?.78:1)*F.moveScale(p)*(mode==='dungeon'&&clock<(p.ghostUntil||0)?1.2:1),d.y*p.speed*dt*(p.chapterChill>clock?.78:1)*F.moveScale(p)*(mode==='dungeon'&&clock<(p.ghostUntil||0)?1.2:1));p.fx=d.x;p.fy=d.y;p.face=(Math.round(Math.atan2(-d.x,d.y)/(Math.PI/4))+8)%8;p.walk+=dt*8;p.still=0}else p.still+=dt;if(owned('shield')&&p.still>=1.8&&p.shieldAt<=0)p.shield=true;
+function tick(dt){if(cinema||coop?.role==='guest'||modal||rescueScene||document.hidden||localOpen&&!coop||rotationBlocked()&&!coop)return;p.hitPause=Math.max(0,(p.hitPause||0)-dt);clock+=dt;if(p.camilleScene&&camilleRoom()){advanceCamilleMassage(dt);return}if(mode==='dungeon'&&run){run.seconds=(run.seconds||0)+dt;if(run.training&&run.limit&&run.seconds>=run.limit){endTraining();return}}let d=direction();p.moving=hyp(d.x,d.y)>.13;if(save.role==='warrior'&&F.recover(p,dt,clock,{combat:combatMode()&&!clear,sanctuary:mode==='town'&&!insideHouse&&S.isSanctuary?.(p)}))masteryThought();updateRunning(p,hyp(d.x,d.y),dt);p.inv=Math.max(0,p.inv-dt);p.hit=Math.max(0,p.hit-dt);p.attack=Math.max(0,p.attack-dt);p.attackAnim=Math.max(0,(p.attackAnim||0)-dt);p.dodge=Math.max(0,p.dodge-dt);p.shieldAt=Math.max(0,p.shieldAt-dt);if(p.dash>0){p.dash-=dt;move(p,p.dx*320*dt,p.dy*320*dt);if(p.treeCharge){for(const e of enemies){if(e.hp>0&&!p.treeChargeHits.includes(e.id)&&dist(e,p)<e.r+16){p.treeChargeHits.push(e.id);hit(e,techniqueDamage('charge'),false,p,true);if(modal||clear)break}}if(p.dash<=0)p.treeCharge=false}warriorDashStep();igniteDashTrail();if(p.dash<=0){if(p.kickArmed){p.dashFollowUntil=clock+.65;p.kickArmed=false;p.kickUntil=clock+.65;p.fx=p.dx;p.fy=p.dy;p.face=(Math.round(Math.atan2(-p.dx,p.dy)/(Math.PI/4))+8)%8}warriorDashEnd();}if(modal||clear&&mode==='result')return;if(p.dash<=0&&p.paragon?.counter&&clock>=(p.counterReadyAt||0))p.counterArmed=true;if(p.dash<=0&&owned('shock')){effects.push({kind:'ring',x:p.x,y:p.y,r:62+8*(rank('shock')-1),t:.35,max:.35,color:'#a4dfcd'});for(const e of enemies){if(dist(e,p)<62+8*(rank('shock')-1)+e.r)hit(e,p.damage*(.8+.15*(rank('shock')-1)),false,p,false);if(modal||clear)return}}}else if(p.moving){move(p,d.x*p.speed*dt*(p.chapterChill>clock?.78:1)*F.moveScale(p)*(mode==='dungeon'&&clock<(p.ghostUntil||0)?1.2:1),d.y*p.speed*dt*(p.chapterChill>clock?.78:1)*F.moveScale(p)*(mode==='dungeon'&&clock<(p.ghostUntil||0)?1.2:1));p.fx=d.x;p.fy=d.y;p.face=(Math.round(Math.atan2(-d.x,d.y)/(Math.PI/4))+8)%8;p.walk+=dt*8;p.still=0}else p.still+=dt;if(owned('shield')&&p.still>=1.8&&p.shieldAt<=0)p.shield=true;
  tickTechnique();
  if(modal||mode==='result')return;
  pendingActions.consume(clock,attemptAction);
@@ -2382,6 +2382,7 @@ function changeOptions(patch){
  }catch{notify('Préférences locales indisponibles',3)}
 }
 async function leaveValebrume(){
+ if(cinema)closeCinema();
  const active=mode==='dungeon'&&run&&!run.training;
  const loot=coop?.role==='guest'?run?.guestReward?.loot||0:run?.loot||0;
  const atRisk=active?loot-Math.floor(loot*.25):0;
@@ -2565,38 +2566,86 @@ function updateMasteryHUD(){
  thought.hidden=line<0||line>=F.thoughts.length;
  if(!thought.hidden){const span=thought.querySelector('span');if(span.textContent!==F.thoughts[line])span.textContent=F.thoughts[line]}
 }
-let cinemaVideo;
-function releaseCinema(){
- if(!cinemaVideo)return;
- cinemaVideo.pause();cinemaVideo.removeAttribute('src');cinemaVideo.load();cinemaVideo=null;
- Audio.duck(false);
-}
+const films=globalThis.VBCinematics;
+let cinema=null;
 function scenesForRoom(){
- if(mode!=='dungeon'||!run||run.side||run.nightmare||run.training||!!coop||!!rescueScene||run.rescueId)return [];
- return globalThis.VBCinematics.available(floor,clear,enemies.some(e=>e.chapterKind==='yannick'&&e.chapter?.solar));
+ if(mode!=='dungeon'||!run||run.side||run.nightmare||run.training||run.challenge||coop||localDebug)return [];
+ const solar=floor===45&&enemies.some(e=>e.chapterKind==='yannick'&&(e.chapter?.changeUntil||e.chapter?.solar));
+ return films.available(floor,clear||floor===15&&!!run.crownScene,solar);
 }
-function playScene(id){
- if(!scenesForRoom().includes(id))return;
- const {title,file}=globalThis.VBCinematics.clip(id);
- const video=document.createElement('video');video.playsInline=true;video.preload='none';video.controls=true;
- video.setAttribute('aria-label',title);
- video.muted=!save.options.music||save.options.master===0;
- video.volume=save.options.master/100*save.options.musicVolume/100;
- showModal(title,'',[{title:'Revenir au jeu',secondary:true,fn:closeModal}]);
- const panel=$('modal');panel.classList.add('cinema-panel');
- panel.insertBefore(video,panel.querySelector('button'));
- cinemaVideo=video;Audio.duck(true);video.src=file;
- video.addEventListener('ended',()=>{if(cinemaVideo===video)closeModal()});
- video.addEventListener('error',()=>{if(cinemaVideo===video){closeModal();notify('Cette vidéo est indisponible.',3)}});
- void video.play().catch(()=>{});
+function releaseCinemaVideo(){
+ const video=cinema.video;
+ cinema.video=null;cinema.resume=false;
+ if(!video)return;
+ video.pause();video.removeAttribute('src');video.load();
+ $('cinemaMedia').replaceChildren();
 }
-function openScenes(){
- const ids=scenesForRoom();
- if(ids.length===1){playScene(ids[0]);return}
- if(ids.length)showModal('Scènes de Valebrume','',[
-  ...ids.map(id=>({title:globalThis.VBCinematics.clip(id).title,fn:()=>playScene(id)})),
-  {title:'Revenir au jeu',secondary:true,fn:closeModal},
- ]);
+function closeCinema(){
+ if(!cinema)return;
+ const focus=cinema.focus;
+ releaseCinemaVideo();cinema=null;$('cinemaOverlay').hidden=true;Audio.duck(false);
+ if(focus?.isConnected&&!focus.closest('[hidden]'))focus.focus({preventScroll:true});
+ else if(modal)$('modal').querySelector('button:not(:disabled)')?.focus();
+ else focusGame();
+}
+function finishScene(){
+ if(!cinema)return;
+ if(cinema.automatic&&cinema.owner===run){
+  run.filmsSeen.push(cinema.id);
+  persist(false);
+ }
+ releaseCinemaVideo();
+ nextScene();
+}
+async function playCinemaVideo(video,allowMutedFallback=true){
+ $('cinemaPlay').hidden=true;
+ try{await video.play()}catch(error){
+  if(cinema?.video!==video||document.hidden||error.name==='AbortError')return;
+  if(allowMutedFallback&&!video.muted&&error.name==='NotAllowedError'){
+   video.muted=true;$('cinemaSound').hidden=false;
+   await playCinemaVideo(video,false);
+  }else{
+   $('cinemaStatus').hidden=true;$('cinemaPlay').hidden=false;
+  }
+ }
+}
+function nextScene(){
+ const id=cinema.queue.shift();
+ if(!id){closeCinema();return}
+ const {title,file}=films.clip(id),video=document.createElement('video');
+ cinema.id=id;cinema.video=video;
+ video.playsInline=true;video.setAttribute('playsinline','');
+ video.setAttribute('aria-label',title);video.preload='metadata';video.controls=true;
+ const volume=save.options.master/100*save.options.musicVolume/100;
+ video.volume=volume;video.muted=!save.options.music||volume===0;
+ $('cinemaTitle').textContent=title;
+ $('cinemaSound').hidden=true;
+ const status=$('cinemaStatus');
+ status.textContent='Chargement de la cinématique…';status.hidden=false;
+ $('cinemaMedia').replaceChildren(video);
+ video.addEventListener('playing',()=>{if(cinema?.video===video)status.hidden=true});
+ video.addEventListener('ended',()=>{if(cinema?.video===video)finishScene()});
+ video.addEventListener('error',()=>{
+  if(cinema?.video!==video)return;
+  finishScene();notify('Cette cinématique est indisponible.',3);
+ });
+ video.src=file;
+ void playCinemaVideo(video);
+}
+function openScenes(ids=scenesForRoom(),automatic=false){
+ if(cinema||!ids.length)return;
+ if(automatic&&!Array.isArray(run.filmsSeen))run.filmsSeen=[];
+ cinema={owner:run,floor,focus:document.activeElement,queue:[...ids],automatic};
+ resetInput();$('cinemaOverlay').hidden=false;$('cinemaSkip').focus({preventScroll:true});
+ Audio.duck(true);nextScene();
+}
+function syncCinema(){
+ if(cinema){
+  if(cinema.owner!==run||cinema.floor!==floor||mode!=='dungeon')closeCinema();
+  return;
+ }
+ if(mode!=='dungeon'||!films.hasFloor(floor)||localOpen||document.hidden||rotationBlocked())return;
+ openScenes(films.unseen(scenesForRoom(),run?.filmsSeen),true);
 }
 function updateHUD(){
  const cinema=$('cinemaCue');
@@ -2804,12 +2853,11 @@ releaseControls.push(controls.pointer(joystick,{
 window.addEventListener('resize',()=>{stickRect=null});
 function gameKey(e){const key=typeof e.key==='string'?e.key:'';if(e.code==='KeyJ')return 'j';if(e.code==='KeyK')return 'k';return key.length===1?key.toLowerCase():key}
 function gameKeyDown(e){
- const k=gameKey(e);if(localOpen){if(k==='Escape'&&!e.repeat){e.preventDefault();closeLocal()}return}if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.target?.closest?.('input,textarea,select,[contenteditable="true"]'))return;
+ const k=gameKey(e);if(cinema){if(k==='Escape'&&!e.repeat){e.preventDefault();finishScene()}return}if(localOpen){if(k==='Escape'&&!e.repeat){e.preventDefault();closeLocal()}return}if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.target?.closest?.('input,textarea,select,[contenteditable="true"]'))return;
  if(modal){
   if(k==='Escape'&&!e.repeat){
    const panel=$('modal');
    if(panel.classList.contains?.('route-panel')){e.preventDefault();closeRoutePanel()}
-   else if(panel.classList.contains?.('cinema-panel')){e.preventDefault();closeModal()}
    else if(panel.classList.contains?.('vb-portal-panel')){e.preventDefault();closeModal()}
   }
   return;
@@ -2821,8 +2869,18 @@ function gameKeyDown(e){
 function gameKeyUp(e){const k=gameKey(e);keys.delete(k);if(k==='j'||k==='k')attackChargeAt=null}
 function focusGame(){if(modal)return;try{window.focus();canvas.focus({preventScroll:true})}catch{canvas.focus?.()}}
 window.addEventListener('keydown',gameKeyDown,true);window.addEventListener('keyup',gameKeyUp,true);
-$('cinemaCue').onclick=openScenes;
-document.addEventListener('visibilitychange',()=>{if(document.hidden)cinemaVideo?.pause()});
+$('cinemaCue').onclick=()=>openScenes();
+$('cinemaSkip').onclick=finishScene;
+$('cinemaPlay').onclick=()=>{if(cinema?.video)void playCinemaVideo(cinema.video)};
+$('cinemaSound').onclick=()=>{
+ if(!cinema?.video)return;
+ cinema.video.muted=false;$('cinemaSound').hidden=true;void playCinemaVideo(cinema.video,false);
+};
+document.addEventListener('visibilitychange',()=>{
+ if(!cinema?.video)return;
+ if(document.hidden){cinema.resume=!cinema.video.paused;cinema.video.pause()}
+ else if(cinema.resume){cinema.resume=false;void playCinemaVideo(cinema.video)}
+});
 $('buffButton').onclick=()=>{
  const status=$('heroEffects');status.hidden=!status.hidden;
  $('buffButton').setAttribute('aria-expanded',String(!status.hidden));
@@ -2928,7 +2986,7 @@ function scheduleAutosave(){
  if(window.requestIdleCallback)window.requestIdleCallback(write,{timeout:500});
  else window.setTimeout(write,0);
 }
-const manual=new URLSearchParams(location.search).get('test')==='1';let lastHUD=0,lastSave=0;function frame(t){let dt=Math.min(.05,(t-last)/1000||.016);last=t;if(!document.hidden)updateMusic(t/1000);tick(dt);advanceSouls(dt);draw();if(t-lastHUD>100){updateHUD();lastHUD=t}if(mode==='dungeon'&&!run?.training&&!coop&&t-lastSave>1500){lastSave=t;scheduleAutosave()}requestAnimationFrame(frame)}const previous=save.resume;if(lootPreview){openLootPreview()}else if(localDebug==='forest'){openForestPreview()}else if(localDebug==='amore'){openAmorePreview()}else if(!restoreRun(previous)){town();if(previous!=null){try{localStorage.setItem(KEY+'-invalid-resume',JSON.stringify(previous))}catch{}notify('Expédition illisible · retour au refuge, progression permanente conservée.',6)}}persist();if(isLucineLesson()&&!modal&&!run.lessonPractice)lucineLessonPanel();if(!manual)requestAnimationFrame(frame);else draw();
+const manual=new URLSearchParams(location.search).get('test')==='1';let lastHUD=0,lastSave=0;function frame(t){let dt=Math.min(.05,(t-last)/1000||.016);last=t;if(!document.hidden)updateMusic(t/1000);syncCinema();tick(dt);if(!cinema)advanceSouls(dt);draw();if(t-lastHUD>100){updateHUD();lastHUD=t}if(mode==='dungeon'&&!run?.training&&!coop&&t-lastSave>1500){lastSave=t;scheduleAutosave()}requestAnimationFrame(frame)}const previous=save.resume;if(lootPreview){openLootPreview()}else if(localDebug==='forest'){openForestPreview()}else if(localDebug==='amore'){openAmorePreview()}else if(!restoreRun(previous)){town();if(previous!=null){try{localStorage.setItem(KEY+'-invalid-resume',JSON.stringify(previous))}catch{}notify('Expédition illisible · retour au refuge, progression permanente conservée.',6)}}persist();if(isLucineLesson()&&!modal&&!run.lessonPractice)lucineLessonPanel();if(!manual)requestAnimationFrame(frame);else draw();
 // Optional test harness only on ?test=1. Uses the same simulation/input methods, never grants damage or loot.
 if(new URLSearchParams(location.search).get('test')==='1')window.__vb={state:()=>({mode,floor,clock,modal,clear,p:{...p},enemies:enemies.map(e=>({...e})),trap,shots:shots.filter(s=>s.enemy).map(s=>({...s})),blocks:room?.blocks||[],doors:exitDoors(),run:run?{...run,powers:[...run.powers]}:null,save:{...save},target:interactTarget,atlasOK,storageOK}),move:(x,y)=>{testMove={x,y}},step:(n=1,paint=true)=>{for(let i=0;i<n&&!modal;i++)tick(1/60);if(paint){draw();updateHUD()}},dodge,interact,free,lineClear,attack:requestBasicAttack};
 })();

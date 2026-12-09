@@ -1,5 +1,11 @@
 # Historique des modifications
 
+## 9 décembre 2026 · Lancement automatique des films
+
+- Les 14 MP4 originaux se lancent aux moments prévus dans les expéditions solo du Donjon Ultime. Une nouvelle expédition joue l’introduction, puis La Forêt des Malices. Les autres films accompagnent les boss, leurs défaites, le vol de la couronne et la transformation de Yannick.
+- Le bouton Passer et la touche Échap écourtent la scène. Les films déjà vus ou passés restent mémorisés dans l’expédition. Le bouton Voir la scène permet de les revoir.
+- Chaque fichier intégré correspond exactement au MP4 fourni dans l’archive WeTransfer. Dans Edge, les 14 films ont été lus dans le moteur, avec vérification du lancement depuis le portail, de la fin de lecture, du passage manuel, de la reprise et des dialogues conservés. [Capture de l’introduction](docs/screenshots/cinematique-introduction.png)
+
 ## 9 décembre 2026 · Commandes, Lucine et salles du Donjon Ultime
 
 - Captures tactiles indépendantes pour le joystick, l’attaque, l’esquive et la technique. Esquive et technique bénéficient d’une mémoire d’entrée courte. Le hitstop ne fige plus la simulation. La Frappe sismique touche après 270 ms, à la position réelle d’Anzalone.

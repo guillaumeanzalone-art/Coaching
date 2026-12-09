@@ -70,6 +70,7 @@ Pour renouveler les vues d’interface, utiliser un profil QA local. Remplacer l
 Captures du Donjon Ultime dans Edge, en paysage 844 × 390, sur un profil fictif isolé. Les Jumeaux ont été testés avec un pilote de combat utilisant les frappes du moteur.
 
 - [Tutoriel de Lucine terminé](lucine-tutoriel-termine.png)
+- [Film d’introduction déclenché depuis le portail](cinematique-introduction.png)
 - [Victoire sur les Jumeaux](jumeaux-victoire-combat.png)
 - [Vidéo de Portier ouverte dans le jeu](portier-video-narrative.png)
 - [Vestibule des veilleurs](catacombes-vestibule.png)
