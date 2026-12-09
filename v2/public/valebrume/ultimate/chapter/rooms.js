@@ -2,27 +2,27 @@
 'use strict';
 const tileDefs=root.VBChapterTiles;
 const A=root.VBChapterArt;
-const decorations={coffin:'../dungeon-art/crypt-coffin.png',altar:'../dungeon-art/gwer-altar.png',rock:'fx/rock.png'};
-const sizes=[[352,304],[384,320],[416,336],[448,352]];
-const entrances={20:'Crypte des Jumeaux',30:'Sanctuaire du Gwerotaur',38:'Fournaise du Pyromane',45:'Sanctuaire du Zénith'};
+const decorations={coffin:'../dungeon-art/crypt-coffin.png',altar:'../dungeon-art/gwer-altar.png',rock:'fx/rock.png',pillar:'../forest/pillar.png',obelisk:'../forest/crystal.png'};
+const arenas=new Set([20,30,38,45]);
 const navigation=new Map();
 function enabled(f){return f>=16&&f<=45;}
-function build(f,seed,classic,elite){
- const dedicated=Object.prototype.hasOwnProperty.call(entrances,f),wIndex=elite?3:(f+seed>>>0)%sizes.length;
- const [w,h]=dedicated?(f===20?[432,336]:[480,368]):sizes[wIndex];
+function build(f,seed,elite,open=false){
+ const [name,width,height,plan]=root.VBChapterRoomPlans[f],dedicated=arenas.has(f);
+ const mirror=!dedicated&&((seed>>>0)%2===1),wide=elite&&!dedicated;
+ const w=width+(wide?32:0),h=height;
  const b={x:180-w/2,y:108,w,h};
- const point=(x,y)=>[Math.round(b.x+(x-22)*w/316),Math.round(b.y+(y-108)*h/292)];
- let blocks=dedicated?[{x:b.x+44,y:220,w:32,h:48,wall:true},{x:b.x+w-76,y:266,w:32,h:48,wall:true}]
-  :classic.blocks.map(o=>{const [x,y]=point(o.x,o.y);return {...o,x,y:Math.max(y,165),w:Math.round(o.w*w/316),h:Math.round(o.h*h/292)};});
- const lava=f>=31;
- if(lava)blocks=blocks.map(o=>({...o,lava:!o.wall&&f!==45}));
- const props=blocks.filter(o=>!o.lava&&o.x>b.x+30&&o.x+o.w<b.x+b.w-30)
-  .map(o=>({x:o.x+o.w/2,y:o.y+o.h,key:lava?'rock':'coffin',w:Math.min(52,o.w+9)}));
+ const props=[];
+ const blocks=(open?[]:plan).map(([left,top,w,h,key])=>{
+  const x=180+(mirror?-left-w:left),y=b.y+top;
+  if(decorations[key])props.push({x:x+w/2,y:y+h,key,w:Math.min(72,w+12)});
+  return {x,y,w,h,wall:key==='wall'||key==='pillar'||key==='obelisk',lava:key==='pool'};
+ });
  if(f===30)props.push({x:180,y:119,key:'altar',w:64});
  const variant=f>=31?'lava':f>=21?'depths':f===20?'crypt':'catacomb';
- const phase=f>=39?'Forteresse solaire':lava?'Cavernes incandescentes':f>=21?'Profondeurs maudites':'Cryptes oubliées';
- return {id:'chapter-'+f+'-'+classic.id+'-'+w,layout:classic.layout,mapArt:'chapter',name:entrances[f]||phase+' · '+classic.name,blocks,
-  spawn:classic.spawn.map(v=>point(...v)),chapter:{bounds:b,entry:[180,b.y+h-36],variant,props,solar:f>=39&&f<=45}};
+ const phase=f>=39?'Forteresse solaire':f>=31?'Cavernes incandescentes':f>=21?'Profondeurs maudites':'Cryptes oubliées';
+ const layout='chapter-plan-'+f;
+ return {id:layout+'-'+w+'-'+Number(mirror)+(open?'-open':''),layout,mapArt:'chapter',name:dedicated?name:phase+' · '+name,blocks,
+  spawn:[],chapter:{bounds:b,entry:[180,b.y+h-36],variant,props,solar:f>=39&&f<=45}};
 }
 function slots(room){
  const G=root.VBForestLayout;
@@ -39,26 +39,21 @@ function slots(room){
  return seen.length===10?{...room,spawn:seen}:null;
 }
 function layout(f,seed,previous,elite=false){
- for(let i=0;i<5;i++){
-  const classic=root.VBDungeonLayouts.layout(f,(seed+Math.imul(i,2654435761))>>>0,previous,elite);
-  const room=slots(build(f,seed,classic,elite));
-  if(room)return room;
- }
- const fallback={id:'open',layout:'ouverte',name:'Esplanade',blocks:[],spawn:[]};
- const room=slots(build(f,seed,fallback,elite));
+ const room=slots(build(f,seed,elite))||slots(build(f,seed,elite,true));
  if(!room)throw Error('Aucun plan jouable pour l’étage '+f);
  return room;
 }
-let cache;
+const layers=new Map();
 function preload(f){
  if(!enabled(f))return;
  for(const key of f>=31?['lava']:['catacomb','depths','crypt'])A.image('terrain/'+key+'.png');
  for(const file of Object.values(decorations))A.image(file);
 }
-function ground(g,room,camera,transformed=false){
+const layerPad=64;
+function groundLayer(room){
  const {bounds:b,variant,solar}=room.chapter,d=tileDefs[variant],source=A.image('terrain/'+variant+'.png');
- const pad=64,key=room.id+':'+Number(A.ready(source)||0);
- if(cache?.key!==key){
+ const pad=layerPad,key=room.id+':'+Number(A.ready(source)||0);
+ if(!layers.has(key)){
   const layer=root.document.createElement('canvas'),s=d.size;
   layer.width=b.w+2*pad;layer.height=b.h+2*pad;
   const ctx=layer.getContext('2d');ctx.imageSmoothingEnabled=false;
@@ -76,13 +71,21 @@ function ground(g,room,camera,transformed=false){
    }
   }
   if(solar){ctx.fillStyle='#ffae3720';ctx.fillRect(pad,pad,b.w,b.h);}
-  cache={key,layer};
+  if(layers.size>=4)layers.delete(layers.keys().next().value);
+  layers.set(key,layer);
  }
+ return layers.get(key);
+}
+function warm(f,seed,elite){
+ if(enabled(f))groundLayer(layout(f,seed,null,elite));
+}
+function ground(g,room,camera,transformed=false){
+ const {bounds:b,variant}=room.chapter;
  if(camera){
   g.fillStyle=variant==='lava'?'#211a20':'#191821';
   g.fillRect(camera.left,camera.top,camera.right-camera.left,camera.bottom-camera.top);
  }
- g.drawImage(cache.layer,b.x-pad,b.y-pad);
+ g.drawImage(groundLayer(room),b.x-layerPad,b.y-layerPad);
  if(transformed){
   g.fillStyle='#ffe3a82b';g.fillRect(b.x,b.y,b.w,b.h);
  }
@@ -93,5 +96,5 @@ function prop(g,o,p){
  g.save();if(p.y<o.y&&p.y>o.y-h&&Math.abs(p.x-o.x)<o.w/2)g.globalAlpha=.55;
  g.drawImage(img,Math.round(o.x-o.w/2),Math.round(o.y-h),o.w,h);g.restore();
 }
-root.VBChapterRooms={enabled,layout,preload,ground,prop};
+root.VBChapterRooms={enabled,layout,preload,warm,ground,prop};
 })(globalThis);

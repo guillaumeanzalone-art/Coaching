@@ -2,7 +2,7 @@
 (function(root){
 'use strict';
 const FLOOR=20;
-const CONFIG={jole:{name:'Joé',hp:100,damage:8,speed:37,r:16,first:1.15,cooldown:2.5},noan:{name:'Noan',hp:100,damage:12,speed:45,r:16,first:2.3,cooldown:2.7}};
+const CONFIG={jole:{name:'Joé',hp:100,damage:10,speed:54,r:16,first:1.15,cooldown:1.65},noan:{name:'Noan',hp:100,damage:14,speed:61,r:16,first:1.95,cooldown:1.8}};
 const dialogue=[
  ['jole','Tu sais que je suis extrêmement riche ?'],
  ['jole',"Enfin… techniquement. Parce qu'Orangecoca me prend tout."],
@@ -82,8 +82,8 @@ const defaultArena={x:22,y:108,w:316,h:292};
 function circle(x,y,radius,food,b){
  return {kind:'circle',x:Math.max(b.x+24,Math.min(b.x+b.w-24,x)),y:Math.max(b.y+24,Math.min(b.y+b.h-26,y)),radius,food};
 }
-function pick(actor, duoCount, hasPartner){
- if(hasPartner&&(duoCount===4||duoCount===9||duoCount>9&&(duoCount-9)%7===0))return duoCount===4?'airlift':'bankruptcy';
+function pick(actor, duoCount, hasPartner, secondPhase=false){
+ if(hasPartner&&(duoCount===2||duoCount===4||duoCount===9||duoCount>9&&(duoCount-9)%(secondPhase?4:6)===0))return duoCount===2||duoCount===4?'airlift':'bankruptcy';
  const list=order[actor.twin];
  let id=list[(actor.patternIndex||0)%list.length];
  actor.patternIndex=(actor.patternIndex||0)+1;

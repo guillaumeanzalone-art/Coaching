@@ -112,7 +112,7 @@ function guard(app){
  });
  app.addEventListener('touchstart',e=>{
   // Older WebViews can cancel both pointers when a second finger joins a native gesture.
-  const control=e.target?.closest?.('#stick,#basicAttack');
+  const control=e.target?.closest?.('#stick,#basicAttack')||e.target?.closest?.('#activeSkill,#dodge');
   if(control||e.touches.length>1&&e.target?.id==='game')e.preventDefault();
  },{passive:false});
 }

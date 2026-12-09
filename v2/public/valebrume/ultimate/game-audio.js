@@ -1,12 +1,13 @@
 (function(root){
 'use strict';
-let context,master,musicGain,sfxGain,lastHit=-10,allowed=false,hidden=false;
+let context,master,musicGain,sfxGain,allowed=false,hidden=false,resuming=false,voices=0,ducked=false;
 let current=null,fading=null,desired,playedCue,clock=0,fadeAt=0;
 const fadeSeconds=.65;
+const recentEffects=new Map();
 let options={music:true,sfx:true,master:85,musicVolume:65,sfxVolume:85};
 function update(){
  if(context){
-  for(const [node,value] of [[master,options.master],[musicGain,options.music?options.musicVolume:0],[sfxGain,options.sfx?options.sfxVolume:0]]){
+  for(const [node,value] of [[master,options.master],[musicGain,options.music&&!ducked?options.musicVolume:0],[sfxGain,options.sfx&&!ducked?options.sfxVolume:0]]){
    node.gain.setValueAtTime(value/100,context.currentTime);
   }
  }
@@ -16,8 +17,11 @@ function update(){
 function volume(deck){
  if(!deck)return;
  const value=deck.mix*deck.track.volume;
- if(deck.gain)deck.gain.gain.setValueAtTime(value,context.currentTime);
- else deck.audio.volume=Math.max(0,Math.min(1,value*options.musicVolume*options.master/10000));
+ const target=deck.gain?value:ducked?0:Math.max(0,Math.min(1,value*options.musicVolume*options.master/10000));
+ if(deck.volume===target)return;
+ deck.volume=target;
+ if(deck.gain)deck.gain.gain.setValueAtTime(target,context.currentTime);
+ else deck.audio.volume=target;
 }
 function release(deck){
  if(!deck)return;
@@ -41,7 +45,9 @@ function createTrack(track){
  volume(deck);return deck;
 }
 function play(deck){
- if(deck?.audio.paused&&!deck.audio.ended)void deck.audio.play()?.catch(()=>{});
+ if(!deck?.audio.paused||deck.audio.ended||deck.playing)return;
+ deck.playing=true;
+ Promise.resolve(deck.audio.play()).catch(()=>{}).finally(()=>{deck.playing=false});
 }
 function ensureContext(){
  const Audio=root.AudioContext||root.webkitAudioContext;
@@ -51,7 +57,10 @@ function ensureContext(){
    context=new Audio();master=context.createGain();musicGain=context.createGain();sfxGain=context.createGain();
    musicGain.connect(master);sfxGain.connect(master);master.connect(context.destination);update();
   }
-  if(context.state==='suspended'||context.state==='interrupted')void context.resume().catch(()=>{});
+  if(!resuming&&(context.state==='suspended'||context.state==='interrupted')){
+   resuming=true;
+   void context.resume().catch(()=>{}).finally(()=>{resuming=false});
+  }
   return context.state==='running';
  }catch{return false}
 }
@@ -61,14 +70,16 @@ function unlock(){
  return context?.state==='running';
 }
 function voice(channel,hz,duration,volume,end=hz,delay=0,wave='sine'){
+ if(voices>=10)return;
  const oscillator=context.createOscillator(),gain=context.createGain(),start=context.currentTime+delay;
+ voices++;
  oscillator.type=wave;
  oscillator.frequency.setValueAtTime(hz,start);
  oscillator.frequency.exponentialRampToValueAtTime(end,start+duration);
  gain.gain.setValueAtTime(volume,start);
  gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
  oscillator.connect(gain);gain.connect(channel);
- oscillator.onended=()=>{oscillator.disconnect?.();gain.disconnect?.()};
+ oscillator.onended=()=>{voices--;oscillator.disconnect?.();gain.disconnect?.()};
  oscillator.start(start);oscillator.stop(start+duration);
 }
 const notes={
@@ -76,11 +87,14 @@ const notes={
  kill:[130,.16,.045],dodge:[350,.11,.04],loot:[740,.22,.055],active:[420,.24,.055],death:[95,.45,.06],
  room:[620,.23,.05],hurt:[118,.13,.048],projectile:[280,.08,.024],level:[780,.22,.055],menu:[470,.07,.027]
 };
-function tone(type,clock=0){
- if(!options.sfx||!allowed||!ensureContext()||type==='hit'&&clock>=lastHit&&clock-lastHit<.09)return;
- if(type==='hit')lastHit=clock;
+function tone(type){
+ if(!options.sfx||!allowed||!ensureContext())return;
+ const now=context.currentTime,last=recentEffects.get(type)??-Infinity;
+ if(now-last<(type==='hit'?.09:.055))return;
+ recentEffects.set(type,now);
  const [hz,length,amp]=notes[type]||notes.hit;
  voice(sfxGain,hz,length,amp,hz*(type==='death'||type==='hurt'?.5:1.25),0,['hit','punch','heavy','hurt'].includes(type)?'triangle':'sine');
+ if(type==='crit')voice(sfxGain,880,.13,.035,1320,.028,'triangle');
 }
 function music(cue,time){
  desired=cue;clock=time;
@@ -89,12 +103,19 @@ function music(cue,time){
   const track=root.VBMusicCatalog?.catalog[cue];playedCue=cue;
   if(current&&track?.path===current.track.path){
    current.track=track;current.audio.loop=track.loop;
+  }else if(playedCue===null&&current?.track.id==='sixtyseven'){
+   cut();
   }else{
    release(fading);fading=current;if(fading)fading.fadeFrom=fading.mix;
    current=track?createTrack(track):null;fadeAt=time;
    play(current);
   }
  }
+ advance(time);
+}
+function advance(time){
+ clock=time;
+ if(!allowed||hidden||!options.music||!fading&&(!current||current.mix===1))return;
  const phase=Math.min(1,Math.max(0,(time-fadeAt)/fadeSeconds));
  if(current){current.mix=phase;volume(current);}
  if(fading){
@@ -106,10 +127,11 @@ function suspend(){
  hidden=true;current?.audio.pause();release(fading);fading=null;
  if(context?.state==='running')void context.suspend().catch(()=>{});
 }
-function resume(){hidden=false;if(allowed){ensureContext();play(current);}}
+function resume(){hidden=false;if(allowed){ensureContext();music(desired,clock);play(current);}}
 function preferences(value){
  const enabled=options.music;options={...options,...value};update();
  if(!enabled&&options.music){playedCue=undefined;music(desired,clock);}
 }
-root.VBGameAudio={options:preferences,tone,music,unlock,suspend,resume,cut};
+function duck(value){if(ducked!==value){ducked=value;update()}}
+root.VBGameAudio={options:preferences,tone,music,advance,unlock,suspend,resume,cut,duck};
 })(globalThis);

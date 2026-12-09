@@ -8,7 +8,7 @@ const app=vm.createContext({})
 // Older Android WebViews do not provide these built-ins.
 vm.runInContext('delete Array.prototype.findLast; delete Object.hasOwn',app)
 for(const file of ['chapter/roster.js','chapter/animations.js','chapter/terrain.js','chapter/art.js','chapter/combat.js',
- 'chapter/rooms.js','dungeon-layouts.js','forest/layout.js','chapter/music.js','blops.js']){
+ 'chapter/room-plans.js','chapter/rooms.js','dungeon-layouts.js','forest/layout.js','chapter/music.js','blops.js']){
  vm.runInContext(readFileSync(new URL(file,folder),'utf8'),app,{filename:file})
 }
 const R=app.VBChapterRoster,C=app.VBChapterCombat,Art=app.VBChapterArt,Rooms=app.VBChapterRooms
@@ -41,12 +41,14 @@ test('catacomb and lava layouts keep gates and spawn areas connected across seed
    assert.equal(JSON.stringify(room),JSON.stringify(Rooms.layout(f,seed,previous,elite)))
    const check=app.VBForestLayout.survey(room,18)
    assert.ok(check,'Unreachable gate on '+room.id)
+   assert.ok(!room.id.endsWith('-open'),room.id)
+   assert.ok(room.chapter.props.length>=1,room.id)
    for(const [x,y] of room.spawn)assert.ok(check.has(x,y)&&app.VBForestLayout.free(room,x,y,20),room.id)
    shapes.add(room.layout);sizes.add(room.chapter.bounds.w)
    previous=room.layout
   }
  }
- assert.equal(shapes.size,15);assert.ok(sizes.size>=4)
+ assert.equal(shapes.size,30);assert.ok(sizes.size>=4)
  for(let f=31;f<=45;f++)for(const elite of [false,true])for(const id of R.wave(f,elite,f*41)){
   assert.ok(f>=R.lava[id].first&&f<=R.lava[id].last)
  }

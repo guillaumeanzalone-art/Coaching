@@ -46,8 +46,8 @@ test('boss, optional and endless budgets are separate, and death survives migrat
 })
 
 test('both twins have separate health pools and their atlases match the locked pose at release', () => {
-  assert.equal(health.hp({type:'boss',twin:'jole'},20),250)
-  assert.equal(health.hp({type:'boss',twin:'noan'},20),365)
+  assert.equal(health.hp({type:'boss',twin:'jole'},20),520)
+  assert.equal(health.hp({type:'boss',twin:'noan'},20),675)
   assert.notEqual(art.portrait('jole'),art.portrait('noan'))
   for (const [id,patterns] of [['jole',['squadron','gold','storm','circle']],['noan',['rain','delivery','buffet','debt','thanksgiving']]]) {
     for (const [key,clip] of Object.entries(clips[id])) {

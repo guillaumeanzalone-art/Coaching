@@ -173,18 +173,18 @@ test('twins: both death orders, no healing or repeated rage, both dead same tick
 test('twins: warnings lock the position and rage only affects upcoming waves',()=>{
  const {T}=setup(),a=T.create('jole',1,100,180),b=T.create('noan',2,250,180),p={x:180,y:300}
  const c=T.stage(a,p,'squadron',0,()=>true);assert.equal(c.time,.86);assert.equal(c.zones.length,3)
- b.hp=0;T.resolveRage([a,b]);assert.equal(c.damage,8);
- const rage=T.stage(a,p,'squadron',0,()=>true);assert.equal(rage.zones.length,5);assert.equal(rage.damage,12)
+ b.hp=0;T.resolveRage([a,b]);assert.equal(c.damage,T.CONFIG.jole.damage);
+ const rage=T.stage(a,p,'squadron',0,()=>true);assert.equal(rage.zones.length,5);assert.equal(rage.damage,T.CONFIG.jole.damage*1.5)
  const burger=T.stage(T.create('noan',3,250,180),p,'rain',0,()=>true);p.x=220;p.y=320
- assert.equal(burger.zones[0].x,180);assert.equal(burger.zones[0].y,300);assert.equal(burger.damage,12)
+ assert.equal(burger.zones[0].x,180);assert.equal(burger.zones[0].y,300);assert.equal(burger.damage,T.CONFIG.noan.damage)
 })
 test('live tick: both elimination orders and simultaneous death release loot only after both die',()=>{
  for(const first of [0,1]){
- const fixture=setup(),{t,H}=fixture;t.begin();t.loadFloor(20);acceptTwinIntro(fixture);let s=t.state(),a=s.enemies[first],b=s.enemies[1-first],essence=s.save.essence
+ const fixture=setup(),{t,H,T}=fixture;t.begin();t.loadFloor(20);acceptTwinIntro(fixture);let s=t.state(),a=s.enemies[first],b=s.enemies[1-first],essence=s.save.essence
  assert.equal(a.hp,H.config.twins[a.twin]);assert.equal(b.hp,H.config.twins[b.twin]);assert.ok(s.enemies[0].cd<s.enemies[1].cd)
  b.hp=37;t.hit(a,1000,false);assert.equal(s.save.essence,essence);assert.equal(b.enraged,false)
- t.tick(.016);assert.equal(b.enraged,true);assert.equal(b.damage,first===0?24:16);assert.equal(b.hp,37);assert.equal(t.state().run.loot,0)
- t.tick(.016);assert.equal(b.damage,first===0?24:16)
+ t.tick(.016);assert.equal(b.enraged,true);assert.equal(b.damage,2*T.CONFIG[b.twin].damage);assert.equal(b.hp,37);assert.equal(t.state().run.loot,0)
+ t.tick(.016);assert.equal(b.damage,2*T.CONFIG[b.twin].damage)
  t.hit(b,1000,false);t.tick(.016);assert.equal(t.state().run.loot,0)
  for(let i=0;i<80;i++)t.tick(1/60);
  assert.ok(t.state().run.loot>0);assert.ok(t.state().save.essence>essence)

@@ -7,7 +7,7 @@ const config={
  expansion:{cinder:153,demon:106,flare:97,hollow:186,shade:137,prism:119},
  common:{slime:36,wolf:46,wisp:34,boss:410},
  bosses:{8:520,15:760,25:1680,30:3280,35:2220,40:2420,45:2630,50:2840,55:3050,60:3260,65:3480,70:3650,75:3820},
- twins:{jole:250,noan:365},
+ twins:{jole:520,noan:675},
  secret:{sentinel:[385,7,6],oracle:[665,9,16]},
  side:{grove:590,crypt:1120,rift:1740},
  ordinary:{growth:.009,cap:.36,anchors:{blop:1,undead:11,cinder:31,void:46,other:1}},
@@ -57,5 +57,5 @@ function apply(e,floor,options,preserve=false){
  e.hp=ratio<=0?0:Math.min(e.max,Math.max(1,Math.round(e.max*ratio)));
  return e;
 }
-root.VBEncounterHealth={version:1,config,hp,apply};
+root.VBEncounterHealth={version:2,config,hp,apply};
 })(globalThis);

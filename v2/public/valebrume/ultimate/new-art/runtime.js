@@ -80,6 +80,7 @@ function drawAnchoredSword(g,p,x,y,anchor){
 function hasAnimation(k){const im=animSheets[k];return ready(im)&&im.naturalWidth===96*animCounts[k]&&im.naturalHeight===768}
 const live=(a,t)=>a&&a.duration>0&&t>=a.at&&t<a.at+a.duration;
 function animationPose(p,t,still=false){
+ if(p.animAttack?.poseUntil>t)t=p.animAttack.poseAt;
  let kind='idle',face=p.face||0,progress=0;
  const a=p.animAttack,c=comboInfo(p,t),sk=p.skillArt;
  if(p.dash>0){kind='dash';face=Math.hypot(p.dx||0,p.dy||0)>.1?(Math.round(Math.atan2(-(p.dx||0),p.dy||0)/(Math.PI/4))+8)%8:face;progress=1-p.dash/(p.dashDuration||.22)}
@@ -87,7 +88,12 @@ function animationPose(p,t,still=false){
   kind=a.kind;face=a.face??face;progress=(t-a.at)/a.duration;
   if(a.spin&&!still&&progress>.18&&progress<.87)face=(face+Math.round((progress-.18)/.69*8))%8;
  }
- else if(live(sk,t)){kind=isSword(p)?'sword':p.weaponKind==='gloves'?'punch':'idle';face=sk.face;progress=((t-sk.at)/sk.duration)%1}
+ else if(live(sk,t)){
+  kind=isSword(p)?'sword':p.weaponKind==='gloves'?'punch':'idle';face=sk.face;
+  const elapsed=t-sk.at;
+  progress=elapsed/sk.duration;
+  if(sk.impact)progress=elapsed<sk.impact?elapsed/sk.impact*sk.activeFrame:sk.activeFrame+(elapsed-sk.impact)/(sk.duration-sk.impact)*(1-sk.activeFrame);
+ }
  else if(c&&isSword(p)){kind='sword';face=c.face;progress=(t-c.at)/c.duration}
  else if(p.attackAnim>0&&(isSword(p)||p.weaponKind==='gloves')){kind=isSword(p)?'sword':'punch';progress=1-p.attackAnim/.32}
  else if(p.moving){kind=p.running&&hasAnimation('run')?'run':'walk';progress=((p.walk||0)*(kind==='run'?.25:.20))%1}

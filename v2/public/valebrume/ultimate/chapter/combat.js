@@ -24,6 +24,7 @@ const moves={
  jester:[attack('Le Roi des Neiges','laugh','shot',5,.86,1.13,{reach:310,count:3,damageType:'darkResist'}),attack('Jonglage royal','laugh','chain',5,1.14,1.4,{radius:45,reach:350,ticks:3}),attack('Couronne glaciale','laugh','pulse',5,1.1,1.43,{radius:99,reach:145,damageType:'darkResist',slow:true})],
 };
 const special=attack('La Déflagration du siècle','fury','chain',6,1.45,1.98,{radius:46,reach:999,ticks:4,fx:'blast',scale:1.38,line:'Celle-là, elle va être légendaire !'});
+const portierFollowUp=attack('Retour de flamme','ignite','pulse',5,.78,1.09,{radius:77,reach:105,burn:true,fx:'blast',scale:.84});
 const translations={
  jonathan:['Anzalone : Jonathan ? Camille m’avait parlé de tes massages de pieds.','Jonathan : RRRRRAAH !'],
  portier:['Anzalone : Portier ? Mais qu’est-ce que tu fous là ?','Portier : Attends, regarde ce que j’arrive à faire !'],
@@ -241,6 +242,10 @@ function think(e,dt,a){
    if(q===s.action){s.lastClip={clip:q.clip,at:now,frame:q.frame};delete s.action;}
    e.cd=q.rest;
    if(q.label===special.label)s.vulnerableUntil=now+q.rest;
+   if(e.chapterKind==='portier'&&q.label!==special.label&&q.label!==portierFollowUp.label){
+    if(q.event==='cone'&&s.phase>0)s.afterIgnite=true;
+    if(q.event!=='summon')e.cd=Math.max(.82,q.rest*(s.phase===2?.66:.83));
+   }
    if(e.chapterKind==='celia'&&s.turn%4===0){
     delete s.wells;a.clearProjectiles(e);s.exposedUntil=now+4;s.vulnerableUntil=s.exposedUntil;
    }
@@ -254,22 +259,31 @@ function think(e,dt,a){
  if(e.chapterKind==='nameless')return;
  e.cd-=dt;
  const set=moves[asset(e)]||[],range=dist(e,focus);
+ if(e.chapterKind==='portier'){
+  const phase=e.hp/e.max<.30?2:e.hp/e.max<.65?1:0;
+  if(phase>(s.phase||0)){
+   s.phase=phase;
+   a.effect('smoke',e,34);
+  }
+ }
  if(e.cd<=0&&e.chapterKind==='portier'&&!s.usedSpecial&&e.hp/e.max<.30){s.usedSpecial=true;start(e,special,focus,a,now);return;}
  let next=set[s.turn%set.length];
+ if(s.afterIgnite&&e.chapterKind==='portier'&&range<=portierFollowUp.reach)next=portierFollowUp;
  if(s.followUp!=null)next=set[s.followUp];
  if(e.chapterKind==='imp'&&range<38)next=set[1];
  else if(e.chapterKind==='imp')next=set[0];
  if(e.chapterKind==='soul'&&s.afterBlink)next=set[0];
  if(e.chapterKind==='jonathan'&&e.hp/e.max<.35&&s.turn%4===1)next=set[2];
  if(e.cd<=0&&next&&range<=next.reach){
-  s.turn++;s.afterBlink=false;start(e,next,focus,a,now);
+  s.turn++;s.afterBlink=false;s.afterIgnite=false;start(e,next,focus,a,now);
   if(s.followUp!=null){s.action.followUp=true;delete s.followUp;}
   return;
  }
  const wantsDistance=['imp','soul','celia'].includes(e.chapterKind),min=wantsDistance?67:e.type==='boss'?47:35;
  if(range>min+13||wantsDistance&&range<min-15){
   const dir=angle(e,focus)+(range<min?PI:0),old={x:e.x,y:e.y};
-  a.pursue(e,Math.cos(dir),Math.sin(dir),e.speed*(e.slow>0?.68:1),dt,range<min?null:focus);
+  const pace=e.chapterKind==='portier'?1+(s.phase||0)*.08:1;
+  a.pursue(e,Math.cos(dir),Math.sin(dir),e.speed*pace*(e.slow>0?.68:1),dt,range<min?null:focus);
   e.moving=dist(e,old)>.05;
   if(e.moving)s.dir=angle(old,e);
  }else e.moving=false;
