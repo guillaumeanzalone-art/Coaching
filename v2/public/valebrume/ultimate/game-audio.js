@@ -46,8 +46,9 @@ function createTrack(track){
 }
 function play(deck){
  if(!deck?.audio.paused||deck.audio.ended||deck.playing)return;
- deck.playing=true;
- Promise.resolve(deck.audio.play()).catch(()=>{}).finally(()=>{deck.playing=false});
+ const pending=Promise.resolve(deck.audio.play());
+ deck.playing=pending;
+ void pending.catch(()=>{}).finally(()=>{if(deck.playing===pending)deck.playing=null});
 }
 function ensureContext(){
  const Audio=root.AudioContext||root.webkitAudioContext;
@@ -124,7 +125,9 @@ function advance(time){
  }
 }
 function suspend(){
- hidden=true;current?.audio.pause();release(fading);fading=null;
+ hidden=true;
+ if(current){current.audio.pause();current.playing=null;}
+ release(fading);fading=null;
  if(context?.state==='running')void context.suspend().catch(()=>{});
 }
 function resume(){hidden=false;if(allowed){ensureContext();music(desired,clock);play(current);}}
