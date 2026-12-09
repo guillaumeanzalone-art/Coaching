@@ -8,7 +8,8 @@
 - Combat et progression · poings et épée, maîtrise, Overshoot, effets de run, synergies, Parangon, sauvegardes, loot au sol, inventaire et bestiaire, cartes, statues, Tourments et événement de Clémence.
 - Présentation · art de portail, choix de portes, interfaces et résultats, sprites animés selon les ressources effectivement disponibles. Les captures d’initialisation sont indexées. [Galerie](docs/screenshots/README.md)
 
-- Nouvelle bande musicale en lecture différée depuis les MP3 existants. [Catalogue](VALEBRUME_AUDIO.md)
+- Nouvelle bande musicale en lecture différée depuis les MP3 existants, stable dans les salles normales, élites et de repos. [Catalogue](VALEBRUME_AUDIO.md)
+- Commandes de combat avec multitouch, technique lancée en mouvement et mémoire d’entrée. HUD PV/XP, gestionnaire de techniques et tutoriel après le sauvetage de Lucine. Rééquilibrage des Jumeaux et de Portier, trente plans dessinés pour les Catacombes et les Terres de Cendre, quatorze scènes vidéo optionnelles.
 
 ## En attente d’assets ou de décision
 
@@ -22,6 +23,7 @@
 - Tester deux comptes coop authentifiés depuis Amore jusqu’à une reprise de salle, puis vérifier la convergence des récompenses et des records de Tourment.
 - Contrôler le classement commun par Tourment de bout en bout avant d’en annoncer l’accès. Les records par rang existent dans le profil.
 - Mesurer la mémoire et la régularité des images sur un téléphone cible pendant une grosse salle. Les captures et tests de logique ne fournissent aucune mesure de FPS sur appareil réel.
+- Affiner l’équilibrage des Jumeaux et de Portier avec plusieurs profils réels et des essais coop. Les combats assistés dans Edge ont vérifié leurs cycles et leur fin de combat.
 - Vérifier les parcours authentifiés de coaching, notamment bilan de séance, reprise, Water Cut et La Toile. Les tests isolés ne requièrent pas d’accès aux données réelles.
 
 ## Chantiers prévus, à confirmer selon les prochaines missions

@@ -29,6 +29,7 @@ Entrée autonome · [index.html](v2/public/valebrume/ultimate/index.html). Les s
 
 - **Chapitre du Donjon** · Nouveau registre des étages, combats jouables jusqu’à Maxence et Boss Rush d’entraînement. Les secteurs aux ressources manquantes sont suivis dans la feuille de route.
 - **Musique** · MP3 existants, fondus et canaux séparés. Le Donjon Ultime se contrôle depuis Paramètres → Audio, avec arrêt du lecteur du menu RPG à son ouverture. [Catalogue et validation](VALEBRUME_AUDIO.md)
+- **Lot du 9 décembre** · Joystick, attaque, esquive et technique à pointeurs indépendants. Frappe sismique en déplacement, mémoire de commandes, HUD PV/XP et effets temporaires, gestionnaire de techniques et tutoriel de Lucine repris après rechargement. Trente plans composés pour les étages 16 à 45. Jumeaux et Portier rééquilibrés. Quatorze scènes vidéo jouables sur demande.
 
 ## Preuves et limites
 

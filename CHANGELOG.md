@@ -1,5 +1,34 @@
 # Historique des modifications
 
+## 9 décembre 2026 · Commandes, Lucine et salles du Donjon Ultime
+
+- Captures tactiles indépendantes pour le joystick, l’attaque, l’esquive et la technique. Esquive et technique bénéficient d’une mémoire d’entrée courte. Le hitstop ne fige plus la simulation. La Frappe sismique touche après 270 ms, à la position réelle d’Anzalone.
+- HUD avec PV retardés visuellement, progression XP chiffrée, détails des buffs au toucher et feedback critique renforcé. Lucine enseigne le Parangon après son sauvetage et valide une Frappe sismique réussie. L’emplacement de technique et l’avancement du tutoriel sont sauvegardés.
+- Trente plans composés pour les étages 16 à 45, avec validation des accès et des points d’apparition. Le jeu peut préparer une couche du prochain étage pendant un temps libre du navigateur.
+- Joé et Noan progressent vers des enchaînements de duo plus fréquents. Les PV solo de référence passent à 520 pour Joé et 675 pour Noan. Portier passe à 2 410 PV et 70 unités de déplacement par seconde, avec davantage de pression sous 65 % et sous 30 % de PV.
+- La musique de chaque biome continue entre combat, repos et élite. La première interaction tactile peut débloquer la musique au relâchement. Quatorze vidéos WeTransfer sont accessibles depuis les scènes correspondantes. [Audio](VALEBRUME_AUDIO.md) · [Captures](docs/screenshots/README.md#gameplay-et-salles-du-9-décembre-2026)
+
+Mesure comparative dans Edge sur PC, écran émulé 844 × 390, salle élite 42 et trois adversaires, pendant cinq secondes. Le scénario appelle la simulation et le rendu en pas fixes via requestAnimationFrame. Le compteur de mémoire couvre le tas JavaScript du navigateur. Les transitions mesurées comprennent le premier rendu forcé et enchaînent les étages sans laisser de temps de préchauffage au navigateur.
+
+| Mesure | Avant | Après |
+|---|---:|---:|
+| Fréquence moyenne | 59,9 i/s | 60,0 i/s |
+| Intervalle RAF maximal | 33,4 ms | 17,1 ms |
+| Temps CPU par image, moyenne | 3,32 ms | 3,37 ms |
+| Temps CPU par image, p95 | 7,70 ms | 7,90 ms |
+| Images avec CPU supérieur à 16,7 ms | 1 | 2 |
+| Pic du tas JavaScript | 9,09 Mo | 9,19 Mo |
+| Temps médian de transition, Catacombes | 14,9 ms | 16,9 ms |
+| Temps médian de transition, Terres de Cendre | 13,7 ms | 17,2 ms |
+
+Deux contacts tactiles simulés ont confirmé qu’après une attaque, un appui sur la technique est exécuté au septième pas de simulation une fois la frappe disponible. Anzalone avançait pendant l’attente et pendant le hitstop. Le même objet MP3 a continué entre les étages 16 et 17 en élite. La transition vers l’événement a utilisé deux lecteurs pendant le fondu, puis un seul.
+
+Un scénario séparé avec dix-huit adversaires sur le même écran a relevé 59,9 images/s sur cinq secondes, 4,83 ms de CPU moyen et 10,50 ms au p95. Le pic de tas JavaScript était de 11,03 Mo. Les mesures sur téléphone physique restent à effectuer.
+
+Une deuxième mesure avec dix-huit adversaires a relevé en moyenne 3,39 ms pour le dessin Canvas et 0,57 ms pour la simulation. Les sauvegardes synchrones instrumentées dans ce banc d’essai ont pris jusqu’à 0,80 ms. Les transitions immédiates sur deux passages variaient entre 12,9 et 16,9 ms de médiane dans les Catacombes et entre 12,6 et 17,2 ms dans Lava.
+
+Build web, APK Android de débogage et 466 tests automatisés réussis. Sur l’émulateur Android 11 et sa WebView, cinq frappes puis une Frappe sismique ont été déclenchées avec le joystick maintenu. L’appui long ne sélectionnait aucun texte, le zoom est resté à 1 et la sortie a restauré le portrait. Les essais du moteur dans Edge ont vérifié le tutoriel, sa reprise, la fin des deux combats assistés, la lecture de la scène de Portier et le changement de piste par contexte.
+
 ## 9 décembre 2026 · Réglages audio du Donjon Ultime
 
 - Retrait du bouton audio flottant du RPG et de ses raccourcis Spotify et test critique. Le son du Donjon Ultime se règle depuis Paramètres → Audio. La musique du menu RPG s’arrête à l’entrée dans le Donjon.

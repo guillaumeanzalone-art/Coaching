@@ -65,3 +65,12 @@ Profil QA isolé, prises dans le Canvas réel. Les vues des anciens étages cons
 3. Cliquer sur **Exporter Amore en PNG**. Le jeu attend le décodage des assets et dessine le monde entier à résolution native, sans HUD ni position de caméra.
 
 Pour renouveler les vues d’interface, utiliser un profil QA local. Remplacer les captures pertinentes et dater les vues mises à jour dans ce registre. [État du projet](../../PROJECT_STATE.md)
+## Gameplay et salles du 9 décembre 2026
+
+Captures du Donjon Ultime dans Edge, en paysage 844 × 390, sur un profil fictif isolé. Les Jumeaux ont été testés avec un pilote de combat utilisant les frappes du moteur.
+
+- [Tutoriel de Lucine terminé](lucine-tutoriel-termine.png)
+- [Victoire sur les Jumeaux](jumeaux-victoire-combat.png)
+- [Vidéo de Portier ouverte dans le jeu](portier-video-narrative.png)
+- [Vestibule des veilleurs](catacombes-vestibule.png)
+- [Pont de l’obsidienne en salle élite](lave-pont-obsidienne.png)
