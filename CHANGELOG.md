@@ -1,5 +1,10 @@
 # Historique des modifications
 
+## 9 décembre 2026 · Réglages audio du Donjon Ultime
+
+- Retrait du bouton audio flottant du RPG et de ses raccourcis Spotify et test critique. Le son du Donjon Ultime se règle depuis Paramètres → Audio. La musique du menu RPG s’arrête à l’entrée dans le Donjon.
+- Dans Edge, le passage par l’onglet Clicker puis l’ouverture du Donjon ont confirmé l’absence du bouton flottant, l’arrêt du lecteur du menu et la sauvegarde des réglages dans le Donjon. Build web réussi, 462 tests sur 462. [Capture](docs/screenshots/ui-audio-parametres.png)
+
 ## 8 décembre 2026 · Commandes tactiles en paysage
 
 - Sur WebView Android 83, l’arrivée d’un deuxième doigt annulait les pointeurs du jeu. Le départ d’un geste tactile est intercepté sur le joystick et l’attaque, ainsi que pour les appuis multiples sur la scène. Les menus gardent leur défilement vertical.

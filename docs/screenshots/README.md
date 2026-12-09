@@ -14,6 +14,10 @@ Profil QA isolé, prises dans le Canvas réel. Les vues des anciens étages cons
 | Fin du Royaume des Blops | [Vol de la couronne](boss-roi-blop-vol-couronne.png) |
 | Nouvelles étapes | [Célia](boss-celia-vide.png) · [Le Sans-Nom](boss-six-seven.png) · [Flop](boss-flop-honeypixel.png) · [Louis](boss-louis.png) · [Maxence](boss-maxence.png) |
 
+## Réglages audio
+
+[Onglet Audio à Amore](ui-audio-parametres.png). Capture dans Edge en 844 × 390 via l’interface RPG, avec un profil fictif.
+
 ## Commandes tactiles
 
 [Combat en 844 × 390 avec zones d’encoche simulées](mobile-commandes-paysage.png) · [Message de rotation au-dessus du Parangon en 390 × 844](mobile-rotation-parangon.png). Captures Edge dans un profil de contrôle.

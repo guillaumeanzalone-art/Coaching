@@ -28,7 +28,7 @@ Entrée autonome · [index.html](v2/public/valebrume/ultimate/index.html). Les s
 - **Coopération** · Code hôte/invité, réplication des salles, état et récompenses implémentés. Vérification automatisée par simulation. Une campagne de bout en bout avec deux comptes authentifiés reste à faire.
 
 - **Chapitre du Donjon** · Nouveau registre des étages, combats jouables jusqu’à Maxence et Boss Rush d’entraînement. Les secteurs aux ressources manquantes sont suivis dans la feuille de route.
-- **Musique** · MP3 existants, fondus et canaux séparés. [Catalogue et validation](VALEBRUME_AUDIO.md)
+- **Musique** · MP3 existants, fondus et canaux séparés. Le Donjon Ultime se contrôle depuis Paramètres → Audio, avec arrêt du lecteur du menu RPG à son ouverture. [Catalogue et validation](VALEBRUME_AUDIO.md)
 
 ## Preuves et limites
 

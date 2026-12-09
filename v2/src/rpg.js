@@ -23,7 +23,7 @@ import './rpg-world.css'
 import { loadRpgInventory, renderRpgEquipment, handleRpgEquipmentAction, updateRpgEquipmentUi } from './rpg-equipment.js'
 import { createRpgCaseState, setRpgCaseLevel, loadRpgCasePrices, renderRpgCases, handleRpgCaseAction } from './rpg-cases.js'
 import { createRpgCollectionState, loadRpgCollections, renderRpgCollection, updateRpgCollectionFilter, handleRpgCollectionAction } from './rpg-collection.js'
-import { installRpgAudioControls, playRpgMenuMusic } from './rpg-audio.js'
+import { playRpgMenuMusic, stopRpgMusic } from './rpg-audio.js'
 import {
   createRpgCombatState,
   renderRpgCombatLauncher,
@@ -1010,7 +1010,6 @@ export async function mountRpg(
   options = {}
 ) {
   void preloadAnzalone()
-  installRpgAudioControls()
   installRpgBestiarySpriteEnhancer(root)
   const combatState =
     createRpgCombatState()
@@ -1021,16 +1020,6 @@ export async function mountRpg(
   const healthState =
     createRpgHealthState()
 
-
-  document.addEventListener(
-    'pointerdown',
-    () => {
-      void playRpgMenuMusic()
-    },
-    {
-      once: true,
-    }
-  )
 
   const athletes =
     Array.isArray(
@@ -1400,6 +1389,7 @@ export async function mountRpg(
     `
 
     if(activeTab==='ultimate'){
+      stopRpgMusic();
       const wrap=root.querySelector('.rpg-ultimate-mount'),frame=wrap?.querySelector('iframe'),full=wrap?.querySelector('[data-ultimate-full]');
       if(frame&&full){
         const presentation=mountValebrumePresentation(wrap,frame,full);
@@ -2257,6 +2247,10 @@ export async function mountRpg(
 
         const pageY =
           window.scrollY
+
+        if (activeTab === 'ultimate' && nextTab !== 'ultimate') {
+          void playRpgMenuMusic()
+        }
 
         activeTab =
           nextTab
