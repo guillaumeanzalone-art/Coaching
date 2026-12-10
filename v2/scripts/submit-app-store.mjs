@@ -99,8 +99,8 @@ async function setReleaseNotes(versionId) {
   const { data: locales } = await apple('appStoreVersions/' + versionId + '/appStoreVersionLocalizations')
   for (const locale of locales) {
     const notes = locale.attributes.locale.startsWith('fr')
-      ? 'Le bilan de séance affiche des jauges interactives pour le sommeil, l’hydratation et les douleurs.'
-      : 'The workout summary now has interactive gauges for sleep, hydration and pain.'
+      ? 'Amélioration des combats et de la fluidité de Valebrume, nouvelles animations et dangers dans les salles, et adaptation personnalisée de certaines séances d’entraînement.'
+      : 'Improved Valebrume combat responsiveness, boss animations and room hazards, plus personalized workout adaptation controls.'
     const existing = locale.attributes.whatsNew?.trim()
     if (existing?.includes(notes)) continue
     await apple('appStoreVersionLocalizations/' + locale.id, {
