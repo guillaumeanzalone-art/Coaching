@@ -268,7 +268,7 @@ test('all solo and duo attacks have finite warnings and clear escape space',()=>
     assert.ok(c.time>=.65)
     for(const z of c.zones){
      assert.ok(roomFree(z.x,z.y))
-     if(z.kind==='line')assert.ok(roomFree(z.tx,z.ty)&&z.width<=14)
+     if(z.kind==='line')assert.ok(roomFree(z.tx,z.ty)&&z.width<=(c.step==='charge'?boss.r+7:14))
      else assert.ok(z.radius<=30)
     }
    }
@@ -282,7 +282,9 @@ test('Noan can be interrupted and the two bosses never start parallel patterns',
  let s=t.state(),[joe,noan]=s.enemies;
  noan.hp=70;noan.cast=T.stage(noan,s.p,'debt',0,()=>true)
  t.hit(noan,3,false,s.p);assert.equal(noan.cast,null);assert.ok(noan.hp<70)
- joe.cd=noan.cd=0;t.tick(1.12)
+ joe.cd=noan.cd=0;t.tick(T.rules.interruptOpening-.06)
+ assert.equal(s.enemies.filter(e=>e.cast).length,0)
+ t.tick(.12)
  assert.equal(s.enemies.filter(e=>e.cast).length,1)
  const total=joe.hp+noan.hp
  for(let i=0;i<180;i++){

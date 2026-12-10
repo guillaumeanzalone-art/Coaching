@@ -75,3 +75,13 @@ Captures du Donjon Ultime dans Edge, en paysage 844 × 390, sur un profil fictif
 - [Vidéo de Portier ouverte dans le jeu](portier-video-narrative.png)
 - [Vestibule des veilleurs](catacombes-vestibule.png)
 - [Pont de l’obsidienne en salle élite](lave-pont-obsidienne.png)
+
+## Refonte PvE du 10 décembre 2026
+
+Captures prises dans Edge en paysage 844 × 390, sur un profil de vérification isolé. Les arènes ont été ouvertes à l’étage correspondant.
+
+- [Crypte engloutie](pve-catacombes.png)
+- [Forge des braises](pve-lava.png)
+- [Charge de Noan annoncée au sol](pve-noan-charge.png)
+- [Ouverture de Portier après une esquive parfaite](pve-portier-ouverture.png)
+- [Couronne ascendante de Yannick](pve-yannick-couronne.png)

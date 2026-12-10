@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import test from 'node:test'
 import '../public/valebrume/ultimate/endgame.js'
+import '../public/valebrume/ultimate/chapter/pve.js'
 import '../public/valebrume/ultimate/encounter-health.js'
 import '../public/valebrume/ultimate/blops.js'
 

@@ -99,17 +99,17 @@ function moveVisual(e,x,y){
  if(e.monsterMoving){e.monsterWalk=(e.monsterWalk||0)+dist;e.monsterFace=face(dx,dy)}
 }
 function vector(x,y){const n=Math.hypot(x,y)||1;return [x/n,y/n]}
-function aimPoint(e,focus,max,free){
+function aimPoint(e,focus,max,free,radius=4){
  const [dx,dy]=vector(focus.x-e.x,focus.y-e.y);
  let distance=0;
- for(let n=4;n<=max;n+=4){if(!free(e.x+dx*n,e.y+dy*n,4))break;distance=n}
+ for(let n=4;n<=max;n+=4){if(!free(e.x+dx*n,e.y+dy*n,radius))break;distance=n}
  return {x:e.x+dx*distance,y:e.y+dy*distance,dx,dy,distance};
 }
 function cast(e,focus,d,engine,echo=false){
  const distance=Math.hypot(e.x-focus.x,e.y-focus.y);
- const point=aimPoint(e,focus,d.reach||Math.min(distance,125),engine.free);
+ const point=aimPoint(e,focus,d.reach||Math.min(distance,125),engine.free,d.dash?e.r:4);
  const target=d.target?point:e;
- const time=echo?.31:e.gwer&&e.hp<e.max*.45?d.time*.83:d.time;
+ const time=echo?(engine.tactical?.()?root.VBChapterPve.ordinary.echoWarning:.31):e.gwer&&e.hp<e.max*.45?d.time*.83:d.time;
  const shape=d.radius?{kind:'circle',x:target.x,y:target.y,radius:d.radius}:
   d.shot||d.blink?{kind:'circle',x:e.x,y:e.y,radius:d.shot?17:15}:
   {kind:'line',x:e.x,y:e.y,tx:point.x,ty:point.y,width:d.width};
@@ -125,13 +125,14 @@ function hitArea(e,c,d,engine){
  const radius=c.radius;
  for(const actor of engine.targets()){
   const inside=c.kind==='circle'?Math.hypot(actor.x-c.x,actor.y-c.y)<radius+actor.r:engine.segment(actor,c)<c.width+actor.r;
-  if(inside)engine.hurt(actor,e.damage*(d.power||1),e.expansionKind==='cinder'?'fireResist':e.undead==='spectre'||d.id==='gwer-curse'?'darkResist':'physicalResist');
+  if(inside&&(!engine.tactical?.()||engine.line(c,actor)))engine.hurt(actor,e.damage*(d.power||1),e.expansionKind==='cinder'?'fireResist':e.undead==='spectre'||d.id==='gwer-curse'?'darkResist':'physicalResist');
  }
  engine.effect({kind:'ring',x:c.kind==='circle'?c.x:c.tx,y:c.kind==='circle'?c.y:c.ty,r:radius||18,t:.25,max:.25,color:e.expansionKind==='cinder'?'#ffa36e':e.undead==='spectre'?'#86e2e8':'#d6b49b'});
 }
 function impact(e,c,d,engine){
  const now=engine.clock();
- e.monsterAfter={clip:d.clip,at:now,until:now+Math.min(.5,d.rest),impact:true};
+ const recovery=engine.tactical?.()&&e.undead==='revenant'&&!d.dash?root.VBChapterPve.ordinary.heavyOpening:.5;
+ e.monsterAfter={clip:d.clip,at:now,until:now+Math.min(recovery,d.rest),impact:true};
  e.cd=e.gwer&&e.hp<e.max*.45?d.rest*.79:d.rest;
  if(d.blink){
   for(const sign of [1,-1]){
@@ -146,7 +147,7 @@ function impact(e,c,d,engine){
   hitArea(e,c,d,engine);
   if(d.wave)for(const a of [-.38,0,.38])projection(e,engine,c.dx,c.dy,.75,a);
  }
- if(d.repeat&&!c.echo)e.monsterFollowAt=now+.25;
+ if(d.repeat&&!c.echo)e.monsterFollowAt=now+(engine.tactical?.()?root.VBChapterPve.ordinary.echoGap:.25);
 }
 function stepDash(e,dt,engine){
  const dash=e.monsterDash,step=Math.min(dash.left,(e.gwer?202:174)*dt),x=e.x,y=e.y;
@@ -179,9 +180,17 @@ function think(e,dt,engine){
  const focus=targets.reduce((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)<=Math.hypot(b.x-e.x,b.y-e.y)?a:b);
  const dx=focus.x-e.x,dy=focus.y-e.y,distance=Math.hypot(dx,dy),[x,y]=vector(dx,dy);
  const list=patterns[kind(e)];
- if(e.monsterFollowAt&&now>=e.monsterFollowAt){e.monsterFollowAt=null;cast(e,focus,list[0],engine,true);return}
+ if(e.monsterFollowAt&&now>=e.monsterFollowAt){
+  e.monsterFollowAt=null;
+  if(!engine.tactical?.()||distance<=list[0].range+12&&engine.line(e,focus)){cast(e,focus,list[0],engine,true);return}
+ }
  if(e.monsterAfter?.until>now||e.monsterFollowAt)return;
- let d=list[(e.monsterTurn||0)%list.length];
+ const turn=e.monsterTurn||0;
+ let d=list[turn%list.length];
+ if(engine.tactical?.()&&turn%3===2&&(focus.still||0)>=root.VBChapterPve.ordinary.stationary){
+  const pressure=e.undead==='spectre'?list[2]:e.undead==='goule'||e.undead==='squelette'?list[1]:null;
+  if(pressure&&distance<=pressure.range)d=pressure;
+ }
  if(distance>d.range&&distance<=list[0].range)d=list[0];
  if(e.cd<=0&&distance<=d.range&&engine.line(e,focus)){
   cast(e,focus,d,engine);e.monsterTurn=(e.monsterTurn||0)+1;return;

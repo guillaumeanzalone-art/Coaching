@@ -53,3 +53,17 @@ Vérifier la silhouette, la transparence, l’orientation et le point des pieds.
 - Les 14 MP4 WeTransfer ont été lus dans Edge. Ils mesurent 1280 × 720, durent environ 5 à 18 secondes et occupent ensemble 55 546 210 octets. Les empreintes SHA-256 correspondent aux originaux du ZIP. Le lecteur charge chaque clip au lancement de sa scène, automatique ou manuelle. [Dossier des vidéos](v2/public/valebrume/ultimate/chapter/cinematics) · [Registre](v2/public/valebrume/ultimate/chapter/cinematics.js)
 - L’archive contient uniquement des vidéos. Le lot réutilise le sprite et le clip de pièce de Flop déjà présents dans le projet. Les spritesheets des attaques et une vidéo dédiée à Flop/Honeypixel restent à identifier. [Assets de Flop](v2/public/valebrume/ultimate/chapter/flop)
 - Les trente plans Catacombes et Lava assemblent les atlas de terrain existants, des cercueils, piliers, autels, cristaux et roches déjà présents. Le manifeste PixelLab des animations actuelles reste la référence pour les clips des Jumeaux et de Portier. [Atlas de terrain](v2/public/valebrume/ultimate/chapter/terrain.js)
+## Salles PvE importées le 10 décembre 2026
+
+Les salles sont conservées en 256 × 256 et affichées à une échelle entière. Quand l’export contient des calques, le mobilier est trié à sa base et les masques d’ombre sont convertis en transparence. Les collisions au sol et les raccords du vestibule sont décrits dans le module de salles importées. [Assets](v2/public/valebrume/ultimate/chapter/rooms) · [Géométrie](v2/public/valebrume/ultimate/chapter/imported-rooms.js)
+
+| Fichier | Room PixelLab |
+|---|---|
+| `sunken.png` | `a86e4cd7-a046-4468-9659-31a886608d61` |
+| `ossuary.png` | `7baaad8e-23d1-4d5a-a546-98e89885ed70` |
+| `bone.png` | `ce62f345-2078-455b-a605-6657ca97df70` |
+| `cinder.png` | `2abb71cb-0ed5-4b9b-9263-a9f581419906` |
+| `emberforge.png` | `4882bd9a-aacd-48ee-9895-c9f68e21184f` |
+| `ashstore.png` | `0faa5317-9947-4c62-806f-153ac5bc4047` |
+| `ashforge.png` | `160da57f-7bfb-4234-a6d1-a584e8b2f6a2` |
+| `embervault.png` | `50fb0134-7841-44bd-b709-c0df7a140b3f` |

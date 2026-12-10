@@ -5,7 +5,7 @@ import vm from 'node:vm'
 
 const engine = new URL('../public/valebrume/ultimate/', import.meta.url)
 const runtime = vm.createContext({})
-for (const file of ['blops.js', 'undead.js', 'expansion.js', 'encounter-health.js', 'combat-flow.js', 'twins.js', 'jonathan.js', 'forest/assets.js', 'forest/layout.js', 'forest/art.js', 'cards/assets.js', 'collection.js', 'happenings.js','monster-data.js','monsters/cinder.js','monster-motion.js']) {
+for (const file of ['blops.js', 'undead.js', 'expansion.js', 'chapter/pve.js', 'encounter-health.js', 'combat-flow.js', 'twins.js', 'jonathan.js', 'forest/assets.js', 'forest/layout.js', 'forest/art.js', 'cards/assets.js', 'collection.js', 'happenings.js','monster-data.js','monsters/cinder.js','monster-motion.js']) {
   vm.runInContext(readFileSync(new URL(file, engine), 'utf8'), runtime)
 }
 const { VBBlops: B, VBForestLayout: F, VBForestArt: A, VBHappenings: H, VBExpansion: X, VBCollection: C, VBCombatFlow: flow } = runtime

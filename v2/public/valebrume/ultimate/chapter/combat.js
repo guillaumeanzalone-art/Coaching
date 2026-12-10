@@ -1,6 +1,6 @@
 (function(root){
 'use strict';
-const roster=root.VBChapterRoster;
+const roster=root.VBChapterRoster,pve=root.VBChapterPve;
 const PI=Math.PI,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);
 const bearing=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
@@ -15,16 +15,13 @@ const moves={
  basalt:[attack('Écrasement de basalte','idle','pulse',6,1.24,1.58,{radius:55,reach:65,scale:1.16}),attack('Projection de roche','idle','shot',6,1.10,1.4,{reach:171,velocity:125,fx:'rock'})],
  lion:[attack('Bond du Zénith','move','leap',5,.77,1.08,{radius:38,reach:145}),attack('Rugissement solaire','idle','pulse',6,.94,1.20,{radius:63,reach:69}),attack('Rayon du Zénith','idle','beam',6,1.06,1.25,{length:177,width:13,reach:180})],
  jonathan:[attack('Charge du Gwerotaur','windup','dash',8,1.05,1.05,{length:286,velocity:330,follow:'charge',stagger:true,reach:350}),attack('Double coup de cornes','horns','double',4,.87,1.38,{length:72,radius:34,arc:.99,reach:96}),attack('Piétinement sismique','stomp','pulse',5,.92,1.5,{radius:87,reach:124}),attack('Rugissement maudit','roar','pulse',8,1.12,1.35,{radius:118,reach:142,damageType:'darkResist',slow:true,scale:.83}),attack('Bond écrasant','smash','leap',8,1.13,1.71,{reach:240,radius:69})],
- portier:[attack('Flatulence infernale','ignite','cone',5,.92,1.54,{length:136,arc:.64,reach:230,back:true,burn:true,fx:'cone',scale:1.03}),attack('Propulsion intestinale','propel','dash',4,.83,1.39,{length:290,velocity:368,stagger:true,reach:330,trail:true}),attack('Les enfants du gaz','summon','summon',5,1.12,1.65,{reach:350,radius:45}),attack('Réaction en chaîne','wave','chain',5,1.11,1.72,{radius:36,reach:350,fx:'blast',ticks:3})],
- yannick:[attack('Frappe retenue','punch','cone',4,.80,1.23,{length:50,arc:.68,reach:58,scale:.69}),attack('Projectile de chaleur','heat','shot',5,.88,1.32,{reach:200,scale:.61}),attack('Onde de chaleur','transform','pulse',5,1.01,1.36,{radius:55,reach:76,scale:.60})],
- solar:[attack('Sphère solaire','beam','shot',5,.95,1.06,{reach:305,velocity:148,scale:.92}),attack('Lame solaire','blade','shot',5,.93,1.06,{reach:315,velocity:155,fx:'blade',radius:16}),attack('Jugement de midi','pillar','chain',5,1.18,1.27,{radius:33,reach:350,ticks:3}),attack('Rayon du zénith','beam','beam',5,1.25,1.46,{length:300,width:20,reach:350,scale:1.27}),attack('Explosion coronale','blast','pulse',5,1.04,1.38,{radius:92,reach:136}),attack('Aura écrasante','aura','pulse',5,1.02,1.22,{radius:65,reach:120,scale:.75}),attack('Coup du Zénith','blade','cone',5,.84,1.36,{length:80,arc:.74,reach:96,scale:1.33}),attack('Marche inexorable','move','dash',4,.81,.94,{length:100,velocity:83,reach:165,scale:.72})],
+ ...pve.moves,
  celia:[attack('Discours du néant','base','well',5,1.10,1.36,{radius:46,reach:350,ticks:2,damageType:'darkResist',line:'Le problème, c’est que le problème n’est pas le problème !'}),attack('Rébellion','base','well',5,.93,1.28,{radius:43,reach:350,ticks:3,damageType:'darkResist',line:'Je suis contre le fait d’être contre !'}),attack('Machine Gun Mode','base','shot',4,.86,1.18,{reach:350,count:5,interval:.17,velocity:175,damageType:'darkResist',scale:.72}),attack('Insurrection','base','insurrection',4,1.14,1.82,{radius:42,reach:350,ticks:2,damageType:'darkResist',scale:.76})],
  flop:[attack('Caisse projetée','coin','shot',5,.78,1.03,{reach:230,velocity:158,fx:'crate',radius:8,damageType:'physicalResist'}),attack('Pluie de caisses','coin','chain',5,1.05,1.32,{radius:35,reach:275,ticks:3,fx:'crate',damageType:'physicalResist'}),attack('Rush de l’inventaire','coin','dash',4,.76,1.16,{length:170,velocity:300,reach:230,damageType:'physicalResist'})],
  louis:[attack('En fait, je vais par là','base','dash',5,.92,1.14,{length:189,velocity:264,reach:250}),attack('Non, par ici','base','double',4,.88,1.25,{length:82,radius:35,arc:.95,reach:100}),attack('Tu crois que c’est ça ?','base','chain',4,.97,1.45,{radius:38,reach:350,ticks:3,damageType:'darkResist'})],
  jester:[attack('Le Roi des Neiges','laugh','shot',5,.86,1.13,{reach:310,count:3,damageType:'darkResist'}),attack('Jonglage royal','laugh','chain',5,1.14,1.4,{radius:45,reach:350,ticks:3}),attack('Couronne glaciale','laugh','pulse',5,1.1,1.43,{radius:99,reach:145,damageType:'darkResist',slow:true})],
 };
-const special=attack('La Déflagration du siècle','fury','chain',6,1.45,1.98,{radius:46,reach:999,ticks:4,fx:'blast',scale:1.38,line:'Celle-là, elle va être légendaire !'});
-const portierFollowUp=attack('Retour de flamme','ignite','pulse',5,.78,1.09,{radius:77,reach:105,burn:true,fx:'blast',scale:.84});
+const special=pve.special;
 const translations={
  jonathan:['Anzalone : Jonathan ? Camille m’avait parlé de tes massages de pieds.','Jonathan : RRRRRAAH !'],
  portier:['Anzalone : Portier ? Mais qu’est-ce que tu fous là ?','Portier : Attends, regarde ce que j’arrive à faire !'],
@@ -54,23 +51,23 @@ function deathDuration(e){
 }
 function dead(e,t){
  if(e.chapter.deadAt!=null)return;
- delete e.chapter.action;delete e.chapter.dash;delete e.chapter.guardUntil;delete e.chapter.wells;
+ delete e.chapter.action;delete e.chapter.dash;delete e.chapter.guardUntil;delete e.chapter.wells;delete e.chapter.chain;
  e.chapter.deadAt=t;e.chapter.deadEnd=t+deathDuration(e);
 }
 function kept(e,t){return e.chapter?.deadEnd>t;}
 function protectedActor(e,t){const s=e.chapter;return !!s&&(t<s.born+s.intro||t<(s.changeUntil||0));}
 function incoming(e,attacker,raw,t){
  const s=e.chapter;if(!s)return raw;
+ if(s.vulnerableUntil>t)raw*=1.24;
  if(e.chapterKind==='yannick'&&!s.transitioned)return Math.min(raw,Math.max(0,e.hp-Math.ceil(e.max*.5)));
  if(s.guardUntil>t&&Math.abs(bearing(angle(e,attacker),s.dir))<.8)return Math.max(1,raw*.32);
- if(s.vulnerableUntil>t)return raw*1.24;
  return raw;
 }
 function hurt(e,now){
  const s=e.chapter;
  if(e.chapterKind==='yannick'&&!s.transitioned&&e.hp<=Math.ceil(e.max*.5)){
   s.transitioned=true;s.changeAt=now;s.changeUntil=now+2.25;
-  delete s.action;delete s.dash;
+  delete s.action;delete s.dash;delete s.chain;delete s.openingUntil;delete s.vulnerableUntil;
  }
  if(e.hp>0&&!s.action&&!s.dash)s.hitAt=now;
 }
@@ -97,7 +94,7 @@ function start(e,m,focus,a,now){
  const q={...m,at:now,ends:now+m.wait,aim,dir,origin,castRadius:m.radius||0,idx:0};
  if(m.event==='dash')Object.assign(q,dashEnd(a,e,aim,m.length));
  if(m.event==='leap'||m.event==='double')q.pos=point(a,e,focus,m.reach);
- if(m.event==='beam')q.pos=dashEnd(a,e,aim,m.length).pos;
+ if(m.event==='beam'||m.event==='shot')q.pos=dashEnd(a,e,aim,m.length||m.reach).pos;
  if(m.event==='blink'){
   const positions=[aim+.9,aim-.9,aim+PI,aim+.45].map(d=>at(focus,d,87));
   q.pos=positions.find(p=>a.free(p.x,p.y,e.r)&&a.targets().every(v=>dist(v,p)>45))||origin;
@@ -111,6 +108,7 @@ function start(e,m,focus,a,now){
   if(m.label==='Réaction en chaîne')q.drift=point(a,e,at(e,dir+PI/2,64));
  }
  s.action=q;e.moving=false;
+ return q;
 }
 function shot(e,q,a,index=0){
  const spread=q.count>1?(index-(q.count-1)/2)*(e.chapterKind==='celia'?.13:.19):0;
@@ -122,8 +120,10 @@ function shapeHit(e,q,a,kind,center,radius,arc){
  for(const p of a.targets()){
   if(!a.line(kind==='beam'?q.origin:center,p))continue;
   const relative=Math.abs(bearing(angle(center,p),q.aim));
+  const distance=dist(center,p);
   const inside=kind==='beam'?lineDistance(p,q.origin,q.pos)<q.width+p.r:
-   dist(center,p)<=r+p.r&&(kind!=='cone'||relative<=arc||dist(center,p)<p.r+2);
+   distance<=r+p.r&&(kind!=='cone'||relative<=arc||distance<p.r+2)
+    &&(kind!=='annulus'||distance+p.r>=q.inner);
   if(inside)a.damage(p,e.damage*(q.scale||1),q.damageType||'fireResist',q);
  }
 }
@@ -135,30 +135,43 @@ function fireAction(e,q,a,now,index){
  const s=e.chapter,origin=q.origin;
  switch(q.event){
   case 'shot':shot(e,q,a,index);break;
-  case 'pulse':case 'cone':case 'beam':{
+  case 'pulse':case 'cone':case 'beam':case 'annulus':{
    shapeHit(e,q,a,q.event,origin,q.radius||q.length,q.arc);
-   a.effect(q.event==='cone'?'cone':'blast',q.event==='cone'?at(origin,q.aim,(q.length||55)*.46):origin,q.radius||q.length||60,q.aim);
+   if(q.event==='annulus')a.impact?.(origin,q.radius,true,e.theme);
+   else{
+    const center=q.event==='cone'?at(origin,q.aim,(q.length||55)*.46):origin;
+    a.effect(q.event==='cone'?'cone':'blast',center,Math.min(132,q.radius||q.length||60),q.aim);
+    if(q.pve)a.impact?.(center,Math.min(96,(q.radius||q.length||60)*.65),!!q.heavy,e.theme);
+   }
    break;
   }
   case 'leap':
    a.move(e,q.pos.x-e.x,q.pos.y-e.y);
    shapeHit(e,q,a,'pulse',e,q.radius);
    a.effect('blast',e,q.radius*1.5);
+   if(q.pve)a.impact?.(e,q.radius,true,e.theme);
    break;
   case 'double':
-   if(index===0)shapeHit(e,q,a,'cone',origin,q.length,q.arc);
-   else{shapeHit(e,q,a,'pulse',q.pos,q.radius);a.effect('blast',q.pos,q.radius*1.6);}
+   if(index===0){
+    shapeHit(e,q,a,'cone',origin,q.length,q.arc);
+    if(q.pve)a.impact?.(at(origin,q.aim,q.length*.45),q.length*.45,false,e.theme);
+   }else{
+    shapeHit(e,q,a,'pulse',q.pos,q.radius);a.effect('blast',q.pos,q.radius*1.6);
+    if(q.pve)a.impact?.(q.pos,q.radius,true,e.theme);
+   }
    break;
   case 'dash':{
    const distance=dist(e,q.pos);
    s.dash={...q,start:now,until:now+distance/q.velocity,hits:[],nextFx:now};
    if(q.trail)a.effect('blast',e,68);
+   if(q.pve)a.impact?.(e,37,false,e.theme);
    break;
   }
   case 'chain':case 'well':case 'insurrection':{
    const zone=q.zones[index];if(!zone)break;
    shapeHit(e,q,a,'pulse',zone,zone.radius);
    a.effect(q.event==='chain'?(q.fx||'blast'):'gas',zone,zone.radius*1.65);
+   if(q.pve)a.impact?.(zone,zone.radius,true,e.theme);
    if(q.event!=='chain')(s.wells||(s.wells=[])).push({...zone,until:now+2.2});
    if(q.event==='insurrection')shot(e,{...q,aim:q.aim+(index-.5)*.42,velocity:183},a);
    break;
@@ -190,6 +203,45 @@ function deadTick(e,a,now){
   s.ashesAt=now+.25;a.effect('smoke',{x:e.x,y:e.y-14},50+Math.floor((now-s.deadAt)*8));
  }
 }
+function expose(e,now,time){
+ const s=e.chapter;
+ s.openingUntil=now+time;s.vulnerableUntil=s.openingUntil;e.cd=0;e.moving=false;
+}
+function completePattern(e,q,now){
+ const rule=pve.rules[asset(e)],s=e.chapter;
+ if(s.chain?.length){
+  e.cd=rule.quickRecovery;
+  return;
+ }
+ expose(e,now,q.label===special.label?q.rest:rule.recovery[s.phase||0]);
+}
+function chapterPattern(e,focus,a,now,rule,range){
+ const s=e.chapter,set=moves[asset(e)],phase=pve.phase(rule,e.hp/e.max);
+ if(phase>(s.phase||0)){
+  s.phase=phase;s.phaseAt=now;s.chain=[];s.phaseGapUntil=now+.58;e.moving=false;
+  a.effect('smoke',e,49);a.impact?.(e,64,true,e.theme);
+ }
+ if(s.phaseGapUntil>now||s.openingUntil>now)return;
+ if(e.cd<=0&&e.chapterKind==='portier'&&phase===2&&!s.usedSpecial){
+  s.usedSpecial=true;s.chain=[];
+  start(e,special,focus,a,now).pve=true;
+  return;
+ }
+ if(e.cd>0)return;
+ const follow=!!s.chain?.length,rotation=rule.rotations[phase];
+ let id=follow?s.chain[0]:rotation[s.turn%rotation.length];
+ if(!follow&&s.turn>2&&s.turn%3!==2){
+  const pressure=rule.pressure;
+  const response=focus.still>.70?pressure.still:range>157?pressure.far:range<59?pressure.near:null;
+  if(response!=null&&response!==s.lastMove&&range<=set[response].reach)id=response;
+ }
+ const next=set[id];
+ if(range>next.reach||!a.line(e,focus)&&['shot','beam','cone'].includes(next.event))return;
+ if(follow)s.chain.shift();
+ else {s.turn++;s.chain=[...(rule.chains[phase][id]||[])];}
+ s.lastMove=id;
+ start(e,next,focus,a,now).pve=true;
+}
 function think(e,dt,a){
  const now=a.clock(),s=e.chapter;
  if(e.hp<=0){deadTick(e,a,now);return;}
@@ -198,7 +250,10 @@ function think(e,dt,a){
  if(!focus)return;
  e.flash=cooldown(e.flash,dt);e.slow=cooldown(e.slow,dt);
  if(now<s.born+s.intro){
-  if(e.chapterKind==='portier'&&!s.introImpact&&now>=s.born+2.43){s.introImpact=true;a.effect('blast',at(e,s.dir+PI,52),152,s.dir+PI);a.effect('smoke',at(e,s.dir+PI,45),88);a.shake(.18);}
+  if(e.chapterKind==='portier'&&!s.introImpact&&now>=s.born+2.43){
+   s.introImpact=true;const breach=at(e,s.dir+PI,48);
+   a.effect('blast',breach,152,s.dir+PI);a.effect('smoke',breach,91);a.impact?.(breach,82,true,e.theme);a.shake(.22);
+  }
   return;
  }
  if(s.wells){
@@ -209,7 +264,8 @@ function think(e,dt,a){
  }
  if(s.changeUntil){
   if(now<s.changeUntil)return;
-  s.solar=true;delete s.changeUntil;e.r=24;e.speed*=.85;e.artScale=.90;s.turn=0;e.cd=.75;
+  s.solar=true;delete s.changeUntil;e.r=24;e.speed*=.85;e.artScale=.90;s.turn=0;e.cd=.75;s.phase=0;s.phaseAt=now;
+  a.effect('blast',e,142);a.impact?.(e,83,true,e.theme);
  }
  if(s.dash){
   const q=s.dash, old={x:e.x,y:e.y},remaining=dist(e,q.pos);
@@ -224,7 +280,10 @@ function think(e,dt,a){
   if(q.trail&&now>=q.nextFx){q.nextFx=now+.10;a.effect('trail',old,30,q.aim);}
   if(now>=q.until||remaining<1||dist(e,old)<.2){
    delete s.dash;
-   if(q.wall&&q.stagger){s.staggerUntil=now+1.95;s.vulnerableUntil=s.staggerUntil;e.cd=0;a.effect('smoke',e,58);a.shake(.12);}
+   if(q.wall&&q.stagger){
+    s.staggerUntil=now+1.95;s.vulnerableUntil=s.staggerUntil;e.cd=0;delete s.chain;
+    a.effect('smoke',e,58);a.shake(.12);if(q.pve)a.impact?.(e,54,true,e.theme);
+   }else if(q.pve)completePattern(e,q,now);
   }
   return;
  }
@@ -236,53 +295,37 @@ function think(e,dt,a){
    a.move(e,step.x-e.x,step.y-e.y);
   }
   const count=['chain','well','insurrection'].includes(q.event)?q.zones.length:q.event==='double'?2:q.count||1;
-  const interval=q.interval||(q.event==='double'?.42:.43);
-  while(q.idx<count&&now+1e-6>=q.ends+q.idx*interval){fireAction(e,q,a,now,q.idx);q.idx++;}
+  while(q.idx<count&&now+1e-6>=pve.impactTime(q,q.idx)){
+   fireAction(e,q,a,now,q.idx);q.idx++;
+   if(q.pve)s.impactAt=now;
+  }
   if(q.idx>=count){
    if(q===s.action){s.lastClip={clip:q.clip,at:now,frame:q.frame};delete s.action;}
    e.cd=q.rest;
-   if(q.label===special.label)s.vulnerableUntil=now+q.rest;
-   if(e.chapterKind==='portier'&&q.label!==special.label&&q.label!==portierFollowUp.label){
-    if(q.event==='cone'&&s.phase>0)s.afterIgnite=true;
-    if(q.event!=='summon')e.cd=Math.max(.82,q.rest*(s.phase===2?.66:.83));
-   }
+   if(q.pve&&!s.dash)completePattern(e,q,now);
    if(e.chapterKind==='celia'&&s.turn%4===0){
     delete s.wells;a.clearProjectiles(e);s.exposedUntil=now+4;s.vulnerableUntil=s.exposedUntil;
-   }
-   if(e.chapterKind==='yannick'&&s.solar&&e.hp/e.max<.20&&!q.followUp){
-    const combo={'Jugement de midi':1,'Sphère solaire':3,'Marche inexorable':5,'Explosion coronale':6}[q.label];
-    if(combo!=null){s.followUp=combo;e.cd=Math.max(.85,q.rest*.77);}
    }
   }
   return;
  }
  if(e.chapterKind==='nameless')return;
  e.cd-=dt;
- const set=moves[asset(e)]||[],range=dist(e,focus);
- if(e.chapterKind==='portier'){
-  const phase=e.hp/e.max<.30?2:e.hp/e.max<.65?1:0;
-  if(phase>(s.phase||0)){
-   s.phase=phase;
-   a.effect('smoke',e,34);
-  }
- }
- if(e.cd<=0&&e.chapterKind==='portier'&&!s.usedSpecial&&e.hp/e.max<.30){s.usedSpecial=true;start(e,special,focus,a,now);return;}
- let next=set[s.turn%set.length];
- if(s.afterIgnite&&e.chapterKind==='portier'&&range<=portierFollowUp.reach)next=portierFollowUp;
- if(s.followUp!=null)next=set[s.followUp];
- if(e.chapterKind==='imp'&&range<38)next=set[1];
- else if(e.chapterKind==='imp')next=set[0];
- if(e.chapterKind==='soul'&&s.afterBlink)next=set[0];
- if(e.chapterKind==='jonathan'&&e.hp/e.max<.35&&s.turn%4===1)next=set[2];
- if(e.cd<=0&&next&&range<=next.reach){
-  s.turn++;s.afterBlink=false;s.afterIgnite=false;start(e,next,focus,a,now);
-  if(s.followUp!=null){s.action.followUp=true;delete s.followUp;}
-  return;
+ const kind=asset(e),set=moves[kind]||[],rule=pve.rules[kind],range=dist(e,focus);
+ if(rule){
+  chapterPattern(e,focus,a,now,rule,range);
+  if(s.action||s.phaseGapUntil>now||s.openingUntil>now)return;
+ }else{
+  let next=set[s.turn%set.length];
+  if(e.chapterKind==='imp')next=set[range<38?1:0];
+  if(e.chapterKind==='soul'&&s.afterBlink)next=set[0];
+  if(e.chapterKind==='jonathan'&&e.hp/e.max<.35&&s.turn%4===1)next=set[2];
+  if(e.cd<=0&&next&&range<=next.reach){s.turn++;s.afterBlink=false;start(e,next,focus,a,now);return;}
  }
  const wantsDistance=['imp','soul','celia'].includes(e.chapterKind),min=wantsDistance?67:e.type==='boss'?47:35;
  if(range>min+13||wantsDistance&&range<min-15){
   const dir=angle(e,focus)+(range<min?PI:0),old={x:e.x,y:e.y};
-  const pace=e.chapterKind==='portier'?1+(s.phase||0)*.08:1;
+  const pace=rule?.pace[s.phase||0]||1;
   a.pursue(e,Math.cos(dir),Math.sin(dir),e.speed*pace*(e.slow>0?.68:1),dt,range<min?null:focus);
   e.moving=dist(e,old)>.05;
   if(e.moving)s.dir=angle(old,e);
@@ -300,8 +343,11 @@ function pose(e,now){
  else if(s.staggerUntil>now){key=kind==='jonathan'?'stagger':'hurt';frame=art.sequence(kind,key,now-(s.staggerUntil-1.95));}
  else if(s.action){
   const q=s.action;key=q.clip;
-  frame=now<q.ends?Math.min(q.frame-1,Math.floor((now-q.at)/q.wait*q.frame)):q.frame+art.sequence(kind,key,now-q.ends);
- }else if(s.lastClip&&now<s.lastClip.at+.38){key=s.lastClip.clip;frame=s.lastClip.frame+art.sequence(kind,key,now-s.lastClip.at);}
+  const last=q.idx?pve.impactTime(q,q.idx-1):q.at,end=pve.impactTime(q,q.idx);
+  frame=q.pve&&q.idx&&now<s.impactAt+pve.fx.hitPose?q.frame:Math.min(q.frame-1,Math.max(0,Math.floor((now-last)/(end-last)*q.frame)));
+ }else if(s.lastClip&&now<s.lastClip.at+.38){
+  key=s.lastClip.clip;frame=s.lastClip.frame+art.sequence(kind,key,Math.max(0,now-s.lastClip.at-pve.fx.hitPose));
+ }
  else if(e.moving){key='move';frame=art.sequence(kind,key,now,true);}
  else if(s.hitAt!=null&&now<s.hitAt+.25){key='hurt';frame=art.sequence(kind,key,now-s.hitAt);}
  else if(now<s.born+s.intro&&kind==='portier'&&now>s.born+1.6){key='ignite';frame=now<s.born+2.43?Math.min(4,art.sequence(kind,key,now-s.born-1.6)):5+art.sequence(kind,key,now-s.born-2.43);}

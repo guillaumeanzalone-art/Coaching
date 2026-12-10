@@ -1,5 +1,13 @@
 # Historique des modifications
 
+## 10 décembre 2026 · Refonte PvE des Catacombes et des Terres de Cendre
+
+- Huit salles PixelLab rejoignent la sélection prédéfinie du Donjon Ultime. Le raccord des portes conserve les cheminements du moteur. Les embuscades placent leurs premiers adversaires de part et d’autre de l’axe d’entrée lorsqu’un emplacement valide le permet. Les arènes dédiées et les plans de secours restent disponibles.
+- Les esquives sont accessibles dans ces chapitres avec une recharge de 2,55 s si Roulade reste à débloquer. Les grosses attaques ont leur propre avertissement, leur moment d’impact et une ouverture visible. Les effets de sol, traînées, cris et vibrations se déclenchent sur les événements du combat.
+- Joé adapte ses tirs à la distance et au mouvement. Noan alterne charges et attaques de zone. Ils se relaient dans leurs séquences de duo et accélèrent quand leurs PV baissent. Portier enchaîne les charges et les retours retardés à mesure qu’il s’essouffle. Yannick conserve sa métamorphose et ajoute deux paliers solaires.
+- Navigabilité contrôlée sur 540 étages et graines, avec tests dédiés à chaque attaque de Portier et Yannick et aux attaques des Jumeaux. Dans Edge en paysage, le joystick reste actif pendant la roulade. Dans une même zone de Portier, le joueur immobile et la roulade trop précoce ont subi l’impact. La roulade tardive a conservé les PV et affiché l’ouverture.
+- L’APK de débogage passe le contrôle tactile sur Android émulé. Cinq attaques ont été enregistrées pendant le maintien du joystick. La WebView 83 de cet émulateur signale toujours une erreur de syntaxe dans le bundle de démarrage de Coaching, distinct du moteur du Donjon testé directement.
+
 ## 9 décembre 2026 · Lancement automatique des films
 
 - Les 14 MP4 originaux se lancent aux moments prévus dans les expéditions solo du Donjon Ultime. Une nouvelle expédition joue l’introduction, puis La Forêt des Malices. Les autres films accompagnent les boss, leurs défaites, le vol de la couronne et la transformation de Yannick.

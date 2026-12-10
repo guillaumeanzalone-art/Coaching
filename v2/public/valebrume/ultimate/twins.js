@@ -2,7 +2,8 @@
 (function(root){
 'use strict';
 const FLOOR=20;
-const CONFIG={jole:{name:'Joé',hp:100,damage:10,speed:54,r:16,first:1.15,cooldown:1.65},noan:{name:'Noan',hp:100,damage:14,speed:61,r:16,first:1.95,cooldown:1.8}};
+const rules=root.VBChapterPve.twins;
+const CONFIG={jole:{name:'Joé',damage:10,r:16,first:.94,...rules.jole},noan:{name:'Noan',damage:14,r:16,first:1.65,...rules.noan}};
 const dialogue=[
  ['jole','Tu sais que je suis extrêmement riche ?'],
  ['jole',"Enfin… techniquement. Parce qu'Orangecoca me prend tout."],
@@ -32,6 +33,10 @@ const patterns={
  thanksgiving:{label:'Thanksgiving',steps:['feast','feast','feast']},
  airlift:{label:'Livraison aérienne',steps:['cargo','burger','burger'],duo:true},
  bankruptcy:{label:'Faillite générale',steps:['crosswind','pizza','fan','feast'],duo:true},
+ interception:{label:'Interception aérienne',steps:['fan','gold','orbit']},
+ turbulence:{label:'Turbulences',steps:['orbit','crosswind']},
+ service:{label:'Service express',steps:['charge','fries','feast']},
+ serviceDuo:{label:'Service en plein vol',steps:['charge','fan','feast'],duo:true},
 };
 const order={jole:['squadron','storm','circle','gold'],noan:['rain','delivery','buffet','debt','thanksgiving']};
 const isAirStep=step=>['fan','crosswind','cargo','gold','orbit'].includes(step);
@@ -82,14 +87,28 @@ const defaultArena={x:22,y:108,w:316,h:292};
 function circle(x,y,radius,food,b){
  return {kind:'circle',x:Math.max(b.x+24,Math.min(b.x+b.w-24,x)),y:Math.max(b.y+24,Math.min(b.y+b.h-26,y)),radius,food};
 }
-function pick(actor, duoCount, hasPartner, secondPhase=false){
- if(hasPartner&&(duoCount===2||duoCount===4||duoCount===9||duoCount>9&&(duoCount-9)%(secondPhase?4:6)===0))return duoCount===2||duoCount===4?'airlift':'bankruptcy';
+function pick(actor,duoCount,hasPartner,secondPhase=false,tactical){
+ if(hasPartner&&duoCount>1&&duoCount%(secondPhase?3:4)===2){
+  if(duoCount===2)return 'airlift';
+  return duoCount%2?'bankruptcy':'serviceDuo';
+ }
  const list=order[actor.twin];
  let id=list[(actor.patternIndex||0)%list.length];
  actor.patternIndex=(actor.patternIndex||0)+1;
  if(id==='debt'&&actor.hp>actor.max*.82)id='thanksgiving';
+ if(tactical&&duoCount%3!==0){
+  const {distance,still}=tactical,urgent=secondPhase||actor.enraged;
+  const choice=actor.twin==='jole'
+   ?distance<rules.closeRange?'turbulence':still>=rules.stationary?'interception':distance>rules.longRange?'gold':null
+   :distance>rules.longRange?'delivery':still>=rules.stationary||urgent&&distance<rules.closeRange?'service':null;
+  if(choice&&choice!==actor.lastPattern)id=choice;
+ }
+ actor.lastPattern=id;
  return id;
 }
+function pressured(e){return e.hp<=e.max*rules.secondPhase}
+function open(e,now,length=rules.opening){e.twinOpeningUntil=now+length;e.cd=length}
+function incoming(e,amount,now){return e?.twinOpeningUntil>now?amount*1.22:amount}
 function stage(actor,target,id,index,free,b=defaultArena){
  const def=patterns[id],steps=def?.steps;if(!steps)return null;
  const extra=actor.enraged&&steps.length>=3?1:0;
@@ -99,8 +118,9 @@ function stage(actor,target,id,index,free,b=defaultArena){
  const rage=actor.enraged,damage=Math.min(19,Math.round(actor.damage*(rage?.75:1)));
  const muzzle=hand(actor,face,motion[step].clip);
  const point=free(muzzle.x,muzzle.y,3)?muzzle:{x,y,height:muzzle.height};
+ const late=pressured(actor),faster=rage||late;
  const cast={kind:'twin-pattern',pattern:id,step,index,label:def.label,damage,enraged:rage,interrupt:def.interrupt||0,
-  stagger:0,time:rage?.70:.86,zones:[],face,origin:point};
+  stagger:0,time:rage?rules.warningRage:late?rules.warningLate:.86,zones:[],face,origin:point};
  if(step==='fan'){
   const angles=rage?[-.52,-.26,0,.26,.52]:[-.30,0,.30];
   const aim=Math.atan2(target.y-point.y,target.x-point.x);
@@ -111,23 +131,24 @@ function stage(actor,target,id,index,free,b=defaultArena){
    ?lane(sign>0?b.x+2:b.x+b.w-2,Math.max(b.y+17,Math.min(b.y+b.h-13,target.y+offset)),sign>0?0:Math.PI,7,free)
    :lane(Math.max(b.x+16,Math.min(b.x+b.w-16,target.x+offset)),sign>0?b.y+2:b.y+b.h-2,sign>0?Math.PI/2:-Math.PI/2,7,free));
  }else if(step==='orbit'){
-  cast.time=1.30;
+  cast.time=faster?1.12:1.30;
   const count=rage?6:4,offset=angle+.35;
   cast.zones=Array.from({length:count},(_,i)=>{
    const a=offset+i*Math.PI*2/count;
    return lane(Math.max(b.x+3,Math.min(b.x+b.w-3,x+Math.cos(a)*25)),Math.max(b.y+3,Math.min(b.y+b.h-4,y+Math.sin(a)*25)),a,5,free);
   });
  }else if(step==='gold'){
-  cast.time=1.65;cast.damage=22;
+  cast.time=faster?1.32:1.52;cast.damage=22;
+  cast.interrupt=Math.max(cast.interrupt,16);
   cast.zones=[lane(point.x,point.y,Math.atan2(target.y-point.y,target.x-point.x),12,free)];
  }else if(step==='charge'){
-  cast.time=.95;
-  const ray=lane(x,y,angle,14,free),distance=Math.min(155,ray.length);
+  cast.time=faster?.76:.90;
+  const ray=lane(x,y,angle,actor.r+7,(px,py)=>free(px,py,actor.r)),distance=Math.min(faster?215:189,ray.length);
   cast.zones=[{...ray,tx:x+ray.dx*distance,ty:y+ray.dy*distance,length:distance}];
  }else if(step==='heal'){
   cast.time=1.65;
  }else if(step==='feast'){
-  cast.time=rage?.78:1;
+  cast.time=faster?.8:1;
   cast.zones=[circle(target.x,target.y,30,'burger',b),circle(target.x+(index%2?-1:1)*64,target.y-40,24,'pizza',b)];
  }else{
   cast.zones=[circle(target.x,target.y,rage?29:25,step,b)];
@@ -136,5 +157,5 @@ function stage(actor,target,id,index,free,b=defaultArena){
  return cast;
 }
 function pose(e){return {row:e.enraged?1:0,col:e.twinDash||e.release>0?2:e.cast?1:0}}
-root.VBTwins={FLOOR,CONFIG,GRID,dialogue,rageLines,patterns,motion,directions,direction,hand,release,isAirStep,isTwin,create,resolveRage,pose,pick,stage};
+root.VBTwins={FLOOR,CONFIG,rules,GRID,dialogue,rageLines,patterns,motion,directions,direction,hand,release,isAirStep,isTwin,create,resolveRage,pose,pick,stage,pressured,open,incoming};
 })(globalThis);

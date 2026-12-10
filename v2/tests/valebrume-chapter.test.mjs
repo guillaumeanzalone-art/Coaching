@@ -7,8 +7,8 @@ const folder=new URL('../public/valebrume/ultimate/',import.meta.url)
 const app=vm.createContext({})
 // Older Android WebViews do not provide these built-ins.
 vm.runInContext('delete Array.prototype.findLast; delete Object.hasOwn',app)
-for(const file of ['chapter/roster.js','chapter/animations.js','chapter/terrain.js','chapter/art.js','chapter/combat.js',
- 'chapter/room-plans.js','chapter/rooms.js','dungeon-layouts.js','forest/layout.js','chapter/music.js','blops.js']){
+for(const file of ['chapter/pve.js','chapter/roster.js','chapter/animations.js','chapter/terrain.js','chapter/art.js','chapter/combat.js',
+ 'chapter/room-plans.js','chapter/imported-rooms.js','chapter/rooms.js','dungeon-layouts.js','forest/layout.js','chapter/music.js','blops.js']){
  vm.runInContext(readFileSync(new URL(file,folder),'utf8'),app,{filename:file})
 }
 const R=app.VBChapterRoster,C=app.VBChapterCombat,Art=app.VBChapterArt,Rooms=app.VBChapterRooms
@@ -32,7 +32,7 @@ test('PixelLab native export rows match the rendered PNG cells and eight rotatio
 })
 
 test('catacomb and lava layouts keep gates and spawn areas connected across seeds',()=>{
- const shapes=new Set(),sizes=new Set()
+ const shapes=new Set(),sizes=new Set(),formats=new Set(),imports=new Set()
  for(let seed=0;seed<18;seed++){
   let previous=null
   for(let f=16;f<=45;f++){
@@ -42,13 +42,18 @@ test('catacomb and lava layouts keep gates and spawn areas connected across seed
    const check=app.VBForestLayout.survey(room,18)
    assert.ok(check,'Unreachable gate on '+room.id)
    assert.ok(!room.id.endsWith('-open'),room.id)
-   assert.ok(room.chapter.props.length>=1,room.id)
+   assert.ok(room.chapter.props.length>=1||room.chapter.art,room.id)
    for(const [x,y] of room.spawn)assert.ok(check.has(x,y)&&app.VBForestLayout.free(room,x,y,20),room.id)
    shapes.add(room.layout);sizes.add(room.chapter.bounds.w)
+   formats.add(room.chapter.format)
+   if(room.chapter.art)imports.add(room.chapter.art.key)
+   assert.notEqual(room.layout,previous)
    previous=room.layout
   }
  }
- assert.equal(shapes.size,30);assert.ok(sizes.size>=4)
+ assert.ok(shapes.size>=12);assert.ok(sizes.size>=3)
+ assert.equal(imports.size,8,JSON.stringify([...imports]))
+ assert.deepEqual([...formats].sort(),['ambush','arena','combat','corridor','elite'])
  for(let f=31;f<=45;f++)for(const elite of [false,true])for(const id of R.wave(f,elite,f*41)){
   assert.ok(f>=R.lava[id].first&&f<=R.lava[id].last)
  }
@@ -94,6 +99,75 @@ test('Jonathan charge locks its course and hitting a wall opens a punish window'
  assert.ok(d.enemy.chapter.staggerUntil>3.2)
  assert.ok(C.incoming(d.enemy,d.hero,100,3.2)>100)
  assert.ok(d.impacts.filter(v=>v===d.hero).length<=1)
+})
+
+test('every Portier and Yannick move releases on its warning beat and then exposes a recovery',()=>{
+ for(const [kind,floor] of [['portier',38],['yannick',45],['solar',45]])for(const [i,move] of C.moves[kind].entries()){
+  const d=duel(R.custom(floor)),e=d.enemy,s=e.chapter;
+  if(kind==='solar'){s.solar=true;s.transitioned=true;e.hp=e.max*.48;}
+  d.hero.x=190;d.hero.y=150;d.ally.hp=0;
+  s.phase=0;s.chain=[i];e.cd=0;
+  d.advance(.01);
+  assert.equal(s.action.label,move.label);
+  const cast=s.action;
+  d.advance(cast.ends-.021);
+  assert.equal(d.shots.length+d.impacts.length+d.events.length,0,move.label);
+  d.advance(cast.ends+.011);
+  if(move.event==='dash')assert.ok(s.dash,move.label);
+  else assert.ok(d.events.length+d.shots.length+d.impacts.length>0,move.label);
+  for(let t=cast.ends+.02;t<cast.ends+4;t+=.01){
+   d.advance(t);
+   if(s.vulnerableUntil>t)break;
+  }
+  assert.ok(s.vulnerableUntil>0,move.label);
+  assert.ok(C.incoming(e,d.hero,10,s.vulnerableUntil-.04)>10,move.label);
+ }
+})
+
+test('Portier keeps one phase finale, and a solar combo stages three separate warnings',()=>{
+ const hot=duel(R.custom(38)),h=hot.enemy.chapter;
+ hot.enemy.hp=hot.enemy.max*.25;hot.enemy.cd=0;
+ hot.advance(.45);assert.equal(h.phase,2);assert.equal(h.action,undefined);
+ hot.advance(.65);assert.equal(h.action.label,C.special.label);
+ hot.advance(6);assert.ok(h.usedSpecial);assert.notEqual(h.action?.label,C.special.label);
+
+ const sun=duel(R.custom(45)),e=sun.enemy,s=e.chapter;
+ e.hp=e.max*.27;e.cd=0;s.solar=s.transitioned=true;s.phase=1;
+ sun.hero.x=190;sun.hero.y=157;sun.ally.hp=0;
+ const seen=[];
+ for(let t=.01;t<9;t+=.01){
+  sun.advance(t);
+  const q=s.action;
+  if(q&&seen.at(-1)!==q)seen.push(q);
+  if(seen.length>=3&&s.openingUntil>t)break;
+ }
+ assert.deepEqual(seen.map(q=>q.label),['Jugement de midi','Lame solaire','Explosion coronale']);
+ assert.ok(seen[1].at>seen[0].ends&&seen[2].at>seen[1].ends);
+ assert.ok(s.openingUntil>seen[2].ends);
+})
+
+test('Yannick’s solar ring gives both a safe center and an exit beyond the warning',()=>{
+ for(const [distance,hit] of [[35,false],[79,true],[135,false]]){
+  const d=duel(R.custom(45)),e=d.enemy,s=e.chapter;
+  s.solar=s.transitioned=true;s.phase=2;s.chain=[9];e.hp=e.max*.12;e.cd=0;
+  d.hero.x=155;d.hero.y=130;d.ally.hp=0;
+  d.advance(.01);const q=s.action;
+  d.hero.x=e.x;d.hero.y=e.y+distance;
+  d.advance(q.ends+.01);
+  assert.equal(d.impacts.includes(d.hero),hit);
+ }
+})
+
+test('authored PixelLab textures and separate props are present at native resolution',()=>{
+ const imported=app.VBChapterImports
+ for(const [key,room] of Object.entries(imported.rooms)){
+  const png=name=>readFileSync(new URL('chapter/rooms/'+name+'.png',folder))
+  const floor=png(key);assert.equal(floor.readUInt32BE(16),256,key);assert.equal(floor.readUInt32BE(20),256,key)
+  for(let i=0;i<(room.pieces||[]).length;i++){
+   assert.ok(png(key+'-'+i).readUInt32BE(16)>0)
+   assert.ok(png(key+'-'+i+'-shadow').readUInt32BE(16)>0)
+  }
+ }
 })
 
 test('ship-ready soundtrack selects real repo files and the cutscene cues are distinct',()=>{

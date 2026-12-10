@@ -5,7 +5,7 @@ const boss={
  15:{id:'rouge',name:'Roi Blop Rouge',implemented:true},
  20:{id:'twins',name:'Les Jumeaux de la Crypte',implemented:true},
  30:{id:'jonathan',name:'Jonathan, Le vrai Gwerotaur',implemented:true,hp:3280,damage:29,speed:45,r:24,scale:.98,theme:'#c5afb9'},
- 38:{id:'portier',name:'Alexandre Portier, le Pyromane fou',implemented:true,hp:2410,damage:24,speed:70,r:19,scale:.9,theme:'#ff9d59'},
+ 38:{id:'portier',name:'Alexandre Portier, le Pyromane fou',implemented:true,hp:root.VBChapterPve.portier.hp,damage:24,speed:root.VBChapterPve.portier.speed,r:19,scale:.9,theme:'#ff9d59'},
  45:{id:'yannick',name:'Yannick, le Démon du Soleil',implemented:true,hp:2630,damage:27,speed:45,r:16,scale:.91,theme:'#ffcd79'},
  55:{id:'celia',name:'Célia, Manipulatrice du Vide',implemented:true,hp:2250,damage:26,speed:62,r:16,scale:.76,theme:'#c882ef'},
  67:{id:'nameless',name:'Le Sans-Nom — 6-7',implemented:true,hp:1,damage:0,speed:0,r:14,scale:.74,theme:'#e5d4ad'},
@@ -36,8 +36,8 @@ const names=Object.fromEntries([...Object.values(boss).filter(b=>b.implemented&&
 const attacks={
  magmablob:'Saut de magma · Déflagration de fin',imp:'Boule de feu · Saut arrière',salamander:'Ruée reptilienne · Souffle de feu',
  soul:'Disparition · Triple volley',obsidian:'Garde frontale · Taille et écrasement · Estoc',basalt:'Écrasement · Rocher volcanique',
- lion:'Bond · Rugissement solaire · Rayon',portier:'Flatulence infernale · Propulsion · Enfants du gaz · Réaction en chaîne · Déflagration du siècle',
- jonathan:'Charge · Deux balayages · Piétinement · Rugissement · Bond',yannick:'Frappe et chaleur · Démon solaire · Rayon · Jugement · Couronne',
+ lion:'Bond · Rugissement solaire · Rayon',portier:'Propulsion · Bond du fourneau · Retour de flamme · Réaction en chaîne · Déflagration du siècle',
+ jonathan:'Charge · Deux balayages · Piétinement · Rugissement · Bond',yannick:'Feinte du midi · Démon solaire · Méridienne · Jugement · Couronne ascendante',
  celia:'Trous noirs · Rafales · Insurrection · Pleurs',nameless:'Six-Seven · 1 PV',flop:'Caisses projetées · Pluie de caisses · Ruée',louis:'Feintes · Ruée · Contre-pied',
  jester:'Jonglage · Bombes · Vagues de givre',
 };

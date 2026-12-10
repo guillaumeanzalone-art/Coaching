@@ -10,6 +10,7 @@
 
 - Nouvelle bande musicale en lecture différée depuis les MP3 existants, stable dans les salles normales, élites et de repos. [Catalogue](VALEBRUME_AUDIO.md)
 - Commandes de combat avec multitouch, technique lancée en mouvement et mémoire d’entrée. HUD PV/XP, gestionnaire de techniques et tutoriel après le sauvetage de Lucine. Rééquilibrage des Jumeaux et de Portier, trente plans dessinés pour les Catacombes et les Terres de Cendre, quatorze cinématiques avec lancement automatique en solo et possibilité de passer.
+- Refonte PvE · huit salles PixelLab prédéfinies, enchaînements et ripostes pour les Jumeaux, Portier et Yannick, signaux d’impact et esquive de base dans ces chapitres. L’équilibrage selon l’équipement et les Tourments reste à affiner sur des expéditions complètes.
 
 ## En attente d’assets ou de décision
 
