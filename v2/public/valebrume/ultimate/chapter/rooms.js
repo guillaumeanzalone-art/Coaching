@@ -66,10 +66,19 @@ function layout(f,seed,previous,elite=false){
 const layers=new Map();
 function preload(f){
  if(!enabled(f))return;
- for(const key of f>=31?['lava']:['catacomb','depths','crypt'])A.image('terrain/'+key+'.png');
+ const variant=f>=31?'lava':f>=21?'depths':f===20?'crypt':'catacomb';
+ A.image('terrain/'+variant+'.png');
  for(const file of Object.values(decorations))A.image(file);
- const pool=presets[f>=31?'lava':'catacombs'];
- for(const key of new Set([...pool.combat,...pool.elite]))A.image('rooms/'+key+'.png');
+}
+function preloadRoom(room){
+ const {art,props,variant}=room.chapter;
+ const images=[A.image('terrain/'+variant+'.png')];
+ if(art)images.push(A.image('rooms/'+art.key+'.png'));
+ for(const p of props){
+  if(p.piece)images.push(A.image('rooms/'+p.piece+'.png'),A.image('rooms/'+p.piece+'-shadow.png'));
+  else images.push(A.image(decorations[p.key]));
+ }
+ return images;
 }
 function artReady(room){
  const {art,props}=room.chapter;
@@ -126,8 +135,10 @@ function groundLayer(room){
  }
  return layers.get(key);
 }
-function warm(f,seed,elite){
- if(enabled(f))groundLayer(layout(f,seed,null,elite));
+function warm(room){
+ if(preloadRoom(room).some(img=>img?.complete===false))return false;
+ groundLayer(room);
+ return true;
 }
 function ground(g,room,camera,transformed=false){
  const {bounds:b,variant}=room.chapter;
@@ -153,5 +164,5 @@ function prop(g,o,p){
  g.save();if(p.y<o.y&&p.y>o.y-h&&Math.abs(p.x-o.x)<o.w/2)g.globalAlpha=.55;
  g.drawImage(img,Math.round(o.x-o.w/2),Math.round(o.y-h),o.w,h);g.restore();
 }
-root.VBChapterRooms={enabled,layout,preload,warm,ground,prop};
+root.VBChapterRooms={enabled,layout,preload,preloadRoom,warm,ground,prop};
 })(globalThis);

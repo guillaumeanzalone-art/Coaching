@@ -2,9 +2,12 @@
 'use strict';
 const assets=root.VBForestAssets;
 const images=new Map();
-const get=name=>{
+const request=name=>{
  if(!images.has(name)&&typeof root.Image==='function')images.set(name,Object.assign(new root.Image(),{src:'forest/'+name+'.png'}));
- const image=images.get(name);
+ return images.get(name);
+};
+const get=name=>{
+ const image=request(name);
  return image?.complete&&image.naturalWidth?image:null;
 };
 const pixel=(g,x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(Math.round(x),Math.round(y),w,h)};
@@ -13,7 +16,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
 const rand=(x,y,n=0)=>((Math.imul(x+41,73856093)^Math.imul(y+17,19349663)^n)>>>0)%997/997;
 const tones={ground:'saturate(.73) brightness(.92)',brush:'saturate(.64) brightness(.77)'};
 const tintedAtlases=new Map();
-let buffer=null,bufferKey='';
+const layers=new Map();
 function atlas(tiles,tone){
  const src=get(tiles);
  if(!src||!tone)return src;
@@ -51,7 +54,7 @@ function waterTile(g,wet,stone,x,y){
 function mask(x,y,match){
  return 8*match(x,y)+4*match(x+16,y)+2*match(x,y+16)+match(x+16,y+16);
 }
-function paint(g,room){
+function* paint(g,room){
  const {bounds:b,seed,phase,gel,bridges}=room.forest,blocks=room.blocks;
  const water=blocks.filter(o=>o.kind==='water'),brush=blocks.filter(o=>o.kind==='brush');
  const moss=x=>phase==='royal'||phase==='king'?x>.24:x>.55;
@@ -70,19 +73,23 @@ function paint(g,room){
   return !path&&Math.sin(x*.027+seed%9)*Math.cos(y*.020)*.6+Math.sin(y*.055)*.15>-.43;
  }
  const toned=phase==='ruins'||phase==='royal'||phase==='king';
- for(let y=b.y-64;y<b.y+b.h+48;y+=16)for(let x=b.x-48;x<b.x+b.w+48;x+=16){
-  const wet=mask(x,y,liquid),dense=mask(x,y,tangle),sick=mask(x,y,corruption);
-  const floor=mask(x,y,grass),choice=rand(x,y,seed);
-  const ok=wet?waterTile(g,wet,toned,x,y)
-   :dense?tile(g,'brush',0,x,y,'brush')
-   :sick?tile(g,'gel',15^sick,x,y,'ground')
-   :toned&&floor===0&&moss(choice)?tile(g,'ruins',0,x,y,'ground')
-   :floor===15&&choice>.76?tile(g,'rock',0,x,y,'ground'):tile(g,'trail',floor,x,y,'ground');
-  if(!ok)pixel(g,x,y,16,16,wet?'#256874':dense?'#25472b':sick?'#543e69':floor>7?'#446343':'#756444');
-  if(!wet&&!dense&&!sick&&choice>.96){
-   pixel(g,x+4,y+11,1,3,'#637d44');
-   pixel(g,x+3,y+10,3,1,phase==='royal'?'#deb06b':'#d48eaa');
+ for(let y=b.y-64;y<b.y+b.h+48;y+=16){
+  for(let x=b.x-48;x<b.x+b.w+48;x+=16){
+   const wet=water.length&&mask(x,y,liquid);
+   if(wet){if(!waterTile(g,wet,toned,x,y))pixel(g,x,y,16,16,'#256874');continue;}
+   if(mask(x,y,tangle)){if(!tile(g,'brush',0,x,y,'brush'))pixel(g,x,y,16,16,'#25472b');continue;}
+   const sick=gel.length&&mask(x,y,corruption);
+   if(sick){if(!tile(g,'gel',15^sick,x,y,'ground'))pixel(g,x,y,16,16,'#543e69');continue;}
+   const floor=mask(x,y,grass),choice=rand(x,y,seed);
+   const ok=toned&&floor===0&&moss(choice)?tile(g,'ruins',0,x,y,'ground')
+    :floor===15&&choice>.76?tile(g,'rock',0,x,y,'ground'):tile(g,'trail',floor,x,y,'ground');
+   if(!ok)pixel(g,x,y,16,16,floor>7?'#446343':'#756444');
+   if(choice>.96){
+    pixel(g,x+4,y+11,1,3,'#637d44');
+    pixel(g,x+3,y+10,3,1,phase==='royal'?'#deb06b':'#d48eaa');
+   }
   }
+  yield;
  }
  for(const bridge of bridges){
   const {x,y,w,h}=bridge;
@@ -103,22 +110,42 @@ function paint(g,room){
  const hue=phase==='violet'?'#2618323c':phase==='king'?'#74412030':phase==='ruins'?'#29393125':null;
  if(hue)pixel(g,b.x-48,b.y-64,b.w+96,b.h+112,hue);
 }
-function drawGround(g,room){
+function groundLayer(room){
  const b=room.forest.bounds;
  const ready=Object.keys(assets.tiles).map(k=>Number(!!get(k))).join('');
- const key=room.id+':'+ready;
- if(bufferKey!==key){
-  buffer=root.document?.createElement('canvas');
-  if(buffer){
-   buffer.width=b.w+96;buffer.height=b.h+112;
-   const layer=buffer.getContext('2d');
-   layer.imageSmoothingEnabled=false;
-   layer.translate(48-b.x,64-b.y);paint(layer,room);
-  }
-  bufferKey=key;
+ const key=room.id+':'+Number(room.forest.elite)+':'+ready;
+ const prior=layers.get(key);
+ if(prior){
+  layers.delete(key);layers.set(key,prior);
+  return prior;
  }
- if(buffer)g.drawImage(buffer,b.x-48,b.y-64);
- else paint(g,room);
+ const buffer=root.document?.createElement('canvas'),layer=buffer?.getContext('2d');
+ if(!layer)return null;
+ buffer.width=b.w+96;buffer.height=b.h+112;
+ layer.imageSmoothingEnabled=false;
+ layer.translate(48-b.x,64-b.y);
+ const entry={buffer,task:paint(layer,room)};
+ if(layers.size>=3)layers.delete(layers.keys().next().value);
+ layers.set(key,entry);
+ return entry;
+}
+function preload(room){
+ Object.keys(assets.tiles).forEach(request);
+ for(const {kind} of room.forest.props)request(kind);
+}
+function warm(room,deadline){
+ if(Object.keys(assets.tiles).some(k=>request(k)?.complete===false))return false;
+ const entry=groundLayer(room);
+ if(!entry?.task)return true;
+ do{
+  if(entry.task.next().done){entry.task=null;return true;}
+ }while(deadline.timeRemaining()>3);
+ return false;
+}
+function drawGround(g,room){
+ const b=room.forest.bounds,entry=groundLayer(room),pending=entry?entry.task:paint(g,room);
+ if(pending)while(!pending.next().done){}
+ if(entry){entry.task=null;g.drawImage(entry.buffer,b.x-48,b.y-64);}
 }
 function props(room,camera){
  return room.forest.props.filter(o=>o.x+o.size>=camera.left&&o.x-o.size<=camera.right&&o.y>=camera.top-20&&o.y-o.size<=camera.bottom);
@@ -179,5 +206,5 @@ function camera(w,h,room,actor,previous,smooth=true){
  const cx=(previous?.x??x)+(x-(previous?.x??x))*factor,cy=(previous?.y??y)+(y-(previous?.y??y))*factor;
  return {room,scale,x:cx,y:cy,left:cx-halfX,right:cx+halfX,top:cy-halfY,bottom:cy+halfY};
 }
-root.VBForestArt={drawGround,props,drawProp,drawDoors,ambient,camera};
+root.VBForestArt={preload,warm,drawGround,props,drawProp,drawDoors,ambient,camera};
 })(globalThis);

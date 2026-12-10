@@ -1,5 +1,11 @@
 # Historique des modifications
 
+## 10 décembre 2026 · Entrées de salle plus rapides
+
+- La Forêt des Malices, les Catacombes et les Terres de Cendre préparent les salles proposées pendant le temps disponible entre deux images. La préparation utilise l’étage, la graine, la salle précédente et le type de porte. Le rendu forestier réutilise les couches préparées et répartit le dessin du sol par rangée.
+- Le passage physique d’une porte conserve le joystick et la direction clavier. La nouvelle salle écarte les actions mises en attente dans la salle précédente. Les cinématiques et le système de récupération du butin suivent leur parcours habituel.
+- Mesure locale dans Edge à 844 × 390, processeur ralenti ×4, après 950 ms laissées à la préparation. Sur 12 transitions forestières, le délai médian entre la validation et la présentation passe de 92,8 à 42,6 ms. Sur les 13 autres transitions échantillonnées, il passe de 66,6 à 44,1 ms. Le joystick a également été vérifié lors du franchissement des portes vers les étages 2, 17 et 32 sur émulateur Android 11.
+
 ## 10 décembre 2026 · Refonte PvE des Catacombes et des Terres de Cendre
 
 - Huit salles PixelLab rejoignent la sélection prédéfinie du Donjon Ultime. Le raccord des portes conserve les cheminements du moteur. Les embuscades placent leurs premiers adversaires de part et d’autre de l’axe d’entrée lorsqu’un emplacement valide le permet. Les arènes dédiées et les plans de secours restent disponibles.

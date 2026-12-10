@@ -10,7 +10,7 @@ function setup(storage=new Map()){
  const els=new Map(),window={addEventListener:noop},document={body:el(),hidden:false,getElementById:k=>{if(!els.has(k))els.set(k,el());return els.get(k)},createElement:el,addEventListener:noop}
  const sandbox=vm.createContext({window,document,parent:window,location:{search:'?test=1',origin:'https://test.invalid'},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},Image:class{},performance:{now:()=>1000},setInterval:noop,setTimeout:noop,clearTimeout:noop,requestAnimationFrame:noop,URLSearchParams})
  for(const [,file] of read('index.html').matchAll(/<script src="([^"?]+)(?:\?[^"]*)?"/g))if(file!=='game.js')vm.runInContext(read(file),sandbox)
- const hook='window.__test={begin,loadFloor,enemyThink,hit,tick,draw,startBossRush,jonathanSpawn,jonathanSafe,roomCleared,gearPanel,town,lucine,paragon,forge,advanceSouls,gearHit,dmgPlayer,restoreRun,resumeSnapshot,requestBasicAttack,startTownTraining,finishTownTraining,dodge,magicarpePanel,choosePower,specialRoom,exitDoors,enterDoor,plannedRoutes,routePanel,interaction,interact,snapshot,receive,settingsPanel,closeLocal,role:role=>{coop={role};partner=role==="host"?makePlayer(205,365):null},state:()=>({p,mode,floor,enemies,shots,run,modal,save,room,effects,hazards,shownEssence,souls,jonathanDialogue,clear,clock,localOpen}),closeModal};'
+ const hook='window.__test={begin,loadFloor,enemyThink,hit,tick,draw,gameKeyDown,gameKeyUp,startBossRush,jonathanSpawn,jonathanSafe,roomCleared,gearPanel,town,lucine,paragon,forge,advanceSouls,gearHit,dmgPlayer,restoreRun,resumeSnapshot,requestBasicAttack,startTownTraining,finishTownTraining,dodge,magicarpePanel,choosePower,specialRoom,exitDoors,enterDoor,plannedRoutes,routePanel,interaction,interact,snapshot,receive,settingsPanel,closeLocal,role:role=>{coop={role};partner=role==="host"?makePlayer(205,365):null},state:()=>({p,mode,floor,enemies,shots,run,modal,save,room,effects,hazards,shownEssence,souls,jonathanDialogue,clear,clock,localOpen}),closeModal};'
  vm.runInContext(read('game.js').replace(/\}\)\(\);\s*$/,hook+'})();'),sandbox)
  return {B:sandbox.VBBlops,P:sandbox.VBProgression,T:sandbox.VBTwins,U:sandbox.VBUndead,J:sandbox.VBJonathan,H:sandbox.VBEncounterHealth,A:sandbox.VBAmore,X:sandbox.VBExpansion,N:sandbox.VBNewArt,D:sandbox.VBDungeonLayouts,M:sandbox.VBMonsterMotion,forest:sandbox.VBForestLayout,happenings:sandbox.VBHappenings,els,t:window.__test}
 }
@@ -665,7 +665,12 @@ test('real elite waves populate every advertised monster and open connected door
  t.roomCleared();assert.ok(t.state().clear);
  const door=t.exitDoors()[0];assert.ok(door);
  s.p.x=door.x;s.p.y=132;
+ const up={key:"ArrowUp",preventDefault(){}};
+ t.gameKeyDown(up);
  assert.ok(t.enterDoor(door));assert.equal(t.state().floor,s.floor+1);
+ const entry=t.state().p.y;
+ t.tick(1/60);assert.ok(t.state().p.y<entry);
+ t.gameKeyUp(up);
 });
 
 test('Jonathan as the real Gwerotaur grants the run yield bonus once and records the lore with Camille',()=>{

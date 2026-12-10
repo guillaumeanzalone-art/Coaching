@@ -83,8 +83,21 @@ test('forest rooms reuse tinted atlases and apply no filter to individual terrai
   artRuntime.VBForestArt.drawGround(output, room)
   assert.equal(canvases.length, 1 + atlases.length)
   assert.equal(output.draws.at(-1).source, firstRoom)
-  artRuntime.VBForestArt.drawGround(output, next)
+  const art = artRuntime.VBForestArt
+  const slice = { timeRemaining: () => 0 }
+  art.preload(next)
+  assert.equal(art.warm(next, slice), false)
   const nextRoom = canvases[atlases.length + 1]
+  assert.equal(nextRoom.getContext().draws.length < firstRoom.getContext().draws.length, true)
+  art.drawGround(output, room)
+  assert.equal(output.draws.at(-1).source, firstRoom)
+  let done = false
+  for (let i = 0; i < 80 && !done; i++) done = art.warm(next, slice)
+  assert.equal(done, true)
+  const tileCount = nextRoom.getContext().draws.length
+  art.drawGround(output, next)
+  assert.equal(output.draws.at(-1).source, nextRoom)
+  assert.equal(nextRoom.getContext().draws.length, tileCount)
   for (const roomCanvas of [firstRoom, nextRoom]) {
     const draws = roomCanvas.getContext().draws
     assert.ok(draws.length > 100)
