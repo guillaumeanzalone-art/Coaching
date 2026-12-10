@@ -7620,6 +7620,7 @@ export function mountTraining(
       painLower: null,
       steps: null,
       status: 'pending',
+      adaptation: null,
     }
   }
 
@@ -7874,7 +7875,8 @@ export function mountTraining(
                 local.sleepHours !== null ||
                 local.painUpper !== null ||
                 local.painLower !== null ||
-                local.steps !== null
+                local.steps !== null ||
+                local.adaptation !== null
               )
 
             if (meaningful) {
@@ -7919,7 +7921,8 @@ export function mountTraining(
     }
 
     const rows =
-      listDaySets(day)
+      listDaySets(adaptedTrainingDay(week, day))
+    const alternative = adaptationProgress(week, day)
 
     const doneCount =
       rows.filter(
@@ -7946,7 +7949,7 @@ export function mountTraining(
       new Date()
 
     if (
-      doneCount > 0 &&
+      doneCount + alternative.completed > 0 &&
       !next.startedAt
     ) {
       next.startedAt =
@@ -7957,9 +7960,9 @@ export function mountTraining(
     }
 
     if (
-      rows.length > 0 &&
-      doneCount ===
-        rows.length &&
+      rows.length + alternative.total > 0 &&
+      doneCount === rows.length &&
+      alternative.completed === alternative.total &&
       next.startedAt
     ) {
       if (
@@ -9736,6 +9739,141 @@ export function mountTraining(
     `
   }
 
+
+  // Per-day adaptations do not change the original program or set identities.
+  function adaptationTarget(exercise) {
+    const name = String(exercise?.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    const type = String(exercise?.type || '').toUpperCase()
+    if (cloudAthleteSlug === 'lou') {
+      return type === 'DL' || /deadlift|souleve de terre|\brdl\b/.test(name) ? 'hinge' : ''
+    }
+    if (cloudAthleteSlug !== 'clemence') return ''
+    if (/rehab asi|placement mid-bar|charnieres de hanches sans charge|repos|cardio/.test(name)) return ''
+    if (type === 'DL' || /deadlift|souleve de terre|good morn|\brdl\b/.test(name)) return 'hinge'
+    if (type === 'SQ' || /squat|presse|\bfente|jambes · variante/.test(name)) return 'legs'
+    if (type === 'BN' || /bench|chest press|developpe|pompes|\bdips\b/.test(name)) return 'push'
+    if (/tirage|rameur|rammeur|rowing|tractions/.test(name)) return 'pull'
+    return ''
+  }
+
+  function adaptationFor(week, day) {
+    if (!week || !day || !['lou', 'clemence'].includes(cloudAthleteSlug)) return null
+    const wi = block.weeks.findIndex(item => item.id === week.id)
+    const di = week.days.findIndex(item => item.id === day.id)
+    if (wi < 0 || di < 0) return null
+    const value = getSessionState(wi, di).adaptation
+    const expected = cloudAthleteSlug === 'lou' ? 'sciatique' : 'bobo'
+    return value?.kind === expected && value.active === true ? value : null
+  }
+
+  function adaptationItems(day) {
+    const targets = new Set(day.exercises
+      .filter(exercise => !/^EN PAUSE/i.test(String(exercise.name || '')))
+      .map(adaptationTarget).filter(Boolean))
+    if (cloudAthleteSlug === 'lou' && targets.has('hinge')) return [
+      ['position', 'Position de confort sur le dos, jambes soutenues', 'Respiration calme ; quelques instants si cela améliore les symptômes.'],
+      ['psoas', 'Mobilité douce du psoas', 'Sans forcer, uniquement si aucune douleur irradiée ne se déclenche.'],
+      ['90-90', 'Mobilité 90/90 des hanches', 'Amplitude confortable, sans chercher à étirer le nerf.'],
+      ['bridge', 'Hip bridge sans charge', 'Petit mouvement contrôlé, seulement s’il est indolore.'],
+      ['walk', 'Marche douce', 'Quelques minutes à allure confortable si tolérée.'],
+    ]
+    if (cloudAthleteSlug !== 'clemence') return []
+    const items = []
+    if (targets.has('legs')) items.push(['leg-extension', 'Leg extension légère', 'Amplitude indolore ; 1 à 2 séries faciles si autorisées.'])
+    if (targets.has('hinge')) items.push(['leg-curl', 'Leg curl léger', 'Sans charge axiale ; 1 à 2 séries faciles si tolérées.'])
+    if (targets.has('push')) items.push(['triceps', 'Extension triceps à la poulie', 'Sans compensation ni douleur ; 1 à 2 séries faciles.'], ['laterals', 'Élévations latérales légères', 'Uniquement si la zone douloureuse le permet.'])
+    if (targets.has('pull')) items.push(['curl', 'Curl biceps léger et soutenu', 'Sans mouvement du tronc ; uniquement si indolore.'])
+    return items
+  }
+
+  function adaptedTrainingDay(week, day) {
+    if (!day || !adaptationFor(week, day)) return day
+    return {
+      ...day,
+      exercises: day.exercises.flatMap(exercise => {
+        if (!adaptationTarget(exercise)) return [exercise]
+        const sets = exercise.sets.filter(sourceSet => isTerminalStatus(getSetState(state, sourceSet).status))
+        return sets.length ? [{ ...exercise, sets }] : []
+      }),
+    }
+  }
+
+  function adaptationProgress(week, day) {
+    const active = adaptationFor(week, day)
+    if (!active) return { total: 0, completed: 0 }
+    const items = adaptationItems(day)
+    return {
+      total: items.length,
+      completed: items.filter(([key]) => ['done', 'skipped'].includes(active.items?.[key])).length,
+    }
+  }
+
+  function renderDayAdaptation(week, day) {
+    if (!['lou', 'clemence'].includes(cloudAthleteSlug)) return ''
+    const label = cloudAthleteSlug === 'lou' ? 'Alerte sciatique' : 'Alerte bobo'
+    const active = adaptationFor(week, day)
+    const targets = day.exercises.filter(exercise => adaptationTarget(exercise))
+    const items = adaptationItems(day)
+    const wi = block.weeks.findIndex(item => item.id === week.id)
+    const di = week.days.findIndex(item => item.id === day.id)
+    const locked = !canEdit || getSessionState(wi, di).status === 'completed'
+    const disabled = locked || (!active && !targets.length)
+    const omitted = targets.flatMap(exercise => exercise.sets)
+      .filter(sourceSet => !isTerminalStatus(getSetState(state, sourceSet).status)).length
+    const p = adaptationProgress(week, day)
+    return `
+      <section id="trainingDayAdaptation" class="training-session-v11" style="border:1px solid rgba(245,158,11,.6);padding:12px;margin:10px 0">
+        <button type="button" class="reset-button" style="width:100%;min-height:44px" data-action="day-adaptation-toggle"
+          aria-pressed="${Boolean(active)}" ${disabled ? 'disabled' : ''}>
+          ${active ? '✓ ' + label + ' activée' + (locked ? '' : ' · revenir au programme') : '⚠ ' + label}
+        </button>
+        ${!active ? `<p style="margin:8px 0 0">${targets.length ? 'Adapte uniquement cette journée. Les séries déjà réalisées restent enregistrées.' : 'Aucun mouvement concerné dans cette journée.'}</p>` : `
+          <p><strong>Séance adaptée · ${omitted} séries d’origine mises de côté</strong> · ${p.completed}/${p.total} exercices alternatifs traités.</p>
+          <p>Ne réaliser que les mouvements tolérés et autorisés par le professionnel de santé. Arrêter si les symptômes augmentent ; ne pas forcer les étirements. Si la douleur est importante ou nouvelle, arrêter la séance et demander un avis médical. Une faiblesse nouvelle de la jambe, une perte de sensibilité périnéale ou des troubles urinaires/sphinctériens nécessitent une évaluation urgente.</p>
+          ${items.map(([key, title, detail]) => {
+            const status = active.items?.[key] || ''
+            return `<article class="training-exercise" style="padding:10px;margin:8px 0">
+              <strong>${escapeHtml(title)}</strong><p>${escapeHtml(detail)}</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="reset-button" data-action="day-adaptation-item" data-item="${escapeHtml(key)}" data-status="done"
+                  aria-pressed="${status === 'done'}" ${locked ? 'disabled' : ''}>${status === 'done' ? '✓ Réalisé' : 'Réalisé'}</button>
+                <button type="button" class="reset-button" data-action="day-adaptation-item" data-item="${escapeHtml(key)}" data-status="skipped"
+                  aria-pressed="${status === 'skipped'}" ${locked ? 'disabled' : ''}>${status === 'skipped' ? '✓ Passé' : 'Passer'}</button>
+              </div></article>`
+          }).join('')}
+          <small>Les alternatives sont suivies séparément, sans faux PR, charge ou XP SBD. Les consignes de réhab déjà programmées restent en place.</small>
+        `}
+      </section>
+    `
+  }
+
+  function handleDayAdaptation(action, actionName) {
+    if (!canEdit || !['lou', 'clemence'].includes(cloudAthleteSlug)) return
+    const context = currentSessionContext()
+    if (!context || context.session.status === 'completed') return
+    const { week, day, weekIndex, dayIndex, session } = context
+    const active = adaptationFor(week, day)
+    let next
+    if (actionName === 'day-adaptation-toggle') {
+      if (!active && !day.exercises.some(adaptationTarget)) return
+      if (active && !window.confirm('Revenir au programme normal de cette journée ? Les alternatives déjà cochées seront retirées.')) return
+      next = active ? null : { kind: cloudAthleteSlug === 'lou' ? 'sciatique' : 'bobo', active: true, items: {} }
+    } else {
+      const key = action.dataset.item
+      const status = action.dataset.status
+      if (!active || !adaptationItems(day).some(item => item[0] === key) || !['done', 'skipped'].includes(status)) return
+      const items = { ...(active.items || {}) }
+      if (items[key] === status) delete items[key]
+      else items[key] = status
+      next = { ...active, items }
+    }
+    setSessionState(weekIndex, dayIndex, { ...session, adaptation: next })
+    reconcileSessionClock(weekIndex, dayIndex)
+    persist()
+    queueSessionState(weekIndex, dayIndex)
+    render()
+  }
+
   function renderDays(
     currentWeek,
     currentDay
@@ -9754,7 +9892,7 @@ export function mountTraining(
             const progress =
               countDayProgress(
                 state,
-                day
+                adaptedTrainingDay(currentWeek, day)
               )
 
             const active =
@@ -9847,11 +9985,11 @@ export function mountTraining(
     ].includes(code)
   }
 
-  function renderTrainingQuickDock(day, progress) {
+  function renderTrainingQuickDock(day, progress, adapted = false) {
     if (activeRestTimer) return ''
     const next = nextPendingSet(day, sourceSet => getSetState(state, sourceSet).status)
     const percent = progressPercent(progress.completed, progress.total)
-    const label = next ? next.exercise + ' · série ' + next.number : 'Séance enregistrée'
+    const label = next ? next.exercise + ' · série ' + next.number : adapted ? 'Voir les exercices adaptés' : 'Séance enregistrée'
     return [
       '<aside class="training-ux-dock" aria-label="Progression de la séance">',
       '<div class="training-ux-dock__progress"><i style="width:' + percent + '%"></i></div>',
@@ -9868,12 +10006,12 @@ export function mountTraining(
   }
 
   function scrollToNextSet() {
-    const { day } = normalizeSelection()
-    const next = nextPendingSet(day, sourceSet => getSetState(state, sourceSet).status)
+    const { week, day } = normalizeSelection()
+    const next = nextPendingSet(adaptedTrainingDay(week, day), sourceSet => getSetState(state, sourceSet).status)
     const target = next
       ? [...root.querySelectorAll('.training-set[data-set-id]')]
         .find(node => node.dataset.setId === next.setId)
-      : root.querySelector('.training-summary')
+      : root.querySelector(adaptationFor(week, day) ? '#trainingDayAdaptation' : '.training-summary')
     if (!target) return
     root.querySelectorAll('.training-set--targeted')
       .forEach(node => node.classList.remove('training-set--targeted'))
@@ -10331,11 +10469,8 @@ export function mountTraining(
       return
     }
 
-    const progress =
-      countDayProgress(
-        state,
-        day
-      )
+    const displayDay = adaptedTrainingDay(week, day)
+    const progress = countDayProgress(state, displayDay)
 
     const trainingBody =
       showIpfMatch
@@ -10355,6 +10490,8 @@ export function mountTraining(
             week,
             day
           )}
+
+          ${renderDayAdaptation(week, day)}
 
           <section
             class="training-summary"
@@ -10386,7 +10523,7 @@ export function mountTraining(
             class="training-exercises"
             id="trainingExercises"
           >
-            ${day.exercises.map(
+            ${displayDay.exercises.map(
               (exercise) =>
                 renderExercise(
                   exercise
@@ -10475,7 +10612,7 @@ export function mountTraining(
           ? renderSessionStory()
           : ''}
 
-        ${!showIpfMatch && !showBlockDifficulty && !showV3Overview ? renderTrainingQuickDock(day, progress) : ''}
+        ${!showIpfMatch && !showBlockDifficulty && !showV3Overview ? renderTrainingQuickDock(displayDay, progress, Boolean(adaptationFor(week, day))) : ''}
         ${renderRestTimerDock()}
         ${renderRestTimerEditor()}
 
@@ -10535,6 +10672,11 @@ export function mountTraining(
 
     const actionName =
       action.dataset.action
+
+    if (actionName === 'day-adaptation-toggle' || actionName === 'day-adaptation-item') {
+      handleDayAdaptation(action, actionName)
+      return
+    }
 
     if (actionName === 'training-focus-toggle') {
       focusMode = !focusMode

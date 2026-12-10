@@ -290,6 +290,7 @@ export function buildTrainingSessionPayload({
       ),
 
     status,
+    day_adaptation: session?.adaptation ?? null,
 
     updated_at:
       new Date()
@@ -574,6 +575,7 @@ export async function loadRemoteTrainingSessions({
         'completed_at',
         'duration_seconds',
         'session_note',
+        'day_adaptation',
         'bodyweight_kg',
         'hydration_liters',
         'sleep_hours',
@@ -616,6 +618,7 @@ export function remoteTrainingSessionToLocalState(
         row?.session_note ??
         ''
       ),
+    adaptation: row?.day_adaptation ?? null,
 
     bodyWeightKg:
       safeBodyWeightKg(
