@@ -31,23 +31,23 @@ test('ordinary growth is bounded and high health is reserved for the elite leade
 
 test('boss, optional and endless budgets are separate, and death survives migration', () => {
   const boss = {type:'boss',speed:22,hp:245,max:245}
-  assert.equal(health.hp(boss,8),520)
-  assert.equal(health.hp({...boss,secret:'sentinel'},6),385)
-  assert.equal(health.hp(boss,3,{side:'rift'}),1740)
+  assert.equal(health.hp(boss,8),780)
+  assert.equal(health.hp({...boss,secret:'sentinel'},6),578)
+  assert.equal(health.hp(boss,3,{side:'rift'}),2610)
   assert.ok(health.hp(boss,65,{nightmare:true})>health.hp(boss,65))
   assert.equal(health.hp(boss,500),health.hp(boss,50000))
   const live = {...boss,hp:123}
   const dead = {...boss,hp:0}
   health.apply(live,8,{},true)
   health.apply(dead,8,{},true)
-  assert.equal(live.hp,261)
+  assert.equal(live.hp,392)
   assert.equal(dead.hp,0)
   assert.equal(live.speed,22)
 })
 
 test('both twins have separate health pools and their atlases match the locked pose at release', () => {
-  assert.equal(health.hp({type:'boss',twin:'jole'},20),650)
-  assert.equal(health.hp({type:'boss',twin:'noan'},20),820)
+  assert.equal(health.hp({type:'boss',twin:'jole'},20),1170)
+  assert.equal(health.hp({type:'boss',twin:'noan'},20),1517)
   assert.notEqual(art.portrait('jole'),art.portrait('noan'))
   for (const [id,patterns] of [['jole',['squadron','gold','storm','circle']],['noan',['rain','delivery','buffet','debt','thanksgiving']]]) {
     for (const [key,clip] of Object.entries(clips[id])) {

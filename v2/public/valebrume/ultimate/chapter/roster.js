@@ -19,6 +19,7 @@ const unscheduled=[
  {id:'dorian',name:'Dorian, le Chevalier blanc',floor:null,after:'leviator'},
  {id:'kaoutar',name:'Kaoutar, la Reine',floor:null,after:'dorian'},
 ];
+const practice={serena:{id:'serena',name:'Serena, la Reine boréale',hp:4180,damage:27,speed:57,r:17,scale:.94,theme:'#8cd8f0'}};
 const lava={
  magmablob:{name:'Magmablob',first:31,last:45,hp:94,damage:14,speed:55,r:11,scale:.81,theme:'#fd9c45'},
  imp:{name:'Diablotin des Braises',first:31,last:45,hp:108,damage:16,speed:65,r:11,scale:.70,theme:'#fb855d'},
@@ -61,5 +62,5 @@ function wave(f,elite,seed){
  const index=((Math.imul(seed,2246822519)^Math.imul(f,2654435761))>>>0)%pool.groups.length;
  return pool.groups[index].slice();
 }
-root.VBChapterRoster={boss,unscheduled,lava,names,attacks,oldBossFloors,bossFloor,checkpoint,custom,wave};
+root.VBChapterRoster={boss,unscheduled,practice,lava,names,attacks,oldBossFloors,bossFloor,checkpoint,custom,wave};
 })(globalThis);

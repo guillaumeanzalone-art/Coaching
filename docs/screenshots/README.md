@@ -85,3 +85,14 @@ Captures prises dans Edge en paysage 844 × 390, sur un profil de vérification 
 - [Charge de Noan annoncée au sol](pve-noan-charge.png)
 - [Ouverture de Portier après une esquive parfaite](pve-portier-ouverture.png)
 - [Couronne ascendante de Yannick](pve-yannick-couronne.png)
+
+## Pression des boss et dangers de terrain
+
+Captures d’Edge en paysage à 844 × 390 sur un profil de vérification isolé. Les arènes et leurs phases ont été préparées dans le moteur.
+
+- [Pointes funéraires dans les Catacombes](combat-pressions-catacombes.png)
+- [Avertissement d’un météore dans les Terres de Cendre](combat-pressions-lava.png)
+- [Indicateurs des deux Jumeaux](combat-pressions-jumeaux.png)
+- [Déflagration du siècle en phase finale](combat-pressions-portier.png)
+- [Nouvelle incantation de Célia](combat-pressions-celia.png)
+- [Sceptre boréal de Serena](combat-pressions-serena.png)

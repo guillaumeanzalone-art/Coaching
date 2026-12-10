@@ -33,11 +33,11 @@ Sources · [Plan et acteurs d’Amore](v2/public/valebrume/ultimate/saint-cyr.js
 | 16–19 | Cryptes oubliées | Squelette, Goule, Spectre et Revenant dans les Catacombes oubliées. |
 | 20 | Les Jumeaux de la Crypte | Joé intercepte les déplacements avec ses avions. Noan alterne charges et attaques alimentaires. Le duo se relaie, puis le survivant s’enrage. Lou intervient après la victoire. |
 | 21–29 | Profondeurs maudites | Catacombes délabrées. L’étage 25 est un palier traversé avec des morts-vivants. |
-| 30 | Jonathan, Le vrai Gwerotaur | Jouable. Charge contre les murs, deux balayages, piétinement, rugissement, bond et agressivité accrue sous 35 %. Camille reconnaît l’ancienne malédiction. |
+| 30 | Jonathan, Le vrai Gwerotaur | Jouable. Il feint, charge, enchaîne balayages et piétinements et devient vulnérable lorsqu’il percute un mur. Camille reconnaît l’ancienne malédiction. Sa défaite ouvre le duel d’entraînement de Serena à Amore. |
 | 31–37 | Cavernes incandescentes | Groupes de lave et passages sur le basalte. |
-| 38 | Alexandre Portier, le Pyromane fou | Mini-boss jouable. Introduction au briquet, cône, propulsion, Magmablobs, chaîne de gaz et retours de flamme retardés. Ses séquences évoluent à 66 % et 31 % de PV. |
+| 38 | Alexandre Portier, le Pyromane fou | Mini-boss jouable. Introduction au briquet, cône, propulsions et feintes, Magmablobs, chaîne de gaz et retours de flamme retardés. Il réserve la Déflagration du siècle au dernier quart de vie. |
 | 39–44 | Forteresse solaire | Les groupes de lave évoluent. Le Lion du Zénith apparaît en élite entre 42 et 44. |
-| 45 | Yannick, le Démon du Soleil | Jouable. À mi-vie, « Il est midi. » déclenche la forme solaire. Les enchaînements s’intensifient ensuite à 33 % et 16 % de PV. Yannick redevient humain à la défaite et disparaît dans la fumée. |
+| 45 | Yannick, le Démon du Soleil | Jouable. À mi-vie, « Il est midi. » déclenche la forme solaire. Sous 25 %, Yannick peut combiner cinq attaques avant sa fenêtre de riposte. Il redevient humain à la défaite et disparaît dans la fumée. |
 | 55 | Célia, Manipulatrice du Vide | Jouable avec ses poses PixelLab. Trous noirs, rafales et quatre secondes de vulnérabilité après la prise de conscience. |
 | 67 | Le Sans-Nom — 6-7 | Jouable. Un seul PV, tirade sur les athlètes, projection au mur et coupure musicale. |
 | 85 | Flop / Honeypixel | Jouable avec le sprite de Flop. Il révèle qu’il est parti dans son délire et doit s’excuser auprès de sa femme. |

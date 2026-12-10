@@ -172,7 +172,7 @@ test('twins: both death orders, no healing or repeated rage, both dead same tick
 })
 test('twins: warnings lock the position and rage only affects upcoming waves',()=>{
  const {T}=setup(),a=T.create('jole',1,100,180),b=T.create('noan',2,250,180),p={x:180,y:300}
- const c=T.stage(a,p,'squadron',0,()=>true);assert.equal(c.time,.86);assert.equal(c.zones.length,3)
+ const c=T.stage(a,p,'squadron',0,()=>true);assert.equal(c.time,.83);assert.equal(c.zones.length,3)
  b.hp=0;T.resolveRage([a,b]);assert.equal(c.damage,T.CONFIG.jole.damage);
  const rage=T.stage(a,p,'squadron',0,()=>true);assert.equal(rage.zones.length,5);assert.equal(rage.damage,T.CONFIG.jole.damage*1.5)
  const burger=T.stage(T.create('noan',3,250,180),p,'rain',0,()=>true);p.x=220;p.y=320
@@ -181,15 +181,15 @@ test('twins: warnings lock the position and rage only affects upcoming waves',()
 test('live tick: both elimination orders and simultaneous death release loot only after both die',()=>{
  for(const first of [0,1]){
  const fixture=setup(),{t,H,T}=fixture;t.begin();t.loadFloor(20);acceptTwinIntro(fixture);let s=t.state(),a=s.enemies[first],b=s.enemies[1-first],essence=s.save.essence
- assert.equal(a.hp,H.config.twins[a.twin]);assert.equal(b.hp,H.config.twins[b.twin]);assert.ok(s.enemies[0].cd<s.enemies[1].cd)
- b.hp=37;t.hit(a,1000,false);assert.equal(s.save.essence,essence);assert.equal(b.enraged,false)
+ assert.equal(a.hp,H.hp(a,20));assert.equal(b.hp,H.hp(b,20));assert.ok(s.enemies[0].cd<s.enemies[1].cd)
+ b.hp=37;t.hit(a,1e6,false);assert.equal(s.save.essence,essence);assert.equal(b.enraged,false)
  t.tick(.016);assert.equal(b.enraged,true);assert.equal(b.damage,2*T.CONFIG[b.twin].damage);assert.equal(b.hp,37);assert.equal(t.state().run.loot,0)
  t.tick(.016);assert.equal(b.damage,2*T.CONFIG[b.twin].damage)
  t.hit(b,1000,false);t.tick(.016);assert.equal(t.state().run.loot,0)
  for(let i=0;i<80;i++)t.tick(1/60);
  assert.ok(t.state().run.loot>0);assert.ok(t.state().save.essence>essence)
  }
- const fixture=setup(),u=fixture.t;u.begin();u.loadFloor(20);acceptTwinIntro(fixture);const e=u.state().enemies;u.hit(e[0],1000,false);u.hit(e[1],1000,false);for(let i=0;i<80;i++)u.tick(1/60);
+ const fixture=setup(),u=fixture.t;u.begin();u.loadFloor(20);acceptTwinIntro(fixture);const e=u.state().enemies;u.hit(e[0],1e6,false);u.hit(e[1],1e6,false);for(let i=0;i<80;i++)u.tick(1/60);
  assert.equal(e[0].enraged,false);assert.equal(e[1].enraged,false);assert.ok(u.state().run.loot>0)
 })
 test('live plane collision consumes projectile on first contact; burger target is fixed',()=>{
@@ -272,7 +272,7 @@ test('all solo and duo attacks have finite warnings and clear escape space',()=>
      else assert.ok(z.radius<=30)
     }
    }
-   assert.equal(waves,pattern.steps.length+(enraged&&pattern.steps.length>=3?1:0))
+   assert.equal(waves,pattern.steps.length+(enraged&&pattern.steps.length>=3&&pattern.steps.length<5?1:0))
   }
  }
 })
@@ -587,6 +587,20 @@ test('Yannick cannot be killed during the human phase or damaged during the tran
  assert.equal(t.state().clear,true)
 })
 
+test('the last projectile keeps enough flight time to threaten a distant player during boss recovery',()=>{
+ const {t}=setup();t.begin();t.loadFloor(45);
+ const s=t.state(),e=s.enemies[0];
+ e.cd=0;e.chapter.born=s.clock-5;e.chapter.phase=0;e.chapter.chain=[1];
+ s.p.x=e.x;s.p.y=e.y+185;
+ t.tick(1/60);
+ const q=e.chapter.action;
+ assert.equal(q.event,'shot');
+ for(let i=0;i<100&&t.state().clock<q.ends+.06;i++)t.tick(1/60);
+ assert.ok(e.chapter.openingUntil>t.state().clock);
+ const shot=t.state().shots.find(entry=>entry.chapterOwner===e.id);
+ assert.ok(shot?.ttl>1.8);
+})
+
 test('Maxence unlocks a practice sequence that adds no loot, Codex kills or expedition records',()=>{
  const {t,els}=setup()
  t.startBossRush();assert.equal(t.state().mode,'town')
@@ -657,12 +671,14 @@ test('real elite waves populate every advertised monster and open connected door
    assert.equal(t.exitDoors().length,0);
   }
  }
- const s=t.state();for(const e of s.enemies)t.hit(e,100000,false,s.p,false);
+ const s=t.state();s.run.roomThreat={next:0,turn:1,active:{id:"geyser",done:false,impact:s.clock+1}};
+ for(const e of s.enemies)t.hit(e,100000,false,s.p,false);
  for(let i=0;i<24&&s.run.pending;i++){
   t.choosePower();t.closeModal();s.run.pending=0;
  }
  for(let i=0;i<90&&!t.state().clear;i++)t.tick(1/60);
  t.roomCleared();assert.ok(t.state().clear);
+ assert.equal(s.run.roomThreat,undefined);
  const door=t.exitDoors()[0];assert.ok(door);
  s.p.x=door.x;s.p.y=132;
  const up={key:"ArrowUp",preventDefault(){}};

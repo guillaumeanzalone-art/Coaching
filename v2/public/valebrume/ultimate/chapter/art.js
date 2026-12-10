@@ -22,6 +22,9 @@ function cell(kind,key,face,frame){
  if(c){
   let row=c.rows.findIndex(v=>v.direction===face),flip=false;
   if(row<0&&mirrored[face]){row=c.rows.findIndex(v=>v.direction===mirrored[face]);flip=row>=0;}
+  if(row<0&&c.nearest&&face.includes('-')){
+   row=c.rows.findIndex(v=>v.direction==='east');flip=row>=0&&face.endsWith('west');
+  }
   if(row<0&&key==='death')row=c.rows.findIndex(v=>v.direction==='south');
   const img=image(kind+'/'+key+'.png');
   if(row>=0&&ready(img))return {img,w,h,sx:Math.min(c.rows[row].frames-1,Math.max(0,frame))*w,sy:row*h,flip};

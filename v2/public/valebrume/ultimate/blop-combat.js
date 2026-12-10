@@ -1,15 +1,16 @@
 (function(root){
 'use strict';
+const pve=root.VBChapterPve;
 const normal={rose:{range:100,speed:115,count:1},orange:{range:90,speed:144,count:1},ambre:{range:100,speed:105,count:2},cyan:{range:163,speed:133,count:2},bleu:{range:149,speed:120,count:2},vert:{range:105,speed:117,count:1},violet:{range:135,speed:128,count:2},rouge:{range:120,speed:140,count:2}};
 const names={splash:'Splash gélatineux',rain:'Pluie de Blops empoisonnés',charge:'Triple charge',jump:'Saut et reproduction',waves:'Déluge royal',realm:'Royaume empoisonné',royalCharge:'Charge royale',royalJump:'Reproduction massive',guard:'Protection royale',burst:'Explosion du royaume'};
-const violetOrder=['splash','rain','charge','jump'];
-const kingOrder=[['waves','realm','royalCharge','royalJump'],['guard','realm','royalCharge','royalJump','waves'],['burst','royalCharge','guard','realm','royalJump','waves']];
+const violetOrder=[['splash','rain','charge','jump'],['rain','charge','jump','splash'],['jump','splash','charge','rain'],['charge','rain','jump','splash']];
+const kingOrder=[['waves','realm','royalCharge','royalJump'],['guard','realm','royalCharge','royalJump','waves'],['royalJump','royalCharge','waves','realm','guard'],['burst','royalCharge','guard','realm','royalJump','waves']];
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);
 const tone=id=>root.VBBlops.colors[id].color;
 const victims=a=>a.targets().filter(t=>t.hp>0);
 const zone=(x,y,radius)=>({kind:'circle',x,y,radius});
-const stage=e=>e.blop==='violet'?(e.hp/e.max<.30?2:1):(e.hp/e.max<.30?3:e.hp/e.max<=.66?2:1);
+const stage=e=>pve.rank(e)+1;
 const airborne=e=>e.cast?.kind==='gel-jump'&&e.cast.time>e.cast.max*.1&&e.cast.time<e.cast.max*.83;
 function cast(e,kind,duration,fields){e.cast={kind,time:duration,max:duration,gel:e.blop,...fields};return e.cast}
 function spray(e,a,direction,{count=1,spread=.23,speed=125,damage=e.damage,r=5}={}){
@@ -48,27 +49,30 @@ function startCharge(e,a,focus){
   const x=tx+dx*3,y=ty+dy*3;if(!a.free(x,y,e.r))break;
   tx=x;ty=y;
  }
- const last=move.royal&&move.phase===3&&move.left===1;
- cast(e,'line',last?.92:move.royal?.61:.64,{x:e.x,y:e.y,tx,ty,dx,dy,width:e.r*.72});
+ const last=move.phase>=3&&move.left===1;
+ cast(e,'line',last?.93:move.left%2===0?.73:.62,{x:e.x,y:e.y,tx,ty,dx,dy,width:e.r*.72});
 }
 function startBoss(e,a,focus){
- const phase=stage(e),royal=e.blop==='rouge',order=royal?kingOrder[phase-1]:violetOrder;
+ const phase=stage(e),royal=e.blop==='rouge',order=(royal?kingOrder:violetOrder)[phase-1];
  const nextPhase=e.gelPhase!==phase;
  if(nextPhase){e.gelPhase=phase;if(royal)e.gelIndex=0}
- const id=order[(e.gelIndex||0)%order.length];e.gelIndex=(e.gelIndex||0)+1;
+ const index=e.gelIndex||0;
+ let id=order[index%order.length];e.gelIndex=index+1;
+ if(index>1&&focus.still>.80&&index%3===2&&e.gelLast!==(royal?'realm':'rain'))id=royal?'realm':'rain';
+ e.gelLast=id;
  const move=e.gelMove={id,phase,royal};
  const direction=angle(e,focus);
- const title=royal?['Le souverain','La prolifération','La chute du royaume'][phase-1]:phase===2?'Dernière phase':'';
+ const title=royal?['Le souverain','La prolifération','La couronne vacille','La chute du royaume'][phase-1]:phase===4?'Dernière phase':'';
  a.announce(nextPhase&&title?title+' · '+names[id]:names[id]);
  if(id==='charge'||id==='royalCharge'){
-  move.left=royal?phase+2:3;startCharge(e,a,focus);
+  move.left=Math.min(5,royal?phase+2:phase===4?4:3);startCharge(e,a,focus);
  }else if(id==='rain'||id==='realm'){
   cast(e,'gel-rain',royal?1.12:1.04,{zones:rainfall(e,a,focus,phase,royal),angle:direction});
  }else if(id==='jump'||id==='royalJump'){
   const z=landing(e,a,focus,royal?51:43);
   cast(e,'gel-jump',.96,{...z,kind:'gel-jump',angle:direction,fromX:e.x,fromY:e.y});
  }else if(id==='guard')cast(e,'gel-pond',.81,{x:e.x,y:e.y,radius:45});
- else if(id==='splash')cast(e,'fan',.77,{x:e.x,y:e.y,angle:direction,spread:phase===2?3:2});
+ else if(id==='splash')cast(e,'fan',.72,{x:e.x,y:e.y,angle:direction,spread:phase>=2?3:2});
  else{
   move.wave=0;move.total=id==='burst'?4:phase===1?2:3;
   move.gap=direction;
@@ -97,7 +101,7 @@ function onCast(e,a,c,focus){
  const m=e.gelMove;
  if(!m){spray(e,a,c.angle,{count:normal[e.blop].count,speed:normal[e.blop].speed});splash(a,e.blop,e.x,e.y,9);e.cd=e.blop==='orange'?1:1.3;return}
  if(c.kind==='line'){
-  e.rush={dx:c.dx,dy:c.dy,tx:c.tx,ty:c.ty,hit:[],speed:m.royal?242:213};return;
+  e.rush={dx:c.dx,dy:c.dy,tx:c.tx,ty:c.ty,hit:[],speed:(m.royal?246:216)*(1+(m.phase-1)*.059)};return;
  }
  if(c.kind==='gel-rain'){
   for(const z of c.zones){
@@ -121,7 +125,7 @@ function onCast(e,a,c,focus){
  }else{
   spray(e,a,c.angle,{count:c.spread*2+1,speed:141,damage:e.damage*.85});splash(a,e.blop,e.x,e.y,21);
  }
- vulnerable(e,c.kind==='gel-wave'&&m.id==='burst'?1.6:m.phase===1?1.40:1.02);
+ vulnerable(e,c.kind==='gel-wave'&&m.id==='burst'?1.45:m.phase===1?1.12:.94);
 }
 function think(e,dt,a){
  const focus=victims(a).sort((x,y)=>distance(e,x)-distance(e,y))[0];if(!focus)return;
@@ -149,12 +153,12 @@ function think(e,dt,a){
  }
  if(e.cast){const c=e.cast;c.time-=dt;if(c.time<=0){e.cast=null;onCast(e,a,c,focus)}return}
  if(boss){
-  if(e.blop==='rouge'&&stage(e)===3&&a.clock()>=(e.gelDripAt||0)){
+  if(e.blop==='rouge'&&stage(e)>=3&&a.clock()>=(e.gelDripAt||0)){
    e.gelDripAt=a.clock()+.47;
    const t=e.gelDripAt*7;splash(a,e.blop,e.x+Math.cos(t)*e.r,e.y+Math.sin(t)*e.r*.5,9);
   }
-  if(e.cd<=0){startBoss(e,a,focus);return}
-  if(e.gelExpose<=0&&range>104)a.move(e,dx*e.speed*dt,dy*e.speed*dt);
+  if(e.cd<=0&&!a.threatActive?.()){startBoss(e,a,focus);return}
+  if(e.gelExpose<=0&&range>94)a.pursuit(e,{x:dx,y:dy},e.speed*pve.tempo(e),dt,focus);
   return;
  }
  const q=normal[e.blop];

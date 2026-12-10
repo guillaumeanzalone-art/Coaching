@@ -43,6 +43,7 @@ function hp(e,floor,{coop=false,side=null,nightmare=false,eliteAffix=1,tormentHe
  const c=config;
  let max=baseHealth(e,floor,side,nightmare);
  if(e.chapterKind==='nameless')return 1;
+ if(e.type==='boss'&&!e.summoned)max*=root.VBChapterPve.boss(e).hp;
  if(e.summoned)max*=c.summoned;
  else if(e.champion)max=Math.max(max*c.elite.resistantBaseFactor,c.elite.leaderMinimum+Math.min(floor,c.elite.leaderMaxFloor)*c.elite.leaderPerFloor)*eliteAffix;
  else if(e.elite)max*=c.elite.escort*eliteAffix;
@@ -57,5 +58,5 @@ function apply(e,floor,options,preserve=false){
  e.hp=ratio<=0?0:Math.min(e.max,Math.max(1,Math.round(e.max*ratio)));
  return e;
 }
-root.VBEncounterHealth={version:3,config,hp,apply};
+root.VBEncounterHealth={version:4,config,hp,apply};
 })(globalThis);

@@ -11,12 +11,14 @@
 - Nouvelle bande musicale en lecture différée depuis les MP3 existants, stable dans les salles normales, élites et de repos. [Catalogue](VALEBRUME_AUDIO.md)
 - Commandes de combat avec multitouch, technique lancée en mouvement et mémoire d’entrée. HUD PV/XP, gestionnaire de techniques et tutoriel après le sauvetage de Lucine. Rééquilibrage des Jumeaux et de Portier, trente plans dessinés pour les Catacombes et les Terres de Cendre, quatorze cinématiques avec lancement automatique en solo et possibilité de passer.
 - Refonte PvE · huit salles PixelLab prédéfinies, enchaînements et ripostes pour les Jumeaux, Portier et Yannick, signaux d’impact et esquive de base dans ces chapitres. L’équilibrage selon l’équipement et les Tourments reste à affiner sur des expéditions complètes.
+- Pression évolutive à quatre phases pour les boss, onze dangers de terrain et duel d’entraînement de Serena à Amore après Jonathan.
 
 ## En attente d’assets ou de décision
 
 - Le catalogue MCP expose sept espèces volcaniques. L’Adorateur du Soleil, un deuxième atlas de forteresse et des frames de magma n’ont pas été identifiés dans les exports accessibles. Le magma intégré est statique.
-- Des clips dédiés restent à associer pour les attaques du Colosse et du Lion, les mouvements de Célia militaire, Flop/Honeypixel, le geste 6-7 et la projection du Sans-Nom, les gestes de Louis, le rire, le briquet et la collision de Portier, ainsi que les séquences du nouveau Roi Blop. Certains combats utilisent une pose disponible avec un télégraphe à côté du personnage.
+- Des clips dédiés restent à associer pour les attaques du Colosse et du Lion, les réactions et la défaite de Célia, les attaques de Flop/Honeypixel, le geste 6-7 et la projection du Sans-Nom, les gestes de Louis, le rire, le briquet et la collision de Portier, ainsi que les séquences du nouveau Roi Blop. Certains combats utilisent une pose disponible avec un télégraphe à côté du personnage.
 - La transformation aquatique du palier 125 attend les deux formes et les animations spécifiques. Les étages exacts et les séquences de Clara Metaknight, Dorian et Kaoutar sont à confirmer. Les références récupérées sont dans [le manifeste](v2/public/valebrume/ultimate/chapter/animations.js).
+- Shen reste à identifier. Le nom ne correspond à aucun combat, asset local ou personnage renvoyé par la recherche PixelLab.
 
 ## À vérifier avant une nouvelle publication
 

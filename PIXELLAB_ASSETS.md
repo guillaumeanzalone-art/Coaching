@@ -67,3 +67,11 @@ Les salles sont conservées en 256 × 256 et affichées à une échelle entière
 | `ashstore.png` | `0faa5317-9947-4c62-806f-153ac5bc4047` |
 | `ashforge.png` | `160da57f-7bfb-4234-a6d1-a584e8b2f6a2` |
 | `embervault.png` | `50fb0134-7841-44bd-b709-c0df7a140b3f` |
+## Animations de la refonte de difficulté
+
+| Acteur | Création PixelLab | Intégration |
+|---|---|---|
+| Célia | Personnage `a46a5fb5-7b86-43c7-94dd-4b0dd1d26274`, Fracture du Vide `50487ec1-42d3-4ba0-91f0-d364f1d908a3`, Marche martiale `6d082d8b-2aa2-476b-877d-a06a09bce799` | Trois directions animées, neuf poses par direction en 96 × 96, dans [celia](v2/public/valebrume/ultimate/chapter/celia/). |
+| Serena | Personnage `4463fb81-265c-4f37-8cfa-349353cedc63`, pose royale `dd65e61c-4191-4ff8-a800-5a7bbeec0845`, Sceptre boréal `1171fb91-48d2-436f-a908-70d043c34172` | Huit rotations d’origine, pose royale sud et incantation dans quatre directions, neuf poses par direction, dans [serena](v2/public/valebrume/ultimate/chapter/serena/). Les rotations 64 × 64 sont centrées dans des cellules de 88 × 88 sans mise à l’échelle. |
+
+Les variantes ouest sont jouées en miroir lorsqu’elles le permettent. Les diagonales sans clip dédié reprennent le mouvement latéral. Les halos et particules réemploient les PNG d’effets du chapitre. Le registre conserve les dimensions, directions et durées choisies. [Registre](v2/public/valebrume/ultimate/chapter/animations.js)

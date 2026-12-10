@@ -172,10 +172,12 @@ footer{flex-wrap:wrap;gap:4px}footer>div{flex:1;min-width:72px}footer button{pad
 #potionBtn{pointer-events:auto;min-width:0;width:54px;height:54px;padding:0;border-radius:50%;display:grid;place-content:center;gap:4px;line-height:1;font-size:22px}#potionBtn small{font-size:10px}#combatActions:has(#potionBtn:not([hidden])){display:grid;grid-template-columns:repeat(2,54px);gap:5px;align-items:end;justify-items:center}#combatActions:has(#potionBtn:not([hidden])) button{width:54px;height:54px;min-height:44px;font-size:20px}#combatActions:has(#potionBtn:not([hidden])) #dodge{grid-column:2;grid-row:2}@media(max-height:500px){#combatActions:has(#potionBtn:not([hidden])){grid-template-columns:repeat(2,48px);gap:3px}#combatActions:has(#potionBtn:not([hidden])) button{width:48px;height:48px}}
 
 /* Three readable HP stages, independent from attack geometry. */
-#bossbar.phased .meter::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,transparent 24.7%,#f8e4be 24.7%,#f8e4be 25.3%,transparent 25.3%,transparent 49.7%,#f8e4be 49.7%,#f8e4be 50.3%,transparent 50.3%)}
+#bossbar.phased .meter::after,#hud .twinbar .meter::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,transparent 24.7%,#f8e4be 24.7%,#f8e4be 25.3%,transparent 25.3%,transparent 49.7%,#f8e4be 49.7%,#f8e4be 50.3%,transparent 50.3%,transparent 74.7%,#f8e4be 74.7%,#f8e4be 75.3%,transparent 75.3%)}
 #bossbar.phased[data-phase="2"] #bossfill{background:linear-gradient(90deg,#9b5279,#da829a)}
 #bossbar.phased[data-phase="3"] #bossfill{background:linear-gradient(90deg,#a84d35,#f6a367)}
 #bossbar.phased[data-phase="3"] #bossname{color:#ffd2a3}
+#bossbar.phased[data-phase="4"] #bossfill{background:#e87862}
+#bossbar.phased[data-phase="4"] #bossname{color:#ffc19c}
 
 /* Entrance title is decorative only: no extra pause, input lock or save state. */
 #roomEntrance{position:absolute;inset:23% 10% auto;pointer-events:none;z-index:8;display:grid;place-items:center}

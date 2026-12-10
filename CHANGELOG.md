@@ -1,5 +1,13 @@
 # Historique des modifications
 
+## 10 décembre 2026 · Pression des boss et dangers des biomes
+
+- Les boss de combat gagnent de 50 à 90 % de PV de référence. Les quatre paliers de PV sont visibles sur les barres et changent la sélection des attaques, les enchaînements et les temps de réaction. Le Sans-Nom conserve son unique PV. Les sauvegardes recalculent les plafonds une fois en gardant la proportion de PV restante.
+- Les Jumeaux ajoutent Dernier décollage, Menu gargantuesque et Liquidation totale. Portier gagne une fausse propulsion. La forme solaire de Yannick peut dérouler cinq attaques, chacune précédée de son propre avertissement. Jonathan, Célia, Flop, Louis et Maxence ont chacun leur rotation et des suites propres.
+- Onze dangers de terrain couvrent la forêt, les Catacombes, les Terres de Cendre et le Néant. Le moteur vérifie une issue praticable pour chaque joueur avant l’annonce. Les dangers de l’arène de boss respectent les attaques déjà engagées et les fenêtres de riposte. Les salles de lave peuvent annoncer deux météores successifs.
+- Serena rejoint l’arène d’Amore en duel d’entraînement après Jonathan. L’affrontement reprend ses huit orientations PixelLab et reste sans gains persistants. Célia reçoit une marche et une incantation générées dans PixelLab. Un geste boréal dédié accompagne les attaques de Serena.
+- Simulation isolée des attaques sur 45 s, avec cible fixe et quatre ratios de PV par boss du chapitre. Les déclenchements progressent selon la situation. Par exemple, à 20 % de PV, Célia passe de 12 à 21 attaques et Portier de 20 à 26 dans ce scénario. La cadence globale de +50 % reste un objectif pour les combats moins rapides.
+
 ## 10 décembre 2026 · Entrées de salle plus rapides
 
 - La Forêt des Malices, les Catacombes et les Terres de Cendre préparent les salles proposées pendant le temps disponible entre deux images. La préparation utilise l’étage, la graine, la salle précédente et le type de porte. Le rendu forestier réutilise les couches préparées et répartit le dessin du sol par rangée.

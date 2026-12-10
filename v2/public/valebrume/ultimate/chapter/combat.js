@@ -22,6 +22,12 @@ const moves={
  jester:[attack('Le Roi des Neiges','laugh','shot',5,.86,1.13,{reach:310,count:3,damageType:'darkResist'}),attack('Jonglage royal','laugh','chain',5,1.14,1.4,{radius:45,reach:350,ticks:3}),attack('Couronne glaciale','laugh','pulse',5,1.1,1.43,{radius:99,reach:145,damageType:'darkResist',slow:true})],
 };
 const special=pve.special;
+moves.jonathan.push(attack('Charge feinte','windup','evade',5,.69,.36,{reach:260}));
+moves.celia.push(attack('Éclipse du Vide','base','annulus',4,1.16,1.08,{radius:100,inner:46,reach:132,damageType:'darkResist',heavy:true}));
+for(const move of moves.celia){move.clip='void-cast';move.frame=5;}
+moves.flop.push(attack('Caisse piégée','coin','leap',5,1.06,1.14,{radius:43,reach:180,damageType:'physicalResist',heavy:true}));
+moves.louis.push(attack('Contre-pied','base','evade',4,.67,.24,{reach:230}));
+moves.jester.push(attack('Caprice du Roi des Neiges','laugh','annulus',5,1.20,1.15,{radius:116,inner:54,reach:171,damageType:'darkResist',slow:true,heavy:true}));
 const translations={
  jonathan:['Anzalone : Jonathan ? Camille m’avait parlé de tes massages de pieds.','Jonathan : RRRRRAAH !'],
  portier:['Anzalone : Portier ? Mais qu’est-ce que tu fous là ?','Portier : Attends, regarde ce que j’arrive à faire !'],
@@ -31,6 +37,7 @@ const translations={
  nameless:['Le Sans-Nom : SIX-SEVEN !','Anzalone : Mais t’es qui, toi ?','Le Sans-Nom : Bah je suis un de tes athlètes !','Anzalone : Absolument pas.'],
  louis:['Louis : Tu crois que c’est ça, mais en fait c’est pas ça. Tu penses que le Roi Démon c’est ça, mais en fait…','Anzalone : En fait, je m’en fous que tu me donnes les réponses, j’ai envie de te péter la gueule, point.'],
  jester:['Maxence : Vous tremblez devant le véritable Roi Démon !','Anzalone : C’est la couronne du Roi Blop…'],
+ serena:['Serena : Approche. Je veux voir ce que tu sais faire.'],
 };
 const introFor=id=>id==='portier'?3.55:id==='nameless'?4.8:id==='louis'?4.5:translations[id]?2.6:0;
 const cooldown=(t,u)=>Math.max(0,(t||0)-u);
@@ -95,6 +102,8 @@ function start(e,m,focus,a,now){
  if(m.event==='dash')Object.assign(q,dashEnd(a,e,aim,m.length));
  if(m.event==='leap'||m.event==='double')q.pos=point(a,e,focus,m.reach);
  if(m.event==='beam'||m.event==='shot')q.pos=dashEnd(a,e,aim,m.length||m.reach).pos;
+ if(m.event==='shot'&&m.count>1)q.lanes=Array.from({length:m.count},(_,i)=>dashEnd(a,e,shotAngle(e,q,i),m.reach).pos);
+ if(m.event==='evade')q.pos=dashEnd(a,e,aim+(s.turn%2?1:-1)*PI*.62,46).pos;
  if(m.event==='blink'){
   const positions=[aim+.9,aim-.9,aim+PI,aim+.45].map(d=>at(focus,d,87));
   q.pos=positions.find(p=>a.free(p.x,p.y,e.r)&&a.targets().every(v=>dist(v,p)>45))||origin;
@@ -110,10 +119,13 @@ function start(e,m,focus,a,now){
  s.action=q;e.moving=false;
  return q;
 }
-function shot(e,q,a,index=0){
+function shotAngle(e,q,index){
  const spread=q.count>1?(index-(q.count-1)/2)*(e.chapterKind==='celia'?.13:.19):0;
- const velocity=q.velocity||157,pos=at(e,q.aim+spread,e.r+3);
- a.shot(e,pos,q.aim+spread,velocity,q.radius||6,q.damageType||'fireResist',q.scale||1,q.fx);
+ return q.aim+spread;
+}
+function shot(e,q,a,index=0){
+ const dir=shotAngle(e,q,index),velocity=q.velocity||157,pos=at(e,dir,e.r+3);
+ a.shot(e,pos,dir,velocity,q.radius||6,q.damageType||'fireResist',q.scale||1,q.fx);
 }
 function shapeHit(e,q,a,kind,center,radius,arc){
  const r=radius||q.radius||q.length;
@@ -178,9 +190,10 @@ function fireAction(e,q,a,now,index){
   }
   case 'summon':a.effect('smoke',e,81);a.summon(e,3);break;
   case 'evade':{
-   const b=dashEnd(a,e,q.aim+PI,43).pos;a.move(e,b.x-e.x,b.y-e.y);break;
+   const pos=q.pos||dashEnd(a,e,q.aim+PI,43).pos;
+   a.effect('trail',e,34,q.aim);a.move(e,pos.x-e.x,pos.y-e.y);break;
   }
-  case 'blink':a.effect('smoke',e,53);e.x=q.pos.x;e.y=q.pos.y;s.turn=0;s.afterBlink=true;a.effect('smoke',e,46);break;
+  case 'blink':a.effect('smoke',e,53);e.x=q.pos.x;e.y=q.pos.y;if(!q.pve)s.turn=0;s.afterBlink=true;a.effect('smoke',e,46);break;
   case 'guard':s.guardUntil=now+q.rest;break;
  }
 }
@@ -207,27 +220,33 @@ function expose(e,now,time){
  const s=e.chapter;
  s.openingUntil=now+time;s.vulnerableUntil=s.openingUntil;e.cd=0;e.moving=false;
 }
-function completePattern(e,q,now){
+function completePattern(e,q,now,a){
  const rule=pve.rules[asset(e)],s=e.chapter;
  if(s.chain?.length){
-  e.cd=rule.quickRecovery;
+  e.cd=pve.cadence(e).gap;
   return;
  }
+ if(e.chapterKind==='celia'&&s.turn%3===0){
+  delete s.wells;a.clearProjectiles(e);s.exposedUntil=now+4;s.vulnerableUntil=s.exposedUntil;
+  return;
+ }
+ a.clearProjectiles?.(e,true);
  expose(e,now,q.label===special.label?q.rest:rule.recovery[s.phase||0]);
 }
 function chapterPattern(e,focus,a,now,rule,range){
  const s=e.chapter,set=moves[asset(e)],phase=pve.phase(rule,e.hp/e.max);
  if(phase>(s.phase||0)){
-  s.phase=phase;s.phaseAt=now;s.chain=[];s.phaseGapUntil=now+.58;e.moving=false;
+  s.phase=phase;s.phaseAt=now;s.chain=[];s.phaseGapUntil=now+.54;e.moving=false;
+  if(a.phase)a.phase(e,phase);
   a.effect('smoke',e,49);a.impact?.(e,64,true,e.theme);
  }
  if(s.phaseGapUntil>now||s.openingUntil>now)return;
- if(e.cd<=0&&e.chapterKind==='portier'&&phase===2&&!s.usedSpecial){
+ if(e.cd>0||a.threatActive?.())return;
+ if(e.chapterKind==='portier'&&phase===3&&!s.usedSpecial){
   s.usedSpecial=true;s.chain=[];
   start(e,special,focus,a,now).pve=true;
   return;
  }
- if(e.cd>0)return;
  const follow=!!s.chain?.length,rotation=rule.rotations[phase];
  let id=follow?s.chain[0]:rotation[s.turn%rotation.length];
  if(!follow&&s.turn>2&&s.turn%3!==2){
@@ -235,12 +254,22 @@ function chapterPattern(e,focus,a,now,rule,range){
   const response=focus.still>.70?pressure.still:range>157?pressure.far:range<59?pressure.near:null;
   if(response!=null&&response!==s.lastMove&&range<=set[response].reach)id=response;
  }
- const next=set[id];
- if(range>next.reach||!a.line(e,focus)&&['shot','beam','cone'].includes(next.event))return;
+ const canUse=move=>range<=move.reach&&(!['shot','beam','cone'].includes(move.event)||a.line(e,focus));
+ if(!canUse(set[id])){
+  if(follow&&(s.followUntil||0)<=0)s.followUntil=now+.29;
+  if(follow&&s.followUntil>now)return;
+  const alternate=rotation.find(k=>k!==s.lastMove&&canUse(set[k]));
+  if(alternate==null)return;
+  id=alternate;
+ }
+ delete s.followUntil;
+ const next=set[id],rhythm=pve.cadence(e);
  if(follow)s.chain.shift();
- else {s.turn++;s.chain=[...(rule.chains[phase][id]||[])];}
+ else {s.turn++;s.chain=[...(rule.chains[phase][id]||[])].slice(0,rhythm.count-1);}
  s.lastMove=id;
- start(e,next,focus,a,now).pve=true;
+ const delay=((s.turn+id*3+phase)%5===0?.19:(s.turn+id)%4===0?.10:0);
+ const q=start(e,next,focus,a,now);
+ q.wait=Math.max(.56,next.wait*rhythm.warning+delay);q.ends=q.at+q.wait;q.pve=true;
 }
 function think(e,dt,a){
  const now=a.clock(),s=e.chapter;
@@ -264,7 +293,7 @@ function think(e,dt,a){
  }
  if(s.changeUntil){
   if(now<s.changeUntil)return;
-  s.solar=true;delete s.changeUntil;e.r=24;e.speed*=.85;e.artScale=.90;s.turn=0;e.cd=.75;s.phase=0;s.phaseAt=now;
+  s.solar=true;delete s.changeUntil;e.r=24;e.artScale=.90;s.turn=0;e.cd=.54;s.phase=pve.rank(e);s.phaseAt=now;
   a.effect('blast',e,142);a.impact?.(e,83,true,e.theme);
  }
  if(s.dash){
@@ -283,7 +312,7 @@ function think(e,dt,a){
    if(q.wall&&q.stagger){
     s.staggerUntil=now+1.95;s.vulnerableUntil=s.staggerUntil;e.cd=0;delete s.chain;
     a.effect('smoke',e,58);a.shake(.12);if(q.pve)a.impact?.(e,54,true,e.theme);
-   }else if(q.pve)completePattern(e,q,now);
+   }else if(q.pve)completePattern(e,q,now,a);
   }
   return;
  }
@@ -302,10 +331,7 @@ function think(e,dt,a){
   if(q.idx>=count){
    if(q===s.action){s.lastClip={clip:q.clip,at:now,frame:q.frame};delete s.action;}
    e.cd=q.rest;
-   if(q.pve&&!s.dash)completePattern(e,q,now);
-   if(e.chapterKind==='celia'&&s.turn%4===0){
-    delete s.wells;a.clearProjectiles(e);s.exposedUntil=now+4;s.vulnerableUntil=s.exposedUntil;
-   }
+   if(q.pve&&!s.dash)completePattern(e,q,now,a);
   }
   return;
  }
@@ -319,13 +345,12 @@ function think(e,dt,a){
   let next=set[s.turn%set.length];
   if(e.chapterKind==='imp')next=set[range<38?1:0];
   if(e.chapterKind==='soul'&&s.afterBlink)next=set[0];
-  if(e.chapterKind==='jonathan'&&e.hp/e.max<.35&&s.turn%4===1)next=set[2];
   if(e.cd<=0&&next&&range<=next.reach){s.turn++;s.afterBlink=false;start(e,next,focus,a,now);return;}
  }
  const wantsDistance=['imp','soul','celia'].includes(e.chapterKind),min=wantsDistance?67:e.type==='boss'?47:35;
  if(range>min+13||wantsDistance&&range<min-15){
   const dir=angle(e,focus)+(range<min?PI:0),old={x:e.x,y:e.y};
-  const pace=rule?.pace[s.phase||0]||1;
+  const pace=rule?pve.tempo(e):1;
   a.pursue(e,Math.cos(dir),Math.sin(dir),e.speed*pace*(e.slow>0?.68:1),dt,range<min?null:focus);
   e.moving=dist(e,old)>.05;
   if(e.moving)s.dir=angle(old,e);
@@ -344,7 +369,7 @@ function pose(e,now){
  else if(s.action){
   const q=s.action;key=q.clip;
   const last=q.idx?pve.impactTime(q,q.idx-1):q.at,end=pve.impactTime(q,q.idx);
-  frame=q.pve&&q.idx&&now<s.impactAt+pve.fx.hitPose?q.frame:Math.min(q.frame-1,Math.max(0,Math.floor((now-last)/(end-last)*q.frame)));
+  frame=q.pve&&q.idx&&now<s.impactAt+pve.fx.hitPose?q.frame:Math.max(0,Math.min(q.frame-1,Math.floor((now-last)/(end-last)*q.frame)));
  }else if(s.lastClip&&now<s.lastClip.at+.38){
   key=s.lastClip.clip;frame=s.lastClip.frame+art.sequence(kind,key,Math.max(0,now-s.lastClip.at-pve.fx.hitPose));
  }
@@ -352,6 +377,8 @@ function pose(e,now){
  else if(s.hitAt!=null&&now<s.hitAt+.25){key='hurt';frame=art.sequence(kind,key,now-s.hitAt);}
  else if(now<s.born+s.intro&&kind==='portier'&&now>s.born+1.6){key='ignite';frame=now<s.born+2.43?Math.min(4,art.sequence(kind,key,now-s.born-1.6)):5+art.sequence(kind,key,now-s.born-2.43);}
  else if(now<s.born+s.intro&&kind==='jonathan'&&now>s.born+.75){key='roar';frame=art.sequence(kind,key,now-s.born-.75);}
+ else if(kind==='serena'){key='regal';frame=art.sequence(kind,key,now-s.born,true);}
+ else if(kind==='louis'&&s.vulnerableUntil>now){key='clip-5095cea4';frame=art.sequence(kind,key,now-(s.lastClip?.at??now));}
  else frame=art.sequence(kind,key,now,true);
  return {kind,key,frame,alpha};
 }

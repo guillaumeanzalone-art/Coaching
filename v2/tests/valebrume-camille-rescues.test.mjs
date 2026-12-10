@@ -5,7 +5,7 @@ import vm from 'node:vm'
 
 const root = new URL('../public/valebrume/ultimate/', import.meta.url)
 const context = vm.createContext({})
-for (const name of ['combat-flow.js', 'blops.js', 'camille.js', 'expansion.js', 'blop-combat.js', 'rescues.js']) {
+for (const name of ['chapter/pve.js','combat-flow.js', 'blops.js', 'camille.js', 'expansion.js', 'blop-combat.js', 'rescues.js']) {
   vm.runInContext(readFileSync(new URL(name, root), 'utf8'), context)
 }
 const {VBCamille: camille, VBCombatFlow: flow, VBExpansion: expansion, VBBlops: blops, VBRescues: rescues, VBBlopCombat: gel} = context

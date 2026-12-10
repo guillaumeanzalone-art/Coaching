@@ -27,7 +27,11 @@ function warning(g,e,now){
   }else if(q.event==='dash'||q.event==='beam'||q.event==='shot'&&q.pos){
    const d=q.event==='dash'?e.r+3:q.width||q.radius||6;g.save();g.globalAlpha=.23+charge*.17;
    g.beginPath();g.moveTo(q.origin.x,q.origin.y);g.lineTo(q.pos.x,q.pos.y);g.lineWidth=d*2;g.stroke();g.restore();
-   g.beginPath();g.moveTo(q.origin.x,q.origin.y);g.lineTo(q.pos.x,q.pos.y);g.setLineDash([6,5]);g.stroke();
+   g.beginPath();
+   for(const at of q.lanes||[q.pos]){g.moveTo(q.origin.x,q.origin.y);g.lineTo(at.x,at.y);}
+   g.setLineDash([6,5]);g.stroke();
+  }else if(q.event==='evade'&&q.pos){
+   g.beginPath();g.moveTo(q.origin.x,q.origin.y);g.lineTo(q.pos.x,q.pos.y);g.strokeStyle='#b8d5d5';g.setLineDash([5,5]);g.stroke();
   }else if(q.event==='annulus'){
    g.beginPath();g.arc(q.origin.x,q.origin.y,q.radius,0,Math.PI*2);g.arc(q.origin.x,q.origin.y,q.inner,0,Math.PI*2,true);
    g.fill();g.stroke();
@@ -52,6 +56,7 @@ function actor(g,e,now,reduced){
  g.save();g.globalAlpha*=pose.alpha;
  root.VBFeet.shadow(g,e.x,e.y,e.r*.83,Math.max(2,e.r*.21));
  if(s.vulnerableUntil>now)opening(g,e);
+ if(e.hp>0&&s.phaseAt>now-.58)A.fx(g,'trail',e.x,e.y-5,83,0,.62*Math.max(0,1-(now-s.phaseAt)/.58));
  A.draw(g,pose.kind,pose.key,face,reduced&&!s.action&&!s.lastClip?0:pose.frame,e.x,e.y,e.artScale);
  if(e.chapterKind==='jester'&&e.hp<=0&&now>e.chapter.deadAt+.64){
   g.globalAlpha=1;
