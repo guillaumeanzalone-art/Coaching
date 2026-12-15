@@ -1,4 +1,4 @@
-name: GA Coaching Android - Partage interne 2026-12-10
+name: GA Coaching Android - Release 2.10.0 unsigned
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ga-coaching-android-internal-release
+  group: ga-coaching-android-release-build
   cancel-in-progress: false
 
 env:
@@ -69,26 +69,18 @@ jobs:
       - name: Build web + sync Android
         run: npm run android:sync
 
-      - name: Construire AAB et APK de test (signature debug)
+      - name: Construire AAB release non signé
         shell: bash
         run: |
           set -euo pipefail
           cd android
           chmod +x gradlew
-          ./gradlew bundleDebug assembleDebug --no-daemon --stacktrace
+          ./gradlew bundleRelease --no-daemon --stacktrace
 
-      - name: Conserver le AAB de partage interne
+      - name: Conserver AAB release pour signature locale
         uses: actions/upload-artifact@v7
         with:
-          name: ga-coaching-android-2.10.0-internal-sharing-aab
-          path: v2/android/app/build/outputs/bundle/debug/app-debug.aab
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Conserver APK de test direct
-        uses: actions/upload-artifact@v7
-        with:
-          name: ga-coaching-android-2.10.0-debug-apk
-          path: v2/android/app/build/outputs/apk/debug/app-debug.apk
+          name: ga-coaching-android-2.10.0-release-unsigned
+          path: v2/android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 30
