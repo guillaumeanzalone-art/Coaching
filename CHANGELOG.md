@@ -4,7 +4,7 @@
 
 - Le formulaire de connexion propose « Mot de passe oublié ? ». Supabase envoie un lien de récupération ; une page HTTPS isolée vérifie le lien et permet de choisir puis confirmer le nouveau mot de passe sans recréer le compte. Les liens expirés proposent un nouvel envoi.
 - Les séries accessoires disposent de deux zones tactiles distinctes pour VALIDER et SKIP. La validation ne requiert pas de RPE ; la synchronisation et le chemin XP existants sont conservés. Une série passée reste distinguée d’une série réussie. Aucune ancienne donnée n’a été modifiée.
-- Vérification locale : 22 tests ciblés réussis et compilation Vite réussie. La suite intégrale (335/429) est limitée par un checkout partiel sans ressources publiques du jeu ; tests physiques et réception effective du courriel restent à confirmer.
+- Vérification locale : 22 tests ciblés réussis et compilation Vite réussie. La suite intégrale (335/429) est limitée par un checkout partiel sans ressources publiques du jeu ; tests physiques et réception effective du courriel restent à confirmer. La page HTTPS déployée et ses modules répondent en HTTP 200, identiques aux sources ; un lien expiré redirige correctement vers un nouvel envoi. Une demande réelle a été acceptée par Supabase (HTTP 200 et horodatage de récupération enregistré), sans modification du mot de passe.
 
 ## 10 décembre 2026 · Pression des boss et dangers des biomes
 
