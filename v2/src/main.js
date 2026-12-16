@@ -83,6 +83,7 @@ import {
 
 import {
   signIn,
+  requestPasswordReset,
   getCurrentAuth,
   signOut,
 } from './auth.js'
@@ -371,6 +372,7 @@ function renderLogin(
           >
             Se connecter
           </button>
+          <button type="button" class="auth-recovery-link" data-action="forgot-password">Mot de passe oublié ?</button>
 
           <p
             class="auth-message ${
@@ -386,6 +388,12 @@ function renderLogin(
       </section>
     </main>
   `
+
+  app.onclick = event => {
+    if (event.target.closest('[data-action="forgot-password"]')) {
+      renderForgotPassword(document.querySelector('#loginEmail')?.value || '')
+    }
+  }
 
   app.onsubmit = async (
     event
@@ -481,6 +489,56 @@ function renderLogin(
       result.member
 
     routeAuthenticatedUser()
+  }
+}
+
+function renderForgotPassword(email = '') {
+  clearAppHandlers()
+  app.innerHTML = `
+    <main class="app-shell auth-shell">
+      <section class="auth-card">
+        <div class="auth-brand">
+          <span class="version">GA COACHING · V2</span>
+          <h1>Mot de passe oublié</h1>
+          <p class="auth-copy">Récupère ton compte existant. Un lien sécurisé te permettra de choisir un nouveau mot de passe dans ton navigateur.</p>
+        </div>
+        <form class="auth-form" id="recoveryForm">
+          <label class="auth-field">
+            Adresse e-mail
+            <input id="recoveryEmail" type="email" autocomplete="email" placeholder="nom@email.com" required>
+          </label>
+          <button class="auth-submit" type="submit">Envoyer le lien</button>
+          <p class="auth-message" id="recoveryMessage" role="status" aria-live="polite"></p>
+          <button class="auth-recovery-link" type="button" data-action="return-login">Retour à la connexion</button>
+        </form>
+      </section>
+    </main>`
+  const field = app.querySelector('#recoveryEmail')
+  field.value = email
+  app.onclick = event => {
+    if (!event.target.closest('[data-action="return-login"]')) return
+    const address = field.value
+    renderLogin()
+    const loginEmail = app.querySelector('#loginEmail')
+    if (loginEmail) loginEmail.value = address
+  }
+  app.onsubmit = async event => {
+    if (event.target.id !== 'recoveryForm') return
+    event.preventDefault()
+    const form = event.target
+    const button = form.querySelector('[type="submit"]')
+    const message = form.querySelector('#recoveryMessage')
+    if (button.disabled) return
+    button.disabled = true
+    message.textContent = 'Envoi de la demande…'
+    message.classList.remove('auth-message--error')
+    const result = await requestPasswordReset(field.value)
+    // The user may have returned to the login form while the request was running.
+    if (!form.isConnected) return
+    message.textContent = result.message
+    message.classList.toggle('auth-message--error', !result.ok)
+    button.disabled = result.ok
+    if (result.ok) button.textContent = 'Demande envoyée'
   }
 }
 

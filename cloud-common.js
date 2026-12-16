@@ -121,6 +121,7 @@
             <button type="button" class="cloud-auth-primary" id="cloudLoginBtn">Se connecter</button>
             <button type="button" class="cloud-auth-create" id="cloudSignupBtn">Créer le compte</button>
           </div>
+          <a class="cloud-auth-secondary" style="display:block;text-align:center" href="./reset-password.html">Mot de passe oublié ?</a>
         </div>
         <div id="cloudPendingBox" class="cloud-auth-hidden">
           <p>Ton compte existe, mais Guillaume doit encore lui attribuer le rôle <strong>coach</strong> ou l'athlète correspondant dans Supabase.</p>

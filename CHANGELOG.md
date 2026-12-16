@@ -1,5 +1,11 @@
 # Historique des modifications
 
+## 16 décembre 2026 · Récupération du compte et validation des accessoires
+
+- Le formulaire de connexion propose « Mot de passe oublié ? ». Supabase envoie un lien de récupération ; une page HTTPS isolée vérifie le lien et permet de choisir puis confirmer le nouveau mot de passe sans recréer le compte. Les liens expirés proposent un nouvel envoi.
+- Les séries accessoires disposent de deux zones tactiles distinctes pour VALIDER et SKIP. La validation ne requiert pas de RPE ; la synchronisation et le chemin XP existants sont conservés. Une série passée reste distinguée d’une série réussie. Aucune ancienne donnée n’a été modifiée.
+- Vérification locale : 22 tests ciblés réussis et compilation Vite réussie. La suite intégrale (335/429) est limitée par un checkout partiel sans ressources publiques du jeu ; tests physiques et réception effective du courriel restent à confirmer.
+
 ## 10 décembre 2026 · Pression des boss et dangers des biomes
 
 - Les boss de combat gagnent de 50 à 90 % de PV de référence. Les quatre paliers de PV sont visibles sur les barres et changent la sélection des attaques, les enchaînements et les temps de réaction. Le Sans-Nom conserve son unique PV. Les sauvegardes recalculent les plafonds une fois en gardant la proportion de PV restante.

@@ -1,6 +1,6 @@
 import { athleteSprite, athleteSpriteHtml } from './athlete-sprites.js'
 import { supabase } from './supabase.js'
-import { QUICK_RPE_VALUES, recoveryLoadForAthlete, formatPlannedLoad, nextPendingSet, progressPercent } from './training-ux.js'
+import { QUICK_RPE_VALUES, recoveryLoadForAthlete, formatPlannedLoad, nextPendingSet, progressPercent, accessorySetAction } from './training-ux.js'
 
 import {
   getTimotheeVisitVerse,
@@ -10303,6 +10303,8 @@ export function mountTraining(
                 data-action="toggle"
                 data-set-id="${escapeHtml(sourceSet.id)}"
                 type="button"
+                aria-pressed="${isDone}"
+                aria-label="${isDone ? 'Annuler la validation' : 'Valider série accessoire'} ${index + 1}"
               >
                 ${isDone
                   ? '✓ VALIDÉ'
@@ -10315,6 +10317,8 @@ export function mountTraining(
                 data-action="skip-set"
                 data-set-id="${escapeHtml(sourceSet.id)}"
                 type="button"
+                aria-pressed="${isFailed}"
+                aria-label="${isFailed ? 'Annuler le skip' : 'Passer série accessoire'} ${index + 1}"
               >
                 ${isFailed
                   ? '↩ REVENIR'
@@ -11453,96 +11457,47 @@ export function mountTraining(
       return
     }
 
-        if (
-      actionName ===
-        'skip-set'
-    ) {
+    if (!isSbdExercise(exercise) && (actionName === 'toggle' || actionName === 'skip-set')) {
+      if (!canEdit) return
+      event.preventDefault()
       rememberSetViewport(sourceSet.id)
-      if (
-        set.status ===
-          'failed'
-      ) {
-        updateSet(
-          sourceSet,
-          {
-            rpe: '',
-            status:
-              'pending',
-          }
-        )
-      } else {
-        updateSet(
-          sourceSet,
-          {
-            rpe: '',
-            status:
-              'failed',
-          }
-        )
+      const next = accessorySetAction(set.status, actionName)
+      if (next === 'done') {
+        completeFoundSet(found, { rpe: '' })
+      } else if (next) {
+        updateSet(sourceSet, { rpe: '', status: next })
       }
-
       return
     }
 
-if (
-      actionName ===
-        'toggle'
-    ) {
+    if (actionName === 'toggle' && isSbdExercise(exercise)) {
       rememberSetViewport(sourceSet.id)
-      if (
-        isSbdExercise(
-          exercise
-        )
-      ) {
-        // Mobile Safari can drop a select's change event if the training
-        // view is refreshed while the native RPE picker is open. Keep an
-        // explicit validation button as a reliable fallback.
-        if (set.status === 'done') {
-          updateSet(sourceSet, {
-            rpe: '',
-            status: 'pending',
-          })
-          return
-        }
-
-        const rpeControl = [...root.querySelectorAll('[data-action="rpe"]')]
-          .find(control => control.dataset.setId === sourceSet.id)
-        const selectedRpe = String(rpeControl?.value || set.rpe || '').trim()
-
-        if (!selectedRpe || selectedRpe === 'failed') {
-          setSyncStatus(
-            'local',
-            'Choisis un RPE avant de valider cette série.'
-          )
-          rpeControl?.focus()
-          return
-        }
-
-        completeFoundSet(found, { rpe: selectedRpe })
-        return
-      }
-
-      if (
-        set.status ===
-          'done'
-      ) {
-        updateSet(
-          sourceSet,
-          {
-            rpe: '',
-            status:
-              'pending',
-          }
-        )
-        return
-      }
-
-      completeFoundSet(
-        found,
-        {
+      // Mobile Safari can drop a select's change event if the training
+      // view is refreshed while the native RPE picker is open. Keep an
+      // explicit validation button as a reliable fallback.
+      if (set.status === 'done') {
+        updateSet(sourceSet, {
           rpe: '',
-        }
-      )
+          status: 'pending',
+        })
+        return
+      }
+
+      const rpeControl = [...root.querySelectorAll('[data-action="rpe"]')]
+        .find(control => control.dataset.setId === sourceSet.id)
+      const selectedRpe = String(rpeControl?.value || set.rpe || '').trim()
+
+      if (!selectedRpe || selectedRpe === 'failed') {
+        setSyncStatus(
+          'local',
+          'Choisis un RPE avant de valider cette série.'
+        )
+        rpeControl?.focus()
+        return
+      }
+
+      completeFoundSet(found, { rpe: selectedRpe })
+      return
     }
   }
 

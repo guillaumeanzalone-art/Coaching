@@ -1,69 +1,68 @@
-/* GA Coaching — correctif mobile : le bouton SKIP ne doit jamais se superposer au bouton de validation. */
-@media (max-width: 650px) {
-  .training-set {
-    grid-template-columns: 70px minmax(0, 1fr) 48px !important;
-    grid-template-rows: auto auto auto !important;
+/* GA Coaching — make VALIDATE and SKIP independent, stable touch targets.
+ * The old V252 overrides addressed a direct-child .set-skip and imposed a
+ * three-column grid on every row. The current controls live in .set-actions. */
+@media (max-width: 760px) {
+  .training-page .training-set.training-set--accessory {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    grid-template-areas: none !important;
+    grid-template-rows: auto !important;
+    gap: 8px !important;
     align-items: center !important;
   }
-
-  .training-set .set-number {
+  .training-page .training-set--accessory > .set-number {
     grid-column: 1 !important;
     grid-row: 1 !important;
   }
-
-  .training-set .set-prescription {
+  .training-page .training-set--accessory > .set-prescription {
     grid-column: 2 !important;
     grid-row: 1 !important;
     min-width: 0 !important;
+    overflow-wrap: anywhere;
   }
-
-  .training-set .set-check {
-    grid-column: 3 !important;
-    grid-row: 1 / span 2 !important;
-    align-self: stretch !important;
-    min-height: 44px !important;
-  }
-
-  .training-set .set-load {
-    grid-column: 1 !important;
+  .training-page .training-set--accessory > .set-load {
+    grid-column: 1 / -1 !important;
     grid-row: 2 !important;
-    min-width: 0 !important;
-  }
-
-  .training-set .set-rpe,
-  .training-set .set-rpe-placeholder {
-    grid-column: 2 !important;
-    grid-row: 2 !important;
-    min-width: 0 !important;
     width: 100% !important;
+    min-width: 0 !important;
+    min-height: 48px;
   }
-
-  .training-set .set-skip {
+  .training-page .training-set--accessory > .training-ux-planned {
     grid-column: 1 / -1 !important;
     grid-row: 3 !important;
+    max-width: 100%;
+  }
+  .training-page .training-set--accessory > .set-actions {
+    grid-column: 1 / -1 !important;
+    grid-row: 4 !important;
+    position: relative;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 8px !important;
     width: 100% !important;
     min-width: 0 !important;
-    min-height: 38px !important;
-    margin: 2px 0 0 !important;
-    padding: 7px 10px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 6px !important;
   }
-
-  .training-set .set-skip strong,
-  .training-set .set-skip small {
-    display: inline !important;
+  .training-page .training-set--accessory .set-actions > button {
+    position: relative !important;
+    inset: auto !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 48px !important;
     margin: 0 !important;
-    line-height: 1.15 !important;
+    padding: 8px !important;
+    touch-action: manipulation;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
-
-  .training-set .set-skip strong {
-    font-size: 10px !important;
+  .training-page .training-set--accessory .set-actions > .set-validate {
+    grid-column: 1 !important;
   }
-
-  .training-set .set-skip small {
-    font-size: 8px !important;
+  .training-page .training-set--accessory .set-actions > .set-skip {
+    grid-column: 2 !important;
   }
+}
+/* Desktop and mobile both keep the actions as separate hit targets. */
+.training-page .training-set--accessory .set-actions > button {
+  touch-action: manipulation;
 }

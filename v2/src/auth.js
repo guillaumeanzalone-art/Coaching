@@ -1,4 +1,10 @@
 import { supabase } from './supabase.js'
+import { requestPasswordRecovery } from '../../auth-recovery.mjs'
+
+export function requestPasswordReset(email) {
+  return requestPasswordRecovery(supabase.auth, email)
+}
+
 
 export async function signIn(
   email,

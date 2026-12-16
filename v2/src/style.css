@@ -627,6 +627,21 @@
   cursor: pointer;
 }
 
+/* Account recovery is a secondary action, distinct from sign-in. */
+.auth-recovery-link {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: #e6c58e;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.auth-recovery-link:focus-visible { outline: 2px solid #e6c58e; outline-offset: 3px; }
+
 .auth-submit:hover {
   background: #3b6ee9;
 }

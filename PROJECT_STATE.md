@@ -4,6 +4,9 @@ Référence de développement · `develop/valebrume`. Cette branche réunit le l
 
 ## Application GA Coaching
 
+**Correctif du 16 décembre 2026 :** récupération du mot de passe via Supabase et page web HTTPS, commandes de validation des accessoires séparées sur mobile. Les tests de logique et de synchronisation ciblés sont réussis (22/22) ; aucun compte ni historique n’a été modifié. À vérifier : configuration des redirections, réception du courriel et parcours sur iPhone/Android physiques. La compilation de contrôle locale est passée avec un checkout partiel, non utilisable comme binaire de distribution.
+
+
 | Domaine | Code actif | État observé |
 |---|---|---|
 | Accueil, navigation, comptes et profils | [main.js](v2/src/main.js), [auth.js](v2/src/auth.js), [athletes.js](v2/src/athletes.js), [home-web.js](v2/src/home-web.js) | Routage, profils, état d’authentification, menus et tableaux de progression implémentés. Les parcours authentifiés de cette version sur appareils physiques restent à reprendre. |

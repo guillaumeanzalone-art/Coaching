@@ -2,6 +2,14 @@
 // Aucune écriture serveur et aucune mutation de programmation.
 export const QUICK_RPE_VALUES = Object.freeze([7, 8, 8.5, 9, 9.5])
 
+// The two accessory controls have independent transitions; only "done"
+// is a successful completion and may enter the existing XP pathway.
+export function accessorySetAction(status, action) {
+  if (action === 'toggle') return status === 'done' ? 'pending' : 'done'
+  if (action === 'skip-set') return status === 'failed' ? 'pending' : 'failed'
+  return null
+}
+
 export function plannedLoadSuggestion(rawRange) {
   if (rawRange === null || rawRange === undefined) return null
   const raw = String(rawRange).replace(/\s/g, '').replace(',', '.')
