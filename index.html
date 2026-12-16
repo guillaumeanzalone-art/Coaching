@@ -2,6 +2,17 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<!-- Recovery URLs from Supabase must be forwarded before the portal initializes auth. -->
+<script>
+(function () {
+  var hash = new URLSearchParams(location.hash.slice(1));
+  var query = new URLSearchParams(location.search);
+  if (hash.get('type') === 'recovery' || query.get('type') === 'recovery' ||
+      hash.get('error_code') === 'otp_expired' || query.get('error_code') === 'otp_expired') {
+    location.replace(new URL('reset-password.html' + location.search + location.hash, location.href).href);
+  }
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0a0e1a">
 <title>GA Coaching — Athlètes</title>
@@ -640,6 +651,7 @@ button{
       Leaderboard
     </button>
   </nav>
+  <div style="text-align:center;margin:10px 0"><a href="./reset-password.html" style="color:#a7c7eb;font-size:0.86rem;text-decoration:underline">Mot de passe oublié ?</a></div>
 
   <div class="status" id="status">Synchronisation des slugs app_users…</div>
 
