@@ -1,5 +1,11 @@
 # Historique des modifications
 
+## 17 décembre 2026 · Refonte pixel Calendrier et RDV
+
+- Rubrique renommée **CALENDRIER ET RDV**, huit véritables icônes PixelLab, cadre modulable et police pixel intégrés. [Registre des créations](docs/calendar-design/README.md).
+- Vue coach hebdomadaire par défaut, grille horaire sur ordinateur et bande des jours sur téléphone. Affichage privé des événements de l'agenda principal Google, dates et heures, lieux, filtres par source et dédoublonnage des RDV GA. Les événements Google sont consultables depuis l'application avec un lien vers Google Agenda.
+- Vérification via navigateur aux formats mobiles et ordinateur, tests du service avec Google simulé (dont refus des accès athlètes et dédoublonnage). Autorisation Google réelle toujours à configurer. [Captures](docs/screenshots/calendar-pixel/) et [configuration](docs/CALENDAR_SETUP.md).
+
 ## 17 décembre 2026 · Calendrier intelligent
 
 - Ajout du calendrier coach/athlète et du profil de naissance, des anniversaires récurrents (29 février reporté au 28 hors année bissextile), des événements et filtres de visibilité.

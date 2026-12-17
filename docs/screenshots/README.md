@@ -2,6 +2,13 @@
 
 ## GA Coaching · Calendrier du 17 décembre 2026
 
+### Refonte pixel du même jour
+
+- [Accueil calendrier athlète](calendar-pixel/02-month-390.png), [planning coach sur téléphone](calendar-pixel/12-android-412.png) et [planning horaire coach sur ordinateur](calendar-pixel/11-desktop-1280.png).
+- [Création d'événement](calendar-pixel/09-create-390.png), [choix du type de rendez-vous](calendar-pixel/05-types-390.png), [disponibilités](calendar-pixel/10-settings-390.png).
+
+Rendu réel de l'interface avec les nouveaux assets PixelLab et un agenda Google fictif simulé dans le test local. L'ancien lot ci-dessous documente l'état initial.
+
 Captures réelles de l'interface exécutée dans Edge, avec profil et événements fictifs fournis par une API de test. Formats mobiles 390 × 844 et 412 × 915, ordinateur 1280 × 720.
 
 - [Bienvenue et date de naissance](calendar/01-birth-390.png), [mois](calendar/02-month-390.png), [semaine](calendar/03-week-390.png), [détail](calendar/04-event-390.png).

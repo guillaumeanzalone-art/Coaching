@@ -4,7 +4,7 @@ L’inventaire couvre les fichiers d’exécution présents dans Git et les réf
 
 ## Registres à consulter
 
-Le calendrier de GA Coaching possède son propre [registre des cinq maquettes PixelLab du 17 décembre 2026](docs/calendar-design/README.md), avec les identifiants des créations, les planches originales et les captures de l'interface intégrée.
+Le calendrier de GA Coaching possède son propre [registre PixelLab du 17 décembre 2026](docs/calendar-design/README.md), avec les cinq planches de référence, puis les huit icônes d'exécution, le cadre 9-slice et la police pixel de la rubrique **CALENDRIER ET RDV**, leurs identifiants de création et les captures du rendu.
 
 | Domaine | Fichiers et références | Usage |
 |---|---|---|

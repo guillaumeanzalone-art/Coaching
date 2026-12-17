@@ -49,6 +49,21 @@ export function googleClient(config, fetcher = fetch) {
     refresh: refresh_token => token({ refresh_token, grant_type: 'refresh_token' }),
     revoke: token => request('https://oauth2.googleapis.com/revoke', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ token }) }),
     primary: access => api(access, '/calendars/primary'),
+    async listEvents(access, calendar, start, end, zone) {
+      const params = new URLSearchParams({
+        timeMin: start, timeMax: end, timeZone: zone,
+        singleEvents: 'true', showDeleted: 'false', orderBy: 'startTime',
+        maxResults: '250', fields: 'nextPageToken,items(id,summary,start,end,status,transparency,location,extendedProperties/private)'
+      })
+      const rows = []
+      do {
+        const page = await api(access, eventPath(calendar) + '?' + params)
+        if (!page || !Array.isArray(page.items ?? [])) throw new GoogleError(503, 'events')
+        rows.push(...(page.items || []))
+        if (!page.nextPageToken) return rows
+        params.set('pageToken', page.nextPageToken)
+      } while (true)
+    },
     async freeBusy(access, calendar, start, end) {
       const response = await api(access, '/freeBusy', 'POST', { timeMin: start, timeMax: end, items: [{ id: calendar }] })
       const result = response?.calendars?.[calendar]

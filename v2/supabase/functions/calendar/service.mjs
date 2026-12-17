@@ -98,6 +98,41 @@ export function createCalendarService({ db, google, secret, now = () => Date.now
     items.push(...await bookingItems(bookings, actor, people))
     return { items: items.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at)), people: isCoach ? people.map(u => ({ id: u.user_id, name: name(u) })) : [] }
   }
+  async function googleAgenda(actor, from, to, zone) {
+    coachOnly(actor)
+    check(validDate(from) && validDate(to) && to > from && daysBetween(from, to) <= 93 && validZone(zone), 'Période invalide')
+    if (!google || !secret) return { status: 'unconfigured', items: [] }
+    const connection = await link(actor.user_id)
+    if (connection?.status !== 'connected') return { status: connection?.status || 'disconnected', items: [] }
+    try {
+      const g = await access(actor.user_id, connection.calendar_id)
+      const [events, bookings] = await Promise.all([
+        google.listEvents(g.token, g.calendar, instantAt(from, '00:00', zone), instantAt(to, '00:00', zone), zone),
+        data(table('calendar_bookings').select('id,google_event_id').eq('coach_id', actor.user_id).in('status', ACTIVE_BOOKINGS))
+      ])
+      const known = new Set(bookings.map(b => b.google_event_id))
+      const bookingIds = new Set(bookings.map(b => b.id))
+      const items = []
+      for (const e of events) {
+        if (!e.id || e.status === 'cancelled' || known.has(e.id) || bookingIds.has(e.extendedProperties?.private?.gaBookingId)) continue
+        const allDay = validDate(e.start?.date) && validDate(e.end?.date)
+        const start = allDay ? instantAt(e.start.date, '00:00', zone) : e.start?.dateTime
+        const end = allDay ? instantAt(e.end.date, '00:00', zone) : e.end?.dateTime
+        if (!timestamp(start) || !timestamp(end) || Date.parse(end) <= Date.parse(start)) continue
+        if (!overlaps(start, end, instantAt(from, '00:00', zone), instantAt(to, '00:00', zone))) continue
+        items.push({
+          id: 'google:' + e.id, title: (typeof e.summary === 'string' && e.summary.trim().slice(0, 300)) || 'Événement Google',
+          starts_at: iso(start), ends_at: iso(end), all_day: allDay, timezone: zone,
+          kind: 'google', source: 'google', location: typeof e.location === 'string' ? e.location.slice(0, 500) : '',
+          transparent: e.transparency === 'transparent'
+        })
+      }
+      return { status: 'connected', items, refreshed_at: iso(now()) }
+    } catch (e) {
+      const latest = await link(actor.user_id)
+      return { status: latest?.status === 'expired' ? 'expired' : 'unavailable', items: [] }
+    }
+  }
   async function upcoming(actor, zone, birthdays) {
     check(validZone(zone))
     const from = dateKey(now(), zone)
@@ -369,6 +404,7 @@ export function createCalendarService({ db, google, secret, now = () => Date.now
         return data(db.rpc('calendar_set_birth', { p_actor: actor.user_id, p_date: body.date ?? null, p_onboarding: Boolean(body.onboarding) }))
       }
       case 'overview': return overview(actor, body.from, body.to, body.timezone || DEFAULT_ZONE)
+      case 'google-agenda': return googleAgenda(actor, body.from, body.to, body.timezone || DEFAULT_ZONE)
       case 'birthdays': return upcoming(actor, body.timezone || DEFAULT_ZONE, true)
       case 'upcoming': return upcoming(actor, body.timezone || DEFAULT_ZONE, false)
       case 'event-save': return saveEvent(actor, body)

@@ -4,6 +4,7 @@
 
 - Coaching · programmes et suivi de séance, bilan à jauges, PR, activité, espace coach, La Toile, Water Cut et bibliothèque de cours.
 - Coaching · calendrier intelligent, dates de naissance, anniversaires, événements partagés, agenda et réservations, paramètres de disponibilité, notifications internes et rappels locaux. Backend dédié déployé ; connecter Google via OAuth et vérifier sur un compte autorisé avant distribution. [Configuration](docs/CALENDAR_SETUP.md)
+- Coaching · refonte pixel de Calendrier et RDV, vue planning hebdomadaire et affichage privé de l'agenda principal Google (connexion OAuth réelle à terminer). [Assets et captures](docs/calendar-design/README.md).
 - Amore · terrain et transitions modulaires, HUD paysage, accès aux services selon les sauvetages, forge, enchantements, entraînement, Magicarpe, Marvin et export PNG local.
 - Donjon · progression des Blops jusqu’au Roi de l’étage 15, morts-vivants dès le 16, Jumeaux, Catacombes, Jonathan, Terres de Cendre et la chronologie actuelle jusqu’à Maxence. Layouts déterministes, sorties et menu des portes refermable.
 - Combat et progression · poings et épée, maîtrise, Overshoot, effets de run, synergies, Parangon, sauvegardes, loot au sol, inventaire et bestiaire, cartes, statues, Tourments et événement de Clémence.

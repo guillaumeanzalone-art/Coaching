@@ -998,8 +998,8 @@ function renderHome() {
         </button>
 
         <button class="card home-card--illustrated" data-action="calendar" type="button">
-          <span class="home-calendar-icon" aria-hidden="true"><span>${new Date().getDate()}</span></span>
-          <div><strong>Calendrier</strong><span>Événements et rendez-vous</span></div>
+          <img class="home-calendar-icon" src="${import.meta.env.BASE_URL}calendar-pixel/calendar.png" alt="">
+          <div><strong>CALENDRIER ET RDV</strong><span>Emploi du temps · Rendez-vous</span></div>
           <span class="arrow" aria-hidden="true">›</span>
         </button>
 

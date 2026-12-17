@@ -16,6 +16,9 @@ const weekdays = ['Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.', 'Dim.']
 const visibilityLabels = { private: 'Privé coach', selected: 'Athlètes sélectionnés', all: 'Tous les athlètes' }
 const recurrenceLabels = { none: 'Aucune', daily: 'Chaque jour', weekly: 'Chaque semaine', monthly: 'Chaque mois', yearly: 'Chaque année' }
 const statusLabels = { pending: 'Vérification Google en cours', moving: 'Déplacement en cours', cancel_pending: 'Annulation en cours', confirmed: 'Confirmé', cancelled: 'Annulé', failed: 'Échec' }
+const kindLabels = { ...EVENT_KINDS, google: 'Google Agenda' }
+const icon = (name, cls = '') => `<img class="cal-icon ${cls}" src="${import.meta.env.BASE_URL}calendar-pixel/${name}.png" alt="" aria-hidden="true" width="32" height="32">`
+const kindIcon = i => i.source === 'google' ? 'google' : i.birthday || i.kind === 'birthday' ? 'birthday' : i.booking || i.kind === 'meeting' ? 'clock' : 'calendar'
 const formValue = (form, key) => new FormData(form).get(key)
 const localInstant = (value, zone) => {
   const [day, time] = String(value).split('T')
@@ -67,10 +70,12 @@ export function mountCalendar(root, { member, user, onBack, initial = 'calendar'
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || DEFAULT_ZONE
   let page = initial
   let date = dateKey(Date.now(), zone)
-  let view = 'month'
+  let view = coach ? 'week' : 'month'
   let filter = ''
   let athleteFilter = ''
   let snapshot = { items: [], people: [] }
+  let googleAgenda = { status: 'loading', items: [] }
+  let sourceFilter = 'all'
   let current = null
   let eventDraftId = null
   let settings = null
@@ -99,7 +104,7 @@ export function mountCalendar(root, { member, user, onBack, initial = 'calendar'
   const isLive = () => !disposed && shell.isConnected
 
   function header(title) {
-    return `<header class="cal-header"><button class="cal-back" data-cal="back" aria-label="Retour">‹</button><div><span class="cal-kicker">GA Coaching</span><h1>${esc(title)}</h1></div><button class="cal-compact" data-cal="notifications" aria-label="Notifications">Rappels${inbox.some(n => !n.seen_at) ? '<i class="cal-unread"></i>' : ''}</button></header>`
+    return `<header class="cal-header"><button class="cal-back" data-cal="back" aria-label="Retour">‹</button>${icon('calendar', 'cal-header-art')}<div><span class="cal-kicker">GA Coaching</span><h1>${esc(title)}</h1></div><button class="cal-compact" data-cal="notifications" aria-label="Notifications">${icon('bell')}<span>Rappels</span>${inbox.some(n => !n.seen_at) ? '<i class="cal-unread"></i>' : ''}</button></header>`
   }
   function feedback() {
     return `${error ? `<p class="cal-error" role="alert">${esc(error)}</p>` : ''}${message ? `<p class="cal-success" role="status">${esc(message)}</p>` : ''}${busy ? '<p class="cal-muted" role="status">Chargement…</p>' : ''}`
@@ -117,15 +122,56 @@ export function mountCalendar(root, { member, user, onBack, initial = 'calendar'
       if (old) { const div = document.createElement('div'); div.className = 'cal-feedback'; div.innerHTML = feedback(); old.prepend(div) }
     }
   }
-  const filtered = () => snapshot.items.filter(i => (!filter || i.kind === filter) && (!athleteFilter || i.participant_ids?.includes(athleteFilter) || i.visibility === 'all'))
+  const allItems = () => [...snapshot.items, ...(coach ? googleAgenda.items : [])]
+  const filtered = () => allItems().filter(i => (sourceFilter === 'all' || (sourceFilter === 'google') === (i.source === 'google')) && (!filter || i.kind === filter) && (!athleteFilter || i.participant_ids?.includes(athleteFilter) || i.visibility === 'all'))
   const forDay = day => filtered().filter(i => overlaps(i.starts_at, i.ends_at, instantAt(day, '00:00', zone), instantAt(addDays(day, 1), '00:00', zone)))
-  function eventCard(i) {
-    const key = snapshot.items.indexOf(i)
+  function eventCard(i, compact = false) {
+    const key = allItems().indexOf(i)
     const clock = i.all_day ? 'Journée entière' : hour(i.starts_at, zone) + ' – ' + hour(i.ends_at, zone)
-    return `<button type="button" class="cal-event kind-${esc(i.kind)}" data-cal="detail" data-index="${key}"><span class="cal-event-time">${esc(clock)}</span><strong>${esc(i.title)}</strong><small>${esc(i.booking ? statusLabels[i.status] : EVENT_KINDS[i.kind])}</small></button>`
+    return `<button type="button" class="cal-event kind-${esc(i.kind)}${compact ? ' cal-event-compact' : ''}" data-cal="detail" data-index="${key}">${icon(kindIcon(i))}<span class="cal-event-content"><span class="cal-event-time">${esc(clock)}</span><strong>${esc(i.title)}</strong><small>${esc(i.booking ? statusLabels[i.status] : kindLabels[i.kind])}</small></span></button>`
   }
   function agendaDay(day) {
-    return `<section class="cal-day-list"><h3>${esc(fullDate(day))}</h3>${forDay(day).map(eventCard).join('') || '<p class="cal-muted">Aucun événement.</p>'}</section>`
+    const items = forDay(day).sort((a,b) => Number(b.all_day || false) - Number(a.all_day || false) || Date.parse(a.starts_at) - Date.parse(b.starts_at))
+    return `<section class="cal-day-list"><h3>${esc(fullDate(day))} <small>${items.length} événement(s)</small></h3>${items.map(i => eventCard(i)).join('') || '<p class="cal-muted">Aucun événement.</p>'}</section>`
+  }
+  function googlePanel() {
+    if (!coach) return ''
+    const labels = { connected: 'Connecté', disconnected: 'À connecter', expired: 'Autorisation expirée', unavailable: 'Indisponible', unconfigured: 'Configuration Google requise', loading: 'Chargement…' }
+    return `<section class="cal-google-bar">${icon('google', 'cal-google-art')}<div><strong>Mon Google Agenda</strong><small>${esc(labels[googleAgenda.status] || 'Indisponible')}${googleAgenda.status === 'connected' ? ' · ' + googleAgenda.items.length + ' événement(s) sur la période' : ''}</small></div><button class="cal-secondary" data-cal="settings">${googleAgenda.status === 'connected' ? 'Paramètres' : 'Configurer'}</button><a class="cal-google-link" href="https://calendar.google.com/calendar/" target="_blank" rel="noopener noreferrer">Ouvrir Google Agenda ↗</a></section>`
+  }
+  function weekView(days) {
+    const today = dateKey(Date.now(), zone)
+    const strip = `<div class="cal-week-strip">${days.map((day,n) => `<button class="cal-date${day === date ? ' is-selected' : ''}${day === today ? ' is-today' : ''}" data-cal="week-day" data-date="${day}" aria-pressed="${day === date}" aria-label="${esc(fullDate(day))}, ${forDay(day).length} événement(s)"><small>${weekdays[n]}</small><b>${Number(day.slice(8))}</b><span>${forDay(day).length || '—'}</span></button>`).join('')}</div>`
+    const minutes = value => { const [h,m] = hour(value, zone).split(':').map(Number); return h*60+m }
+    const dayItems = days.map(day => {
+      const all = forDay(day)
+      const timed = all.filter(i => !i.all_day).map(i => ({
+        item: i,
+        start: dateKey(i.starts_at, zone) < day ? 0 : minutes(i.starts_at),
+        end: dateKey(i.ends_at, zone) > day ? 1440 : minutes(i.ends_at)
+      })).map(e => ({ ...e, end: Math.max(e.start + 1, e.end) })).sort((a,b) => a.start-b.start || b.end-a.end)
+      return { day, allDay: all.filter(i => i.all_day), timed }
+    })
+    const timed = dayItems.flatMap(d => d.timed)
+    const first = Math.max(0, Math.min(8, ...timed.map(e => Math.floor(e.start/60))))
+    const last = Math.min(24, Math.max(19, ...timed.map(e => Math.ceil((e.end+15)/60))))
+    const height = (last-first)*50
+    const board = `<div class="cal-week-timeline"><div class="cal-week-header"><span>Heure</span>${dayItems.map((d,n) => `<button data-cal="week-day" data-date="${d.day}" aria-pressed="${d.day===date}">${weekdays[n]} ${Number(d.day.slice(8))}</button>`).join('')}</div>
+      <div class="cal-week-all"><small>Journée</small>${dayItems.map(d => `<div>${d.allDay.map(i=>eventCard(i,true)).join('')}</div>`).join('')}</div>
+      <div class="cal-week-hours" style="--timeline-height:${height}px"><div class="cal-hour-axis">${Array.from({length:last-first},(_,n)=>`<span>${String(first+n).padStart(2,'0')}:00</span>`).join('')}</div>
+      ${dayItems.map(d => {
+        const lanes = []
+        const blocks = d.timed.map(e => {
+          const top = (e.start-first*60)*50/60
+          const h = Math.min(height-top, Math.max(44,(e.end-e.start)*50/60))
+          let lane = lanes.findIndex(end=>end<=top)
+          if (lane===-1) lane=lanes.length
+          lanes[lane]=top+h
+          return { ...e, top, h, lane }
+        })
+        return `<div class="cal-hour-column">${blocks.map(e=>`<div class="cal-time-block" style="top:${e.top}px;height:${e.h}px;left:${e.lane/Math.max(1,lanes.length)*100}%;width:${100/Math.max(1,lanes.length)}%">${eventCard(e.item,true)}</div>`).join('')}</div>`
+      }).join('')}</div></div>`
+    return `<section class="cal-grid-panel cal-week-panel">${strip}${board}<div class="cal-week-mobile">${ agendaDay(date) }</div></section>`
   }
   function calendarView() {
     const [start] = rangeFor(date, view)
@@ -133,39 +179,44 @@ export function mountCalendar(root, { member, user, onBack, initial = 'calendar'
     const grid = view === 'month' ? `<div class="cal-month-grid">${weekdays.map(d => `<span class="cal-weekday">${d}</span>`).join('')}${Array.from({ length: 42 }, (_, n) => {
       const day = addDays(start, n)
       const items = forDay(day)
-      return `<button type="button" data-cal="day" data-date="${day}" class="cal-date${day === date ? ' is-selected' : ''}${day === today ? ' is-today' : ''}${day.slice(0, 7) !== date.slice(0, 7) ? ' is-outside' : ''}" aria-label="${esc(fullDate(day))}, ${items.length} événement(s)" aria-pressed="${day === date}"><span>${Number(day.slice(8))}</span><span class="cal-dots">${[...new Set(items.map(i => i.kind))].slice(0, 4).map(k => `<i class="kind-${esc(k)}"></i>`).join('')}</span></button>`
+      return `<button type="button" data-cal="day" data-date="${day}" class="cal-date${day === date ? ' is-selected' : ''}${day === today ? ' is-today' : ''}${day.slice(0, 7) !== date.slice(0, 7) ? ' is-outside' : ''}" aria-label="${esc(fullDate(day))}, ${items.length} événement(s)" aria-pressed="${day === date}"><span>${Number(day.slice(8))}</span><span class="cal-dots">${[...new Set(items.map(i => i.kind))].slice(0, 4).map(k => `<i class="kind-${esc(k)}"></i>`).join('')}${items.length ? `<small>${items.length}</small>` : ''}</span></button>`
     }).join('')}</div>` : ''
     const days = view === 'week' ? Array.from({ length: 7 }, (_, n) => addDays(start, n)) : [date]
-    show('Calendrier', `<div class="cal-main-actions">${coach ? '<button class="cal-primary" data-cal="new-event">+ Créer un événement</button><button class="cal-secondary" data-cal="settings">Disponibilités & Google</button>' : '<button class="cal-primary" data-cal="book-start">Prendre rendez-vous avec mon coach</button>'}<button class="cal-secondary" data-cal="profile">Mon profil</button></div>
+    show('CALENDRIER ET RDV', `${googlePanel()}<div class="cal-main-actions${coach ? ' cal-coach-actions' : ''}">${coach ? `<button class="cal-primary" data-cal="new-event" aria-label="Créer un événement">${icon('add')}<span class="cal-action-full">Créer un événement</span><span class="cal-action-short" aria-hidden="true">Créer</span></button><button class="cal-secondary" data-cal="settings" aria-label="Disponibilités & Google">${icon('settings')}<span class="cal-action-full">Disponibilités & Google</span><span class="cal-action-short" aria-hidden="true">Dispos</span></button>` : `<button class="cal-primary" data-cal="book-start">${icon('clock')}Prendre rendez-vous avec mon coach</button>`}<button class="cal-secondary" data-cal="profile" aria-label="Mon profil">${icon('profile')}<span class="cal-action-full">Mon profil</span><span class="cal-action-short" aria-hidden="true">Profil</span></button></div>
       <nav class="cal-tabs" aria-label="Vue calendrier">${Object.entries({ month: 'Mois', week: 'Semaine', day: 'Jour' }).map(([v, title]) => `<button data-cal="view" data-value="${v}" aria-pressed="${view === v}">${title}</button>`).join('')}</nav>
       <div class="cal-period"><button data-cal="prev" aria-label="Période précédente">‹</button><strong>${esc(view === 'month' ? dateText(date, { month: 'long', year: 'numeric' }) : view === 'week' ? dateText(start, { day: 'numeric', month: 'short' }) + ' – ' + dateText(addDays(start, 6), { day: 'numeric', month: 'short', year: 'numeric' }) : fullDate(date))}</strong><button data-cal="next" aria-label="Période suivante">›</button></div>
-      <div class="cal-filters"><button class="cal-secondary" data-cal="today">Aujourd’hui</button><label class="cal-sr">Type d’événement<select data-filter="type"><option value="">Tous les types</option>${options(EVENT_KINDS, filter)}</select></label>${coach ? `<label class="cal-sr">Athlète<select data-filter="athlete"><option value="">Tous les athlètes</option>${snapshot.people.map(u => `<option value="${esc(u.id)}"${selected(u.id, athleteFilter)}>${esc(u.name)}</option>`).join('')}</select></label>` : ''}</div>
-      ${view === 'month' ? `<div class="cal-layout"><section class="cal-grid-panel">${grid}</section><div class="cal-agenda">${days.map(agendaDay).join('')}</div></div>` : `<div class="cal-agenda ${view === 'week' ? 'cal-agenda-week' : ''}">${days.map(agendaDay).join('')}</div>`}
-      <div class="cal-actions"><button class="cal-secondary" data-cal="upcoming">Rendez-vous à venir</button><button class="cal-secondary" data-cal="birthdays">Anniversaires</button></div>
+      <div class="cal-filters"><button class="cal-secondary" data-cal="today">Aujourd’hui</button><label class="cal-sr">Type d’événement<select data-filter="type"><option value="">Tous les types</option>${options(coach ? kindLabels : EVENT_KINDS, filter)}</select></label>${coach ? `<label class="cal-sr">Source<select data-filter="source">${options({all:'Tous les agendas',google:'Google Agenda',ga:'GA Coaching'},sourceFilter)}</select></label><label class="cal-sr">Athlète<select data-filter="athlete"><option value="">Tous les athlètes</option>${snapshot.people.map(u => `<option value="${esc(u.id)}"${selected(u.id, athleteFilter)}>${esc(u.name)}</option>`).join('')}</select></label>` : ''}</div>
+      ${view === 'month' ? `<div class="cal-layout"><section class="cal-grid-panel">${grid}</section><div class="cal-agenda">${days.map(agendaDay).join('')}</div></div>` : view === 'week' ? weekView(days) : `<div class="cal-agenda">${days.map(agendaDay).join('')}</div>`}
+      <div class="cal-actions"><button class="cal-secondary" data-cal="upcoming">${icon('clock')}Rendez-vous à venir</button><button class="cal-secondary" data-cal="birthdays">${icon('birthday')}Anniversaires</button></div>
       <button class="cal-secondary" data-cal="refresh">Actualiser le calendrier</button>`)
   }
   async function loadCalendar(sync = false) {
     page = 'calendar'
     busy = true
     error = ''
+    if (coach) googleAgenda = { status: 'loading', items: [] }
     const ticket = ++requestId
     calendarView()
     try {
       if (sync) await api('sync')
       const [from, to] = rangeFor(date, view)
-      const result = await api('overview', { from, to, timezone: zone })
-      if (isLive() && ticket === requestId) snapshot = result
+      const [result, googleResult] = await Promise.all([
+        api('overview', { from, to, timezone: zone }),
+        coach ? api('google-agenda', { from, to, timezone: zone }).catch(() => ({ status: 'unavailable', items: [] })) : null
+      ])
+      if (isLive() && ticket === requestId) { snapshot = result; if (coach) googleAgenda = googleResult }
     } catch (e) { if (ticket === requestId) error = e.message }
     if (isLive() && ticket === requestId) { busy = false; calendarView() }
   }
   function detailView() {
     const i = current
     if (!i) return calendarView()
-    show('Événement', `<article class="cal-panel cal-detail kind-${esc(i.kind)}"><span class="cal-tag">${esc(EVENT_KINDS[i.kind])}</span><h2>${esc(i.title)}</h2><p class="cal-detail-date">${esc(dateTime(i.starts_at, zone))}${i.all_day ? ' · Journée entière' : ' – ' + esc(dateTime(i.ends_at, zone))}</p>
+    show('Événement', `<article class="cal-panel cal-detail kind-${esc(i.kind)}"><span class="cal-tag">${icon(kindIcon(i))}${esc(kindLabels[i.kind])}</span><h2>${esc(i.title)}</h2><p class="cal-detail-date">${esc(dateTime(i.starts_at, zone))}${i.all_day ? ' · Journée entière' : ' – ' + esc(dateTime(i.ends_at, zone))}</p>
+      ${i.source === 'google' ? `<p class="cal-muted">Agenda Google du coach · ${i.transparent ? 'Disponible' : 'Occupé'}</p>${i.location ? `<p>${esc(i.location)}</p>` : ''}<a class="cal-google-link" href="https://calendar.google.com/calendar/" target="_blank" rel="noopener noreferrer">Ouvrir Google Agenda ↗</a>` : ''}
       ${i.booking ? `<p class="cal-status">${esc(statusLabels[i.status])}</p>${i.last_error ? `<p class="cal-muted">${esc(i.last_error)}</p>` : ''}<p>${esc(i.duration_minutes)} min · ${esc(i.timezone)}</p>` : ''}
       ${i.description || i.note ? `<p class="cal-description">${esc(i.description || i.note)}</p>` : ''}
-      ${coach && !i.birthday && !i.booking ? `<dl><dt>Visibilité</dt><dd>${esc(visibilityLabels[i.visibility])}</dd><dt>Récurrence</dt><dd>${esc(recurrenceLabels[i.recurrence])}</dd><dt>Athlètes</dt><dd>${esc(i.visibility === 'all' ? 'Tous' : snapshot.people.filter(u => i.participant_ids?.includes(u.id)).map(u => u.name).join(', ') || 'Aucun')}</dd></dl>` : ''}
-      ${coach && !i.birthday && !i.booking ? '<div class="cal-actions"><button class="cal-primary" data-cal="edit-event">Modifier</button><button class="cal-danger" data-cal="delete-event">Supprimer</button></div>' : ''}
+      ${coach && !i.birthday && !i.booking && i.source !== 'google' ? `<dl><dt>Visibilité</dt><dd>${esc(visibilityLabels[i.visibility])}</dd><dt>Récurrence</dt><dd>${esc(recurrenceLabels[i.recurrence])}</dd><dt>Athlètes</dt><dd>${esc(i.visibility === 'all' ? 'Tous' : snapshot.people.filter(u => i.participant_ids?.includes(u.id)).map(u => u.name).join(', ') || 'Aucun')}</dd></dl>` : ''}
+      ${coach && !i.birthday && !i.booking && i.source !== 'google' ? '<div class="cal-actions"><button class="cal-primary" data-cal="edit-event">Modifier</button><button class="cal-danger" data-cal="delete-event">Supprimer</button></div>' : ''}
       ${i.booking && i.status === 'confirmed' ? `<div class="cal-actions">${i.can_move ? '<button class="cal-primary" data-cal="move">Déplacer</button>' : ''}${i.can_cancel ? '<button class="cal-danger" data-cal="cancel">Annuler le rendez-vous</button>' : ''}</div>${!i.can_move && !i.can_cancel ? '<p class="cal-muted">Contacte ton coach pour modifier ce rendez-vous.</p>' : ''}` : ''}</article>`)
   }
   function eventEditor() {
@@ -215,7 +266,7 @@ export function mountCalendar(root, { member, user, onBack, initial = 'calendar'
     settingsView()
   }
   function typeView() {
-    show('Prendre rendez-vous', `<section class="cal-panel"><h2>Choisir un rendez-vous</h2>${types.length ? types.map((t, n) => `<button class="cal-choice" data-cal="type" data-index="${n}"><span><strong>${esc(t.title)}</strong><small>${esc(t.coach)}</small></span><b>${t.duration_minutes} min ›</b></button>`).join('') : '<p>Aucun rendez-vous réservable actuellement. Le coach doit connecter son agenda et ouvrir des disponibilités.</p>'}</section>`)
+    show('Prendre rendez-vous', `<section class="cal-panel"><h2>Choisir un rendez-vous</h2>${types.length ? types.map((t, n) => `<button class="cal-choice" data-cal="type" data-index="${n}">${icon('clock')}<span><strong>${esc(t.title)}</strong><small>${esc(t.coach)}</small></span><b>${t.duration_minutes} min ›</b></button>`).join('') : '<p>Aucun rendez-vous réservable actuellement. Le coach doit connecter son agenda et ouvrir des disponibilités.</p>'}</section>`)
   }
   function slotsView() {
     show('Date et heure', `<section class="cal-panel"><h2>${esc(booking.title)}</h2><p class="cal-muted">${booking.duration} min · ${esc(slotZone)}</p><label>Date<input type="date" data-booking-date value="${esc(bookingDate)}" min="${dateKey(Date.now(), slotZone)}" max="${addDays(dateKey(Date.now(), slotZone), 90)}"></label><div class="cal-slot-grid">${slots.map((s, index) => `<button data-cal="slot" data-index="${index}" aria-label="${esc(dateTime(s, slotZone))}" aria-pressed="${chosen === s}">${esc(hour(s, slotZone))}</button>`).join('') || '<p class="cal-muted">Aucun créneau disponible à cette date.</p>'}</div><button class="cal-secondary" data-cal="slots-refresh">Actualiser les créneaux</button>${chosen ? '<button class="cal-primary" data-cal="review">Continuer</button>' : ''}</section>`)
@@ -253,7 +304,7 @@ export function mountCalendar(root, { member, user, onBack, initial = 'calendar'
     show('Notifications', `<section class="cal-panel"><button class="cal-secondary" data-cal="read-all">Tout marquer comme lu</button>${inbox.map(n => `<article class="cal-inbox-item${n.seen_at ? '' : ' unread'}"><strong>${esc(n.title)}</strong><p>${esc(n.body)}</p><small>${esc(dateTime(n.created_at, zone))}</small></article>`).join('') || '<p>Aucune notification.</p>'}</section>`)
   }
   function listView() {
-    show(listKind === 'birthdays' ? 'Anniversaires' : 'Rendez-vous à venir', `<div class="cal-agenda">${listItems.map((i, index) => `<button class="cal-event kind-${esc(i.kind)}" data-cal="list-detail" data-index="${index}"><span class="cal-event-time">${esc(i.birthday ? fullDate(dateKey(i.starts_at, zone)) : dateTime(i.starts_at, zone))}</span><strong>${esc(i.title)}</strong><small>${esc(i.booking ? statusLabels[i.status] : 'Anniversaire annuel')}</small></button>`).join('') || '<p class="cal-muted">Aucun élément à venir.</p>'}</div>`)
+    show(listKind === 'birthdays' ? 'Anniversaires' : 'Rendez-vous à venir', `<div class="cal-agenda">${listItems.map((i, index) => `<button class="cal-event kind-${esc(i.kind)}" data-cal="list-detail" data-index="${index}">${icon(kindIcon(i))}<span class="cal-event-content"><span class="cal-event-time">${esc(i.birthday ? fullDate(dateKey(i.starts_at, zone)) : dateTime(i.starts_at, zone))}</span><strong>${esc(i.title)}</strong><small>${esc(i.booking ? statusLabels[i.status] : 'Anniversaire annuel')}</small></span></button>`).join('') || '<p class="cal-muted">Aucun élément à venir.</p>'}</div>`)
   }
   function render() {
     if (page === 'calendar') calendarView()
@@ -285,7 +336,8 @@ export function mountCalendar(root, { member, user, onBack, initial = 'calendar'
       if (action === 'view') view = button.dataset.value
       return loadCalendar(action === 'refresh')
     }
-    if (action === 'detail') { current = snapshot.items[Number(button.dataset.index)]; page = 'detail'; return detailView() }
+    if (action === 'week-day') { date = button.dataset.date; return calendarView() }
+    if (action === 'detail') { current = allItems()[Number(button.dataset.index)]; page = 'detail'; return detailView() }
     if (action === 'list-detail') { current = listItems[Number(button.dataset.index)]; page = 'detail'; return detailView() }
     if (action === 'upcoming' || action === 'birthdays') { listKind = action; listItems = await api(action, { timezone: zone }); page = 'list'; return listView() }
     if (action === 'new-event' || action === 'edit-event') { if (action === 'new-event') { current = null; eventDraftId = crypto.randomUUID() }; page = 'edit'; return eventEditor() }
@@ -375,6 +427,7 @@ export function mountCalendar(root, { member, user, onBack, initial = 'calendar'
   shell.addEventListener('change', e => {
     if (e.target.dataset.filter === 'type') { filter = e.target.value; calendarView() }
     if (e.target.dataset.filter === 'athlete') { athleteFilter = e.target.value; calendarView() }
+    if (e.target.dataset.filter === 'source') { sourceFilter = e.target.value; filter = ''; athleteFilter = ''; calendarView() }
     if (e.target.closest('[data-form="event"]')) toggleEventFields()
     if (e.target.matches('[data-booking-date]')) { bookingDate = e.target.value; error = ''; void run(loadSlots) }
   })

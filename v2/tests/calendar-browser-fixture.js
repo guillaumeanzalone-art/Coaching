@@ -15,6 +15,10 @@ let config = { availability: { ...DEFAULT_AVAILABILITY, weekly: [{ day: 1, start
 const api = async (action, data = {}) => {
   switch (action) {
     case 'overview': return { items, people: coach ? people : [] }
+    case 'google-agenda': {
+      if (!coach) throw new Error('Agenda privé')
+      return { status: 'connected', items: [{ id: 'google:demo', title: 'Créneau personnel Démo', source: 'google', kind: 'google', starts_at: instantAt(today, '12:00'), ends_at: instantAt(today, '13:30'), all_day: false, location: 'Lieu de test' }, { id: 'google:demo2', title: 'Rendez-vous Google Démo', source: 'google', kind: 'google', starts_at: instantAt(today, '15:00'), ends_at: instantAt(today, '16:00'), all_day: false }] }
+    }
     case 'profile': return { profile: account, preferences: PREFERENCES }
     case 'birth': account = { birth_date: data.date, dismissed_at: data.date ? null : new Date().toISOString() }; localStorage.setItem('calendar-fixture-profile', JSON.stringify(account)); return account
     case 'notifications': return { reminders: [], notifications: [] }

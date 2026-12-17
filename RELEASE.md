@@ -13,6 +13,8 @@ Le code actif et le fichier de verrouillage npm sont dans `v2/`. Capacitor est e
 
 ## Préparation de la 2.9
 
+La refonte pixel **CALENDRIER ET RDV** du 17 décembre est intégrée et le service de lecture Google Agenda est redéployé. Build web, tests automatisés et tests navigateur réussis ; un nouveau paquet natif doit être construit à partir du prochain SHA de distribution. L'autorisation Google réelle reste à configurer. Aucune publication store.
+
 Le calendrier du 17 décembre 2026 est intégré à la branche de développement. La synchronisation du plugin Capacitor Browser a été effectuée pour iOS et Android ; le build de débogage Android a réussi. Le schéma calendrier et sa fonction Edge sont déployés sur Supabase. L'autorisation Google Cloud du coach et la validation sur appareil précèdent toute distribution. La procédure figure dans [CALENDAR_SETUP.md](docs/CALENDAR_SETUP.md). Aucune publication sur les stores n'a été lancée pour ce lot.
 
 Le lot gameplay du 9 décembre 2026 a été compilé en web et en APK Android de débogage depuis la branche de développement. Les vidéos sont livrées avec les assets du jeu et chargées seulement à l’ouverture d’une scène.

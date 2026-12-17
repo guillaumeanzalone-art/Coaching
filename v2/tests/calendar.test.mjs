@@ -45,6 +45,9 @@ test('Google OAuth scope, encryption, free/busy privacy, stable event identity a
     calls.push({ url, init })
     if (url.includes('/token')) return Response.json({ error: 'invalid_grant' }, { status: 400 })
     if (url.endsWith('freeBusy')) return Response.json({ calendars: { primary: { busy: [{ start: 'a', end: 'b' }], ignoredPrivateName: 'secret' } } })
+    if (url.includes('/events?')) return new URL(url).searchParams.has('pageToken')
+      ? Response.json({ items: [{ id: 'later' }] })
+      : Response.json({ items: [{ id: 'first' }], nextPageToken: 'next' })
     if (init.method === 'POST') return Response.json(JSON.parse(init.body))
     return new Response(null, { status: 404 })
   })
@@ -53,6 +56,8 @@ test('Google OAuth scope, encryption, free/busy privacy, stable event identity a
   assert.equal(authorization.searchParams.get('code_challenge_method'), 'S256')
   assert.ok(authorization.searchParams.get('scope').includes('calendar.events.owned'))
   assert.deepEqual(await google.freeBusy('access', 'primary', 'a', 'b'), [{ start: 'a', end: 'b' }])
+  assert.deepEqual(await google.listEvents('access', 'primary', '2027-01-01T00:00:00Z', '2027-02-01T00:00:00Z', 'Europe/Paris'), [{id:'first'}, {id:'later'}])
+  assert.ok(calls.filter(c=>c.url.includes('/events?')).every(c=>new URL(c.url).searchParams.get('singleEvents')==='true'))
   const b = { id: 'internal-id', type_title: 'Suivi', duration_minutes: 30, timezone: 'Europe/Paris', starts_at: '2027-01-04T08:00:00Z', ends_at: '2027-01-04T08:30:00Z', google_event_id: 'uniqueid' }
   const e = googleEvent(b, 'Athlète fictif')
   assert.equal(e.summary, 'GA Coaching — Suivi — Athlète fictif')
@@ -131,6 +136,7 @@ test('actual PostgreSQL migration: preserving birthdays, RLS visibility, role re
     let inserts = 0
     const google = {
       refresh: async () => { if (expire) throw Object.assign(new Error('expired'), { code: 'invalid_grant' }); return { access_token: 'test' } },
+      listEvents: async () => [...external.values(), { id: 'personal', summary: 'Privé Google', start: { dateTime: instantAt(newDay,'11:00') }, end: { dateTime: instantAt(newDay,'12:00') }, location: 'Lieu privé', attendees: [{ email: 'private@example.test' }] }, { id: 'all-day', summary: 'Congé', start: {date:newDay}, end:{date:new Date(Date.parse(newDay)+86400000).toISOString().slice(0,10)} }, { id: 'deleted', status:'cancelled' }],
       freeBusy: async () => [...personalBusy, ...[...external.values()].map(e => ({ start: e.start.dateTime, end: e.end.dateTime }))],
       insert: async (_token, _calendar, event) => { inserts++; const e = { ...event, etag: 'v1' }; external.set(event.id, e); return e },
       getEvent: async (_token, _calendar, id) => external.get(id) || null,
@@ -153,6 +159,13 @@ test('actual PostgreSQL migration: preserving birthdays, RLS visibility, role re
     assert.equal(bookedResult.status, 'confirmed')
     assert.equal(inserts, 1)
     assert.ok(!('google_event_id' in bookedResult))
+    const agendaRequest = { action:'google-agenda',from:newDay,to:new Date(Date.parse(newDay)+86400000).toISOString().slice(0,10),timezone:'Europe/Paris' }
+    const privateAgenda = await service.action(coachActor, agendaRequest)
+    assert.equal(privateAgenda.status, 'connected')
+    assert.deepEqual(privateAgenda.items.map(i=>i.id), ['google:personal','google:all-day'])
+    assert.equal(privateAgenda.items[1].all_day, true)
+    assert.ok(!('attendees' in privateAgenda.items[0]))
+    await assert.rejects(() => service.action(athlete, agendaRequest), /réservée/)
     assert.equal((await service.action(athlete, book)).status, 'confirmed')
     assert.equal(inserts, 1)
     personalBusy.push({ start: instantAt(newDay, '11:00'), end: instantAt(newDay, '12:00') })
