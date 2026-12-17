@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<!-- saved from url=(0118)https://t9012237801.p.clickup-attachments.com/t9012237801/1162c0fb-7999-51bf-89a6-63cb4f9da943/juliette.html?view=open -->
+<html lang="fr"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d1214">
+<title>Juliette · Réhab genou · GA Coaching</title>
+<style>
+:root{
+  --bg:#0d1214;--bg2:#141b1e;--card:#182125;--line:rgba(255,255,255,.07);
+  --fg:#eef3f2;--mute:#8fa19f;--acc:#5fe0c1;--acc2:#2fb597;
+  --quad:#ffb35c;--ctrl:#7fb8ff;--fes:#ff7eb0;--core:#c9a2ff;--up:#9be37a;
+  --green:#5fe08a;--orange:#ffb347;--red:#ff6b6b;
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:active{transform:scale(.97)}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg) 70%,rgba(13,18,20,0));padding:calc(12px + env(safe-area-inset-top)) 0 10px}
+.top{display:flex;align-items:center;gap:12px}
+.knee{width:44px;height:44px;border-radius:14px;background:radial-gradient(circle at 50% 45%,rgba(95,224,193,.35),rgba(95,224,193,.05) 70%);display:grid;place-items:center;font-size:22px;animation:breathe 4.5s ease-in-out infinite}
+@keyframes breathe{0%,100%{box-shadow:0 0 0 0 rgba(95,224,193,.0)}50%{box-shadow:0 0 22px 2px rgba(95,224,193,.25)}}
+h1{font-size:22px;line-height:1.1;letter-spacing:-.02em;margin:0}
+.sub{color:var(--mute);font-size:13px}
+.chrono{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+.chrono b{font-size:20px;letter-spacing:-.01em}
+.prog{height:4px;border-radius:4px;background:var(--line);margin-top:10px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc2),var(--acc));transition:width .5s cubic-bezier(.2,.9,.3,1.2)}
+.seg{display:flex;gap:6px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
+.seg button{flex:1;min-width:64px;padding:8px 6px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--mute);transition:.2s}
+.seg button.on{background:var(--acc);color:#06201a;border-color:transparent}
+.weeks{display:flex;gap:6px;margin-top:8px}
+.weeks button{padding:4px 10px;border-radius:99px;font-size:13px;color:var(--mute);border:1px solid var(--line)}
+.weeks button.on{color:var(--acc);border-color:var(--acc)}
+.dayhead{margin:16px 0 8px}
+.dayhead h2{font-size:28px;line-height:1.1;letter-spacing:-.02em;margin:0}
+.dayhead p{margin:6px 0 0;color:var(--mute);font-size:15px}
+.ex{background:var(--card);border-radius:var(--r);padding:16px;margin:12px 0;border:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.4),0 10px 30px -12px rgba(0,0,0,.5);opacity:0;transform:translateY(8px);animation:in .45s cubic-bezier(.2,.9,.3,1.15) forwards}
+@keyframes in{to{opacity:1;transform:none}}
+.ex.done{border-color:rgba(95,224,193,.35)}
+.exh{display:flex;align-items:flex-start;gap:10px}
+.badge{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.exh h3{margin:0;font-size:18px;line-height:1.25;letter-spacing:-.01em;flex:1}
+.dose{color:var(--mute);font-size:14px;margin-top:4px;font-variant-numeric:tabular-nums}
+.cues{margin:10px 0 0;padding:0;list-style:none}
+.cues li{font-size:15px;padding-left:18px;position:relative;margin:4px 0}
+.cues li:before{content:"";position:absolute;left:4px;top:.65em;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.why{margin-top:10px;font-size:14px;color:var(--acc);font-weight:600}
+.whytxt{display:none;margin-top:8px;font-size:15px;color:#cfdad8;background:var(--bg2);padding:12px;border-radius:12px}
+.ex.open .whytxt{display:block}
+.warn{margin-top:8px;font-size:14px;color:var(--orange)}
+.sets{margin-top:12px;display:grid;gap:6px}
+.set{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border-radius:12px;background:var(--bg2);transition:.25s}
+.set.ok{background:rgba(95,224,193,.1)}
+.set .n{font-size:13px;color:var(--mute);width:58px}
+.set .t{flex:1;font-size:15px;font-variant-numeric:tabular-nums}
+.set input{width:74px;padding:7px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:15px;text-align:center;font-variant-numeric:tabular-nums}
+.chk{width:38px;height:38px;border-radius:12px;border:2px solid rgba(255,255,255,.18);display:grid;place-items:center;transition:.2s}
+.set.ok .chk{background:var(--acc);border-color:var(--acc);animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.chk svg{opacity:0}
+.set.ok .chk svg{opacity:1}
+@keyframes pop{0%{transform:scale(.7)}100%{transform:scale(1)}}
+.endbtn{width:100%;margin:16px 0 8px;padding:14px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);font-weight:700}
+.rule{background:linear-gradient(135deg,rgba(95,224,193,.12),rgba(95,224,193,.02));border:1px solid rgba(95,224,193,.25);border-radius:var(--r);padding:14px 16px;font-size:15px;margin-top:12px}
+.rule b{color:var(--acc)}
+/* timer */
+#ov{position:fixed;inset:0;z-index:50;background:rgba(6,10,11,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;flex-direction:column;padding:24px}
+#ov.on{display:flex;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.ring{position:relative;width:240px;height:240px}
+.ring svg{transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .c b{font-size:56px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+.ring .c span{display:block;color:var(--mute);font-size:13px;margin-top:6px}
+.next{margin-top:22px;text-align:center;max-width:320px}
+.next small{color:var(--mute);font-size:13px;display:block}
+.next div{font-size:18px;font-weight:700;margin-top:2px}
+.ovb{display:flex;gap:10px;margin-top:22px}
+.ovb button{padding:12px 20px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:700}
+.ovb button.p{background:var(--acc);color:#06201a}
+/* bilan */
+.q{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:10px 0}
+.q h4{margin:0 0 10px;font-size:16px}
+.opts{display:flex;gap:6px}
+.opts button{flex:1;padding:10px 4px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-size:14px;color:var(--mute);transition:.2s}
+.opts button.on[data-v="0"]{background:rgba(95,224,138,.16);border-color:var(--green);color:var(--green)}
+.opts button.on[data-v="1"]{background:rgba(255,179,71,.16);border-color:var(--orange);color:var(--orange)}
+.opts button.on[data-v="2"]{background:rgba(255,107,107,.16);border-color:var(--red);color:var(--red)}
+.light{display:flex;gap:14px;align-items:center;border-radius:var(--r);padding:16px;margin:14px 0;border:1px solid var(--line);background:var(--card);transition:.4s}
+.dot{width:54px;height:54px;flex:none;border-radius:50%;background:var(--mute);transition:.4s;animation:glow 3s ease-in-out infinite}
+@keyframes glow{50%{filter:brightness(1.25)}}
+.light b{display:block;font-size:18px;letter-spacing:-.01em}
+.light span{font-size:15px;color:#cfdad8}
+textarea,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--fg);font:inherit;font-size:15px}
+textarea{min-height:80px;resize:vertical}
+.save{width:100%;padding:14px;border-radius:14px;background:var(--acc);color:#06201a;font-weight:800;margin-top:6px}
+.hist{margin-top:14px}
+.hrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hrow i{width:12px;height:12px;border-radius:50%;flex:none}
+.hrow .d{color:var(--mute);width:84px;font-variant-numeric:tabular-nums}
+.urg{margin-top:18px;border:1px solid rgba(255,107,107,.35);background:rgba(255,107,107,.07);border-radius:var(--r);padding:14px 16px;font-size:14px}
+.urg b{color:var(--red)}
+.plan{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+.plan div{border-radius:14px;background:var(--card);border:1px solid var(--line);padding:10px 8px;text-align:center;font-size:13px}
+.plan div b{display:block;font-size:18px}
+.txt p{font-size:16px;color:#d6e0de}
+.txt h3{font-size:18px;margin:22px 0 6px;letter-spacing:-.01em}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(13,18,20,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px}
+nav button{flex:1;max-width:180px;padding:9px;border-radius:12px;font-size:13px;font-weight:700;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:20px}
+nav button.on{color:var(--acc);background:rgba(95,224,193,.08)}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);background:var(--card);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.3s;z-index:60}
+.toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <div class="knee">🦵</div>
+    <div><h1>Juliette</h1><div class="sub">Réhab genou · GA Coaching</div></div>
+    <div class="chrono"><b id="chr">00:00</b><div class="sub" id="chrl">séance pas lancée</div></div>
+  </div>
+  <div class="prog"><i id="pb"></i></div>
+  <div id="segwrap">
+    <div class="seg" id="seg"></div>
+    <div class="weeks" id="wk"></div>
+  </div>
+</div></header>
+
+<main class="wrap" id="main"></main>
+
+<div id="ov">
+  <div class="ring">
+    <svg width="240" height="240" viewBox="0 0 240 240"><circle cx="120" cy="120" r="106" stroke="rgba(255,255,255,.08)" stroke-width="12" fill="none"></circle><circle id="rc" cx="120" cy="120" r="106" stroke="#5fe0c1" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="666" stroke-dashoffset="0"></circle></svg>
+    <div class="c"><div><b id="rt">1:30</b><span>repos</span></div></div>
+  </div>
+  <div class="next"><small>Ensuite</small><div id="nx">—</div></div>
+  <div class="ovb"><button id="m15">−15 s</button><button id="p15">+15 s</button><button class="p" id="skip">Go</button></div>
+</div>
+
+<nav>
+  <button data-tab="seance" class="on"><span>🏋️</span>Séance</button>
+  <button data-tab="bilan"><span>🚦</span>Bilan</button>
+  <button data-tab="why"><span>💡</span>Le plan</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const C={quad:['Quad','var(--quad)'],ctrl:['Contrôle','var(--ctrl)'],fes:['Fessiers','var(--fes)'],core:['Tronc','var(--core)'],up:['Upper','var(--up)'],post:['Chaîne post.','var(--fes)']};
+const DAYS=[
+{id:'j1',label:'J1',title:'Quad, repère de flexion, chaîne postérieure',intro:'Séance bas du corps n°1. On réveille le quad, on observe la flexion, on entretient les fessiers sans plier davantage le genou.',ex:[
+ {n:'Leg extension · activation',b:'quad',sets:1,reps:'25',rest:90,load:1,
+  cues:['Très léger, amplitude confortable','Monte et descends en contrôle, sans à-coup','Pas une série à la brûlure'],
+  why:'Recruter le quadriceps et sentir si le mouvement devient plus facile au fil des reps. C’est un repère : même réglage, même amplitude à chaque fois pour pouvoir comparer.',
+  warn:'Si 25 reps irritent le genou, on raccourcit la série.'},
+ {n:'FFE split squat assisté',b:'ctrl',sets:2,reps:'5 / côté',rest:90,load:0,
+  cues:['Pied avant sur une cale basse, une main en appui','Descente lente, remonte sans forcer','Filme-toi de face'],
+  why:'C’est un repère de flexion, pas un exo à charger pour l’instant. On regarde à quelle profondeur le genou ou le bassin change de trajectoire, et si ça coïncide avec la douleur. Un genou qui part un peu en biais n’est pas forcément à “corriger” de force.',
+  warn:'Si la cale pousse trop loin en flexion, fais-le au sol.'},
+ {n:'RDL bilatéral',b:'post',sets:3,reps:'6–8',rest:120,load:1,
+  cues:['Genoux déverrouillés, angle quasi fixe','Pousse les hanches vers l’arrière, barre collée aux cuisses','Garde 3–4 reps en réserve','Pas besoin de toucher le sol'],
+  why:'Entretenir fessiers et ischios sans demander plus de flexion au genou pendant la descente. On garde la forme pendant que le genou récupère.'},
+ {n:'Pallof press',b:'core',sets:2,reps:'8 / côté',rest:60,load:1,
+  cues:['Expire en tendant les bras','Le bassin et les côtes ne tournent pas','Pieds largeur de hanches, genoux légèrement fléchis'],
+  why:'Travailler les obliques et le contrôle du tronc contre une rotation, sans ajouter de flexion de genou.'}
+]},
+{id:'j2',label:'J2',title:'Upper classique',intro:'Vraie séance haut du corps. Le genou se repose.',ex:[
+ {n:'Développé couché',b:'up',sets:3,reps:'5–8',rest:150,load:1,cues:['Placement des pieds confortable pour le genou','Réduis le leg drive si ça tire'],why:'On garde le bench. Si le placement des jambes gêne, on ajuste les pieds plutôt que de couper l’exo.'},
+ {n:'Rowing',b:'up',sets:3,reps:'8–12',rest:90,load:1,cues:['Version appuyée (banc ou machine) si la position penchée gêne'],why:'Le dos, classique.'},
+ {n:'Tirage vertical',b:'up',sets:3,reps:'8–12',rest:90,load:1,cues:['Coudes vers les poches'],why:'Le dos, version verticale.'},
+ {n:'Développé épaules',b:'up',sets:2,reps:'8–12',rest:90,load:1,cues:['Assis avec dossier'],why:'Épaules, sans charge sur les jambes.'},
+ {n:'Biceps',b:'up',sets:2,reps:'10–15',rest:60,load:1,cues:['Contrôle la descente'],why:'Bras.'},
+ {n:'Triceps',b:'up',sets:2,reps:'10–15',rest:60,load:1,cues:['Coudes fixes'],why:'Bras.'}
+]},
+{id:'j3',label:'J3',title:'Réhab légère : hanche, genou, tronc',intro:'Séance courte et propre. On travaille le contrôle, pas la fatigue.',ex:[
+ {n:'Leg curl au sol, talon qui glisse',b:'ctrl',sets:2,reps:'6–8 / côté',rest:60,load:0,
+  cues:['Dos au sol, ramène le talon doucement vers les fesses','Sans résistance au départ','La main sert de repère sous la cuisse, jamais d’appui dans le creux du genou'],
+  why:'Tester et entretenir la flexion active du genou en douceur. On ne cherche pas à isoler le poplité, on regarde si la flexion passe.',
+  warn:'Si ça tire derrière le genou, réduis l’amplitude ou retire l’exo.'},
+ {n:'Clamshell',b:'fes',sets:2,reps:'12–15 / côté',rest:45,load:0,
+  cues:['Allongée sur le côté, hanches empilées','Ouvre le genou sans rouler le bassin en arrière','Sans élastique au départ'],
+  why:'Travailler la rotation externe de hanche avec quasiment zéro charge sur le genou.'},
+ {n:'Side walk',b:'fes',sets:2,reps:'8 pas / sens',rest:45,load:0,
+  cues:['Élastique léger au-dessus des genoux','Petits pas, position assez haute','Le bassin reste stable, pas de balancier'],
+  why:'Travailler le moyen fessier en appui et la stabilité du bassin. Pas besoin de marcher en demi-squat.'},
+ {n:'Dead bug avec expiration',b:'core',sets:2,reps:'5–6 / côté',rest:45,load:0,
+  cues:['Bas du dos posé, expire à fond quand la jambe part','Côtes basses, bassin immobile','Lent, propre'],
+  why:'Contrôle abdominal profond (transverse inclus) : le tronc reste stable pendant que les membres bougent.'}
+]},
+{id:'j4',label:'J4',title:'Fessiers et stabilité unilatérale',intro:'Séance bas du corps n°2. Fessiers, équilibre, et on compare le leg extension avec J1.',ex:[
+ {n:'Leg extension · activation',b:'quad',sets:1,reps:'25',rest:90,load:1,
+  cues:['Même réglage et même amplitude qu’en J1','Ne monte pas la charge'],
+  why:'Même repère qu’en J1 : tu compares la facilité du mouvement et la réaction du genou.',warn:'Seulement si J1 a été bien toléré le lendemain.'},
+ {n:'RDL une jambe en T, assisté',b:'post',sets:2,reps:'6–8 / côté',rest:75,load:1,
+  cues:['Une main en appui au début','Bassin à plat, comme un T','Genou d’appui légèrement fléchi, angle fixe'],
+  why:'Hanche et contrôle du bassin en unipodal. L’appui main évite que l’équilibre limite le travail des fessiers.'},
+ {n:'Kickback poulie',b:'fes',sets:2,reps:'12–15 / côté',rest:60,load:1,
+  cues:['Pousse le talon vers l’arrière, sans cambrer','Contraction en fin de mouvement','Regarde aussi comment le genou d’appui tolère'],
+  why:'Travail direct du grand fessier sans flexion profonde du genou.'},
+ {n:'Abduction machine, buste droit',b:'fes',sets:2,reps:'12–15',rest:60,load:1,
+  cues:['Dos calé, buste droit','Ouvre en contrôle, retour lent'],
+  why:'Charger l’abduction dans une position stable. Ça travaille surtout les abducteurs de hanche (moyen fessier) ; le grand fessier, c’est surtout le RDL et le kickback qui s’en chargent.'}
+]}
+];
+const KEY='juliette_rehab_v1';
+let S=JSON.parse(localStorage.getItem(KEY)||'{}');
+S.day=S.day||'j1';S.week=S.week||1;S.sets=S.sets||{};S.loads=S.loads||{};S.chrono=S.chrono||{};S.bilans=S.bilans||[];S.tab=S.tab||'seance';
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const $=s=>document.querySelector(s);
+const sk=(d,e,i)=>`w${S.week}_${d}_${e}_${i}`;
+const ck=()=>`w${S.week}_${S.day}`;
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1800)}
+
+function renderNav(){
+ $('#seg').innerHTML=DAYS.map(d=>`<button data-d="${d.id}" class="${S.day===d.id?'on':''}">${d.label}</button>`).join('');
+ $('#wk').innerHTML=[1,2,3,4].map(w=>`<button data-w="${w}" class="${S.week===w?'on':''}">Sem. ${w}</button>`).join('');
+ $('#segwrap').style.display=S.tab==='seance'?'':'none';
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
+}
+function renderSeance(){
+ const d=DAYS.find(x=>x.id===S.day);
+ let h=`<div class="dayhead"><h2>${d.title}</h2><p>${d.intro}</p></div>`;
+ d.ex.forEach((e,ei)=>{
+  const [bl,bc]=C[e.b];
+  const all=[...Array(e.sets)].every((_,i)=>S.sets[sk(d.id,ei,i)]);
+  h+=`<div class="ex ${all?'done':''}" style="animation-delay:${ei*40}ms" data-ei="${ei}">
+   <div class="exh"><h3>${e.n}</h3><span class="badge" style="color:${bc};background:color-mix(in oklab,${bc} 16%,transparent)">${bl}</span></div>
+   <div class="dose">${e.sets} × ${e.reps} · repos ${fmt(e.rest)}</div>
+   <ul class="cues">${e.cues.map(c=>`<li>${c}</li>`).join('')}</ul>
+   ${e.warn?`<div class="warn">⚠️ ${e.warn}</div>`:''}
+   <button class="why" data-why="${ei}">Pourquoi cet exo ?</button>
+   <div class="whytxt">${e.why}</div>
+   <div class="sets">${[...Array(e.sets)].map((_,i)=>{const k=sk(d.id,ei,i);const lk=`${d.id}_${ei}`;return `<div class="set ${S.sets[k]?'ok':''}">
+     <span class="n">Série ${i+1}</span><span class="t">${e.reps}</span>
+     ${e.load?`<input inputmode="decimal" placeholder="kg" data-l="${lk}_${i}" value="${S.loads[`w${S.week}_${lk}_${i}`]??S.loads[`last_${lk}_${i}`]??''}">`:''}
+     <button class="chk" data-k="${k}" data-ei="${ei}" data-i="${i}" aria-label="Valider"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#06201a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>`}).join('')}</div>
+  </div>`;
+ });
+ h+=`<div class="rule">🚦 <b>La règle du bloc :</b> c’est le lendemain matin qui décide. Fais ton bilan dans l’onglet <b>Bilan</b>.</div>
+ <button class="endbtn" id="end">Terminer la séance</button>`;
+ $('#main').innerHTML=h;
+ updProg();
+}
+function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function updProg(){
+ const d=DAYS.find(x=>x.id===S.day);let t=0,o=0;
+ d.ex.forEach((e,ei)=>{for(let i=0;i<e.sets;i++){t++;if(S.sets[sk(d.id,ei,i)])o++}});
+ $('#pb').style.width=(t?o/t*100:0)+'%';
+}
+/* chrono */
+function tick(){
+ const c=S.chrono[ck()];
+ if(!c){$('#chr').textContent='00:00';$('#chrl').textContent='séance pas lancée';return}
+ const ms=(c.end||Date.now())-c.start;const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;
+ $('#chr').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+ $('#chrl').textContent=c.end?'séance terminée':'en cours';
+}
+setInterval(tick,1000);
+/* timer */
+let T=null;
+function startTimer(sec,next){
+ T={end:Date.now()+sec*1000,total:sec};$('#nx').textContent=next;$('#ov').classList.add('on');loop();
+}
+function loop(){
+ if(!T)return;const left=(T.end-Date.now())/1000;
+ $('#rt').textContent=fmt(Math.ceil(left));
+ $('#rc').style.strokeDashoffset=666*(1-Math.max(0,left)/T.total);
+ if(left<=0){beep();navigator.vibrate&&navigator.vibrate([200,100,200]);closeT();return}
+ requestAnimationFrame(loop);
+}
+function closeT(){T=null;$('#ov').classList.remove('on')}
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,.25].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.2,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.2);o.start(a.currentTime+t);o.stop(a.currentTime+t+.22)})}catch(e){}}
+$('#skip').onclick=closeT;$('#p15').onclick=()=>{if(T){T.end+=15000;T.total+=15}};$('#m15').onclick=()=>{if(T)T.end-=15000};
+function nextInfo(ei,i){
+ const d=DAYS.find(x=>x.id===S.day);
+ for(let a=ei;a<d.ex.length;a++){const e=d.ex[a];for(let b=(a===ei?i+1:0);b<e.sets;b++){if(!S.sets[sk(d.id,a,b)])return `${e.n} · série ${b+1} · ${e.reps}`}}
+ return 'Séance bouclée 🎉';
+}
+/* bilan */
+let B={douleur:null,gonflement:null,raideur:null};
+function verdict(){
+ const v=Object.values(B);if(v.some(x=>x===null))return{c:'var(--mute)',t:'Réponds aux 3 questions',s:'Compare à ton genou d’avant la séance d’hier.'};
+ if(v.includes(2))return{c:'var(--red)',t:'Rouge · on réduit',s:'Réduis l’amplitude ou le volume de l’exo qui a fait réagir le genou. Si ça reste comme ça, préviens Guillaume et le kiné.'};
+ if(v.includes(1))return{c:'var(--orange)',t:'Orange · même dose, en plus doux',s:'Garde la même séance, mais réduis l’amplitude de l’exo qui a réagi. On ne progresse pas cette fois.'};
+ const prev=S.bilans[0];
+ return{c:'var(--green)',t:'Vert · genou stable',s:prev&&prev.lvl===0?'2 bilans stables d’affilée : tu peux progresser sur UNE seule variable (amplitude, reps ou charge).':'Garde la dose. Encore un bilan vert et tu pourras progresser sur une seule variable.'};
+}
+function renderBilan(){
+ const q=(k,lab)=>`<div class="q"><h4>${lab}</h4><div class="opts" data-q="${k}">${['Pareil ou mieux','Un peu plus','Nettement plus'].map((t,i)=>`<button data-v="${i}" class="${B[k]===i?'on':''}">${t}</button>`).join('')}</div></div>`;
+ const v=verdict();
+ $('#main').innerHTML=`<div class="dayhead"><h2>Bilan du lendemain matin</h2><p>Par rapport à avant la séance d’hier, ton genou est…</p></div>
+ <div class="light"><div class="dot" style="background:${v.c};box-shadow:0 0 24px ${v.c}"></div><div><b>${v.t}</b><span>${v.s}</span></div></div>
+ ${q('douleur','Douleur')}${q('gonflement','Gonflement')}${q('raideur','Raideur / flexion moins facile')}
+ <div class="q"><h4>Séance d’hier</h4><select id="bs">${DAYS.map(d=>`<option value="${d.label}">${d.label} · ${d.title}</option>`).join('')}</select></div>
+ <div class="q"><h4>Notes (quel exo a réagi, sommeil, ressenti…)</h4><textarea id="bn" placeholder="Ex : FFE ok jusqu’à mi-descente, ça tire après"></textarea></div>
+ <button class="save" id="bsave">Enregistrer le bilan</button>
+ <div class="hist">${S.bilans.length?S.bilans.slice(0,20).map(b=>`<div class="hrow"><i style="background:${['var(--green)','var(--orange)','var(--red)'][b.lvl]}"></i><span class="d">${new Date(b.date).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})} · ${b.s}</span><span>${b.note||['Stable','Un peu réactif','Réactif'][b.lvl]}</span></div>`).join(''):'<p class="sub">Aucun bilan pour l’instant. Le premier, c’est demain matin.</p>'}</div>
+ <div class="urg"><b>Avis médical rapide</b> si le genou devient rouge et chaud avec de la fièvre, ou si le mollet gonfle et devient douloureux d’un coup. Douleur thoracique ou essoufflement : 15 ou 112.</div>`;
+}
+function renderWhy(){
+ $('#main').innerHTML=`<div class="txt"><div class="dayhead"><h2>Le plan</h2><p>4 jours, mais seulement 2 vrais efforts pour le bas du corps.</p></div>
+ <div class="plan"><div><b>J1</b>Quad + flexion</div><div><b>J2</b>Upper</div><div><b>J3</b>Réhab légère</div><div><b>J4</b>Fessiers</div></div>
+ <h3>L’objectif</h3><p>Trouver la dose que ton genou tolère sans regonfler, puis la faire monter petit à petit. Pas récupérer la profondeur du squat à tout prix. Le cartilage n’aime pas qu’on le brusque, mais la douleur et la capacité à s’entraîner peuvent vraiment s’améliorer.</p>
+ <h3>Le juge, c’est le lendemain matin</h3><p>Avant la séance et le lendemain, note douleur, gonflement et raideur. Si le genou réagit, on réduit l’amplitude ou le volume de l’exo responsable. Si c’est stable plusieurs fois, on progresse sur <b>une seule</b> variable à la fois : amplitude, reps ou charge.</p>
+ <h3>Ce qu’on met de côté pour l’instant</h3><p>Le squat lourd et profond. Il reviendra quand les repères (leg extension, FFE) seront propres et que le genou restera calme.</p>
+ <h3>Le FFE, c’est un repère</h3><p>On le filme pour voir où la trajectoire change et si ça colle avec la douleur. On ne cherche pas à remettre le genou dans l’axe de force.</p>
+ <h3>Avec le kiné</h3><p>La flexion chargée et le travail derrière le genou se font valider par le kiné du sport avant de progresser.</p>
+ <h3>Organisation conseillée</h3><p>Évite d’enchaîner J1 et J4 sur deux jours consécutifs : place J2 ou J3 entre les deux.</p></div>`;
+}
+function render(){renderNav();({seance:renderSeance,bilan:renderBilan,why:renderWhy})[S.tab]();tick();window.scrollTo({top:0})}
+
+document.addEventListener('click',ev=>{
+ const t=ev.target.closest('button');if(!t)return;
+ if(t.dataset.d){S.day=t.dataset.d;save();render()}
+ else if(t.dataset.w){S.week=+t.dataset.w;save();render()}
+ else if(t.dataset.tab){S.tab=t.dataset.tab;save();render()}
+ else if(t.dataset.why){t.closest('.ex').classList.toggle('open')}
+ else if(t.dataset.k){
+  const k=t.dataset.k,row=t.closest('.set');S.sets[k]=!S.sets[k];row.classList.toggle('ok',S.sets[k]);
+  if(!S.chrono[ck()])S.chrono[ck()]={start:Date.now()};
+  const ex=t.closest('.ex'),ei=+t.dataset.ei,i=+t.dataset.i,e=DAYS.find(x=>x.id===S.day).ex[ei];
+  ex.classList.toggle('done',[...Array(e.sets)].every((_,j)=>S.sets[sk(S.day,ei,j)]));
+  save();updProg();tick();
+  if(S.sets[k]){const n=nextInfo(ei,i);if(!n.startsWith('Séance'))startTimer(e.rest,n);else toast('Séance bouclée 🎉 pense au bilan demain matin')}
+ }
+ else if(t.id==='end'){const c=S.chrono[ck()];if(c&&!c.end){c.end=Date.now();save();tick();toast('Séance terminée ✔︎')}else if(!c)toast('Valide au moins une série d’abord')}
+ else if(t.closest('.opts')){B[t.closest('.opts').dataset.q]=+t.dataset.v;const y=window.scrollY;renderBilan();window.scrollTo(0,y)}
+ else if(t.id==='bsave'){
+  if(Object.values(B).some(x=>x===null)){toast('Réponds aux 3 questions');return}
+  const lvl=Math.max(...Object.values(B));
+  S.bilans.unshift({date:Date.now(),lvl,s:$('#bs').value,note:$('#bn').value.trim(),...B});
+  B={douleur:null,gonflement:null,raideur:null};save();renderBilan();toast('Bilan enregistré')
+ }
+});
+document.addEventListener('input',ev=>{const l=ev.target.dataset.l;if(!l)return;S.loads[`w${S.week}_${l}`]=ev.target.value;S.loads[`last_${l}`]=ev.target.value;save()});
+render();
+</script>
+
+
+</body></html>
