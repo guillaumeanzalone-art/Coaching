@@ -1,5 +1,15 @@
 # Valebrume · Captures du 8 décembre 2026
 
+## GA Coaching · Calendrier du 17 décembre 2026
+
+Captures réelles de l'interface exécutée dans Edge, avec profil et événements fictifs fournis par une API de test. Formats mobiles 390 × 844 et 412 × 915, ordinateur 1280 × 720.
+
+- [Bienvenue et date de naissance](calendar/01-birth-390.png), [mois](calendar/02-month-390.png), [semaine](calendar/03-week-390.png), [détail](calendar/04-event-390.png).
+- [Types de rendez-vous](calendar/05-types-390.png), [créneaux](calendar/06-slots-390.png), [validation](calendar/07-review-390.png), [confirmation simulée](calendar/08-confirmed-390.png).
+- [Création d'événement](calendar/09-create-390.png), [paramètres coach et Google](calendar/10-settings-390.png), [ordinateur](calendar/11-desktop-1280.png), [format Android](calendar/12-android-412.png).
+- Émulateurs Android isolés : [WebView 83, blocage du bundle](calendar/13-android-webview83-limitation.png) ; [WebView 113, lancement natif jusqu'à la connexion](calendar/14-android-native-login.png).
+- [Maquettes PixelLab](../calendar-design/README.md).
+
 43 PNG issus du moteur courant en navigateur Chromium local. Les vues de jeu ont été prises en 932 × 430 px avec un profil QA isolé. Les déblocages, combats et interfaces ont été préparés pour montrer leurs états réels à l’écran. Ces profils fictifs ne représentent aucune progression de compte. Les captures attestent le rendu et complètent les tests fonctionnels.
 
 ## Nouveau chapitre · navigateur Edge en 844 × 390

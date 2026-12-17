@@ -4,6 +4,8 @@ L’inventaire couvre les fichiers d’exécution présents dans Git et les réf
 
 ## Registres à consulter
 
+Le calendrier de GA Coaching possède son propre [registre des cinq maquettes PixelLab du 17 décembre 2026](docs/calendar-design/README.md), avec les identifiants des créations, les planches originales et les captures de l'interface intégrée.
+
 | Domaine | Fichiers et références | Usage |
 |---|---|---|
 | Amore | [Générations et tilesets](v2/public/valebrume/ultimate/town/amore-v4/sources.json), [tuiles](v2/public/valebrume/ultimate/town/amore-v4/tiles.js), [objets](v2/public/valebrume/ultimate/town/amore-v4/objects.js) | Six planches de terrain, dont la rivière réutilisée. Transitions, objets détourés et fondu de premier plan sur une grille de 16 px. |

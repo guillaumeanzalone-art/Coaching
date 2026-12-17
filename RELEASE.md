@@ -13,6 +13,8 @@ Le code actif et le fichier de verrouillage npm sont dans `v2/`. Capacitor est e
 
 ## Préparation de la 2.9
 
+Le calendrier du 17 décembre 2026 est intégré à la branche de développement. La synchronisation du plugin Capacitor Browser a été effectuée pour iOS et Android ; le build de débogage Android a réussi. Le schéma calendrier et sa fonction Edge sont déployés sur Supabase. L'autorisation Google Cloud du coach et la validation sur appareil précèdent toute distribution. La procédure figure dans [CALENDAR_SETUP.md](docs/CALENDAR_SETUP.md). Aucune publication sur les stores n'a été lancée pour ce lot.
+
 Le lot gameplay du 9 décembre 2026 a été compilé en web et en APK Android de débogage depuis la branche de développement. Les vidéos sont livrées avec les assets du jeu et chargées seulement à l’ouverture d’une scène.
 
 Les workflows du commit de départ `e8ff8e6` ne montrent aucune compilation. Les derniers runs publics du workflow manuel précédant ce chantier sont historiques et ne justifient aucune affirmation de publication 2.9. Le candidat doit être construit à partir d’un SHA distant explicite et vérifié, avec `platform=ios`, `version=2.9` et `publish=false`.

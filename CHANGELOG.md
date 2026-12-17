@@ -1,5 +1,12 @@
 # Historique des modifications
 
+## 17 décembre 2026 · Calendrier intelligent
+
+- Ajout du calendrier coach/athlète et du profil de naissance, des anniversaires récurrents (29 février reporté au 28 hors année bissextile), des événements et filtres de visibilité.
+- Réservations fondées sur les disponibilités définies par le coach et les plages occupées Google, verrous transactionnels anti-chevauchement, rapprochement des modifications et annulations, OAuth avec PKCE et jetons chiffrés. Notifications internes dédoublonnées et rappels natifs programmés.
+- Cinq planches PixelLab couvrant dix écrans ; interface adaptée du thème noir et or de GA Coaching. [Références](docs/calendar-design/README.md) · [captures de test](docs/screenshots/calendar/).
+- Migration dédiée et fonction Edge déployées, tâche périodique vérifiée (HTTP 200). Tests PostgreSQL isolés, intégration Google simulée et parcours tactile/desktop réussis (487/487 tests, build Vite et APK Android). Démarrage natif confirmé sur API 34/WebView 113 ; API 30/WebView 83 bloque sur la syntaxe JavaScript du bundle global. Google Cloud et consentement coach restent nécessaires ; aucun vrai rendez-vous Google ni notification push distante n'a été testé. [Configuration](docs/CALENDAR_SETUP.md).
+
 ## 16 décembre 2026 · Récupération du compte et validation des accessoires
 
 - Le formulaire de connexion propose « Mot de passe oublié ? ». Supabase envoie un lien de récupération ; une page HTTPS isolée vérifie le lien et permet de choisir puis confirmer le nouveau mot de passe sans recréer le compte. Les liens expirés proposent un nouvel envoi.

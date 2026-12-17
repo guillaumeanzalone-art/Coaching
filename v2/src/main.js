@@ -12,6 +12,8 @@ import './style.css'
 import './home-web.css'
 import { loadHomeSinglePr, renderHomeProfile } from './home-profile.js'
 import { mountHomeWeb } from './home-web.js'
+import { mountCalendar, maybeBirthOnboarding } from './calendar.js'
+import { calendarApi, clearCalendarReminders, syncCalendarReminders } from './calendar-api.js'
 import './athlete-sprites.css'
 import './athlete-sprites-motion.css'
 import { athleteSpriteHtml } from './athlete-sprites.js'
@@ -124,7 +126,10 @@ function setAppBackdrop(
 let screenGeneration = 0
 let unmountHomeWeb = null
 let unmountCutV2 = null
+let unmountCalendar = null
 function clearAppHandlers() {
+  unmountCalendar?.()
+  unmountCalendar = null
   unmountCutV2?.()
   unmountCutV2 = null
   screenGeneration++
@@ -664,10 +669,27 @@ function routeAuthenticatedUser() {
     }
 
     renderHome()
+    const generation = screenGeneration
+    const userId = currentUser.id
+    void maybeBirthOnboarding(app, userId, () => screenGeneration === generation && currentUser?.id === userId)
+    void refreshCalendarReminders(userId)
     return
   }
 
   renderHome()
+  void refreshCalendarReminders(currentUser.id)
+}
+
+async function refreshCalendarReminders(userId) {
+  try {
+    const result = await calendarApi('notifications')
+    if (currentUser?.id === userId) await syncCalendarReminders(userId, result)
+  } catch { /* Calendar availability must not block coaching. */ }
+}
+
+function openCalendar(initial = 'calendar') {
+  clearAppHandlers()
+  unmountCalendar = mountCalendar(app, { member: currentMember, user: currentUser, initial, onBack: renderHome })
 }
 
 
@@ -939,7 +961,7 @@ function renderHome() {
 
   app.innerHTML = `
     <main class="app-shell home-christmas home-game-menu">
-      <header class="home-profile-bar">${renderHomeProfile(currentMember, profileAthlete)}</header>
+      <header class="home-profile-bar">${renderHomeProfile(currentMember, profileAthlete)}<button class="home-calendar-profile" data-action="calendar-profile" type="button">Profil</button></header>
       <div class="home-profile-summary">
         <article class="home-single-pr" data-home-single-pr aria-live="polite" hidden></article>
         <section class="home-web" data-home-web aria-labelledby="home-web-title"></section>
@@ -973,6 +995,12 @@ function renderHome() {
           <span class="arrow">
             ›
           </span>
+        </button>
+
+        <button class="card home-card--illustrated" data-action="calendar" type="button">
+          <span class="home-calendar-icon" aria-hidden="true"><span>${new Date().getDate()}</span></span>
+          <div><strong>Calendrier</strong><span>Événements et rendez-vous</span></div>
+          <span class="arrow" aria-hidden="true">›</span>
         </button>
 
         ${ADVENT_CALENDAR_VISIBLE ? `
@@ -1132,12 +1160,18 @@ function renderHome() {
       'logout'
     ) {
       stopPresenceHeartbeat()
+      await clearCalendarReminders()
       await signOut()
 
       renderLogin(
         'Tu es déconnecté.'
       )
 
+      return
+    }
+
+    if (action.dataset.action === 'calendar' || action.dataset.action === 'calendar-profile') {
+      openCalendar(action.dataset.action === 'calendar-profile' ? 'profile' : 'calendar')
       return
     }
 
