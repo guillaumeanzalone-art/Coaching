@@ -130,3 +130,18 @@ test('ignore une seconde séance SBD statique collée à la fin du même jour', 
   assert.equal(imported.overview.summary.setCount, 6)
   assert.equal(imported.overview.warnings.length, 1)
 })
+
+test('importe le Jour 1 avec un en-tête Format dans chaque semaine et conserve les jours LABEL suivants', () => {
+  const formatSheet = [
+    '\tWEEK 1\t\t\t\t\t\t\tWEEK 2',
+    '\tFormat\t26/01\tJour 1 : Lundi\tSETS\tREPS\tINTENSITE\tCHARGE POTENTIELLE\tFormat\t26/01\tJour 1 : Lundi\tSETS\tREPS\tINTENSITE\tCHARGE POTENTIELLE',
+    '\tsq\tTempo\tComp squat primaire\t2 x\t3\t72%\t160 - 170\tsq\tTempo\tComp squat primaire\t2 x\t3\t75%\t167,5 - 177,5',
+    '\tLABEL\t27/01\tJour 2 : Mardi\tSETS\tREPS\tINTENSITE\tCHARGE POTENTIELLE\tLABEL\t27/01\tJour 2 : Mardi\tSETS\tREPS\tINTENSITE\tCHARGE POTENTIELLE',
+    '\tbn\tPause\tBench\t3 x\t5\t70%\t90\tbn\tPause\tBench\t3 x\t5\t75%\t95',
+  ].join('\n')
+  const parsed = parseProgramSheet(formatSheet)
+  assert.equal(parsed.summary.dayCount, 4)
+  assert.deepEqual(parsed.weeks.map(w => w.days.map(d => d.number)), [[1, 2], [1, 2]])
+  assert.deepEqual(parsed.weeks.map(w => w.days[0].exercises[0].targetLoad), ['160 - 170', '167,5 - 177,5'])
+  assert.deepEqual(parsed.weeks.map(w => w.days[1].exercises[0].name), ['Bench', 'Bench'])
+})
