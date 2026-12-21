@@ -1,5 +1,11 @@
 # Historique des modifications
 
+## 21 décembre 2026 · Profils cinématographiques
+
+- Nouvelles bannières PixelLab originales : canyon de Carl, frontière western de Marvin, sanctuaire céleste de Camille. Palettes spécifiques, cadrage responsive, nom dynamique, pixels nets. Les trois WebP sans perte pèsent ensemble environ 183 Kio.
+- Carl reçoit un avatar Idle en APNG à partir de quatre frames PixelLab, une variante fixe pour la réduction des animations et huit directions dans l'export original. Son identifiant local `carl` alimente le registre commun des sprites. Le compte distant et la ressemblance physique restent à confirmer. Les sprites de Marvin et Camille sont conservés.
+- Rendu vérifié dans les écrans de séance et le mode concentré sur mobile 390 × 844 et ordinateur 1280 × 900. Profil sans programme de Carl vérifié aux deux formats. Compilation Vite et 486/486 tests automatisés réussis. [Registre](docs/athlete-art/README.md) · [Captures](docs/screenshots/athlete-cinematic/).
+
 ## 17 décembre 2026 · Refonte pixel Calendrier et RDV
 
 - Rubrique renommée **CALENDRIER ET RDV**, huit véritables icônes PixelLab, cadre modulable et police pixel intégrés. [Registre des créations](docs/calendar-design/README.md).

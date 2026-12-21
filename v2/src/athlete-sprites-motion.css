@@ -5,6 +5,7 @@
   img[src$="/athlete-sprites/benjamin.png"] { content: url("/athlete-sprites/benjamin-still.png"); }
   img[src$="/athlete-sprites/benoit.png"] { content: url("/athlete-sprites/benoit-still.png"); }
   img[src$="/athlete-sprites/camille.png"] { content: url("/athlete-sprites/camille-still.png"); }
+  img[src$="/athlete-sprites/carl.png"] { content: url("/athlete-sprites/carl-still.png"); }
   img[src$="/athlete-sprites/charles.png"] { content: url("/athlete-sprites/charles-still.png"); }
   img[src$="/athlete-sprites/magicarpe.png"] { content: url("/athlete-sprites/magicarpe-still.png"); }
   img[src$="/athlete-sprites/metaknight.png"] { content: url("/athlete-sprites/metaknight-still.png"); }

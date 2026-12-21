@@ -18,7 +18,7 @@ test('Killian has the unique Grand Line Yonko theme, without affecting anyone el
   assert.equal(killian.quote, '')
   assert.equal(killian.noteText, '')
   assert.equal(getAthleteTheme('noe').variant, 'noe-wakfu-skybound')
-  assert.equal(getAthleteTheme('camille').variant, 'camille-abyss-sanctuary')
+  assert.equal(getAthleteTheme('camille').variant, 'camille-celestial-sanctuary')
   assert.equal(getAthleteTheme('guillaume').variant, 'anzalone-celestial-pantheon')
 })
 

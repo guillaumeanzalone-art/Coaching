@@ -1,39 +1,34 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
-import {getAthleteTheme} from '../src/athlete-themes.js'
+import { readFileSync } from 'node:fs'
+import { getAthleteTheme } from '../src/athlete-themes.js'
+import { renderCinematicAthleteBanner } from '../src/athlete-cinematic-banner.js'
+import { athleteSprite } from '../src/athlete-sprites.js'
 
-const read = path => readFileSync(new URL(path,import.meta.url),'utf8')
-const css=read('../src/theme-marvin-western.css')
-const training=read('../src/training.js')
-const main=read('../src/main.js')
-const artwork=readFileSync(new URL('../public/marvin-cinematic-1899.webp',import.meta.url))
+const read = path => readFileSync(new URL(path, import.meta.url))
+const css = read('../src/theme-athlete-cinematic.css').toString('utf8')
+const training = read('../src/training.js').toString('utf8')
 
-test('Marvin has just a banner and other athletes retain their themes',()=>{
-  assert.equal(getAthleteTheme('marvin').variant,'marvin-cinematic-banner')
-  assert.equal(getAthleteTheme('guillaume').variant,'anzalone-celestial-pantheon')
-  assert.equal(getAthleteTheme('noe').variant,'noe-wakfu-skybound')
-  assert.equal(getAthleteTheme('marvin').heroImage,'/marvin-cinematic-1899.webp?v=20261113a')
-})
-test('Banner is mounted using existing athlete theme renderer',()=>{
-  assert.match(training,/athlete-theme-banner--marvin-cinematic/)
-  assert.match(training,/marvin-cinematic__picture/)
-  assert.match(training,/width="1024" height="576" loading="eager" decoding="async"/)
-  assert.match(main,/import '\.\/theme-marvin-western\.css'/)
-})
-test('Only the banner gets new CSS, never workouts, recovery, timer, PRs or navigation',()=>{
-  assert.match(css,/aspect-ratio:16 \/ 9/)
-  assert.match(css,/data-athlete-theme="marvin"/)
-  assert.doesNotMatch(css,/\.athlete-pr|\.week-tab|\.day-tab|\.training-set|\.training-topbar|\.recovery-|\.rest-timer|\.training-v3/)
-  assert.doesNotMatch(training,/marvin-bounty-total|marvin-wanted-title|westernQuotes/)
-  assert.match(training,/renderRestTimerDock\(\)/)
-  assert.match(training,/renderSbdPrPanel\(\)/)
+test('Marvin retains his sprite and has the new cinematic western landscape', () => {
+  const theme = getAthleteTheme('marvin')
+  assert.equal(theme.variant, 'marvin-cinematic-banner')
+  assert.equal(theme.heroImage, '/athlete-banners/marvin-cinematic.webp')
+  assert.equal(athleteSprite('marvin').avatar, '/athlete-sprites/marvin.png')
+  assert.equal(getAthleteTheme('guillaume').variant, 'anzalone-celestial-pantheon')
+  assert.equal(getAthleteTheme('noe').variant, 'noe-wakfu-skybound')
+  const html = renderCinematicAthleteBanner(theme, 'marvin', 'Marvin')
+  assert.match(html, /athlete-cinematic-art/)
+  assert.doesNotMatch(html, /athlete-cinematic-sprite|Wanted|<button/)
 })
 
-test('Bannière western haute qualité : vrai WebP panoramique et non ancien SVG',()=>{
-  assert.equal(artwork.toString('ascii',0,4),'RIFF')
-  assert.equal(artwork.toString('ascii',8,12),'WEBP')
-  assert.ok(artwork.length>45000&&artwork.length<110000,'illustration WebP optimisée')
-  assert.doesNotMatch(getAthleteTheme('marvin').heroImage,/\.svg/)
-  assert.match(css,/object-fit:cover/)
+test('Western landscape is a local optimized WebP, with responsive pixel rendering', () => {
+  const art = read('../public/athlete-banners/marvin-cinematic.webp')
+  assert.equal(art.toString('ascii', 0, 4), 'RIFF')
+  assert.equal(art.toString('ascii', 8, 12), 'WEBP')
+  assert.ok(art.length < 200000)
+  assert.match(css, /aspect-ratio: 792 \/ 336/)
+  assert.match(css, /object-fit: cover/)
+  assert.match(css, /image-rendering: pixelated/)
+  assert.match(training, /renderRestTimerDock\(\)/)
+  assert.match(training, /renderSbdPrPanel\(\)/)
 })

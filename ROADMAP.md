@@ -2,6 +2,8 @@
 
 ## Implémenté dans la branche de référence
 
+- Coaching · profils cinématographiques Carl, Marvin et Camille, trois paysages PixelLab, palettes et avatar Idle de Carl. Rendu mobile et ordinateur vérifié localement. Association du compte Carl et ressemblance sur photo à confirmer lorsque les références seront disponibles. [Registre](docs/athlete-art/README.md).
+
 - Coaching · programmes et suivi de séance, bilan à jauges, PR, activité, espace coach, La Toile, Water Cut et bibliothèque de cours.
 - Coaching · calendrier intelligent, dates de naissance, anniversaires, événements partagés, agenda et réservations, paramètres de disponibilité, notifications internes et rappels locaux. Backend dédié déployé ; connecter Google via OAuth et vérifier sur un compte autorisé avant distribution. [Configuration](docs/CALENDAR_SETUP.md)
 - Coaching · refonte pixel de Calendrier et RDV, vue planning hebdomadaire et affichage privé de l'agenda principal Google (connexion OAuth réelle à terminer). [Assets et captures](docs/calendar-design/README.md).

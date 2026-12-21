@@ -1,4 +1,5 @@
 import { athleteSprite, athleteSpriteHtml } from './athlete-sprites.js'
+import { renderCinematicAthleteBanner } from './athlete-cinematic-banner.js'
 import { supabase } from './supabase.js'
 import { QUICK_RPE_VALUES, recoveryLoadForAthlete, formatPlannedLoad, nextPendingSet, progressPercent, accessorySetAction } from './training-ux.js'
 
@@ -4833,21 +4834,8 @@ export function mountTraining(
         ''
       ).trim()
 
-    if (athleteTheme?.variant === 'marvin-cinematic-banner') {
-      const heroImage = String(athleteTheme.heroImage || '').trim()
-      return `
-        <section class="athlete-theme-banner athlete-theme-banner--marvin-cinematic"
-          aria-label="Marvin, illustration western au coucher du soleil">
-          <picture class="marvin-cinematic__picture">
-            <img class="marvin-cinematic__hero"
-              src="${escapeHtml(heroImage)}"
-              alt="Marvin dans un paysage western, affiche Wanted, cowboy et coucher de soleil rouge"
-              width="1024" height="576" loading="eager" decoding="async">
-          </picture>
-          <span class="marvin-cinematic__shade" aria-hidden="true"></span>
-          <span class="marvin-cinematic__frame" aria-hidden="true"></span>
-        </section>
-      `
+    if (athleteTheme?.cinematicProfile) {
+      return renderCinematicAthleteBanner(athleteTheme, cloudAthleteSlug, program.athlete.name)
     }
 
     if (athleteTheme?.variant === 'timothee-bible-covenant') {
@@ -4899,28 +4887,6 @@ export function mountTraining(
             <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
           </div>
           <div class="noe-skybound__frame" aria-hidden="true"></div>
-        </section>
-      `
-    }
-    if (
-      athleteTheme?.variant ===
-      'camille-abyss-sanctuary'
-    ) {
-      // Only the athlete's first name appears on this decorative theme.
-      // Training controls and exercise instructions remain unchanged.
-      return `
-        <section
-          class="athlete-theme-banner athlete-theme-banner--camille-abyss"
-          aria-label="Thème aquatique de Camille"
-        >
-          <div class="camille-abyss__art" aria-hidden="true"></div>
-          <div class="camille-abyss__rays" aria-hidden="true"></div>
-          <div class="camille-abyss__bubbles" aria-hidden="true">
-            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-          </div>
-          <div class="camille-abyss__content">
-            <h2>Camille</h2>
-          </div>
         </section>
       `
     }
@@ -10540,7 +10506,7 @@ export function mountTraining(
 
     root.innerHTML = `
       <main
-        class="training-page ${focusMode ? 'training-page--focus' : ''} ${activeRestTimer ? 'training-page--rest-active' : ''}"
+        class="training-page ${athleteTheme?.cinematicProfile ? 'training-page--cinematic-profile' : ''} ${focusMode ? 'training-page--focus' : ''} ${activeRestTimer ? 'training-page--rest-active' : ''}"
         data-athlete-theme="${escapeHtml(cloudAthleteSlug)}"
         style="${escapeHtml(
           athleteThemeStyle(

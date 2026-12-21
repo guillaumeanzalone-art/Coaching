@@ -4,6 +4,8 @@ L’inventaire couvre les fichiers d’exécution présents dans Git et les réf
 
 ## Registres à consulter
 
+[Profils cinématographiques de Carl, Marvin et Camille](docs/athlete-art/README.md) : trois panoramas Pro de 792 × 336 pixels, huit directions de Carl et quatre frames Idle, exports, identifiants, fichiers de production et captures du 21 décembre 2026.
+
 Le calendrier de GA Coaching possède son propre [registre PixelLab du 17 décembre 2026](docs/calendar-design/README.md), avec les cinq planches de référence, puis les huit icônes d'exécution, le cadre 9-slice et la police pixel de la rubrique **CALENDRIER ET RDV**, leurs identifiants de création et les captures du rendu.
 
 | Domaine | Fichiers et références | Usage |

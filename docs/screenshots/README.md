@@ -1,5 +1,18 @@
 # Valebrume · Captures du 8 décembre 2026
 
+## GA Coaching · Profils cinématographiques du 21 décembre 2026
+
+Captures du navigateur Edge, avec séance QA fictive et réseau distant bloqué. Rendu de l'écran d'entraînement existant et du profil sans programme, aux formats 390 × 844 et 1280 × 900. Les tests vérifient également le mode séance concentré, la réduction des animations et l'absence de débordement horizontal.
+
+| Profil | Mobile | Ordinateur |
+|---|---|---|
+| Carl sans programme | [Profil](athlete-cinematic/carl-profil-390.png) | [Profil](athlete-cinematic/carl-profil-1280.png) |
+| Carl avec séance QA | [Séance](athlete-cinematic/carl-390.png) | [Séance](athlete-cinematic/carl-1280.png) |
+| Marvin | [Séance](athlete-cinematic/marvin-390.png) | [Séance](athlete-cinematic/marvin-1280.png) |
+| Camille | [Séance](athlete-cinematic/camille-390.png) | [Séance](athlete-cinematic/camille-1280.png) |
+
+[Identifiants et exports PixelLab](../athlete-art/README.md).
+
 ## GA Coaching · Calendrier du 17 décembre 2026
 
 ### Refonte pixel du même jour

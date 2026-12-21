@@ -32,6 +32,16 @@ const athleteList = [
     "cloudSlug": "camille"
   },
   {
+    "id": "carl",
+    "name": "Carl",
+    "emoji": "🏋️",
+    "bodyWeight": null,
+    "profileImage": spriteBase + "carl.png",
+    "programKey": "carl",
+    "blockCount": 0,
+    "cloudSlug": "carl"
+  },
+  {
     "id": "alexandre",
     "name": "Alexandre",
     "emoji": "🏋️",

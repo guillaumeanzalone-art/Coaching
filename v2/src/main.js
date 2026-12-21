@@ -18,12 +18,12 @@ import './athlete-sprites.css'
 import './athlete-sprites-motion.css'
 import { athleteSpriteHtml } from './athlete-sprites.js'
 import './theme-spider.css'
-import './theme-camille-abyss.css'
+import './theme-athlete-cinematic.css'
+import { renderCinematicAthleteProfile } from './athlete-cinematic-banner.js'
 import './theme-noe-skybound.css'
 import './theme-killian-yonko.css'
 import './theme-timothee-covenant.css'
 import './theme-benjamin.css'
-import './theme-marvin-western.css'
 import './theme-athletes-christmas.css'
 import './training-ux.css'
 import './coach-hq.css'
@@ -2506,7 +2506,10 @@ function renderNoProgramAthlete(
     athlete.id
   )
 
-  if (athlete.id === 'benjamin') {
+  const theme = getAthleteTheme(athlete.cloudSlug || athlete.id)
+  if (theme.cinematicProfile) {
+    app.innerHTML = renderCinematicAthleteProfile(theme, athlete)
+  } else if (athlete.id === 'benjamin') {
     app.innerHTML = `
       <main class="app-shell benjamin-profile" data-athlete-theme="benjamin">
         <header class="topbar">

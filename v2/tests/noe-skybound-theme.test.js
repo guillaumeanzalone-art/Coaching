@@ -15,7 +15,7 @@ test('Noé gets unique aircraft and Zapatos theme, unchanged athletes remain ind
   assert.equal(noe.heroImage, '/noe-wakfu-zapatos-wide.webp')
   assert.equal(noe.heroMobileImage, '/noe-wakfu-zapatos-square.webp')
   assert.equal(noe.backgroundImage, '/noe-wakfu-zapatos-square.webp')
-  assert.equal(getAthleteTheme('camille').variant, 'camille-abyss-sanctuary')
+  assert.equal(getAthleteTheme('camille').variant, 'camille-celestial-sanctuary')
   assert.equal(getAthleteTheme('guillaume').variant, 'anzalone-celestial-pantheon')
 })
 
@@ -56,12 +56,12 @@ test('Only Noé program styles change; source art stays behind readable controls
   assert.match(css, /@keyframes noeSkyFloat/)
   assert.match(css, /@media\(max-width:650px\)/)
   assert.match(css, /prefers-reduced-motion:reduce/)
-  assert.ok(main.indexOf("import './theme-camille-abyss.css'") < main.indexOf("import './theme-noe-skybound.css'"))
+  assert.ok(main.indexOf("import './theme-athlete-cinematic.css'") < main.indexOf("import './theme-noe-skybound.css'"))
 })
 
 test('Decorative scene remains noninteractive and does not edit workouts', () => {
   const start = training.indexOf("athleteTheme?.variant === 'noe-wakfu-skybound'")
-  const end = training.indexOf("'camille-abyss-sanctuary'", start)
+  const end = training.indexOf("'metaknight-moonlit-constellation'", start)
   const banner = training.slice(start, end)
   assert.ok(start >= 0 && end > start)
   assert.doesNotMatch(banner, /onClick|data-action=|onkeydown=|<button/i)
