@@ -93,7 +93,7 @@ function readHeader(row) {
   let title = ''
 
   row.forEach((cell, index) => {
-    if (normalized(cell) === 'label') anchors.push(index)
+    if (normalized(cell) === 'label' || (normalized(cell) === 'format' && /^jour\s*\d+\b/i.test(normalized(row[index + 2])) && /^sets?$/.test(normalized(row[index + 3])) && /^reps?$/.test(normalized(row[index + 4])))) anchors.push(index)
     const match = clean(cell).match(/^Jour\s*(\d+)\b.*$/i)
     if (!title && match) {
       title = clean(cell)
