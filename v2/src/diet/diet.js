@@ -1,9 +1,11 @@
+import { Capacitor } from '@capacitor/core'
+import { Browser } from '@capacitor/browser'
 import catalog from '../../supabase/functions/diet/ciqual.json'
 import { dietApi } from './api.js'
 import { categories, meals, nutrients, goalKeys, visibility, fmt, dateLabel, localDay, shift, totals, makeEntry, normalize,
   positive, validFood, recipe, goalAt, recentFoods, foodIndex, ciqualFood, findFoods, mergeEntries } from './model.mjs'
 import { localDraft, matchDraft, previewEntries, templateDraft } from './import.mjs'
-import { esc, icon, button, options, field, numberField, title, submit, macros, mealList, summary, journal, library, community, trendsView, coachTeam } from './views.js'
+import { esc, icon, button, options, field, numberField, title, submit, macros, mealList, summary, journal, planSource, library, community, trendsView, coachTeam } from './views.js'
 import { entryForm, entryFromForm, foodForm, foodPicker, resultRows, goalForm, assistantForm, editor } from './forms.js'
 import { athleteSpriteHtml } from '../athlete-sprites.js'
 import './diet.css'
@@ -327,6 +329,13 @@ export function mountDiet(root, { member,user,onBack,onCut,initialSlug='', api=d
         return modal('Attribuer un modèle',`<form data-diet-form="assign"><input type="hidden" name="model" value="${esc(doc.id)}"><strong>${esc(doc.title)}</strong>
           <label>Destinataire<select required name="recipient"><option value="">Choisir un athlète</option>${options(choices)}</select></label>
           <small>Une copie privée sera déposée dans ses modèles. Son journal restera intact.</small>${submit('Attribuer le modèle')}</form>`)
+      }
+      case 'original': {
+        const url=planSource(doc,uid)
+        if (!url) throw Error('Document indisponible.')
+        if (Capacitor.isNativePlatform()) return Browser.open({url})
+        window.open(url,'_blank','noopener,noreferrer')
+        return
       }
       case 'model': return showDoc(doc)
       case 'public-detail': return showDoc(item)

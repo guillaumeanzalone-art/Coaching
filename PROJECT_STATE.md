@@ -4,6 +4,8 @@ Référence de développement · `develop/valebrume`. Cette branche réunit le l
 
 ## Application GA Coaching
 
+**Daily Diète · Documents associés.** Dans Mes diètes, les modèles privés avec une référence de source affichent un raccourci vers le document GA Coaching complet. Vérifié sur Chromium et WebKit avec une semaine de recette isolée. L’ouverture conserve les consommations. Le contrôle par ligne de Supabase a été vérifié en lecture pour le titulaire et pour un compte tiers. [Parcours](docs/DAILY_DIET.md).
+
 **Daily Diète · 29 décembre 2026.** Accueil → Diète → Daily Diète ou CUT. Coach HQ ouvre le suivi. Journal, recettes, modèles, import local, communauté volontaire et accès coach intégrés dans `v2/src/diet/`. Deux migrations appliquées, neuf tables avec RLS, fonction Edge `diet` déployée. 497 tests Node réussis, Vite et Android debug compilés. Vérification navigateur tactile Chromium, WebKit et Android 14 émulé avec données isolées. Import OpenAI disponible après définition de `OPENAI_API_KEY` côté serveur. À vérifier avec deux comptes de recette Supabase et sur appareils physiques. [Guide et tests](docs/DAILY_DIET.md) · [Captures](docs/screenshots/daily-diet/).
 
 **Lot Calendrier communautaire · 21 décembre 2026.** Le commit de reprise conserve les annonces du jour, les tentatives de PR, les compétitions et les préférences d’anniversaire. Le contrôle navigateur du 29 décembre a réussi avec l’API de test. [Captures](docs/screenshots/calendar-community/).

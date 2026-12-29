@@ -176,6 +176,31 @@ try {
     await tap('tab','library')
     await page.getByText('Modèle attribué QA').waitFor()
     await snap('09-models')
+    assert.equal(await action('original').count(),0)
+    const source='https://guillaumeanzalone-art.github.io/Coaching/test-recette%20QA.html'
+    const state=await snapshot()
+    const model=state.docs.find(d=>d.kind==='template' && d.user_id===d.author_id)
+    const privatePlan=(id,link,visibility='private')=>{
+      const copy=structuredClone(model)
+      copy.id='qa-'+id
+      copy.title='Plan QA '+id
+      copy.visibility=visibility
+      copy.entries[0].food.sourceUrl=link
+      return copy
+    }
+    const week=Array.from({length:7},(_,i)=>privatePlan(String(i+1),source))
+    state.docs=[...week,privatePlan('blocked','https://invalid.example/test.html'),privatePlan('public',source+'2.html','community'),...state.docs]
+    await page.evaluate(data=>localStorage.setItem('mock-daily-qa',JSON.stringify(data)),state)
+    await page.reload();await tap('daily');await tap('tab','library')
+    await action('original').waitFor()
+    assert.equal(await page.locator('[data-diet="original"]').count(),1)
+    await page.evaluate(()=>{window.open=(...args)=>{window.sourceArgs=args}})
+    await tap('original')
+    assert.deepEqual(await page.evaluate(()=>window.sourceArgs),[source,'_blank','noopener,noreferrer'])
+    await tap('model','qa-1')
+    await page.locator('dialog[open]').waitFor()
+    await tap('close')
+    assert.deepEqual((await snapshot()).docs.filter(d=>d.kind==='day'),state.docs.filter(d=>d.kind==='day'))
     assert.deepEqual(errors,[])
     console.log('Daily Diète · '+browser.browserType().name()+' : parcours tactiles 390/412/1280, journal, objectifs, historique, import, recette, modèles, favoris, partage, suivi et attribution coach OK (adaptateur isolé).')
   }catch(e){

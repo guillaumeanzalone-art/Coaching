@@ -67,9 +67,24 @@ export function journal(s) {
       ${!s.mine && s.coach ? `<form data-diet-form="comment"><label>Recommandation privée<textarea required name="body" maxlength="2500"></textarea></label>${submit('Envoyer au sportif')}</form>`:''}</article>` : ''}
     ${s.mine && doc?.entries.length ? `<div class="dd-tools">${button('as-template','Créer un modèle à partir du jour')}${button('duplicate','Dupliquer vers une autre date')}${button('delete-day','Supprimer la journée','','dd-danger')}</div>` : ''}`
 }
+// Imported plans may include an original coaching page with preparation notes and shopping lists.
+export function planSource(doc, uid) {
+  if (doc?.kind!=='template' || doc.user_id!==uid || doc.visibility!=='private') return null
+  const root='https://guillaumeanzalone-art.github.io/Coaching/'
+  const link=doc.entries.find(entry=>entry.food.sourceUrl)?.food.sourceUrl
+  if (typeof link!=='string' || !link.startsWith(root)) return null
+  const file=link.slice(root.length)
+  return /^[\w.%~-]+\.html$/i.test(file) && !/%(?:2f|5c|25)/i.test(file) ? link : null
+}
 export function library(s) {
   const templates=s.data.templates
+  const originals=new Map()
+  for (const doc of templates) {
+    const url=planSource(doc,s.uid)
+    if (url && !originals.has(url)) originals.set(url,doc)
+  }
   return `<div class="dd-tools">${button('new-template','+ Modèle','','dd-main')}${button('assistant','Importer un texte')}${button('generate','Composer un modèle')}${button('recipes',icon('book',26)+' Recettes et aliments')}</div>
+    ${[...originals.values()].map(doc=>button('original',icon('book',26)+(originals.size===1?'Ouvrir le plan complet':'Plan complet · '+esc(doc.title)),doc.id,'dd-gold')).join('')}
     ${title(s.mine?'Mes modèles':'Modèles attribués','book')}
     <div class="dd-grid">${templates.map(doc=>`<article class="dd-panel"><small>${doc.user_id!==doc.author_id?'Prescrit par le coach':esc(visibility[doc.visibility])}</small><h3>${esc(doc.title)}</h3><p>${macros(totals(doc.entries))}</p>
       <div class="dd-tools">${button('model','Consulter',doc.id)}${s.mine ? button('apply','Ajouter au journal',doc.id) : ''}
