@@ -130,7 +130,10 @@ let unmountHomeToday = null
 let birthPromptUserId = null
 let unmountCutV2 = null
 let unmountCalendar = null
+let unmountDiet = null
 function clearAppHandlers() {
+  unmountDiet?.()
+  unmountDiet = null
   unmountHomeToday?.()
   unmountHomeToday = null
   unmountCalendar?.()
@@ -1048,18 +1051,18 @@ function renderHome() {
 
         <button
           class="card home-card--illustrated"
-          data-action="cut"
+          data-action="diet"
           type="button"
         >
-          ${homeCardArt('cut')}
+          <span class="home-card-art home-card-art--diet" aria-hidden="true" style="background-image:url('${import.meta.env.BASE_URL}diet-pixel/diet.png')"></span>
 
           <div>
             <strong>
-              CUT
+              Diète
             </strong>
 
             <span>
-              Water Cut · Food Mass · suivi compétition
+              Daily Diète · CUT
             </span>
           </div>
 
@@ -1247,6 +1250,7 @@ function renderHome() {
       mountCoachHQ(app, {
         member: currentMember,
         onBack: renderHome,
+        onDiet: slug => void renderDietScreen(slug),
         onOpenAthlete: slug => {
           const selected = visibleAthletes().find(athlete =>
             [athlete.id, athlete.slug, athlete.cloudSlug]
@@ -1275,10 +1279,12 @@ function renderHome() {
       return
     }
 
-    if (
-      action.dataset.action ===
-      'cut'
-    ) {
+    if (action.dataset.action === 'diet') {
+      await renderDietScreen()
+      return
+    }
+
+    if (action.dataset.action === 'cut') {
       await renderCutScreen()
       return
     }
@@ -1770,6 +1776,24 @@ async function renderSbdLeaderboardScreen() {
   rerender()
 }
 
+
+async function renderDietScreen(slug = '') {
+  clearAppHandlers()
+  const generation = screenGeneration
+  app.innerHTML = '<main class="app-shell"><p role="status">Ouverture de la diète…</p></main>'
+  try {
+    const { mountDiet } = await import('./diet/diet.js')
+    if (generation !== screenGeneration) return
+    unmountDiet = mountDiet(app, {
+      member: currentMember, user: currentUser, initialSlug: slug,
+      onBack: renderHome, onCut: () => renderCutScreen()
+    })
+  } catch {
+    if (generation !== screenGeneration) return
+    app.innerHTML = '<main class="app-shell"><p>Chargement indisponible. Vérifie ta connexion.</p><button class="back-button">Accueil</button></main>'
+    app.querySelector('button').onclick = renderHome
+  }
+}
 
 async function renderCutScreen(legacy = false) {
   clearAppHandlers()

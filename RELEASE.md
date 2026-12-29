@@ -1,5 +1,9 @@
 # Versions et compilation · 8 décembre 2026
 
+## Contrôle Daily Diète · 29 décembre 2026
+
+Développement uniquement. Build Vite et APK de débogage réussis, installation sur Android 14 émulé et ouverture du module avec données isolées. Copie du bundle Capacitor iOS effectuée. Compilation Xcode, signature et distribution à réaliser lors d’une demande distincte. La fonction serveur `diet` et les migrations sont en place. [Configuration et vérifications restantes](docs/DAILY_DIET.md).
+
 ## Versions observables
 
 | Canal | État vérifié |

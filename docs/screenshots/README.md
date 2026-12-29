@@ -1,5 +1,15 @@
 # Valebrume · Captures du 8 décembre 2026
 
+## GA Coaching · Daily Diète du 29 décembre 2026
+
+[Douze captures](daily-diet/) avec données de démonstration isolées. [Menu](daily-diet/01-menu.png) · [Journal](daily-diet/02-journal.png) · [Tendances](daily-diet/03-trends.png) · [Recette](daily-diet/04-recipe.png) · [Import simulé et correction](daily-diet/05-import.png) · [Communauté](daily-diet/06-community.png) · [Suivi coach](daily-diet/08-team.png) · [Modèles](daily-diet/09-models.png).
+
+Les vues 01 à 09 utilisent Chromium avec entrées tactiles. La vue 07 utilise une largeur de 412 px. Les vues [Chrome Android](daily-diet/10-qa-android34.png) et [WebView Capacitor de l’APK debug](daily-diet/11-webview34.png) utilisent l’émulateur API 34. [WebKit](daily-diet/12-webkit.png) est exécuté sous Windows. [Guide et reproduction](../DAILY_DIET.md).
+
+## GA Coaching · Calendrier communautaire du 21 décembre 2026
+
+[19 vues isolées](calendar-community/) des profils et consentements, du calendrier enrichi, des détails sportifs et de l’accueil.
+
 ## GA Coaching · Profils cinématographiques du 21 décembre 2026
 
 Captures du navigateur Edge, avec séance QA fictive et réseau distant bloqué. Rendu de l'écran d'entraînement existant et du profil sans programme, aux formats 390 × 844 et 1280 × 900. Les tests vérifient également le mode séance concentré, la réduction des animations et l'absence de débordement horizontal.

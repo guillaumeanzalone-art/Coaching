@@ -1,5 +1,15 @@
 # Historique des modifications
 
+## 29 décembre 2026 · GA Coaching · Daily Diète
+
+- Accueil Diète, journal par repas, suivi daté des macronutriments et du poids, recettes, aliments personnels, modèles, préparation depuis un texte et sélection des données à partager. Accès coach, recommandations privées et modèles attribués. CUT conserve son propre suivi.
+- 3 484 lignes Ciqual 2025, recherche Open Food Facts, lecture photo EAN, 20 icônes PixelLab, neuf tables Supabase sous RLS et fonction Edge `diet`. L’assistant OpenAI attend la configuration serveur. [Exploitation](docs/DAILY_DIET.md).
+- Vérifié avec 497 tests Node, compilation web, Deno, Android debug, parcours tactiles sur Chromium, WebKit et émulateur Android 14. Captures issues exclusivement de tests isolés.
+
+## 21 décembre 2026 · GA Coaching · Calendrier communautaire
+
+- Conservation du lot local de partage des anniversaires, événements collectifs, compétitions, tentatives de PR et annonces quotidiennes dans l’accueil. Migration additive, cinq pictogrammes PixelLab et [parcours QA](docs/screenshots/calendar-community/).
+
 ## 21 décembre 2026 · Profils cinématographiques
 
 - Nouvelles bannières PixelLab originales : canyon de Carl, frontière western de Marvin, sanctuaire céleste de Camille. Palettes spécifiques, cadrage responsive, nom dynamique, pixels nets. Les trois WebP sans perte pèsent ensemble environ 183 Kio.

@@ -139,7 +139,7 @@ function statsHtml(rows) {
     + '</strong><small>' + esc(item[2]) + '</small></div>').join('')
 }
 
-export function mountCoachHQ(root, { member, onBack, onOpenAthlete }) {
+export function mountCoachHQ(root, { member, onBack, onOpenAthlete, onDiet }) {
   if (member?.role !== 'coach') {
     root.innerHTML = '<main class="app-shell">Coach HQ réservé au compte coach.</main>'
     return
@@ -162,7 +162,7 @@ export function mountCoachHQ(root, { member, onBack, onOpenAthlete }) {
     '<span class="coach-hq-eyebrow">TEAM GA · COMMAND CENTER</span>',
     '<h2>Tous tes athlètes. Une seule vision.</h2>',
     '<p>Identifie les séries difficiles et les séances enregistrées, sans mélanger les anciens blocs aux programmes actuels.</p>',
-    '</div><button type="button" class="coach-hq-refresh" data-hq-action="refresh">↻ Actualiser</button>',
+    '</div><div>' + (onDiet ? '<button type="button" class="coach-hq-refresh" data-hq-action="diet">Daily Diète</button> ' : '') + '<button type="button" class="coach-hq-refresh" data-hq-action="refresh">↻ Actualiser</button></div>',
     '</section><p class="coach-hq-source" data-hq-source aria-live="polite">Connexion à Supabase…</p>',
     '<section class="coach-hq-stats" data-hq-stats aria-label="Indicateurs Coach HQ"></section>',
     '<section class="coach-hq-panel"><div class="coach-hq-heading">',
@@ -249,12 +249,13 @@ export function mountCoachHQ(root, { member, onBack, onOpenAthlete }) {
         draw()
         return
       }
-      if (kind === 'home' || kind === 'open') {
+      if (kind === 'home' || kind === 'open' || kind === 'diet') {
         disposed = true
         root.onclick = null
         root.oninput = null
         root.onchange = null
         if (kind === 'home') onBack()
+        else if (kind === 'diet') onDiet?.(action.dataset.hqId || 'team')
         else onOpenAthlete(action.dataset.hqId)
         return
       }

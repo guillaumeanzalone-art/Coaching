@@ -1,5 +1,11 @@
 # Inventaire des assets de Valebrume
 
+## GA Coaching · Daily Diète · 29 décembre 2026
+
+[Registre des vingt icônes et identifiants PixelLab](docs/DAILY_DIET.md#registre-pixellab) · exports transparents 64 × 64 px dans `v2/public/diet-pixel/`. Réutilisation du cadre PixelLab du calendrier et des sprites des athlètes. [Captures](docs/screenshots/daily-diet/).
+
+Cinq icônes du lot Calendrier communautaire du 21 décembre complètent les visuels de décembre sous `v2/public/calendar-pixel/community-*.png`. [Rendus](docs/screenshots/calendar-community/).
+
 L’inventaire couvre les fichiers d’exécution présents dans Git et les références d’origine consignées. La bibliothèque privée PixelLab peut contenir des variantes ou animations supplémentaires. Pour l’initialisation de cette mémoire, aucune nouvelle génération n’a été lancée.
 
 ## Registres à consulter

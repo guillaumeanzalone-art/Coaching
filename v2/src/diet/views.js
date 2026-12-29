@@ -1,0 +1,118 @@
+import { meals, nutrients, goalKeys, fmt, visibility, dateLabel, localDay, shift, totals, splitMacros, trends, goalAt } from './model.mjs'
+import { athleteSpriteHtml } from '../athlete-sprites.js'
+
+export const esc = value => String(value ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
+const icons = new Set(['diet','book','scale','produce','meat','dish','starch','dairy','drink',...Object.keys(nutrients),...Object.keys(meals)])
+export const icon = (id, size=32) => '<img class="dd-icon" alt="" width="'+size+'" height="'+size+'" src="'+import.meta.env.BASE_URL+'diet-pixel/'+(icons.has(id) ? id:'dish')+'.png">'
+export const button = (action, label, value='', cls='') => `<button type="button" class="dd-btn ${cls}" data-diet="${action}" data-value="${esc(value)}">${label}</button>`
+export const options = (values,current) => Object.entries(values).map(([v,label])=>`<option value="${esc(v)}"${String(current)===v?' selected':''}>${esc(label)}</option>`).join('')
+export const field = (name,label,value='',attrs='') => `<label>${label}<input name="${name}" value="${esc(value)}" ${attrs}></label>`
+export const numberField = (name,label,value,required=true) => field(name,label,value,'type="number" step="any" min="0" inputmode="decimal" '+(required?'required':''))
+export const title = (label,id) => `<h2>${icon(id)}${esc(label)}</h2>`
+export const submit = label => `<button type="submit" class="dd-btn dd-main">${label}</button>`
+export const macros = ({values,missing}) => values.map((n,i)=>(missing[i]?'≈ ':'')+fmt(n,i===0 ? 0:1)+(i===0?' kcal': ['',' P',' G',' L',' fibres'][i])).join(' · ')
+const goalNames = Object.values(nutrients)
+const unitName = k => k==='kcal' ? ' kcal':' g'
+export function summary(entries,goal) {
+  const { values,missing }=totals(entries)
+  const percentages=splitMacros(values)
+  return `<section class="dd-dashboard">
+    <div class="dd-power"><span>${icon('energy',42)}<strong>${missing[0]?'≈ ':''}${fmt(values[0],0)}</strong> kcal</span><small>${goal ? 'Objectif '+fmt(goal.kcal,0)+' kcal' : 'Objectifs à définir'}</small></div>
+    <div class="dd-bars">${goalKeys.slice(1).map((key,j)=>{
+      const index=j+1, current=values[index], target=goal?.[key]
+      return `<div class="dd-meter"><div>${icon(Object.keys(nutrients)[index],26)}<span>${goalNames[index]}</span><b>${missing[index]?'≈ ':''}${fmt(current)}${target!=null?' / '+fmt(target):''} g</b></div>
+        ${target>0?`<progress value="${Math.min(current,Number(target))}" max="${Number(target)}" aria-label="${goalNames[index]}"></progress>`:''}</div>`
+    }).join('')}</div>
+    ${goal?.kcal ? `<progress class="dd-energy" aria-label="Objectif énergétique" value="${Math.min(values[0],Number(goal.kcal))}" max="${Number(goal.kcal)}"></progress>` : ''}
+    ${values[1]+values[2]+values[3]>0 ? `<div class="dd-split" aria-label="Répartition des macronutriments">${percentages.map((v,i)=>`<span style="flex:${v}"></span>`).join('')}</div><small>Part énergétique estimée · ${percentages.map((v,i)=>['P','G','L'][i]+' '+fmt(v,0)+' %').join(' · ')}</small>` : ''}
+    ${missing.some(Boolean)?`<p class="dd-warn">Total partiel · ${missing.flatMap((n,i)=>n?[goalNames[i]+' ('+n+')']:[]).join(', ')} non chiffrés. Traces et seuils ne valent pas zéro.</p>`:''}
+  </section>`
+}
+export function lineView(row,i,editable=true) {
+  const f=row.food
+  return `<div class="dd-line">${icon(f.category,34)}<div><strong>${esc(f.name)}</strong><small>${fmt(row.qty,2)} ${esc(row.unit)} · ${esc(f.source)}</small><small>${macros(totals([row]))}</small></div>
+    ${editable ? button('edit','Modifier',i,'dd-small') : ''}</div>`
+}
+export function mealList(entries,editable=true,all=true,labels=meals) {
+  return Object.entries(meals).map(([meal,baseLabel])=>{
+    const label=labels?.[meal] || baseLabel
+    const rows = entries.map((entry,i)=>({entry,i})).filter(x=>x.entry.meal===meal)
+    if (!all && !rows.length) return ''
+    const kcal=totals(rows.map(x=>x.entry))
+    return `<article class="dd-panel dd-meal"><div class="dd-row"><h3>${icon(meal,34)}${esc(label)}</h3>
+      <span>${kcal.missing[0]?'≈ ':''}${fmt(kcal.values[0],0)} kcal</span></div>
+      ${rows.map(x=>lineView(x.entry,x.i,editable)).join('')}
+      ${editable ? `<div class="dd-tools">${button('add','+ Aliment',meal,'dd-gold')}${rows.length?button('copy-meal','Dupliquer',meal):''}</div>`:''}</article>`
+  }).join('')
+}
+export function navDay(day) {
+  return `<div class="dd-date">${button('prev','‹<span class="dd-sr">Jour précédent</span>')}<label>${esc(dateLabel(day))}<input type="date" aria-label="Jour du journal" data-day value="${esc(day)}"></label>${button('next','›<span class="dd-sr">Jour suivant</span>')}${day!==localDay()?button('today','Aujourd’hui'):''}</div>`
+}
+export function journal(s) {
+  const d=s.data, doc=d.doc
+  const shared=d.permissions.journal
+  const weight=d.weights.find(w=>w.day===s.day)
+  const goal=goalAt(d.goals,s.day,s.owner)
+  const assigned=goal && goal.author_id!==s.owner
+  return `${navDay(s.day)}
+    <div class="dd-row"><span class="dd-kicker">${goal ? (assigned?'Objectifs du coach':'Objectifs personnels')+' · '+esc(dateLabel(goal.effective)) : 'Journal alimentaire'}</span>
+    ${button('goals','Objectifs')}</div>
+    ${summary(doc?.entries||[],goal)}
+    <div class="dd-tools">${s.mine ? button('weight',icon('scale',24)+(weight?fmt(weight.kg,2)+' kg':'Poids')) + button('copy-day','Copier une journée') + button('labels','Mes repas') + button('permissions','Accès coach') : ''}
+    ${button('trends','Tendances')}${doc && s.mine ? button('share',esc(visibility[doc.visibility]),doc.id):''}</div>
+    ${s.mine && shared ? '<p class="dd-note">Lecture du journal par le coach activée dans Accès coach.</p>':''}
+    ${!s.mine && !doc ? '<p class="dd-note">Aucune journée partagée à cette date. Tu peux attribuer un modèle ou définir des objectifs.</p>':''}
+    <div class="dd-grid">${mealList(doc?.entries||[],s.mine,s.mine,s.meals)}</div>
+    ${doc ? `<article class="dd-panel">${title('Conseils du coach','book')}${d.comments.map(c=>`<p>${esc(c.body)}<small>${esc(new Date(c.created_at).toLocaleDateString('fr-FR'))}</small>${c.coach_id===s.uid?button('remove-comment','Retirer',c.id):''}</p>`).join('') || '<p>Aucun commentaire pour cette journée.</p>'}
+      ${!s.mine && s.coach ? `<form data-diet-form="comment"><label>Recommandation privée<textarea required name="body" maxlength="2500"></textarea></label>${submit('Envoyer au sportif')}</form>`:''}</article>` : ''}
+    ${s.mine && doc?.entries.length ? `<div class="dd-tools">${button('as-template','Créer un modèle à partir du jour')}${button('duplicate','Dupliquer vers une autre date')}${button('delete-day','Supprimer la journée','','dd-danger')}</div>` : ''}`
+}
+export function library(s) {
+  const templates=s.data.templates
+  return `<div class="dd-tools">${button('new-template','+ Modèle','','dd-main')}${button('assistant','Importer un texte')}${button('generate','Composer un modèle')}${button('recipes',icon('book',26)+' Recettes et aliments')}</div>
+    ${title(s.mine?'Mes modèles':'Modèles attribués','book')}
+    <div class="dd-grid">${templates.map(doc=>`<article class="dd-panel"><small>${doc.user_id!==doc.author_id?'Prescrit par le coach':esc(visibility[doc.visibility])}</small><h3>${esc(doc.title)}</h3><p>${macros(totals(doc.entries))}</p>
+      <div class="dd-tools">${button('model','Consulter',doc.id)}${s.mine ? button('apply','Ajouter au journal',doc.id) : ''}
+      ${doc.author_id===s.uid ? button('edit-model','Modifier',doc.id)+(s.mine ? button('share','Partage',doc.id):'') : ''}
+      ${s.mine ? button('clone-model','Dupliquer',doc.id) : ''}
+      ${s.coach && s.people.length ? button('assign-model','Attribuer',doc.id):''}
+      ${button('delete-model','Supprimer',doc.id,'dd-danger')}</div></article>`).join('') || '<p class="dd-note">Aucun modèle pour le moment.</p>'}</div>
+    ${s.mine ? `<details class="dd-panel"><summary>Journées partagées · 90 derniers jours</summary>${s.data.days.filter(d=>d.visibility!=='private').map(d=>`<div class="dd-row"><span>${esc(dateLabel(d.day))}</span>${button('share',esc(visibility[d.visibility]),d.id)}</div>`).join('') || '<p>Aucune journée publiée sur cette période.</p>'}</details>` : ''}`
+}
+export function community(s) {
+  const docs = s.publications.filter(d=> !s.onlyStars || s.data.stars.some(f=>f.document_id===d.id))
+  return `<form class="dd-search" data-diet-form="community">${field('author','Athlète',s.query,'type="search" placeholder="Rechercher un athlète" maxlength="80"')}${submit('Rechercher')}</form>
+    <div class="dd-row"><small>Publications volontaires de l’équipe</small>${button('stars',s.onlyStars?'Toutes les diètes':'Mes favoris')}</div>
+    <div class="dd-grid">${docs.map(doc=>`<article class="dd-panel"><div class="dd-author">${athleteSpriteHtml(doc.slug)}<div><strong>${esc(doc.author)}</strong><small>${doc.day ? esc(dateLabel(doc.day)) : 'Modèle partagé'}</small></div></div>
+      <h3>${esc(doc.title)}</h3><p>${macros(totals(doc.entries))}</p>
+      <div class="dd-tools">${button('public-detail','Voir les repas',doc.id,'dd-gold')}${button('star',s.data.stars.some(f=>f.document_id===doc.id)?'Retirer des favoris':'Favori',doc.id)}${button('copy-public','Copier le modèle',doc.id)}</div></article>`).join('')||'<p class="dd-note">Aucune diète partagée pour cette recherche.</p>'}</div>
+    <div class="dd-tools">${s.offset ? button('feed-page','Page précédente',-12):''}${s.more ? button('feed-page','Page suivante',12):''}</div>`
+}
+export function trendsView(s,period) {
+  const rows=trends(s.data.days,s.data.goals,s.data.weights,s.day,period,s.owner)
+  const max=Math.max(1,...rows.weights.map(w=>Number(w.kg)))
+  const min=Math.min(max,...rows.weights.map(w=>Number(w.kg)))
+  return `<div class="dd-tools">${[7,30,90].map(t=>button('period',t+' jours',t,period===t?'dd-main':'')).join('')}</div>
+    <p>Jusqu’au ${esc(dateLabel(s.day))} · ${rows.days} journées renseignées et visibles sur ${period}.</p>
+    <table><thead><tr><th>Mesure</th><th>Moyenne</th><th>Cible</th><th>Jours</th></tr></thead><tbody>${rows.metrics.map((m,i)=>`<tr><th>${goalNames[i]}</th><td>${fmt(m.average)}</td><td>${fmt(m.target)}</td><td>${m.complete}</td></tr>`).join('')}</tbody></table>
+    <small>Énergie en kcal, autres valeurs en g. Moyennes sur les jours renseignés avec valeurs complètes. Objectifs à la date de chaque journal.</small>
+    ${title('Évolution du poids','scale')}
+    ${rows.weights.length ? `<div class="dd-chart">${rows.weights.map(w=>`<div><b>${fmt(w.kg,2)}</b><i style="height:${8+68*(w.kg-min)/Math.max(0.1,max-min)}px"></i><small>${esc(w.day.slice(5))}</small></div>`).join('')}</div><small>Poids en kg · ${fmt(min,2)} à ${fmt(max,2)} kg, échelle ajustée.</small>`: '<p>Aucune pesée visible sur cette période.</p>'}`
+}
+export function coachTeam(s) {
+  const data=s.team
+  return `<p class="dd-note">Journaux et pesées autorisés · 30 jours jusqu’au ${esc(dateLabel(s.day))}. Les modèles et objectifs prescrits se gèrent dans chaque dossier.</p>
+    <div class="dd-grid">${s.people.map(person=>{
+      const id=person.user_id
+      const days=data.days.filter(d=>d.user_id===id)
+      const weights=data.weights.filter(d=>d.user_id===id)
+      const goals=data.goals.filter(d=>d.user_id===id)
+      const metrics=trends(days,goals,weights,s.day,30,id)
+      const target=goalAt(goals,s.day,id)
+      return `<article class="dd-panel"><div class="dd-author">${athleteSpriteHtml(person.athlete_slug)}<h3>${esc(person.display_name || person.athlete_slug)}</h3></div>
+        <p>${metrics.days} ${metrics.days===1?'journée visible':'journées visibles'} · ${weights.length} ${weights.length===1?'pesée visible':'pesées visibles'}</p>
+        <small>Moyenne · ${fmt(metrics.metrics[0].average,0)} kcal / j · ${fmt(metrics.metrics[1].average)} g de protéines</small>
+        <small>Objectif · ${fmt(target?.kcal,0)} kcal · ${fmt(target?.protein)} g de protéines</small>
+        ${button('athlete','Ouvrir le suivi',id)}</article>`
+    }).join('')}</div>`
+}

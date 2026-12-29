@@ -1,5 +1,11 @@
 # Feuille de route · 8 décembre 2026
 
+## GA Coaching · Nutrition · 29 décembre 2026
+
+- **Intégré** — Journal, six repas personnalisables, éditeur et suivi, modèles privés ou publiés, recherche communautaire, attribution et prescriptions du coach. Accès CUT maintenu.
+- **Vérifié** — Calculs et RLS sur PostgreSQL isolé, parcours tactiles Chromium et WebKit, module compilé dans la WebView d’un émulateur Android 14. [Protocole](docs/DAILY_DIET.md).
+- **À vérifier** — Saisie synchronisée entre deux sessions réelles de recette, import OpenAI après configuration du secret, scan en conditions physiques, iPhone et Android réels.
+
 ## Implémenté dans la branche de référence
 
 - Coaching · profils cinématographiques Carl, Marvin et Camille, trois paysages PixelLab, palettes et avatar Idle de Carl. Rendu mobile et ordinateur vérifié localement. Association du compte Carl et ressemblance sur photo à confirmer lorsque les références seront disponibles. [Registre](docs/athlete-art/README.md).
