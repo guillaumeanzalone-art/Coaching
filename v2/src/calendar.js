@@ -1,5 +1,6 @@
-import { DEFAULT_ZONE, DEFAULT_AVAILABILITY, EVENT_KINDS, PREFERENCES, addDays, dateKey, instantAt, rangeFor, shiftMonth, zonedParts, overlaps } from '../supabase/functions/_shared/calendar-model.mjs'
+import { DEFAULT_ZONE, DEFAULT_AVAILABILITY, EVENT_KINDS, PREFERENCES, addDays, dateKey, eventOccurrenceKey, instantAt, rangeFor, shiftMonth, zonedParts, overlaps } from '../supabase/functions/_shared/calendar-model.mjs'
 import { calendarApi, connectGoogle, syncCalendarReminders } from './calendar-api.js'
+import { calendarKindIcon, safeTrackingLink } from './calendar-community.js'
 import './calendar.css'
 
 const esc = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;')
@@ -18,7 +19,7 @@ const recurrenceLabels = { none: 'Aucune', daily: 'Chaque jour', weekly: 'Chaque
 const statusLabels = { pending: 'Vérification Google en cours', moving: 'Déplacement en cours', cancel_pending: 'Annulation en cours', confirmed: 'Confirmé', cancelled: 'Annulé', failed: 'Échec' }
 const kindLabels = { ...EVENT_KINDS, google: 'Google Agenda' }
 const icon = (name, cls = '') => `<img class="cal-icon ${cls}" src="${import.meta.env.BASE_URL}calendar-pixel/${name}.png" alt="" aria-hidden="true" width="32" height="32">`
-const kindIcon = i => i.source === 'google' ? 'google' : i.birthday || i.kind === 'birthday' ? 'birthday' : i.booking || i.kind === 'meeting' ? 'clock' : 'calendar'
+const kindIcon = calendarKindIcon
 const formValue = (form, key) => new FormData(form).get(key)
 const localInstant = (value, zone) => {
   const [day, time] = String(value).split('T')
@@ -36,12 +37,12 @@ function prefsForm(p, isCoach) {
 export async function maybeBirthOnboarding(root, userId, isCurrent, api = calendarApi) {
   let result
   try { result = await api('profile') } catch { return }
-  if (!isCurrent() || result.profile?.birth_date || result.profile?.dismissed_at) return
+  if (!isCurrent() || result.profile?.birth_date || root.querySelector('.cal-dialog')) return
   const dialog = document.createElement('dialog')
   dialog.className = 'cal-dialog'
   dialog.innerHTML = `<form class="cal-form"><p class="cal-kicker">GA Coaching</p><h2>Bienvenue !</h2><p>Renseigne ta date de naissance pour ajouter ton anniversaire au calendrier de coaching.</p>
     <label>Date de naissance<input name="birth" type="date" min="1900-01-01" max="${dateKey()}" required></label>
-    <p class="cal-muted">Cette date est personnelle. Les autres athlètes ne peuvent pas la consulter.</p>
+    <p class="cal-muted">Ta date reste privée. Ton coach voit ton anniversaire annuel. Tu peux choisir de le partager avec la communauté depuis ton profil.</p>
     <p class="cal-error" role="alert" hidden></p>
     <button class="cal-primary">Enregistrer</button><button type="button" class="cal-secondary" data-skip>Renseigner plus tard</button></form>`
   root.append(dialog)
@@ -49,6 +50,12 @@ export async function maybeBirthOnboarding(root, userId, isCurrent, api = calend
   dialog.addEventListener('cancel', e => { e.preventDefault(); void save(null) })
   async function save(date) {
     if (!isCurrent() || dialog.dataset.busy) return
+    if (date === null) {
+      close()
+      // Skipping never depends on connectivity. A later sign-in may prompt again.
+      void api('birth', { date: null, onboarding: true }).catch(() => {})
+      return
+    }
     dialog.dataset.busy = '1'
     dialog.querySelectorAll('button').forEach(b => b.disabled = true)
     try { await api('birth', { date, onboarding: true }); close() }
@@ -65,7 +72,7 @@ export async function maybeBirthOnboarding(root, userId, isCurrent, api = calend
   dialog.showModal()
 }
 
-export function mountCalendar(root, { member, user, onBack, initial = 'calendar', api = calendarApi } = {}) {
+export function mountCalendar(root, { member, user, onBack, initial = 'calendar', eventKey = null, api = calendarApi } = {}) {
   const coach = member.role === 'coach'
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || DEFAULT_ZONE
   let page = initial
@@ -123,7 +130,7 @@ export function mountCalendar(root, { member, user, onBack, initial = 'calendar'
     }
   }
   const allItems = () => [...snapshot.items, ...(coach ? googleAgenda.items : [])]
-  const filtered = () => allItems().filter(i => (sourceFilter === 'all' || (sourceFilter === 'google') === (i.source === 'google')) && (!filter || i.kind === filter) && (!athleteFilter || i.participant_ids?.includes(athleteFilter) || i.visibility === 'all'))
+  const filtered = () => allItems().filter(i => (sourceFilter === 'all' || (sourceFilter === 'google') === (i.source === 'google')) && (!filter || i.kind === filter) && (!athleteFilter || i.subject_id === athleteFilter || i.participant_ids?.includes(athleteFilter) || (i.visibility === 'all' && !i.subject_id)))
   const forDay = day => filtered().filter(i => overlaps(i.starts_at, i.ends_at, instantAt(day, '00:00', zone), instantAt(addDays(day, 1), '00:00', zone)))
   function eventCard(i, compact = false) {
     const key = allItems().indexOf(i)
@@ -211,7 +218,11 @@ export function mountCalendar(root, { member, user, onBack, initial = 'calendar'
   function detailView() {
     const i = current
     if (!i) return calendarView()
+    const tracking = safeTrackingLink(i.tracking_url)
     show('Événement', `<article class="cal-panel cal-detail kind-${esc(i.kind)}"><span class="cal-tag">${icon(kindIcon(i))}${esc(kindLabels[i.kind])}</span><h2>${esc(i.title)}</h2><p class="cal-detail-date">${esc(dateTime(i.starts_at, zone))}${i.all_day ? ' · Journée entière' : ' – ' + esc(dateTime(i.ends_at, zone))}</p>
+      ${i.subject_name ? `<p class="cal-muted">Athlète · ${esc(i.subject_name)}</p>` : ''}
+      ${i.kind === 'pr' ? `<dl><dt>Mouvement</dt><dd>${esc(i.pr_movement)}</dd><dt>Charge cible</dt><dd>${esc(i.pr_target_kg)} kg</dd><dt>Statut</dt><dd>Tentative programmée</dd></dl>` : ''}
+      ${i.kind === 'competition' ? `${i.location ? `<p>${esc(i.location)}</p>` : ''}${tracking ? `<a class="cal-google-link" href="${esc(tracking)}" target="_blank" rel="noopener noreferrer">Suivre la compétition ↗</a>` : ''}` : ''}
       ${i.source === 'google' ? `<p class="cal-muted">Agenda Google du coach · ${i.transparent ? 'Disponible' : 'Occupé'}</p>${i.location ? `<p>${esc(i.location)}</p>` : ''}<a class="cal-google-link" href="https://calendar.google.com/calendar/" target="_blank" rel="noopener noreferrer">Ouvrir Google Agenda ↗</a>` : ''}
       ${i.booking ? `<p class="cal-status">${esc(statusLabels[i.status])}</p>${i.last_error ? `<p class="cal-muted">${esc(i.last_error)}</p>` : ''}<p>${esc(i.duration_minutes)} min · ${esc(i.timezone)}</p>` : ''}
       ${i.description || i.note ? `<p class="cal-description">${esc(i.description || i.note)}</p>` : ''}
@@ -224,8 +235,12 @@ export function mountCalendar(root, { member, user, onBack, initial = 'calendar'
     const z = i.timezone
     const start = localInput(i.source_start || i.starts_at, z)
     const end = localInput(i.source_end || i.ends_at, z)
-    show(current ? 'Modifier l’événement' : 'Nouvel événement', `<form class="cal-form cal-panel" data-form="event"><label>Titre<input name="title" maxlength="150" value="${esc(i.title)}" required></label><label>Description<textarea name="description" maxlength="4000" rows="3">${esc(i.description)}</textarea></label>
+    const subjects = [...snapshot.people, ...(user?.id ? [{ id: user.id, name: member.display_name || 'Moi (coach)' }] : [])]
+    show(current ? 'Modifier l’événement' : 'Nouvel événement', `<form class="cal-form cal-panel" data-form="event"><label><span data-event-title>Titre</span><input name="title" maxlength="150" value="${esc(i.title)}" required></label><label>Commentaire / description (facultatif)<textarea name="description" maxlength="4000" rows="3">${esc(i.description)}</textarea></label>
       <div class="cal-form-grid"><label>Type<select name="kind">${options(EVENT_KINDS, i.kind)}</select></label><label>Fuseau horaire<input name="zone" value="${esc(z)}" required></label></div>
+      <label data-subject>Athlète concerné<select name="subject_id"><option value="">Sélectionner</option>${subjects.map(u => `<option value="${esc(u.id)}"${selected(u.id, i.subject_id)}>${esc(u.name)}</option>`).join('')}</select></label>
+      <div data-pr class="cal-form-grid"><label>Mouvement<input name="pr_movement" maxlength="100" placeholder="Squat, développé couché…" value="${esc(i.pr_movement)}"></label><label>Charge cible (kg)<input type="number" name="pr_target_kg" min="0.01" max="2000" step="0.01" inputmode="decimal" value="${esc(i.pr_target_kg)}"></label></div>
+      <div data-competition class="cal-form"><label>Lieu<input name="location" maxlength="500" value="${esc(i.location)}"></label><label>Lien de suivi (facultatif)<input type="url" name="tracking_url" maxlength="2048" value="${esc(i.tracking_url)}"></label></div>
       <label class="cal-check"><input name="all_day" type="checkbox"${checked(i.all_day)}> Toute la journée</label>
       <div class="cal-form-grid"><label>Début<input name="start" type="date" required value="${start.slice(0, 10)}"></label><label data-time>Heure de début<input name="start_time" type="time" value="${start.slice(11)}"></label><label>Fin (date incluse si journée entière)<input name="end" type="date" required value="${i.all_day ? addDays(end.slice(0, 10), -1) : end.slice(0, 10)}"></label><label data-time>Heure de fin<input name="end_time" type="time" value="${end.slice(11)}"></label></div>
       <div class="cal-form-grid"><label>Récurrence<select name="recurrence">${options(recurrenceLabels, i.recurrence)}</select></label><label>Jusqu’au (facultatif)<input type="date" name="repeat_until" value="${esc(dateInput(i.repeat_until))}"></label></div>
@@ -238,11 +253,26 @@ export function mountCalendar(root, { member, user, onBack, initial = 'calendar'
   function toggleEventFields() {
     const form = shell.querySelector('[data-form="event"]')
     if (!form) return
+    const kind = form.elements.kind.value
+    const pr = kind === 'pr'
+    form.elements.title.required = !pr
+    form.querySelector('[data-event-title]').textContent = kind === 'competition' ? 'Nom de la compétition' : pr ? 'Titre (facultatif)' : 'Titre'
+    const subject = form.querySelector('[data-subject]')
+    subject.hidden = !['pr', 'competition', 'birthday'].includes(kind)
+    form.elements.subject_id.disabled = subject.hidden
+    form.elements.subject_id.required = pr
+    for (const [selector, active] of [['[data-pr]', pr], ['[data-competition]', kind === 'competition']]) {
+      const group = form.querySelector(selector)
+      group.hidden = !active
+      group.querySelectorAll('input').forEach(input => { input.disabled = !active; input.required = pr && active })
+    }
+    if (pr) form.elements.all_day.checked = false
+    form.elements.all_day.disabled = pr
     form.querySelectorAll('[data-time]').forEach(x => x.hidden = form.elements.all_day.checked)
     form.querySelector('[data-participants]').hidden = form.elements.visibility.value !== 'selected'
   }
   function profileView() {
-    show('Mon profil', account ? `${coach ? '' : `<section class="cal-panel"><h2>Date de naissance</h2><form class="cal-form" data-form="birth"><label>Ta date de naissance<input type="date" name="birth" value="${esc(account.profile?.birth_date || '')}" min="1900-01-01" max="${dateKey()}" required></label><button class="cal-primary">Enregistrer</button></form><p class="cal-muted">Visible uniquement par toi. Le coach reçoit ton anniversaire dans son calendrier.</p></section>`}<section class="cal-panel"><h2>Notifications</h2>${prefsForm(account.preferences || PREFERENCES, coach)}<button class="cal-secondary" data-cal="enable-native">Activer les rappels sur cet appareil</button></section>` : '')
+    show('Mon profil', account ? `${coach ? '' : `<section class="cal-panel"><h2>Date de naissance</h2><form class="cal-form" data-form="birth"><label>Ta date de naissance<input type="date" name="birth" value="${esc(account.profile?.birth_date || '')}" min="1900-01-01" max="${dateKey()}" required></label><button class="cal-primary">Enregistrer</button></form><p class="cal-muted">Visible uniquement par toi. Le coach reçoit ton anniversaire dans son calendrier.</p><form class="cal-form" data-form="birthday-sharing"><label class="cal-check"><input type="checkbox" name="shared"${checked(account.profile?.share_birthday === true)}> Partager mon anniversaire avec la communauté</label><p class="cal-muted">Seul ton anniversaire annuel est annoncé. Ton année de naissance et ton âge restent privés.</p><button class="cal-secondary">Enregistrer le partage</button></form></section>`}<section class="cal-panel"><h2>Notifications</h2>${prefsForm(account.preferences || PREFERENCES, coach)}<button class="cal-secondary" data-cal="enable-native">Activer les rappels sur cet appareil</button></section>` : '')
   }
   async function loadProfile() {
     page = 'profile'
@@ -297,7 +327,7 @@ export function mountCalendar(root, { member, user, onBack, initial = 'calendar'
   async function loadNotifications(permission = false) {
     const result = await api('notifications')
     inbox = result.notifications
-    await syncCalendarReminders(user.id, result, permission).catch(() => {})
+    if (isLive()) await syncCalendarReminders(user.id, result, permission).catch(() => {})
     return result
   }
   function inboxView() {
@@ -323,7 +353,7 @@ export function mountCalendar(root, { member, user, onBack, initial = 'calendar'
     error = ''; message = ''
     if (action === 'back') {
       requestId++; busy = false
-      if (page === 'calendar' || (initial === 'profile' && page === 'profile')) return onBack()
+      if (page === 'calendar' || (initial === 'profile' && page === 'profile') || (initial === 'today-detail' && page === 'detail')) return onBack()
       if (page === 'review') { page = 'slots'; return slotsView() }
       if (page === 'slots' && !booking.moveId) { page = 'types'; return typeView() }
       return loadCalendar()
@@ -373,10 +403,12 @@ export function mountCalendar(root, { member, user, onBack, initial = 'calendar'
         const z = v('zone')
         const start = localInstant(v('start') + 'T' + (allDay ? '00:00' : v('start_time')), z)
         const end = localInstant((allDay ? addDays(v('end'), 1) : v('end')) + 'T' + (allDay ? '00:00' : v('end_time')), z)
-        await api('event-save', { event: { id: current?.id || eventDraftId, title: v('title'), description: v('description'), kind: v('kind'), timezone: z, starts_at: start, ends_at: end, all_day: allDay, recurrence: v('recurrence'), repeat_until: v('repeat_until') || null, visibility: v('visibility'), notify: values.has('notify'), reminder_minutes: v('reminder') === '' ? null : n('reminder') }, participants: values.getAll('participant'), revision: current?.revision ?? null })
+        const kind = v('kind')
+        await api('event-save', { event: { id: current?.id || eventDraftId, title: v('title').trim() || (kind === 'pr' ? 'Tentative de PR · ' + v('pr_movement').trim() : ''), description: v('description'), kind, timezone: z, starts_at: start, ends_at: end, all_day: allDay, recurrence: v('recurrence'), repeat_until: v('repeat_until') || null, visibility: v('visibility'), notify: values.has('notify'), reminder_minutes: v('reminder') === '' ? null : n('reminder'), subject_id: v('subject_id') || null, pr_movement: v('pr_movement') || null, pr_target_kg: v('pr_target_kg') ? n('pr_target_kg') : null, location: v('location') || null, tracking_url: v('tracking_url') || null }, participants: values.getAll('participant'), revision: current?.revision ?? null })
         message = 'Événement enregistré.'; return loadCalendar()
       }
       case 'birth': account.profile = await api('birth', { date: v('birth'), onboarding: false }); message = 'Date de naissance enregistrée.'; return profileView()
+      case 'birthday-sharing': account.profile = await api('birthday-sharing', { shared: values.has('shared') }); message = 'Préférence de confidentialité enregistrée.'; return profileView()
       case 'preferences': {
         const p = await api('preferences', { preferences: { enabled: values.has('enabled'), reminder_minutes: n('reminder'), birthday_days: coach ? n('birthday') : PREFERENCES.birthday_days } })
         if (page === 'profile') account.preferences = p
@@ -439,6 +471,17 @@ export function mountCalendar(root, { member, user, onBack, initial = 'calendar'
   window.addEventListener('focus', onFocus)
   document.addEventListener('visibilitychange', onFocus)
   syncTimer = setInterval(() => { if (isLive() && page === 'calendar' && document.visibilityState !== 'hidden' && !acting) void run(async () => { await loadCalendar(true); await loadNotifications() }) }, 180000)
-  void run(async () => { if (initial === 'profile') await loadProfile(); else await loadCalendar(); await loadNotifications().catch(() => {}); if (page === 'calendar' && isLive()) calendarView() })
+  void run(async () => {
+    if (initial === 'profile') await loadProfile()
+    else if (initial === 'today-detail') {
+      show('Événement', '<p class="cal-muted">Chargement…</p>')
+      snapshot = await api('today')
+      current = snapshot.items.find(i => eventOccurrenceKey(i) === eventKey)
+      if (current) { date = dateKey(current.starts_at, zone); page = 'detail'; detailView() }
+      else { message = 'Cet événement n’est plus disponible aujourd’hui.'; await loadCalendar() }
+    } else await loadCalendar()
+    await loadNotifications().catch(() => {})
+    if (page === 'calendar' && isLive()) calendarView()
+  })
   return () => { disposed = true; requestId++; clearInterval(syncTimer); window.removeEventListener('focus', onFocus); document.removeEventListener('visibilitychange', onFocus) }
 }

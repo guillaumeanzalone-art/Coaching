@@ -107,6 +107,7 @@ test('actual PostgreSQL migration: preserving birthdays, RLS visibility, role re
     await db.exec(`set request.jwt.claim.sub='${b}';`)
     assert.deepEqual((await db.query('select title from public.calendar_events')).rows.map(r => r.title), ['All'])
     await db.exec('reset role')
+    await db.exec(await readFile(new URL('../supabase/migrations/20261221083544_calendar_community.sql', import.meta.url), 'utf8'))
     const next = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10)
     const start = instantAt(next, '10:00', 'Europe/Paris')
     const weekly = Array.from({ length: 7 }, (_, i) => ({ day: i + 1, start: '09:00', end: '17:00' }))

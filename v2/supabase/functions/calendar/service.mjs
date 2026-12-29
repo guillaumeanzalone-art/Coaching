@@ -1,4 +1,4 @@
-import { ACTIVE_BOOKINGS, DEFAULT_AVAILABILITY, DEFAULT_ZONE, EVENT_KINDS, PREFERENCES, addDays, availableSlots, birthdayOccurrences, dateKey, daysBetween, expandEvent, instantAt, overlaps, validDate, validZone } from '../_shared/calendar-model.mjs'
+import { ACTIVE_BOOKINGS, DEFAULT_AVAILABILITY, DEFAULT_ZONE, EVENT_KINDS, PREFERENCES, addDays, availableSlots, birthdayOccurrences, dailyAnnouncements, dateKey, daysBetween, expandEvent, instantAt, overlaps, validDate, validZone } from '../_shared/calendar-model.mjs'
 import { googleEvent, hashToken, randomToken, seal, unseal } from '../_shared/calendar-google.mjs'
 
 export class CalendarError extends Error {
@@ -35,6 +35,16 @@ export function createCalendarService({ db, google, secret, now = () => Date.now
   const availability = async id => ({ ...DEFAULT_AVAILABILITY, ...(await one('calendar_availability', 'coach_id', id) || {}) })
   const profile = id => one('calendar_profiles', 'user_id', id)
   const link = id => one('calendar_google_links', 'coach_id', id)
+  async function birthdaysBetween(actor, people, from, to, zone, community = true) {
+    const coach = actor.role === 'coach'
+    const eligible = coach || community ? people : [actor]
+    if (!eligible.length) return []
+    const profiles = await data(table('calendar_profiles').select('user_id,birth_date,share_birthday').in('user_id', eligible.map(u => u.user_id)).not('birth_date', 'is', null))
+    return profiles.filter(p => coach || p.user_id === actor.user_id || (community && p.share_birthday === true)).flatMap(p => {
+      const person = eligible.find(u => u.user_id === p.user_id)
+      return birthdayOccurrences({ ...p, name: name(person), slug: person?.athlete_slug }, from, to, zone)
+    })
+  }
   async function bookingItems(rows, actor, people) {
     const schedules = new Map()
     const result = []
@@ -69,10 +79,11 @@ export function createCalendarService({ db, google, secret, now = () => Date.now
       .lt('starts_at', instantAt(addDays(to, 2), '00:00', zone)))
     return events.flatMap(e => expandEvent(e, from, to, zone).map(i => ({ start: i.starts_at, end: i.ends_at })))
   }
-  async function overview(actor, from, to, zone) {
+  async function overview(actor, from, to, zone, communityBirthdays = true) {
     check(validDate(from) && validDate(to) && to > from && daysBetween(from, to) <= 93 && validZone(zone), 'Période invalide')
     const isCoach = actor.role === 'coach'
-    const people = isCoach ? await roster() : [actor]
+    const people = isCoach || communityBirthdays ? await roster() : [actor]
+    const identities = new Map([...people, actor].map(u => [u.user_id, u]))
     let eventQuery = table('calendar_events').select('*').lt('starts_at', instantAt(addDays(to, 2), '00:00', zone))
     eventQuery = isCoach ? eventQuery.eq('coach_id', actor.user_id) : eventQuery.in('visibility', ['selected', 'all'])
     const events = await data(eventQuery)
@@ -87,16 +98,19 @@ export function createCalendarService({ db, google, secret, now = () => Date.now
     for (const event of events) {
       const participant_ids = participants.filter(p => p.event_id === event.id).map(p => p.user_id)
       if (!isCoach && event.visibility === 'selected' && !participant_ids.includes(actor.user_id)) continue
-      items.push(...expandEvent({ ...event, participant_ids, source_start: event.starts_at, source_end: event.ends_at }, from, to, zone))
+      const subject = identities.get(event.subject_id) || (event.subject_id === event.coach_id ? await one('app_users', 'user_id', event.coach_id, 'user_id,display_name,athlete_slug') : null)
+      items.push(...expandEvent({ ...event, participant_ids, subject_name: subject ? name(subject) : null, subject_slug: subject?.athlete_slug || null, source_start: event.starts_at, source_end: event.ends_at }, from, to, zone))
     }
-    if (people.length) {
-      const profiles = await data(table('calendar_profiles').select('user_id,birth_date').in('user_id', people.map(u => u.user_id)).not('birth_date', 'is', null))
-      for (const p of profiles) items.push(...birthdayOccurrences({ ...p, name: name(people.find(u => u.user_id === p.user_id)) }, from, to, zone))
-    }
+    items.push(...await birthdaysBetween(actor, people, from, to, zone, communityBirthdays))
     const bookings = await data(table('calendar_bookings').select('*').eq(isCoach ? 'coach_id' : 'athlete_id', actor.user_id)
       .in('status', ACTIVE_BOOKINGS).lt('starts_at', instantAt(to, '00:00', zone)).gt('ends_at', instantAt(from, '00:00', zone)))
     items.push(...await bookingItems(bookings, actor, people))
     return { items: items.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at)), people: isCoach ? people.map(u => ({ id: u.user_id, name: name(u) })) : [] }
+  }
+  async function today(actor) {
+    const day = dateKey(now(), DEFAULT_ZONE)
+    const snapshot = await overview(actor, day, addDays(day, 1), DEFAULT_ZONE)
+    return { day, ...snapshot, items: dailyAnnouncements(snapshot.items, day) }
   }
   async function googleAgenda(actor, from, to, zone) {
     coachOnly(actor)
@@ -137,10 +151,8 @@ export function createCalendarService({ db, google, secret, now = () => Date.now
     check(validZone(zone))
     const from = dateKey(now(), zone)
     if (birthdays) {
-      const people = actor.role === 'coach' ? await roster() : [actor]
-      if (!people.length) return []
-      const profiles = await data(table('calendar_profiles').select('user_id,birth_date').in('user_id', people.map(u => u.user_id)).not('birth_date', 'is', null))
-      return profiles.flatMap(p => birthdayOccurrences({ ...p, name: name(people.find(u => u.user_id === p.user_id)) }, from, addDays(from, 366), zone).slice(0, 1)).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))
+      const items = await birthdaysBetween(actor, await roster(), from, addDays(from, 366), zone)
+      return items.filter((item, index) => items.findIndex(other => other.id === item.id) === index).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))
     }
     const rows = await data(table('calendar_bookings').select('*').eq(actor.role === 'coach' ? 'coach_id' : 'athlete_id', actor.user_id)
       .in('status', ACTIVE_BOOKINGS).gte('ends_at', iso(now())).order('starts_at').limit(200))
@@ -155,9 +167,28 @@ export function createCalendarService({ db, google, secret, now = () => Date.now
     check(Object.hasOwn(EVENT_KINDS, e.kind) && ['private', 'selected', 'all'].includes(e.visibility) && ['none', 'daily', 'weekly', 'monthly', 'yearly'].includes(e.recurrence))
     check(typeof e.all_day === 'boolean' && typeof e.notify === 'boolean' && (e.reminder_minutes == null || integer(e.reminder_minutes, 0, 10080)) && (e.repeat_until == null || (validDate(e.repeat_until) && e.repeat_until >= dateKey(e.starts_at, e.timezone))))
     const users = body.participants || []
-    check(Array.isArray(users) && users.every(uuid) && (e.visibility !== 'selected' || users.length > 0), 'Sélectionnez les athlètes concernés.')
+    check(Array.isArray(users) && users.every(uuid) && (e.visibility !== 'selected' || users.length > 0 || (uuid(e.subject_id) && e.subject_id !== actor.user_id)), 'Sélectionnez les athlètes concernés.')
     check(((e.id == null || uuid(e.id)) && body.revision == null) || (uuid(e.id) && integer(body.revision, 1, 2147483647)))
-    const saved = await data(db.rpc('calendar_save_event', { p_actor: actor.user_id, p_event: e, p_users: [...new Set(users)], p_revision: body.revision ?? null }))
+    const subject = e.subject_id || null
+    check(subject === null || uuid(subject), 'Athlète invalide.')
+    if (e.kind === 'pr') {
+      check(subject && !e.all_day && typeof e.pr_movement === 'string' && e.pr_movement.trim().length > 0 && e.pr_movement.length <= 100 && typeof e.pr_target_kg === 'number' && Number.isFinite(e.pr_target_kg) && e.pr_target_kg > 0 && e.pr_target_kg <= 2000, 'Indiquez un athlète, un mouvement, une charge cible et une heure.')
+    }
+    check(e.location == null || (typeof e.location === 'string' && e.location.length <= 500), 'Lieu invalide.')
+    if (e.tracking_url) {
+      let url
+      try { url = new URL(e.tracking_url) } catch { fail('Lien de suivi invalide.') }
+      check(typeof e.tracking_url === 'string' && e.tracking_url.length <= 2048 && ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password, 'Lien de suivi invalide.')
+    }
+    const event = { ...e }
+    // Older clients omit the new fields; the SQL RPC retains them on a
+    // same-kind edit. New clients send explicit nulls when clearing a field.
+    if (Object.hasOwn(e, 'subject_id')) event.subject_id = ['pr', 'competition', 'birthday'].includes(e.kind) ? subject : null
+    if (e.kind === 'pr') { event.pr_movement = e.pr_movement.trim(); event.pr_target_kg = e.pr_target_kg }
+    if (Object.hasOwn(e, 'location')) event.location = e.kind === 'competition' ? e.location?.trim() || null : null
+    if (Object.hasOwn(e, 'tracking_url')) event.tracking_url = e.kind === 'competition' ? e.tracking_url || null : null
+    const participants = [...new Set([...users, ...(e.visibility === 'selected' && subject && subject !== actor.user_id ? [subject] : [])])]
+    const saved = await data(db.rpc('calendar_save_event', { p_actor: actor.user_id, p_event: event, p_users: participants, p_revision: body.revision ?? null }))
     return saved
   }
   async function deleteEvent(actor, body) {
@@ -373,7 +404,7 @@ export function createCalendarService({ db, google, secret, now = () => Date.now
     if (!p.enabled) return []
     const zone = actor.role === 'coach' ? (await availability(actor.user_id)).timezone : DEFAULT_ZONE
     const today = dateKey(now(), zone)
-    const { items } = await overview(actor, addDays(today, -2), addDays(today, 62), zone)
+    const { items } = await overview(actor, addDays(today, -2), addDays(today, 62), zone, false)
     const reminders = []
     for (const item of items) {
       if (item.birthday) {
@@ -403,6 +434,10 @@ export function createCalendarService({ db, google, secret, now = () => Date.now
         check(actor.role === 'athlete' && (body.date == null || (validDate(body.date) && body.date >= '1900-01-01' && body.date <= dateKey(now()))))
         return data(db.rpc('calendar_set_birth', { p_actor: actor.user_id, p_date: body.date ?? null, p_onboarding: Boolean(body.onboarding) }))
       }
+      case 'birthday-sharing':
+        check(actor.role === 'athlete' && typeof body.shared === 'boolean', 'Préférence invalide.')
+        return data(table('calendar_profiles').upsert({ user_id: actor.user_id, share_birthday: body.shared, updated_at: iso(now()) }).select().single())
+      case 'today': return today(actor)
       case 'overview': return overview(actor, body.from, body.to, body.timezone || DEFAULT_ZONE)
       case 'google-agenda': return googleAgenda(actor, body.from, body.to, body.timezone || DEFAULT_ZONE)
       case 'birthdays': return upcoming(actor, body.timezone || DEFAULT_ZONE, true)
@@ -431,7 +466,7 @@ export function createCalendarService({ db, google, secret, now = () => Date.now
         check(p && typeof p.enabled === 'boolean' && integer(p.reminder_minutes, 0, 10080) && integer(p.birthday_days, 0, 30))
         return data(table('calendar_preferences').upsert({ user_id: actor.user_id, enabled: p.enabled, reminder_minutes: p.reminder_minutes, birthday_days: p.birthday_days }).select().single())
       }
-      case 'notifications': return { reminders: await reminderList(actor), notifications: await data(table('calendar_notifications').select('id,title,body,created_at,seen_at,dedupe_key').eq('user_id', actor.user_id).order('created_at', { ascending: false }).limit(100)) }
+      case 'notifications': return { enabled: (await preferences(actor.user_id)).enabled, reminders: await reminderList(actor), notifications: await data(table('calendar_notifications').select('id,title,body,created_at,seen_at,dedupe_key').eq('user_id', actor.user_id).order('created_at', { ascending: false }).limit(100)) }
       case 'notifications-read':
         await data(table('calendar_notifications').update({ seen_at: iso(now()) }).eq('user_id', actor.user_id).is('seen_at', null))
         return { ok: true }

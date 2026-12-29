@@ -1,6 +1,6 @@
 export const DEFAULT_ZONE = 'Europe/Paris'
 export const ACTIVE_BOOKINGS = ['pending', 'confirmed', 'moving', 'cancel_pending']
-export const EVENT_KINDS = { competition: 'Compétition', training: 'Séance spéciale', meeting: 'Rendez-vous', group: 'Collectif', birthday: 'Anniversaire', other: 'Autre' }
+export const EVENT_KINDS = { birthday: 'Anniversaire', competition: 'Compétition', pr: 'Tentative de PR', training: 'Séance spéciale', meeting: 'Rendez-vous', group: 'Événement collectif', other: 'Autre événement' }
 export const PREFERENCES = { enabled: true, reminder_minutes: 60, birthday_days: 7 }
 export const DEFAULT_AVAILABILITY = { timezone: DEFAULT_ZONE, weekly: [], exceptions: [], minimum_notice_minutes: 1440, max_per_day: 6, buffer_minutes: 10, cancellation_notice_minutes: 1440, allow_reschedule: true, allow_cancel: true }
 const formatters = new Map()
@@ -106,9 +106,25 @@ export function birthdayOccurrences(profile, from, to, zone = DEFAULT_ZONE) {
     let date = y + profile.birth_date.slice(4)
     if (!validDate(date)) date = y + '-02-28'
     if (date < from || date >= to) continue
-    made.push({ id: 'birthday-' + profile.user_id, occurrence: date, title: 'Anniversaire · ' + profile.name, kind: 'birthday', all_day: true, starts_at: instantAt(date, '00:00', zone), ends_at: instantAt(addDays(date, 1), '00:00', zone), timezone: zone, participant_ids: [profile.user_id], birthday: true })
+    made.push({ id: 'birthday-' + profile.user_id, occurrence: date, title: 'Anniversaire · ' + profile.name, kind: 'birthday', all_day: true, starts_at: instantAt(date, '00:00', zone), ends_at: instantAt(addDays(date, 1), '00:00', zone), timezone: zone, participant_ids: [profile.user_id], birthday: true, subject_id: profile.user_id, subject_name: profile.name, subject_slug: profile.slug || null })
   }
   return made
+}
+
+export const eventOccurrenceKey = event => `${event.id}:${event.occurrence || event.starts_at}`
+
+// Home always uses Paris days, independently of the calendar display timezone.
+export function dailyAnnouncements(items, day) {
+  const start = instantAt(day, '00:00', DEFAULT_ZONE)
+  const end = instantAt(addDays(day, 1), '00:00', DEFAULT_ZONE)
+  const visible = items.filter(i => i.source !== 'google' && (!i.booking || i.status === 'confirmed') && overlaps(i.starts_at, i.ends_at, start, end))
+  const automatic = new Set(visible.filter(i => i.birthday).map(i => i.subject_id))
+  const unique = new Map()
+  for (const item of visible) {
+    if (item.kind === 'birthday' && !item.birthday && automatic.has(item.subject_id)) continue
+    unique.set(eventOccurrenceKey(item), item)
+  }
+  return [...unique.values()]
 }
 export function availableSlots({ date, settings, duration, busy = [], bookings = [], now = Date.now(), excludeId }) {
   const zone = settings.timezone

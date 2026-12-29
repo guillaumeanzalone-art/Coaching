@@ -61,6 +61,7 @@
 .cal-dots i { width: 4px; height: 4px; background: var(--event-color, var(--cal-gold)); }
 .cal-dots small { font: 10px system-ui, sans-serif; color: var(--cal-muted); }
 .kind-competition { --event-color: #df896c; }
+.kind-pr { --event-color: #f0bf63; }
 .kind-training { --event-color: #94cbb6; }
 .kind-meeting { --event-color: #d7ad50; }
 .kind-group { --event-color: #91c6ab; }
@@ -149,6 +150,63 @@
 .cal-event-compact .cal-event-content { gap: 1px; }
 .home-calendar-profile { min-height: 44px; padding: 6px 12px; border-radius: 8px; color: #e4c47f; background: #191d20; border: 1px solid #665b43; font-size: 13px; }
 .home-profile-bar .home-calendar-profile { margin-left: 8px; }
+
+[data-home-today][hidden] { display: none !important; }
+.home-today-panel {
+  margin: 0 0 16px;
+  padding: 8px;
+  color: #fff3da;
+  background: #171d20;
+  border: 10px solid transparent;
+  border-image: url('/calendar-pixel/frame.png') 13 fill stretch;
+}
+.home-today-panel > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px 12px;
+  padding: 2px 3px 10px;
+  border-bottom: 1px solid #6c5940;
+}
+.home-today-panel h2 {
+  font: 700 clamp(15px, 3.8vw, 22px)/1.3 "GA Calendar Pixel", system-ui, sans-serif;
+  color: #f5d992;
+  margin: 0;
+}
+.home-today-panel > header > span { font-size: 11px; color: #c9bba5; }
+.home-today-list { display: grid; gap: 6px; padding-top: 6px; }
+.home-today-event {
+  display: grid;
+  grid-template-columns: 63px minmax(0, 1fr) 12px;
+  align-items: center;
+  gap: 8px;
+  min-height: 65px;
+  width: 100%;
+  text-align: left;
+  color: #f9f1e4;
+  background: #13191d;
+  border: 1px solid #514939;
+  border-left: 3px solid var(--event-color, #bba475);
+  border-radius: 4px;
+  padding: 6px 9px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.home-today-event:hover, .home-today-event:focus-visible { background: #2b2c2a; border-color: #e6c477; }
+.home-today-event:focus-visible { outline: 2px solid #e6c477; outline-offset: 2px; }
+.home-today-art { position: relative; display: grid; place-items: center; min-height: 50px; }
+.home-today-art img { width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; }
+.home-today-art:has(.home-today-athlete) > img:first-child { justify-self: start; width: 44px; height: 44px; }
+.home-today-art .home-today-athlete { position: absolute; right: -2px; bottom: -3px; width: 35px; height: 35px; filter: drop-shadow(1px 2px #0a0b0c); }
+.home-today-text { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.home-today-text small { font-size: 11px; color: var(--event-color, #dbc397); font-weight: 700; }
+.home-today-text strong { font: 700 14px/1.35 system-ui, sans-serif; }
+.home-today-text > span { color: #c5bcae; font-size: 12px; line-height: 1.3; }
+.home-today-arrow { color: #d3b87a; font-size: 21px; }
+@media (min-width: 780px) {
+  .home-today-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
+}
 @media (min-width: 700px) {
   .cal-shell { padding-inline: 24px; }
   .cal-main-actions > .cal-primary { flex: 1 1 45%; }

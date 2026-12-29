@@ -34,7 +34,16 @@ function notificationId(key) {
   for (const char of key) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619)
   return ID_START + (hash >>> 0) % (ID_END - ID_START)
 }
-export async function clearCalendarReminders() {
+let reminderQueue = Promise.resolve()
+function enqueueReminders(task) {
+  const result = reminderQueue.then(task)
+  reminderQueue = result.catch(() => {})
+  return result
+}
+export function clearCalendarReminders() {
+  return enqueueReminders(clearPendingCalendarReminders)
+}
+async function clearPendingCalendarReminders() {
   if (!Capacitor.isNativePlatform()) return
   try {
     const { notifications } = await LocalNotifications.getPending()
@@ -42,13 +51,17 @@ export async function clearCalendarReminders() {
     if (owned.length) await LocalNotifications.cancel({ notifications: owned.map(n => ({ id: n.id })) })
   } catch { /* No effect on other application notifications. */ }
 }
-export async function syncCalendarReminders(userId, result, requestPermission = false) {
+export function syncCalendarReminders(userId, result, requestPermission = false) {
+  return enqueueReminders(() => applyCalendarReminders(userId, result, requestPermission))
+}
+async function applyCalendarReminders(userId, result, requestPermission) {
   if (!Capacitor.isNativePlatform()) return
+  if (result.enabled === false) { await clearPendingCalendarReminders(); return }
   let permission = await LocalNotifications.checkPermissions()
   if (permission.display !== 'granted' && requestPermission) permission = await LocalNotifications.requestPermissions()
   if (permission.display !== 'granted') return
   const reminders = result.reminders || []
-  await clearCalendarReminders()
+  await clearPendingCalendarReminders()
   const entries = reminders.filter(r => Date.parse(r.at) > Date.now() + 1000).slice(0, 60).map(r => ({
     id: notificationId(userId + ':' + r.key),
     title: r.title, body: r.body, schedule: { at: new Date(r.at) }

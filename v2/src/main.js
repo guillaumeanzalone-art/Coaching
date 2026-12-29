@@ -13,6 +13,7 @@ import './home-web.css'
 import { loadHomeSinglePr, renderHomeProfile } from './home-profile.js'
 import { mountHomeWeb } from './home-web.js'
 import { mountCalendar, maybeBirthOnboarding } from './calendar.js'
+import { mountHomeToday } from './calendar-community.js'
 import { calendarApi, clearCalendarReminders, syncCalendarReminders } from './calendar-api.js'
 import './athlete-sprites.css'
 import './athlete-sprites-motion.css'
@@ -125,9 +126,13 @@ function setAppBackdrop(
 
 let screenGeneration = 0
 let unmountHomeWeb = null
+let unmountHomeToday = null
+let birthPromptUserId = null
 let unmountCutV2 = null
 let unmountCalendar = null
 function clearAppHandlers() {
+  unmountHomeToday?.()
+  unmountHomeToday = null
   unmountCalendar?.()
   unmountCalendar = null
   unmountCutV2?.()
@@ -322,6 +327,7 @@ function renderLogin(
 ) {
   currentUser = null
   currentMember = null
+  birthPromptUserId = null
 
   clearAppHandlers()
 
@@ -663,21 +669,18 @@ function routeAuthenticatedUser() {
     const athleteId =
       resolveAthleteIdFromMember()
 
-    if (!athleteId) {
-      renderNoAthlete()
-      return
-    }
-
-    renderHome()
+    if (!athleteId) renderNoAthlete()
+    else renderHome()
     const generation = screenGeneration
     const userId = currentUser.id
-    void maybeBirthOnboarding(app, userId, () => screenGeneration === generation && currentUser?.id === userId)
-    void refreshCalendarReminders(userId)
+    if (birthPromptUserId !== userId) {
+      birthPromptUserId = userId
+      void maybeBirthOnboarding(app, userId, () => screenGeneration === generation && currentUser?.id === userId)
+    }
     return
   }
 
   renderHome()
-  void refreshCalendarReminders(currentUser.id)
 }
 
 async function refreshCalendarReminders(userId) {
@@ -687,9 +690,9 @@ async function refreshCalendarReminders(userId) {
   } catch { /* Calendar availability must not block coaching. */ }
 }
 
-function openCalendar(initial = 'calendar') {
+function openCalendar(initial = 'calendar', eventKey = null) {
   clearAppHandlers()
-  unmountCalendar = mountCalendar(app, { member: currentMember, user: currentUser, initial, onBack: renderHome })
+  unmountCalendar = mountCalendar(app, { member: currentMember, user: currentUser, initial, eventKey, onBack: renderHome })
 }
 
 
@@ -964,6 +967,7 @@ function renderHome() {
       <header class="home-profile-bar">${renderHomeProfile(currentMember, profileAthlete)}<button class="home-calendar-profile" data-action="calendar-profile" type="button">Profil</button></header>
       <div class="home-profile-summary">
         <article class="home-single-pr" data-home-single-pr aria-live="polite" hidden></article>
+        <div data-home-today aria-live="polite" hidden></div>
         <section class="home-web" data-home-web aria-labelledby="home-web-title"></section>
       </div>
 
@@ -1139,6 +1143,17 @@ function renderHome() {
   `
 
   void loadHomeSinglePr(app.querySelector('[data-home-single-pr]'), profileAthlete, homeAthletes)
+  const calendarUserId = currentUser?.id
+  let lastReminderRefresh = 0
+  const refreshReminders = () => {
+    if (!calendarUserId || currentUser?.id !== calendarUserId || Date.now() - lastReminderRefresh < 30000) return
+    lastReminderRefresh = Date.now()
+    void refreshCalendarReminders(calendarUserId)
+  }
+  unmountHomeToday = mountHomeToday(app.querySelector('[data-home-today]'), {
+    onDetail: key => openCalendar('today-detail', key), onResume: refreshReminders
+  })
+  refreshReminders()
   unmountHomeWeb = mountHomeWeb(app.querySelector('[data-home-web]'), homeAthletes, {
     activeMinutes: import.meta.env.VITE_HOME_WEB_ACTIVE_MINUTES,
   })
