@@ -16,6 +16,23 @@ const visible=d=>d.user_id===who || d.author_id===who || d.visibility==='communi
 const days=()=>state.docs.filter(d=>d.kind==='day' && visible(d))
 const fake={
   roster: async()=>people,
+  tracking:async id=>{
+    if(id!==who && !state.permissions.journal) return null
+    return clone({zone:'Europe/Paris',training:state.training||[],
+      weeks:(state.weeks||[]).filter(w=>w.user_id===id).sort((a,b)=>a.effective.localeCompare(b.effective)).map(w=>({
+        effective:w.effective,planned:w.slots.map(r=>r.entries.length>0),rests:w.slots.map(r=>r.rest)})),
+      days:days().filter(d=>d.user_id===id).map(d=>({day:d.day,logged:d.entries.filter(row=>!row.pending).length,total:d.entries.length,rest:d.rest_day??null}))})
+  },
+  week:async(id,day)=>clone((state.weeks||[]).filter(w=>w.user_id===id && w.effective<=day).sort((a,b)=>b.effective.localeCompare(a.effective))[0]||null),
+  async saveWeek(user_id,effective,slots,revision) {
+    const versions=state.weeks ||= []
+    const ix=versions.findIndex(w=>w.user_id===user_id && w.effective===effective)
+    if((versions[ix]?.revision || null)!==revision) throw Error('Planning modifié.')
+    const w={user_id,effective,slots:clone(slots),revision:(revision||0)+1}
+    if(ix<0) versions.push(w)
+    else versions[ix]=w
+    save();return clone(w)
+  },
   team:async()=>clone({days:days(),weights:state.permissions.weight?state.weights:[],goals:state.goals,permissions:[]}),
   day:async(id,day)=>clone(days().find(d=>d.day===day && d.user_id===id)||null),
   async load(id,actor,day){

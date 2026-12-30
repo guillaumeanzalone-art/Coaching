@@ -4,7 +4,7 @@ import { shift } from './model.mjs'
 async function read(request) {
   const { data,error } = await request
   if (error) {
-    if (error.code==='23505' || error.code==='PGRST116') throw Error('Ce journal a changé. Actualise avant de réessayer.')
+    if (error.code==='23505' || error.code==='PGRST116') throw Error('La version a changé. Actualise avant de réessayer.')
     if (error.code==='42501') throw Error('Cet accès nutrition n’est plus autorisé.')
     throw Error('Synchronisation impossible. Vérifie ta connexion et réessaie.')
   }
@@ -33,6 +33,20 @@ export function dietApi(db = supabase) {
   }
   return {
     invoke,
+    async tracking(userId,ownProfile,time_zone) {
+      // The athlete's zone is shared with the calendar, regardless of coach location.
+      if (ownProfile) {
+        const pref=await read(own('permissions',userId).maybeSingle())
+        if (!pref) {
+          await read(from('permissions').upsert({user_id:userId,time_zone},{onConflict:'user_id',ignoreDuplicates:true}))
+        }
+      }
+      return read(db.rpc('diet_activity',{profile:userId}))
+    },
+    week: (userId,day) => read(own('weeks',userId).lte('effective',day).order('effective',{ascending:false}).limit(1).maybeSingle()),
+    saveWeek: (user_id,effective,slots,revision) => read((revision ?
+      from('weeks').update({slots}).eq('user_id',user_id).eq('effective',effective).eq('revision',revision) :
+      from('weeks').insert({user_id,effective,slots})).select().single()),
     roster: () => read(db.from('app_users').select('user_id,athlete_slug,display_name').eq('role','athlete').order('display_name')),
     day: (id,date) => read(own('documents',id).eq('kind','day').eq('day',date).maybeSingle()),
     async load(userId,actorId,day) {
@@ -53,8 +67,8 @@ export function dietApi(db = supabase) {
     },
     async saveDoc(doc) {
       const {id,revision,title,entries,visibility} = doc
-      if (id) return read(from('documents').update({title,entries,visibility}).eq('id',id).eq('revision',revision).select().single())
-      return read(from('documents').insert({user_id:doc.user_id,author_id:doc.author_id,kind:doc.kind,day:doc.day || null,title,entries,visibility:visibility || 'private'}).select().single())
+      if (id) return read(from('documents').update({title,entries,visibility,rest_day:doc.rest_day}).eq('id',id).eq('revision',revision).select().single())
+      return read(from('documents').insert({user_id:doc.user_id,author_id:doc.author_id,kind:doc.kind,day:doc.day || null,rest_day:doc.rest_day ?? null,title,entries,visibility:visibility || 'private'}).select().single())
     },
     removeDoc: doc => read(from('documents').delete().eq('id',doc.id).eq('revision',doc.revision).select('id').single()),
     saveFood: fields => read(from('foods').upsert(fields,{onConflict:'user_id,food_id'}).select().single()),

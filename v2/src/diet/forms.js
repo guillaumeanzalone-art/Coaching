@@ -43,6 +43,7 @@ export function entryForm(s,row) {
     <div class="dd-author">${icon(food.category,44)}<div><h3>${esc(food.name)}</h3><small>${esc(food.source)} · valeurs pour ${fmt(food.basis)} ${esc(food.unit)}</small></div></div>
     <small>${food.values.map((n,i)=>esc(numberLabels[i])+' '+esc(n==null ? food.labels?.[i] || 'n.d.' : fmt(n,2))).join(' · ')}</small>
     ${food.source==='Open Food Facts'?'<p class="dd-warn">Vérifie le produit, son unité et les macros sur l’emballage avant ajout.</p>':''}
+    ${row.pending ? '<p class="dd-note">La quantité sera appliquée quand tu valideras le repas.</p>':''}
     ${s.draft?.type==='recipe'?'':choose('meal','Repas',s.meals,row.meal)}
     <div class="dd-columns">${numberField('qty','Quantité',row.qty)}${choose('unit','Unité',recipe ? {portion:'Portion'}:units,row.unit)}</div>
     ${recipe?'':`<div data-portion>${numberField('portion','Taille d’une portion ('+food.unit+')',food.portion,false)}</div>
@@ -75,7 +76,7 @@ export function editor(s) {
     <small>${s.mine ? 'Privé par défaut · partage depuis Mes diètes.' : 'Attribution privée à '+esc(s.person.display_name || s.person.athlete_slug)}</small>
     ${summary(draft.entries,goalAt(s.data.goals,s.day,s.owner))}
     <div class="dd-grid">${mealList(draft.entries,true,true,s.meals)}</div>
-    ${submit(s.mine?'Sauvegarder le modèle':'Attribuer ce modèle')}${button('discard','Annuler')}</form>`
+    ${submit(draft.weekIndex!=null?'Garder dans la semaine':s.mine?'Sauvegarder le modèle':'Attribuer ce modèle')}${button('discard','Annuler')}</form>`
 }
 export function assistantForm(s,generate,ai) {
   const goals=goalAt(s.data.goals,s.day,s.owner)

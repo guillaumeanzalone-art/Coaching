@@ -23,6 +23,19 @@ test('Daily Diète · synchronisation PostgreSQL, consentement et accès croisé
   await db.exec(await readFile(new URL(file,defs),'utf8'))
   const names=(await readdir(defs)).find(f=>f.endsWith('_diet_meal_names.sql'))
   await db.exec(await readFile(new URL(names,defs),'utf8'))
+  await db.exec(`
+    alter table public.app_users add column athlete_slug text, add column display_name text;
+    update public.app_users set athlete_slug='qa' where user_id='${a}';
+    create table public.training_sessions_v2(athlete_slug text,status text,completed_at timestamptz);
+    create table public.workout_sessions(athlete_slug text,completed_at timestamptz);
+    create table public.workout_day_status(athlete_slug text,status text,resolved_at timestamptz);
+    grant select on public.training_sessions_v2,public.workout_sessions,public.workout_day_status to authenticated;
+    insert into public.training_sessions_v2 values('qa','completed','2026-03-28 23:45Z'),('qa','in_progress','2026-03-31 08:00Z'),('other','completed','2026-03-20 10:00Z');
+    insert into public.workout_sessions values('qa','2026-03-29 05:00Z');
+    insert into public.workout_day_status values('qa','completed','2026-03-30 22:30Z'),('qa','skipped','2026-03-24 13:20Z');
+  `)
+  const weekly=(await readdir(defs)).find(f=>f.endsWith('_diet_weekly_journal.sql'))
+  await db.exec(await readFile(new URL(weekly,defs),'utf8'))
   const actor=id=>db.exec(`reset role; set role authenticated; set request.jwt.claim.sub='${id}'`)
   const query=async (sql,params=[]) => (await db.query(sql,params)).rows
   const count=async table=>(await query('select count(*)::int as n from public.diet_'+table))[0].n
@@ -96,7 +109,40 @@ test('Daily Diète · synchronisation PostgreSQL, consentement et accès croisé
   await actor(b)
   assert.equal(await count('weights'),0)
   await denied(query('insert into public.diet_permissions(user_id,journal) values ($1,true)',[a]))
+  const stats=async id=>(await query('select public.diet_activity($1) as data',[id]))[0].data
+  await actor(a)
+  const slots=JSON.stringify(Array.from({length:7},(_,i)=>({title:'Jour '+i,rest:i===2,entries:JSON.parse(row)})))
+  const create=(id,offset=0)=>query('insert into public.diet_weeks(user_id,effective,slots) values($1,current_date+$2::int,$3::jsonb) returning revision',[id,offset,slots])
+  assert.equal((await create(a))[0].revision,1)
+  await assert.rejects(create(a,-2),e=>e.code==='22023')
+  await assert.rejects(query("update public.diet_weeks set slots='[]'"),e=>e.code==='23514')
+  const sync=()=>query("update public.diet_weeks set slots=$1::jsonb where revision=1 returning revision",[slots])
+  assert.equal((await sync())[0].revision,2)
+  assert.equal((await sync()).length,0)
+  assert.deepEqual((await stats(a)).training,['2026-03-29','2026-03-31'])
+  assert.equal((await stats(a)).weeks[0].rests[2],true)
+  const pending=JSON.parse(row).map(e=>({...e,pending:true}))
+  await query("insert into public.diet_documents(kind,title,day,entries) values('day','Prévu','2026-12-03',$1::jsonb)",[JSON.stringify(pending)])
+  assert.equal((await stats(a)).days.find(d=>d.day==='2026-12-03').logged,0)
+  await query("update public.diet_documents set entries=$1::jsonb where day='2026-12-03'",[row])
+  assert.equal((await stats(a)).days.find(d=>d.day==='2026-12-03').logged,1)
+  await actor(b)
+  assert.equal(await count('weeks'),0)
+  assert.equal(await stats(a),null)
+  await denied(create(a,2))
+  await actor(coach)
+  assert.equal(await count('weeks'),1)
+  assert.equal((await stats(a)).training.length,2)
+  assert.equal((await sync()).length,0)
+  await denied(create(a,2))
+  await actor(a)
+  await query("update public.diet_permissions set journal=false")
+  await actor(coach)
+  assert.equal(await count('weeks'),0)
+  assert.equal(await stats(a),null)
   await db.exec('reset role; set role anon')
+  await denied(query("select * from public.diet_weeks"))
+  await denied(stats(a))
   await denied(query('select * from public.diet_documents'))
   await db.exec('reset role; set role service_role')
   for(let i=1;i<=9;i++) assert.equal((await query('select public.diet_take_ai_call($1) as ok',[a]))[0].ok, i<=8)

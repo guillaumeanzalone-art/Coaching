@@ -2,6 +2,10 @@
 
 ## GA Coaching · Daily Diète du 29 décembre 2026
 
+### Planning et régularité · 30 décembre 2026
+
+Profils QA fictifs. Chromium tactile 390 × 844 avec données isolées · [Semaine](daily-diet/13-week.png) · [Deux repas cochés sur trois](daily-diet/14-active.png) · [Calendrier](daily-diet/15-month.png) · [Vue du coach autorisé](daily-diet/16-athlete.png). [Journal sous Chrome Android 14](daily-diet/17-android-week.png) sur émulateur API 34 avec entrées tactiles. Les vues Android 10 et 11 du registre ci-dessous sont antérieures au planning.
+
 [Douze captures](daily-diet/) avec données de démonstration isolées. [Menu](daily-diet/01-menu.png) · [Journal](daily-diet/02-journal.png) · [Tendances](daily-diet/03-trends.png) · [Recette](daily-diet/04-recipe.png) · [Import simulé et correction](daily-diet/05-import.png) · [Communauté](daily-diet/06-community.png) · [Suivi coach](daily-diet/08-team.png) · [Modèles](daily-diet/09-models.png).
 
 Les vues 01 à 09 utilisent Chromium avec entrées tactiles. La vue 07 utilise une largeur de 412 px. Les vues [Chrome Android](daily-diet/10-qa-android34.png) et [WebView Capacitor de l’APK debug](daily-diet/11-webview34.png) utilisent l’émulateur API 34. [WebKit](daily-diet/12-webkit.png) est exécuté sous Windows. [Guide et reproduction](../DAILY_DIET.md).

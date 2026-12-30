@@ -1,5 +1,12 @@
 # Historique des modifications
 
+## 30 décembre 2026 · GA Coaching · Journal hebdomadaire
+
+- Un modèle indépendant par jour, copie multi-jours, repos planifié et versions datées. Les jours déjà saisis conservent leurs aliments et leurs quantités.
+- Validation réversible des repas et calcul des apports consommés. Les anciens journaux manuels restent comptés. Les collations à des horaires distincts sont indépendantes.
+- Calendrier, séries nutrition, entraînement et activité, paliers et historique. Le dossier coach respecte le partage du journal. Les séances sont lues en conservant les règles d’accès existantes.
+- Migration Supabase `20261230001846_diet_weekly_journal.sql` appliquée. [Guide](docs/DAILY_DIET.md) et [captures de contrôle](docs/screenshots/daily-diet/). Build et suite Node validés. Parcours des deux rôles sur données isolées.
+
 ## 29 décembre 2026 · GA Coaching · Daily Diète
 
 - Accueil Diète, journal par repas, suivi daté des macronutriments et du poids, recettes, aliments personnels, modèles, préparation depuis un texte et sélection des données à partager. Accès coach, recommandations privées et modèles attribués. CUT conserve son propre suivi.

@@ -71,6 +71,7 @@ export function totals(entries) {
   const values = [0,0,0,0,0]
   const missing = [0,0,0,0,0]
   for (const line of entries) {
+    if (line.pending===true) continue
     const ratio = factor(line)
     line.food.values.forEach((value,i) => {
       if (value === null) missing[i]++
@@ -101,7 +102,7 @@ export function goalAt(rows,day,userId) {
 export function trends(days, goals, weights, through, count, userId) {
   const from = shift(through,1-count)
   const inRange = r => r.day >= from && r.day <= through
-  const logged = days.filter(r => inRange(r) && r.entries.length)
+  const logged = days.filter(r => inRange(r) && r.entries.some(i=>i.pending!==true))
   const actual = logged.map(d => totals(d.entries))
   const targets = logged.map(d => goalAt(goals,d.day,userId))
   const mean = values => values.length ? values.reduce((a,b)=>a+Number(b),0)/values.length : null
@@ -114,7 +115,7 @@ export function trends(days, goals, weights, through, count, userId) {
 export function recentFoods(days) {
   const unique = new Map()
   for (const day of [...days].sort((a,b)=>b.day.localeCompare(a.day))) {
-    for (const row of [...day.entries].reverse()) if (!unique.has(row.food.id)) unique.set(row.food.id,row.food)
+    for (const row of [...day.entries].reverse()) if (!row.pending && !unique.has(row.food.id)) unique.set(row.food.id,row.food)
   }
   return [...unique.values()]
 }

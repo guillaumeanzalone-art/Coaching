@@ -2,6 +2,9 @@
 
 ## GA Coaching · Nutrition · 29 décembre 2026
 
+- **Livré le 30 décembre** — Planning daté, repas cochables, repos, trois séries, calendrier et suivi individuel avec consentement. Migration et activation de la semaine privée vérifiées dans Supabase.
+- **À vérifier** — Deux appareils connectés simultanément avec des profils de recette et reprise après minuit sur iPhone physique. Les repos sans date dans un programme sont à préciser dans le planning.
+
 - **Intégré** — Journal, six repas personnalisables, éditeur et suivi, modèles privés ou publiés, recherche communautaire, attribution et prescriptions du coach. Accès CUT maintenu.
 - **Vérifié** — Calculs et RLS sur PostgreSQL isolé, parcours tactiles Chromium et WebKit, module compilé dans la WebView d’un émulateur Android 14. [Protocole](docs/DAILY_DIET.md).
 - **À vérifier** — Saisie synchronisée entre deux sessions réelles de recette, import OpenAI après configuration du secret, scan en conditions physiques, iPhone et Android réels.

@@ -1,3 +1,6 @@
+import { connectWeek, projectDay } from './weekly-controls.js'
+import { planner, dayProgress } from './regularity.js'
+import { groupKey, applyModel, addLogged, zonedDay, updateLog, progress, plainRows } from './week.mjs'
 import { Capacitor } from '@capacitor/core'
 import { Browser } from '@capacitor/browser'
 import catalog from '../../supabase/functions/diet/ciqual.json'
@@ -59,10 +62,10 @@ export function mountDiet(root, { member,user,onBack,onCut,initialSlug='', api=d
     const tabs=s.coach ? {...homeTabs,team:'Coach HQ'} : homeTabs
     const tab=s.tab
     const person=s.person
-    const zone=tab==='team' ? coachTeam(s) : s.draft ? editor(s) : tab==='journal'?journal(s):tab==='library'?library(s):community(s)
-    main.innerHTML=header(s.draft?'Préparation':'Daily Diète',s.draft?'discard':'back')+`
+    const zone=tab==='team' ? coachTeam(s) : s.draft ? editor(s) : tab==='journal'?journal(s,s.activity?.zone ? dayProgress(s) : ''):s.tab==='week'?planner(s):tab==='library'?library(s):community(s)
+    main.innerHTML=header(s.draft?'Préparation':'Daily Diète',s.draft?'discard':s.tab==='week'?'cancel-week':'back')+`
       <p data-status role="status" ${message?'':'hidden'}>${esc(message)}</p>
-      ${s.draft?'':`<nav class="dd-tabs" aria-label="Daily Diète">${Object.entries(tabs).map(([id,name])=>`<button type="button" data-diet="tab" data-value="${id}" aria-pressed="${id===tab}">${name}</button>`).join('')}</nav>`}
+      ${s.draft || s.tab==='week'?'':`<nav class="dd-tabs" aria-label="Daily Diète">${Object.entries(tabs).map(([id,name])=>`<button type="button" data-diet="tab" data-value="${id}" aria-pressed="${id===tab}">${name}</button>`).join('')}</nav>`}
       ${!s.mine && tab!=='team' && tab!=='community' ? `<div class="dd-panel dd-author">${athleteSpriteHtml(person.athlete_slug)}<div><small>Suivi du coach</small><b>${esc(person.display_name || person.athlete_slug)}</b></div>${s.draft?'':button('self','Mon espace')}</div>` : ''}
       ${zone}
       <footer class="dd-foot"><p>Journal de suivi · Repères personnels, sans diagnostic ni prescription médicale. Les jours non saisis sont exclus des moyennes.</p>
@@ -92,11 +95,15 @@ export function mountDiet(root, { member,user,onBack,onCut,initialSlug='', api=d
       s.mine=s.owner===uid
       s.person=s.people.find(p=>p.user_id===s.owner)
       if (!s.mine && !s.person) throw Error('Profil non disponible.')
+      s.profile=null
       if (s.tab==='team') {
         s.team=await api.team(s.people.map(p=>p.user_id),s.day)
         s.team.days=s.team.days.filter(safeDoc)
       } else {
+        await cycle.tracking()
+        if (!live() || ticket!==loading) return
         const d=await api.load(s.owner,uid,s.day)
+        if (!live() || ticket!==loading) return
         if (d.doc && !safeDoc(d.doc)) throw Error('Cette journée contient une fiche invalide. Écriture suspendue pour préserver le journal.')
         d.days=d.days.filter(safeDoc)
         d.templates=d.templates.filter(safeDoc)
@@ -104,6 +111,8 @@ export function mountDiet(root, { member,user,onBack,onCut,initialSlug='', api=d
           const name=d.names?.[id]
           return [id,s.mine && typeof name==='string' && name.trim() ? name.trim().slice(0,32) : label]
         }))
+        await cycle.enrich(d)
+        if (!live() || ticket!==loading) return
         s.data=d
         rebuildIndex()
         if (s.tab==='community') {
@@ -127,17 +136,27 @@ export function mountDiet(root, { member,user,onBack,onCut,initialSlug='', api=d
   const byId = id => [...s.data.templates,...s.data.days].find(d=>d.id===id)
   const personal = id => s.data.foods.find(r=>r.food_id===id)
   const target = () => goalAt(s.data.goals,s.day,s.owner)
-  async function saveDay(rows,day=s.day,base=s.data.doc) {
+  async function saveDay(rows,day=s.day,base=s.data.doc,extras={}) {
     if (!s.mine) throw Error('Seul le titulaire peut écrire dans son journal.')
     if (rows.length>250) throw Error('Maximum de 250 aliments par jour.')
     if (base?.visibility && base.visibility!=='private' && !confirm('Cette journée est partagée. Mettre à jour son contenu visible ?')) return
-    const synced=await api.saveDoc(base ? {...base,entries:rows} : {kind:'day',day,title:'Journal du '+dateLabel(day),entries:rows,user_id:uid,author_id:uid})
+    const source=base?.id ? base : {kind:'day',day,title:'Journal du '+dateLabel(day),user_id:uid,author_id:uid}
+    const frozenRest=base?.id ? base.rest_day : (day===s.day && s.slot ? s.slot.rest : null)
+    const synced=await api.saveDoc({...source,rest_day:frozenRest,...extras,entries:rows})
     const changed = s.day!==day
+    s.pinned=day!==s.today
     s.day=day; s.tab='journal'; s.draft=null
-    if (changed || !base) return load('Journal synchronisé.')
+    if (changed) return load('Journal synchronisé.')
+    const previous=s.records
+    if (!live()) return
     s.data.doc=synced
-    s.data.days=s.data.days.map(d=>d.id===synced.id?synced:d)
-    draw('Journal synchronisé.')
+    s.data.days=[synced,...s.data.days.filter(d=>d.id!==synced.id)]
+    s.activity=updateLog(s.activity,synced)
+    s.records=progress(s.activity,s.today)
+    const reward=Object.keys(s.records).some(key=>s.records[key].current>previous[key].current)
+    const focus=main.querySelector('[data-diet="check-meal"]:focus')?.dataset.value
+    draw(reward?'Journée renseignée · série mise à jour.':'Journal synchronisé.')
+    if (focus) main.querySelector('[data-diet="check-meal"][data-value="'+CSS.escape(focus)+'"]')?.focus({preventScroll:true})
   }
   async function saveModel(name,rows,original=null,owner=s.owner) {
     if (!name.trim() || !rows.length) throw Error('Donne un nom au modèle et ajoute des aliments.')
@@ -148,6 +167,7 @@ export function mountDiet(root, { member,user,onBack,onCut,initialSlug='', api=d
   }
   async function writeEntries(rows) {
     if (s.draft) { s.draft.entries=rows; draw() }
+    else if (s.day>s.today) await saveDay(rows.map(i=>({...i,pending:true})))
     else await saveDay(rows)
   }
   function showResults(list) {
@@ -257,19 +277,23 @@ export function mountDiet(root, { member,user,onBack,onCut,initialSlug='', api=d
   }
   async function handle(action,v,el) {
     const idx=Number(v)
+    if (['week','set-slot','repeat-slot','adapt-slot','rest-slot','clear-slot','import-week','save-week','cancel-week','history','calendar','month','calendar-day','check-meal','keep-logged','rest-date','refresh-plan'].includes(action)) return cycle.action(action,v)
     const doc=byId(v)
     const item=s.publications.find(d=>d.id===v)
     switch(action) {
       case 'home': return onBack()
       case 'cut': return onCut()
       case 'back': s.tab='journal';s.owner=uid;return menu()
-      case 'daily': s.tab='journal';return load()
+      case 'daily': s.tab='journal';s.pinned=false;return load()
+      case 'refresh-day': return load()
       case 'reload': return load()
       case 'close': return close()
-      case 'tab': s.tab=v;return load()
+      case 'tab':
+        if(s.tab==='week' && s.week?.changed && !confirm('Quitter la semaine sans enregistrer le brouillon ?')) return
+        s.tab=v;return load()
       case 'athlete': s.owner=v;s.tab='journal';return load()
       case 'self': s.owner=uid;s.tab='journal';return load()
-      case 'prev': case 'next': case 'today': s.day=action==='today'? localDay():shift(s.day,action==='next'?1:-1);return load()
+      case 'prev': case 'next': case 'today': return cycle.select(action==='today'?s.today:shift(s.day,action==='next'?1:-1))
       case 'goals': return modal('Objectifs nutritionnels',goalForm(s))
       case 'trends': case 'period': return modal('Tendances',trendsView(s,idx||7))
       case 'labels': return modal('Mes repas',`<form data-diet-form="labels">
@@ -277,16 +301,22 @@ export function mountDiet(root, { member,user,onBack,onCut,initialSlug='', api=d
         <div class="dd-columns">${Object.entries(meals).map(([key,label])=>field(key,label,s.meals[key],'maxlength="32" required')).join('')}</div>
         ${submit('Enregistrer les noms')}</form>`)
       case 'permissions': return modal('Confidentialité',`<form data-diet-form="permissions">
-        <label class="dd-check"><input name="journal" type="checkbox"${checked(s.data.permissions.journal)}> Autoriser le coach à consulter tous mes journaux et mes objectifs personnels</label>
+        <label class="dd-check"><input name="journal" type="checkbox"${checked(s.data.permissions.journal)}> Autoriser le coach à consulter mes journaux, mon planning, mes séries, mes dates de séance et mes objectifs</label>
         <label class="dd-check"><input name="weight" type="checkbox"${checked(s.data.permissions.weight)}> Autoriser mon coach à voir mon historique de poids</label>
+        <label>Fuseau du calendrier<select name="time_zone">${options(Object.fromEntries([...new Set([s.zone,Intl.DateTimeFormat().resolvedOptions().timeZone,'Europe/Paris',...(Intl.supportedValuesOf?.('timeZone')||[])])].filter(Boolean).map(zone=>[zone,zone])),s.zone)}</select></label>
+        <small>Les séances suivent ce fuseau. Les dates de tes journaux restent fixes.</small>
         <p>Tu peux retirer chaque autorisation ici. Les journées partagées individuellement restent visibles selon leur propre réglage.</p>${submit('Mettre à jour les accès')}</form>`)
       case 'weight': return modal('Pesée du jour',`<form data-diet-form="weight">${numberField('kg','Poids (kg)',s.data.weights.find(w=>w.day===s.day)?.kg)}<small>${esc(dateLabel(s.day))} · Indépendant de CUT et des programmes.</small>${submit('Enregistrer la pesée')}</form>`)
-      case 'add': s.matchIndex=null;s.meal=v;s.edit=-1;s.inPantry=false;return openSearch()
-      case 'edit': s.edit=idx;s.row=entries()[idx];s.meal=s.row.meal;s.matchIndex=null;return showEntry()
+      case 'add': s.matchIndex=null;[s.meal,s.slotTime]=v.split('@');s.edit=-1;s.inPantry=false;return openSearch()
+      case 'edit': s.edit=idx;s.row=entries()[idx];[s.meal,s.slotTime]=groupKey(s.row).split('@');s.matchIndex=null;return showEntry()
       case 'remove-entry': return writeEntries(entries().filter((_,i)=>i!==idx))
-      case 'copy-meal': return modal('Dupliquer le repas',`<form data-diet-form="copy-meal"><input type="hidden" name="from" value="${esc(v)}"><label>Repas cible<select name="dest">${options(s.meals,v)}</select></label><small>Les aliments seront ajoutés aux entrées existantes.</small>${submit('Dupliquer le repas')}</form>`)
+      case 'copy-meal': return modal('Dupliquer le repas',`<form data-diet-form="copy-meal"><input type="hidden" name="from" value="${esc(v)}"><label>Repas cible<select name="dest">${options(s.meals,v.split('@')[0])}</select></label><small>Les aliments seront ajoutés aux entrées existantes.</small>${submit('Dupliquer le repas')}</form>`)
       case 'duplicate': case 'copy-day': return modal('Copier une journée',copyForm(action==='duplicate'?s.day:shift(s.day,-1)))
       case 'delete-day': case 'delete-model':
+        if (action==='delete-day' && s.data.doc?.virtual) {
+          if (confirm('Masquer le planning pour cette date ?')) return saveDay([])
+          return
+        }
         if (confirm('Supprimer ce document, son partage et ses commentaires ?')) { await api.removeDoc(action==='delete-day'?s.data.doc:doc);return load('Suppression enregistrée.') }
         return
       case 'add-import': s.draft.lines.push({query:'À associer',meal:'snack',unit:'g',quantity:null,food:null});draw();return
@@ -321,7 +351,7 @@ export function mountDiet(root, { member,user,onBack,onCut,initialSlug='', api=d
         return
       }
       case 'new-template': return draft('template')
-      case 'as-template': return draft('template',{title:'Modèle du '+dateLabel(s.day),entries:structuredClone(entries())})
+      case 'as-template': return draft('template',{title:'Modèle du '+dateLabel(s.day),entries:structuredClone(plainRows(entries()))})
       case 'edit-model': return draft('template',{id:doc.id,original:doc,title:doc.title,entries:structuredClone(doc.entries)})
       case 'clone-model': return draft('template',{entries:structuredClone(doc.entries),title:('Copie · '+doc.title).slice(0,120)})
       case 'assign-model': {
@@ -373,9 +403,17 @@ export function mountDiet(root, { member,user,onBack,onCut,initialSlug='', api=d
     s.data.foods=[result,...s.data.foods.filter(f=>f.food_id!==food.id)]
     rebuildIndex()
   }
-  async function append(rows,day) {
-    const dest=day===s.day?s.data.doc:await api.day(uid,day)
-    await saveDay(mergeEntries(dest?.entries || [],rows),day,dest)
+  async function append(rows,day,model=false) {
+    let dest=s.data.doc
+    if(day!==s.day) {
+      const [stored,plan]=await Promise.all([api.day(uid,day),api.week(uid,day)])
+      dest=projectDay(s,day,stored,plan).doc
+    }
+    const selected=plainRows(rows)
+    const combined=(model?applyModel:addLogged)(dest?.entries||[],selected)
+    if (combined===dest?.entries) throw Error('Ces aliments sont déjà enregistrés pour cette journée.')
+    if(day>s.today) combined.forEach(i=>i.pending=true)
+    await saveDay(combined,day,dest)
   }
   async function send(form,submitter) {
     const fd=new FormData(form)
@@ -384,8 +422,10 @@ export function mountDiet(root, { member,user,onBack,onCut,initialSlug='', api=d
     switch (form.dataset.dietForm) {
       case 'entry': {
         const line=entryFromForm(form,s.row)
+        if (s.slotTime && line.meal===s.meal) line.slotTime=s.slotTime
         const rows=[...entries()]
-        if (s.edit>=0) rows[s.edit]=line
+        if (s.edit>=0) rows[s.edit]=s.draft ? line : {...line,pending:!!rows[s.edit].pending}
+        else if (!s.draft) return saveDay(s.day>s.today ? [...rows,{...line,pending:true}] : addLogged(rows,[line]))
         else rows.push(line)
         return writeEntries(rows)
       }
@@ -399,17 +439,18 @@ export function mountDiet(root, { member,user,onBack,onCut,initialSlug='', api=d
         return s.inPantry ? showPantry():chooseFood(f)
       }
       case 'copy-meal': {
-        const more=entries().filter(i=>i.meal===get('from')).map(i=>({...i,meal:get('dest')}))
-        return writeEntries(mergeEntries(entries(),more))
+        const more=entries().filter(i=>groupKey(i)===get('from')).map(({slotTime,...i})=>({...i,meal:get('dest')}))
+        return writeEntries(s.draft?mergeEntries(entries(),more):addLogged(entries(),more))
       }
       case 'copy': {
-        const source=get('from')===s.day?s.data.doc:await api.day(uid,get('from'))
+        const from=get('from')
+        const source=from===s.day?s.data.doc:projectDay(s,from,await api.day(uid,from),await api.week(uid,from)).doc
         if (!source) throw Error('Aucun repas à cette date.')
         return append(source.entries.filter(i=>!get('meal') || i.meal===get('meal')),get('to'))
       }
       case 'apply': {
         const doc=byId(get('source')) || s.publications.find(d=>d.id===get('source'))
-        return append(doc.entries,get('date'))
+        return append(doc.entries,get('date'),true)
       }
       case 'goals': {
         const values={user_id:s.owner,author_id:uid,effective:get('effective')}
@@ -427,10 +468,11 @@ export function mountDiet(root, { member,user,onBack,onCut,initialSlug='', api=d
         await api.labels({user_id:uid,names})
         return load('Repas personnalisés.')
       }
-      case 'permissions': await api.permissions({user_id:uid,journal:fd.has('journal'),weight:fd.has('weight')});return load('Autorisations mises à jour.')
+      case 'permissions': await api.permissions({user_id:uid,time_zone:get('time_zone'),journal:fd.has('journal'),weight:fd.has('weight')});return load('Autorisations mises à jour.')
       case 'comment': await api.comment({document_id:s.data.doc.id,coach_id:uid,body:get('body')});return load('Recommandation envoyée.')
       case 'share': {
         const doc=byId(get('id'))
+        if(doc.entries.some(r=>r.pending) && get('visibility')!=='private' && !confirm('Les repas prévus seront également visibles. Confirmer le partage ?')) return
         await api.saveDoc({...doc,visibility:get('visibility')})
         return load('Visibilité enregistrée.')
       }
@@ -450,7 +492,10 @@ export function mountDiet(root, { member,user,onBack,onCut,initialSlug='', api=d
         if (!s.coach || !source || source.kind!=='template' || recipient===source.user_id || !s.people.some(p=>p.user_id===recipient)) throw Error('Vérifie le modèle et le destinataire.')
         return saveModel(source.title,source.entries,null,recipient)
       }
-      case 'template': return saveModel(get('title'),s.draft.entries,s.draft.original)
+      case 'slot': case 'repeat': case 'rest-date': return cycle.form(form,fd)
+      case 'template':
+        if (s.draft.weekIndex!=null) return cycle.editSlot(get('title'),s.draft.entries)
+        return saveModel(get('title'),s.draft.entries,s.draft.original)
       case 'assistant': {
         const generate=get('mode')==='generate'
         const text=get('text')
@@ -526,7 +571,8 @@ export function mountDiet(root, { member,user,onBack,onCut,initialSlug='', api=d
   }
   function change(e) {
     const el=e.target
-    if (el.matches('[data-day]') && el.value) void run(()=>{s.day=el.value;return load()})
+    if (el.matches('[data-day]') && el.value) void run(()=>cycle.select(el.value))
+    if (el.matches('[data-effective]') && el.value) void run(()=>cycle.effective(el.value))
     if (el.matches('[data-photo]') && el.files[0]) void run(async ()=>{
       const {scanBarcode}=await import('./scan.js')
       const code=await scanBarcode(el.files[0])
@@ -538,6 +584,17 @@ export function mountDiet(root, { member,user,onBack,onCut,initialSlug='', api=d
     e.preventDefault()
     void run(()=>send(e.target,e.submitter))
   }
+  const cycle=connectWeek(s,{api,load,draw,modal,close,draft,saveDay})
+  function refreshClock(event) {
+    if (!live() || !s.today || busy || s.tab!=='journal' || s.draft || main.querySelector('dialog[open]') || document.hidden) return
+    const now=zonedDay(s.zone)
+    if (now===s.today && !(event?.type==='visibilitychange' || event?.persisted)) return
+    if (!s.pinned) s.day=now
+    void run(load)
+  }
+  const clock=setInterval(refreshClock,15000)
+  document.addEventListener('visibilitychange',refreshClock)
+  window.addEventListener('pageshow',refreshClock)
   main.addEventListener('click',click)
   main.addEventListener('input',input)
   main.addEventListener('change',change)
@@ -545,6 +602,9 @@ export function mountDiet(root, { member,user,onBack,onCut,initialSlug='', api=d
   if (coach && initialSlug) { s.tab=initialSlug==='team'?'team':'journal';void run(load) }
   else menu()
   return () => {
+    clearInterval(clock)
+    document.removeEventListener('visibilitychange',refreshClock)
+    window.removeEventListener('pageshow',refreshClock)
     active=false;loading++;close()
     main.removeEventListener('click',click)
     main.removeEventListener('input',input)
