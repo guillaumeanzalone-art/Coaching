@@ -4,6 +4,9 @@ Référence de développement · `develop/valebrume`. Cette branche réunit le l
 
 ## Application GA Coaching
 
+**Daily Diète · Fiabilité nutritionnelle.** [Méthode](docs/DAILY_DIET.md) · migration `20261230015757_diet_ciqual_fibers.sql` et fonction diet v4 appliquées. Vérifié sur Supabase par agrégats et accès authentifié en lecture. Les sept modèles concordent avec le planning. Les mesures absentes, seuils et traces restent signalés. Données de test isolées pour les écritures. Build web, 510 tests Node et parcours Chromium/WebKit validés. À vérifier sur téléphone physique après livraison du client.
+
+
 **Daily Diète · 30 décembre 2026.** [Guide et règles du journal](docs/DAILY_DIET.md). Planning daté, repas prévus puis consommés, séries et calendrier intégrés. Supabase · migration `20261230001846_diet_weekly_journal.sql` appliquée, RLS sur les semaines et agrégat de suivi soumis au consentement. Vérifiés à distance en lecture sous rôle authentifié, la semaine de sept jours, l’absence de consommations créées par la migration, la lecture des dates de séance et le refus inter-athlètes. Écritures testées dans PostgreSQL isolé. Build web, 503 tests Node, parcours Chromium, WebKit et Chrome sur émulateur Android 14 réussis. À vérifier sur iPhone et avec deux clients authentifiés synchronisés. Aucun envoi en boutique.
 
 **Daily Diète · Documents associés.** Dans Mes diètes, les modèles privés avec une référence de source affichent un raccourci vers le document GA Coaching complet. Vérifié sur Chromium et WebKit avec une semaine de recette isolée. L’ouverture conserve les consommations. Le contrôle par ligne de Supabase a été vérifié en lecture pour le titulaire et pour un compte tiers. [Parcours](docs/DAILY_DIET.md).

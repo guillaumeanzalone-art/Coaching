@@ -1,5 +1,12 @@
 # Historique des modifications
 
+## 30 décembre 2026 · Daily Diète · Complétude nutritionnelle
+
+- Complément ciblé des fibres à partir de références Ciqual 2025 et correction des lectures de codes-barres. Vrais zéros, traces, seuils et champs vides distincts. Aucune modification des quantités, des validations ni des quatre autres nutriments par la migration.
+- Valeurs par portion et par 100 g ou ml, recettes partielles, correction facultative d’après l’étiquette. Aperçu et journal recalculés sans cumul des arrondis. Détail tactile des données incomplètes et macros affichées sur 100 % lorsque la répartition peut être calculée.
+- [Méthode et migration](docs/DAILY_DIET.md) · [Contrôles visuels](docs/screenshots/daily-diet/). Tests de réexécution PostgreSQL, Chromium et WebKit.
+
+
 ## 30 décembre 2026 · GA Coaching · Journal hebdomadaire
 
 - Un modèle indépendant par jour, copie multi-jours, repos planifié et versions datées. Les jours déjà saisis conservent leurs aliments et leurs quantités.

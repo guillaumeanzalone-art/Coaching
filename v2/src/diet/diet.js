@@ -1,3 +1,4 @@
+import { withLabel } from './nutrition.mjs'
 import { connectWeek, projectDay } from './weekly-controls.js'
 import { planner, dayProgress } from './regularity.js'
 import { groupKey, applyModel, addLogged, zonedDay, updateLog, progress, plainRows } from './week.mjs'
@@ -194,7 +195,7 @@ export function mountDiet(root, { member,user,onBack,onCut,initialSlug='', api=d
     if (s.matchIndex!=null) {
       const row=s.draft.lines[s.matchIndex]
       Object.assign(row,{food,portion:food.portion||null,density:food.density||null,warning:'Vérifie la nouvelle correspondance.'})
-      if (food.unit==='portion') row.unit='portion'
+      if (food.unit==='portion' && (!food.portion || row.unit!==food.portionUnit)) row.unit='portion'
       s.matchIndex=null;draw();return
     }
     s.row={food,qty:food.basis,unit:food.unit,meal:s.meal}
@@ -227,14 +228,23 @@ export function mountDiet(root, { member,user,onBack,onCut,initialSlug='', api=d
       row.meal=val('meal');row.unit=val('unit');row.quantity=val('quantity') ? Number(val('quantity')):null
       for (const k of ['density','portion']) if (val(k)!=null) row[k]=val(k)?Number(val(k)):null
       const info=card.querySelector('[data-row-totals]')
-      try { info.textContent=macros(totals(previewEntries([row]))) }
-      catch (e) { info.textContent=e.message.replace(/^Ligne 1 · /,'') }
+      const fiberInput=card.querySelector('[name="fiberLabel"]')
+      fiberInput?.setCustomValidity('')
+      try {
+        if (row.food && fiberInput) row.food=withLabel(row.food,fiberInput.value)
+        info.textContent=macros(totals(previewEntries([row])))
+      }
+      catch (e) {
+        info.textContent=e.message.replace(/^Ligne 1 · /,'')
+        if (fiberInput && e.message.includes('fibres')) fiberInput.setCustomValidity(e.message)
+      }
     }
   }
   function updateReview() {
     const box=main.querySelector('[data-draft-total]')
     if (!box) return
     reviewLines()
+    if (main.querySelector('[data-diet-form="review"] :invalid[name="fiberLabel"]')) {box.textContent='Vérifie les fibres sur l’étiquette.';return}
     try { box.innerHTML=summary(previewEntries(s.draft.lines),target()) }
     catch(e) { box.textContent=e.message }
   }
@@ -434,6 +444,10 @@ export function mountDiet(root, { member,user,onBack,onCut,initialSlug='', api=d
         const unit=get('unit')
         const f={id:s.manual?.id || 'my:'+idFor(),name:get('name'),values,unit,basis:unit==='portion'?1:100,
           source:'Personnel', category:unit==='ml'?'drink':'dish',portion:n('portion')}
+        if (unit==='portion' && ['g','ml'].includes(get('portionUnit'))) {
+          f.portionUnit=get('portionUnit')
+          positive(f.portion,'Taille de la portion')
+        }
         if (!f.name || !validFood(f) || f.values.slice(0,4).includes(null) || f.portion!=null && f.portion<=0) throw Error('Vérifie les valeurs de la fiche.')
         await saveFood(f)
         return s.inPantry ? showPantry():chooseFood(f)
@@ -556,6 +570,7 @@ export function mountDiet(root, { member,user,onBack,onCut,initialSlug='', api=d
     const form=el.closest('form')
     if (el.matches('[data-query]')) { s.term=el.value; if (s.source==='online') s.source='catalog';searchLocal() }
     if (form?.dataset.dietForm==='entry') updateEntry(form)
+    if (form?.dataset.dietForm==='food') form.querySelector('[data-portion-unit]').hidden=form.elements.unit.value!=='portion'
     if (form?.dataset.dietForm==='recipe') {
       preserveDraft(form)
       if (el.name==='servings') {

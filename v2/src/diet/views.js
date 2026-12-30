@@ -1,3 +1,4 @@
+import { roundedShares, fiberSource } from './nutrition.mjs'
 import { groups, consumed } from './week.mjs'
 import { meals, nutrients, goalKeys, fmt, visibility, dateLabel, localDay, shift, totals, splitMacros, trends, goalAt } from './model.mjs'
 import { athleteSpriteHtml } from '../athlete-sprites.js'
@@ -11,27 +12,53 @@ export const field = (name,label,value='',attrs='') => `<label>${label}<input na
 export const numberField = (name,label,value,required=true) => field(name,label,value,'type="number" step="any" min="0" inputmode="decimal" '+(required?'required':''))
 export const title = (label,id) => `<h2>${icon(id)}${esc(label)}</h2>`
 export const submit = label => `<button type="submit" class="dd-btn dd-main">${label}</button>`
-export const macros = ({values,missing}) => values.map((n,i)=>(missing[i]?'≈ ':'')+fmt(n,i===0 ? 0:1)+(i===0?' kcal': ['',' P',' G',' L',' fibres'][i])).join(' · ')
+// Only round for display. A lower bound must not be rounded upwards.
+function amount(n,index,partial,suffix='') {
+  if (!partial) return fmt(n,n>0 && n<0.1 ? 3 : index===0 ? 0 : 1)+suffix
+  if (n===0) return 'Non renseigné'
+  const scale=index===0 ? 1 : 10
+  // Trim only machine precision before taking a conservative display bound.
+  const floor=power=>Math.floor(Number((n*power).toPrecision(14)))/power
+  const lower=floor(scale)||floor(1000)
+  return lower ? 'Au moins '+fmt(lower,3)+suffix : 'Quantité partielle'
+}
+export const macros = ({values,missing}) => values.map((n,i)=>amount(n,i,missing[i],i===0?' kcal':' g')+['',' P',' G',' L',' fibres'][i]).join(' · ')
+
 const goalNames = Object.values(nutrients)
 const unitName = k => k==='kcal' ? ' kcal':' g'
+function explainMissing(details) {
+  if (!details.length) return ''
+  return `<details class="dd-incomplete">
+    <summary><span aria-hidden="true">i</span>Données nutritionnelles incomplètes</summary>
+    <ul>${details.map(({food,issues,qty,unit})=>`<li><b>${esc(food.name)}</b> · ${fmt(qty,2)} ${esc(unit)}
+      <small>${issues.map(item=>{
+        const state=item.kind==='trace'?'traces':item.kind==='limit'?'&lt; '+fmt(item.limit,5)+(item.index?' g':' kcal')+' pour '+food.basis+' '+esc(food.unit):item.kind==='partial'?'recette partielle':'valeur inconnue'
+        return esc(goalNames[item.index])+' · '+state
+      }).join(' · ')}</small></li>`).join('')}</ul>
+    <small>Le total inclut les valeurs connues. Dans « Modifier », tu peux compléter les fibres à partir de l’étiquette.</small>
+  </details>`
+}
 export function summary(entries,goal) {
-  const { values,missing }=totals(entries)
-  const percentages=splitMacros(values)
+  const { values,missing,details }=totals(entries)
+  const forecast=entries.length>0 && entries.every(e=>e.pending) ? totals(entries.map(e=>({...e,pending:false}))) : null
+  const percentages=missing.slice(1,4).some(Boolean) ? null : splitMacros(values)
+  const shares=percentages && roundedShares(percentages)
   return `<section class="dd-dashboard">
-    <div class="dd-power"><span>${icon('energy',42)}<strong>${missing[0]?'≈ ':''}${fmt(values[0],0)}</strong> kcal</span><small>${goal ? 'Objectif '+fmt(goal.kcal,0)+' kcal' : 'Objectifs à définir'}</small></div>
+    <div class="dd-power"><span>${icon('energy',42)}<strong>${amount(values[0],0,missing[0])}</strong> kcal</span><small>${goal ? 'Objectif '+fmt(goal.kcal,0)+' kcal' : 'Objectifs à définir'}</small></div>
     <div class="dd-bars">${goalKeys.slice(1).map((key,j)=>{
       const index=j+1, current=values[index], target=goal?.[key]
-      return `<div class="dd-meter"><div>${icon(Object.keys(nutrients)[index],26)}<span>${goalNames[index]}</span><b>${missing[index]?'≈ ':''}${fmt(current)}${target!=null?' / '+fmt(target):''} g</b></div>
+      return `<div class="dd-meter"><div>${icon(Object.keys(nutrients)[index],26)}<span>${goalNames[index]}</span><b>${missing[index] ? amount(current,index,true,' g')+(target!=null?`<small>Objectif ${fmt(target)} g</small>`:'') : fmt(current,current>0 && current<0.1?3:1)+(target!=null?' / '+fmt(target):'')+' g'}</b></div>
         ${target>0?`<progress value="${Math.min(current,Number(target))}" max="${Number(target)}" aria-label="${goalNames[index]}"></progress>`:''}</div>`
     }).join('')}</div>
     ${goal?.kcal ? `<progress class="dd-energy" aria-label="Objectif énergétique" value="${Math.min(values[0],Number(goal.kcal))}" max="${Number(goal.kcal)}"></progress>` : ''}
-    ${values[1]+values[2]+values[3]>0 ? `<div class="dd-split" aria-label="Répartition des macronutriments">${percentages.map((v,i)=>`<span style="flex:${v}"></span>`).join('')}</div><small>Part énergétique estimée · ${percentages.map((v,i)=>['P','G','L'][i]+' '+fmt(v,0)+' %').join(' · ')}</small>` : ''}
-    ${missing.some(Boolean)?`<p class="dd-warn">Total partiel · ${missing.flatMap((n,i)=>n?[goalNames[i]+' ('+n+')']:[]).join(', ')} non chiffrés. Traces et seuils ne valent pas zéro.</p>`:''}
+    ${percentages && values[1]+values[2]+values[3]>0 ? `<div class="dd-split" aria-label="Répartition des macronutriments">${percentages.map((v,i)=>`<span style="flex:${v}"></span>`).join('')}</div><small>Répartition énergétique P/G/L · ${shares.map((v,i)=>['P','G','L'][i]+' '+fmt(v,0)+' %').join(' · ')}</small>` : ''}
+    ${forecast ? '<small>Menu prévu · '+macros(forecast)+'</small>' : ''}
+    ${explainMissing(forecast?.details || details)}
   </section>`
 }
 export function lineView(row,i,editable=true) {
   const f=row.food
-  return `<div class="dd-line">${icon(f.category,34)}<div><strong>${esc(f.name)}</strong><small>${fmt(row.qty,2)} ${esc(row.unit)} · ${esc(f.source)}</small><small>${row.pending?'Prévu · '+macros(totals([{...row,pending:false}])):macros(totals([row]))}</small></div>
+  return `<div class="dd-line">${icon(f.category,34)}<div><strong>${esc(f.name)}</strong><small>${fmt(row.qty,2)} ${esc(row.unit)} · ${esc(f.source)}</small>${fiberSource(f)?`<small>Fibres · ${esc(fiberSource(f))}</small>`:''}<small>${row.pending?'Prévu · '+macros(totals([{...row,pending:false}])):macros(totals([row]))}</small></div>
     ${editable ? button('edit','Modifier',i,'dd-small') : ''}</div>`
 }
 export function mealList(entries,editable=true,all=true,labels=meals,journal=false,canLog=true) {
@@ -55,7 +82,7 @@ export function mealList(entries,editable=true,all=true,labels=meals,journal=fal
       <span aria-hidden="true">${done?'✓':logged.length?'–':''}</span>${status}</button>` : ''
     return `<article class="dd-panel dd-meal${done && journal?' dd-checked':''}"><div class="dd-row">
       <h3>${icon(meal,34)}${esc(label)}${time?' · '+esc(time):''}</h3>
-      <span>${kcal.missing[0]?'≈ ':''}${fmt(kcal.values[0],0)}${journal && logged.length<lines.length?' / '+fmt(planned.values[0],0):''} kcal</span></div>
+      <span>${amount(kcal.values[0],0,kcal.missing[0])}${journal && logged.length<lines.length?' / '+fmt(planned.values[0],0):''} kcal</span></div>
       ${check}
       ${rows.map(x=>lineView(x.entry,x.index,editable)).join('')}
       ${editable ? `<div class="dd-tools">${button('add','+ Aliment',key,'dd-gold')}${rows.length?button('copy-meal','Dupliquer',key):''}

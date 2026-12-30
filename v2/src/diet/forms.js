@@ -1,3 +1,4 @@
+import { completeFood, fiberSource, withLabel } from './nutrition.mjs'
 import { categories, meals, nutrients, goalKeys, fmt, dateLabel, totals, makeEntry, goalAt } from './model.mjs'
 import { esc, icon, button, options, field, numberField, title, submit, macros, mealList, summary, lineView } from './views.js'
 
@@ -17,8 +18,11 @@ export function foodForm(food) {
   return `<form data-diet-form="food">${field('name','Nom de l’aliment',food?.name,'maxlength="150" required')}
     ${choose('unit','Valeurs pour', {g:'100 g',ml:'100 ml',portion:'Une portion'},food?.unit || 'g')}
     <div class="dd-columns">${Object.keys(nutrients).map((key,i)=> numberField(key,numberLabels[i]+(i?' (g)':' (kcal)'),food?.values[i],i!==4)).join('')}</div>
-    ${numberField('portion','Une portion en g ou ml (facultatif)',food?.portion,false)}
-    <small>Aliment personnel · recopie les valeurs de l’étiquette. Les fibres inconnues peuvent rester vides.</small>
+    ${numberField('portion','Taille d’une portion dans l’unité de référence (facultatif)',food?.portion,false)}
+    <div data-portion-unit ${food?.unit==='portion'?'':'hidden'}>
+      ${choose('portionUnit','Unité d’une portion sur l’étiquette',{unknown:'Non précisée',g:'Grammes',ml:'Millilitres'},food?.portionUnit||'unknown')}
+    </div>
+    <small>Aliment personnel · recopie les valeurs de l’étiquette. Fibres inconnues ? Laisse le champ vide. Saisis 0 si l’étiquette indique zéro.</small>
     ${submit('Enregistrer cet aliment')}</form>`
 }
 export function foodPicker(s) {
@@ -36,16 +40,20 @@ export function resultRows(foods) {
     <span><b>${esc(food.name)}</b><small>${esc(food.source)} · ${fmt(food.basis)} ${esc(food.unit)} · ${fmt(food.values[0],0)} kcal</small></span><strong>›</strong></button>`).join('') || '<p>Aucun résultat. Essaie un autre terme, un code-barres ou une saisie manuelle.</p>'
 }
 export function entryForm(s,row) {
-  const food=row.food
+  const food=completeFood(row.food)
   const fav=s.data.foods.find(r=>r.food_id===food.id)?.favorite
   const recipe=food.unit==='portion'
   return `<form data-diet-form="entry">
     <div class="dd-author">${icon(food.category,44)}<div><h3>${esc(food.name)}</h3><small>${esc(food.source)} · valeurs pour ${fmt(food.basis)} ${esc(food.unit)}</small></div></div>
-    <small>${food.values.map((n,i)=>esc(numberLabels[i])+' '+esc(n==null ? food.labels?.[i] || 'n.d.' : fmt(n,2))).join(' · ')}</small>
+    <small>${food.values.map((n,i)=>esc(numberLabels[i])+' '+esc(n==null ? food.labels?.[i] || 'n.d.' : fmt(n,3))).join(' · ')}</small>
     ${food.source==='Open Food Facts'?'<p class="dd-warn">Vérifie le produit, son unité et les macros sur l’emballage avant ajout.</p>':''}
+    ${fiberSource(food)?'<small>Fibres · '+esc(fiberSource(food))+'</small>':''}
+    ${(food.values[4]===null || food.fiberFromLabel) && !food.minimum?.[4] ? `<div class="dd-fiber-input">
+      ${numberField('fiberLabel','Fibres en g pour '+food.basis+' '+food.unit+' (facultatif)',food.fiberFromLabel?food.values[4]:null,false)}
+      <small>Recopie la valeur de l’étiquette. Laisse vide si elle est inconnue.</small></div>`:''}
     ${row.pending ? '<p class="dd-note">La quantité sera appliquée quand tu valideras le repas.</p>':''}
     ${s.draft?.type==='recipe'?'':choose('meal','Repas',s.meals,row.meal)}
-    <div class="dd-columns">${numberField('qty','Quantité',row.qty)}${choose('unit','Unité',recipe ? {portion:'Portion'}:units,row.unit)}</div>
+    <div class="dd-columns">${numberField('qty','Quantité',row.qty)}${choose('unit','Unité',recipe ? {portion:'Portion',...(['g','ml'].includes(food.portionUnit)&&food.portion?{[food.portionUnit]:units[food.portionUnit]}:{})}:units,row.unit)}</div>
     ${recipe?'':`<div data-portion>${numberField('portion','Taille d’une portion ('+food.unit+')',food.portion,false)}</div>
       <div data-density>${numberField('density','Masse volumique connue (g/ml)',food.density,false)}<small>Pour convertir un poids en volume ou inversement, indique la valeur réelle du produit.</small></div>`}
     <div data-preview class="dd-note" aria-live="polite"></div>
@@ -55,7 +63,8 @@ export function entryForm(s,row) {
 export function entryFromForm(form,row) {
   const values=new FormData(form)
   const number=key=>values.get(key)?Number(values.get(key)):null
-  return makeEntry(row.food,number('qty'),values.get('unit'),values.get('meal')||row.meal,number('portion'),number('density'))
+  const food=withLabel(row.food,values.get('fiberLabel'))
+  return makeEntry(food,number('qty'),values.get('unit'),values.get('meal')||row.meal,number('portion'),number('density'))
 }
 export function recipeView(draft) {
   return `<form class="dd-panel" data-diet-form="recipe">${title('Atelier des recettes','book')}
@@ -107,7 +116,9 @@ export function reviewView(s) {
       <div class="dd-columns">${choose('meal','Repas',s.meals,row.meal)}${numberField('quantity','Quantité',row.quantity)}
       ${choose('unit','Unité',units,row.unit)}
       ${row.food && row.unit==='portion' && row.food.unit!=='portion' ? numberField('portion','Poids / volume par portion ('+row.food.unit+')',row.portion):''}
-      ${row.food && row.unit!=='portion' && row.unit!==row.food.unit ? numberField('density','Masse volumique (g/ml)',row.density):''}</div>
+      ${row.food && row.unit!=='portion' && row.unit!==row.food.unit && row.food.unit!=='portion' ? numberField('density','Masse volumique (g/ml)',row.density):''}</div>
+      ${row.food && (row.food.values[4]==null || row.food.fiberFromLabel) && !row.food.minimum?.[4] ?
+        numberField('fiberLabel','Fibres de l’étiquette en g pour '+row.food.basis+' '+row.food.unit+' (facultatif)',row.food.fiberFromLabel?row.food.values[4]:null,false):''}
       <small data-row-totals></small>
     </article>`).join('')}
     ${button('add-import','+ Aliment oublié')}

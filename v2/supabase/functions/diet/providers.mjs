@@ -9,17 +9,33 @@ export function normalizeProduct(p) {
   const name = clean(p?.product_name_fr) || clean(p?.product_name)
   const n = p?.nutriments || {}
   if (!name || !validBarcode(String(p.code))) return null
-  const read = key => {
-    const v=n[key+'_100g']
-    return v == null || v === '' || !Number.isFinite(Number(v)) || Number(v)<0 ? null : Number(v)
+  const labels=[]
+  const read = (key,index) => {
+    const raw=String(n[key+'_100g']??'').trim().replace(',','.')
+    const modifier=String(n[key+'_modifier']??'').trim()
+    // OFF may send a numeric placeholder alongside a non-numeric declaration.
+    if (/^traces?$/i.test(modifier) || /^traces?$/i.test(raw)) {
+      labels[index]='traces'
+      return null
+    }
+    const value=raw.replace(/^<\s*/,'')
+    if (!/^\d+(?:\.\d+)?$/.test(value) || !Number.isFinite(Number(value))) return null
+    if (modifier==='<' || raw.startsWith('<')) {
+      if (Number(value)>0) labels[index]='< '+value
+      return null
+    }
+    return modifier && modifier!=='=' ? null : Number(value)
   }
-  const values = [read('energy-kcal') ?? (read('energy-kj') != null ? read('energy-kj') / 4.184 : null),read('proteins'),read('carbohydrates'),read('fat'),read('fiber')]
+  const kj=read('energy-kj',0)
+  const values = [read('energy-kcal',0) ?? (kj==null ? null : kj/4.184),
+    read('proteins',1),read('carbohydrates',2),read('fat',3),read('fiber',4)]
   if (values.slice(0,4).includes(null) || values[0] > 1500 || values.slice(1).some(n=>n>155)) return null
   const volume = /^(ml|cl|l)$/i.test(p.product_quantity_unit) || /\d\s*(ml|cl|l)\b/i.test(p.quantity || '')
   const unit = volume ? 'ml' : 'g'
   const portion = String(p.serving_size || '').match(/(\d+(?:[.,]\d+)?)\s*(g|ml)\b/i)
   return { id:'off:'+p.code, name:(name + (p.brands ? ' · '+clean(p.brands,50) : '')).slice(0,160),
     source:'Open Food Facts', category:volume ? 'drink' : 'dish', barcode:String(p.code), unit, basis:100, values,
+    ...(labels.length ? {labels:values.map((v,i)=>labels[i]??v)} : {}),
     portion:portion && portion[2].toLowerCase()===unit && Number(portion[1].replace(',','.'))>0 ? Number(portion[1].replace(',','.')) : null }
 }
 export async function openFoodFacts({code,query}, request=fetch) {

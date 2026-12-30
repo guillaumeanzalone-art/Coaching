@@ -4,6 +4,17 @@ Depuis l’accueil, ouvrir **Diète** et choisir **Daily Diète** ou **CUT**. Le
 
 ## Utilisation
 
+### Composition nutritionnelle · 30 décembre 2026
+
+**Diagnostic.** Un ancien import conservait quatre données par aliment et laissait systématiquement la cinquième à null. Aucune correspondance de marque ou de préparation ne peut être déduite des seules calories. Le moteur repère les fiches par identifiant, nom et base. La migration ajoute uniquement les fibres manquantes vérifiables des modèles importés, des menus modifiables et des journées correspondantes. Elle conserve chaque quantité, repas, statut et valeur déjà présente. Les références génériques et leur code [Anses Ciqual 2025](https://ciqual.anses.fr/) figurent sur les lignes corrigées. Les instantanés plus anciens sont aussi résolus à la lecture. Les recettes sans détail exploitable gardent leur incertitude.
+
+**Calcul.** Valeurs de la fiche pour 100 g, 100 ml ou une portion, multipliées par la quantité ramenée à cette même unité. Pour passer d’une masse à un volume, il faut une masse volumique connue. Un poids ou volume par portion est requis pour convertir une étiquette à la portion. Aucune conversion g/ml implicite. Les aliments prévus sont séparés du consommé. Les mesures sont accumulées avant l’arrondi. La répartition P/G/L utilise 4/4/9 kcal par gramme, puis la méthode des plus grands restes pour les pourcentages affichés. L’énergie totale conserve les kcal de référence qui peuvent inclure d’autres composants. La répartition est masquée lorsqu’une des trois macros manque.
+
+**Valeurs absentes.** Le zéro explicite est mesuré. Les traces, limites « inférieur à » et données inconnues restent distinctes dans le volet d’information. La quantité chiffrée des ingrédients connus d’une recette partielle reste comptée au prorata. Les moyennes continuent d’exclure les mesures incomplètes. Le sportif peut compléter les fibres depuis « Modifier » ou l’aperçu d’import, pour la base indiquée sur l’étiquette. Effacer rétablit le statut antérieur. Cette correction est locale à la ligne enregistrée. Un mélange sans composition, une référence de marque imprécise ou une unité incompatible demandent une vérification.
+
+**Distribution.** La fonction Supabase `diet` v4 traite les valeurs non chiffrées des nouvelles recherches par code-barres. Son point d’entrée et son contrôle de session sont inchangés. Pour le serveur, pas de réimport à faire. Le calcul à la lecture, les arrondis et les explications sont dans le client Vite. Les clients natifs avec fichiers embarqués doivent recevoir la nouvelle interface web lors d’une mise à jour.
+
+
 ### Planning, validation et régularité · 30 décembre 2026
 
 - **Mon journal → Ma semaine**. Programmer du lundi au dimanche à partir de la date choisie. Choisir un modèle, composer une journée ou dupliquer les repas sur plusieurs jours. Les copies sont indépendantes. Les repos hebdomadaires se règlent séparément. La semaine se répète jusqu’à la prochaine version.
@@ -37,6 +48,7 @@ Migrations appliquées dans cet ordre sur le projet lié à l’application, rep
 1. `v2/supabase/migrations/20261229142332_daily_diet.sql`
 2. `v2/supabase/migrations/20261229143213_diet_meal_names.sql`
 3. `v2/supabase/migrations/20261230001846_diet_weekly_journal.sql` · appliquée au projet Supabase. Conserver cette version dans l’historique des migrations.
+4. `v2/supabase/migrations/20261230015757_diet_ciqual_fibers.sql` · appliquée au projet Supabase. Vérification des correspondances et de la seconde exécution dans `tests/diet-nutrition.test.mjs` et `tests/diet-db.test.mjs`.
 
 Le journal utilise Supabase Auth et les rôles existants de `app_users`. Les dix tables `diet_*` ont RLS activé. Les journées et modèles sont atomiques. Unicité par jour et par compte, révision incrémentée côté base, protection contre les conflits par filtre de révision. Les aliments, recettes et instantanés ne dépendent pas de CUT. La fonction `diet` vérifie le jeton avec `auth.getUser` et relit le rôle avant chaque action. Lecture communautaire limitée aux contenus publiés. Le compteur IA est réservé au service et exclut tout accès client. La fonction limite les analyses à huit par compte par heure civile.
 

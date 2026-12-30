@@ -144,6 +144,31 @@ test('Daily Diète · synchronisation PostgreSQL, consentement et accès croisé
   await denied(query("select * from public.diet_weeks"))
   await denied(stats(a))
   await denied(query('select * from public.diet_documents'))
+  // Backfill exercises the same RLS schema, document validation and version triggers.
+  await actor(a)
+  const imported={...food,id:'lidl-power:avoine',name:"Flocons d'avoine",values:[370,12,60,8,null]}
+  const old=JSON.stringify([imported,{...imported,values:[370,12,60,8,0]},{...imported,labels:[null,null,null,null,'traces']}]
+    .map(food=>({...JSON.parse(row)[0],food,pending:true})))
+  await query("insert into public.diet_documents(kind,title,day,entries) values('day','QA',current_date+5,$1::jsonb)",[old])
+  const menu=JSON.stringify(Array.from({length:7},()=>({title:'QA',rest:false,entries:JSON.parse(old)})))
+  await query("insert into public.diet_weeks(user_id,effective,slots) values($1,current_date+6,$2::jsonb)",[a,menu])
+  await db.exec('reset role')
+  const fibers=(await readdir(defs)).find(f=>f.endsWith('_diet_ciqual_fibers.sql'))
+  const update=await readFile(new URL(fibers,defs),'utf8')
+  await db.exec(update)
+  await actor(a)
+  const after=async()=> (await query("select entries,revision from public.diet_documents where day=current_date+5"))[0]
+  const patched=await after()
+  const expected=JSON.parse(old)
+  expected[0].food.values[4]=11.2
+  expected[0].food.fiberCiqual='32140'
+  assert.deepEqual(patched.entries,expected)
+  const fixed=(await query("select slots from public.diet_weeks where effective=current_date+6"))[0]
+  assert.deepEqual(fixed.slots[6].entries,expected)
+  await db.exec('reset role')
+  await db.exec(update)
+  await actor(a)
+  assert.deepEqual(await after(),patched)
   await db.exec('reset role; set role service_role')
   for(let i=1;i<=9;i++) assert.equal((await query('select public.diet_take_ai_call($1) as ok',[a]))[0].ok, i<=8)
 })

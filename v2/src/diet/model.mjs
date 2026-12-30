@@ -1,3 +1,5 @@
+import { reading, measure, completeFood } from './nutrition.mjs'
+
 export const meals = {
   breakfast: 'Petit-déjeuner', lunch: 'Déjeuner', dinner: 'Dîner',
   snack: 'Collations', pre: 'Pré-entraînement', post: 'Post-entraînement'
@@ -19,7 +21,7 @@ export function normalize(value) {
 }
 const categoryByGroup = { '02':'produce', '03':'starch', '04':'meat', '05':'dairy', '06':'drink' }
 export function ciqualFood([id,name,kcal,p,c,f,fiber,group]) {
-  const values = [kcal,p,c,f,fiber].map(s => /^\d+(,\d+)?$/.test(s) ? Number(s.replace(',', '.')) : null)
+  const values = [kcal,p,c,f,fiber].map(s=>reading(s).value)
   return { id:'ciqual:'+id, name, source:'Ciqual 2025', category:categoryByGroup[group] || 'dish', unit:'g', basis:100, values, labels:[kcal,p,c,f,fiber] }
 }
 export function validFood(food) {
@@ -49,6 +51,7 @@ export function makeEntry(food, qty, unit, meal, portion = food?.portion, densit
   if (!validFood(food) || !Object.hasOwn(meals,meal)) throw Error('Sélectionne un aliment et un repas valides.')
   positive(qty)
   if (!['g','ml','portion'].includes(unit)) throw Error('Unité inconnue.')
+  food=completeFood(food)
   const snapshot = { ...food, values:[...food.values] }
   if (portion != null) snapshot.portion = positive(portion,'Portion')
   if (density != null) snapshot.density = positive(density,'Masse volumique')
@@ -60,9 +63,14 @@ function factor({food,qty,unit}) {
   positive(qty)
   if (!validFood(food)) throw Error('Fiche alimentaire incomplète.')
   if (unit === food.unit) return qty / food.basis
+  if (!['portion','ml','g'].includes(unit)) throw Error('Unité inconnue.')
   if (unit === 'portion') return qty * positive(food.portion,'Taille de la portion') / food.basis
-  if (food.unit === 'portion') throw Error('Précise le poids final de la recette pour utiliser des grammes.')
-  if (!['g','ml'].includes(unit)) throw Error('Unité incorrecte.')
+  if (food.unit === 'portion') {
+    // Older per-serving snapshots never distinguished a volume from a mass.
+    if (!['g','ml'].includes(food.portionUnit)) throw Error('Indique le poids ou le volume de référence de la portion.')
+    if (food.portionUnit!==unit) throw Error('Vérifie l’unité de référence de la portion.')
+    return qty/positive(food.portion,'Taille de la portion')
+  }
   // Density is provided by the user or label, never guessed.
   const density = positive(food.density,'Masse volumique (g par ml)')
   return qty * (unit === 'ml' ? density : 1/density) / food.basis
@@ -70,17 +78,30 @@ function factor({food,qty,unit}) {
 export function totals(entries) {
   const values = [0,0,0,0,0]
   const missing = [0,0,0,0,0]
+  const details=[]
   for (const line of entries) {
     if (line.pending===true) continue
-    const ratio = factor(line)
-    line.food.values.forEach((value,i) => {
-      if (value === null) missing[i]++
-      else values[i] += value * ratio
-    })
+    const ratio=factor(line)
+    const food=completeFood(line.food)
+    const issues=[]
+    for (let i=0;i<values.length;i++) {
+      const reading=measure(food,i)
+      if (reading.value===null) {
+        missing[i]++
+        issues.push({index:i,...reading})
+      }
+      // A partial recipe still supplies a measured minimum. The missing
+      // ingredient remains marked unknown throughout the calculation.
+      if (reading.value!==null || reading.kind==='partial') {
+        values[i]+=(reading.value ?? reading.minimum)*ratio
+      }
+    }
+    if (issues.length) details.push({food,issues,qty:line.qty,unit:line.unit})
   }
-  return { values, missing }
+  return {values,missing,details}
 }
 export function splitMacros(values) {
+  if (values.slice(1,4).some(v=>v==null)) return null
   const kcal = [values[1]*4,values[2]*4,values[3]*9]
   const sum = kcal.reduce((a,b) => a+b, 0)
   return kcal.map(v => sum ? v/sum*100 : 0)
@@ -92,6 +113,7 @@ export function recipe(id, name, ingredients, servings, yieldG = null) {
   const ratio = yieldG == null ? 1/servings : 100/positive(yieldG,'Poids final')
   const food = { id, name:name.trim(), category:'book', source:'Recette', unit:yieldG == null ? 'portion':'g', basis:yieldG == null ? 1:100,
     portion:yieldG == null ? null : yieldG/servings, values:values.map((n,i) => missing[i] ? null : n*ratio) }
+  if (missing.some(Boolean)) food.minimum=values.map((n,i)=>missing[i] && n>0 ? n*ratio : null)
   if (!validFood(food)) throw Error('Vérifie les données manquantes et le poids final de la recette.')
   return food
 }

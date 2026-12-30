@@ -2,6 +2,9 @@
 
 ## GA Coaching · Nutrition · 29 décembre 2026
 
+- **Correction des fibres** — Correspondances exactes des références importées, conservation des zéros et limites, édition d’après l’étiquette, borne basse et répartition arrondie. Données Supabase et lecteur de produits corrigés. Reste la distribution du client natif et la vérification des références produit ambiguës.
+
+
 - **Livré le 30 décembre** — Planning daté, repas cochables, repos, trois séries, calendrier et suivi individuel avec consentement. Migration et activation de la semaine privée vérifiées dans Supabase.
 - **À vérifier** — Deux appareils connectés simultanément avec des profils de recette et reprise après minuit sur iPhone physique. Les repos sans date dans un programme sont à préciser dans le planning.
 

@@ -1,5 +1,10 @@
 # Valebrume · Captures du 8 décembre 2026
 
+## GA Coaching · Qualité des données nutritionnelles
+
+[Total partiel et détail des aliments](daily-diet/18-fiber.png) · [Quantité et fibres corrigées](daily-diet/19-complete.png). Journal fictif, Chromium tactile, largeur 390 px. Le retour après réouverture et la disparition de l’avertissement sont vérifiés par le script navigateur. WebKit exécute aussi ces assertions.
+
+
 ## GA Coaching · Daily Diète du 29 décembre 2026
 
 ### Planning et régularité · 30 décembre 2026
