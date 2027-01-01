@@ -1,3 +1,5 @@
+import { connectWatch } from './watch-bridge.js'
+import { asKg, actionChanges, repTarget, RPE_VALUES, workoutFrame } from './watch-workout.mjs'
 import { athleteSprite, athleteSpriteHtml } from './athlete-sprites.js'
 import { renderCinematicAthleteBanner } from './athlete-cinematic-banner.js'
 import { supabase } from './supabase.js'
@@ -297,6 +299,8 @@ function getSetState(
   }
 
   return {
+    actualReps:saved.actualReps ?? null,
+    performedAt:saved.performedAt ?? null,
     load:
       saved.load ??
       sourceSet.load ??
@@ -874,10 +878,8 @@ export function mountTraining(
   }
 
   function persist() {
-    saveState(
-      STORAGE_KEY,
-      state
-    )
+    saveState(STORAGE_KEY,state)
+    publishWatch?.()
   }
 
   function persistIpfMatch() {
@@ -1087,16 +1089,18 @@ export function mountTraining(
   }
 
   async function startRestAfterFoundSet(
-    found
+    found,
+    validatedAt = Date.now(),
+    fromWatch = false
   ) {
     if (!found?.exercise) {
       return
     }
 
-    const next =
-      nextPendingRowAfter(
-        found
-      )
+    if (fromWatch && Number(activeRestTimer?.startedAt)>validatedAt) return
+    const next = nextPendingRowAfter(found) || listDaySets(found.day).find(row=>
+      !isTerminalStatus(getSetState(state,row.sourceSet).status)
+    )
 
     if (!next) {
       if (activeRestTimer) {
@@ -1143,15 +1147,13 @@ export function mountTraining(
           ? completedLoad +
             ' kg'
           : '',
-        formatReps(
-          found.sourceSet
-            ?.reps
-        ),
+        completed.actualReps ? completed.actualReps+' reps' : formatReps(found.sourceSet?.reps),
       ]
         .filter(Boolean)
         .join(' · ')
 
-    await requestRestTimerPermissions()
+    // The watch must not open a permission prompt on a locked or unattended phone.
+    if (!fromWatch) await requestRestTimerPermissions()
 
     activeRestTimer =
       await startRestTimer({
@@ -1167,6 +1169,8 @@ export function mountTraining(
           ),
         durationSeconds:
           duration,
+        validatedAt,
+
         completedSet,
         nextSet:
           timerSetLabel(
@@ -7874,7 +7878,8 @@ export function mountTraining(
 
   function reconcileSessionClock(
     weekIndex,
-    dayIndex
+    dayIndex,
+    performedAt = null
   ) {
     const week =
       block.weeks[weekIndex]
@@ -7912,7 +7917,7 @@ export function mountTraining(
     }
 
     const now =
-      new Date()
+      new Date(performedAt ?? Date.now())
 
     if (
       doneCount + alternative.completed > 0 &&
@@ -8828,6 +8833,86 @@ export function mountTraining(
     `
   }
 
+  // Build the projection from the original indices (adaptations can hide rows).
+  // Only an authenticated personal session can supply the watch on this phone.
+  let publishWatch
+  function watchIdentity(weekIndex,dayIndex) {
+    return options.watchOwner+":"+trainingSessionIdentity({
+      athleteSlug:cloudAthleteSlug,programKey:programKey(),weekIndex,dayIndex,
+    })
+  }
+  function watchContext() {
+    if (!canEdit || showIpfMatch || showV3Overview || showBlockDifficulty) return null
+    const weekIndex=block.weeks.findIndex(w=>w.id===state.selectedWeekId)
+    const week=block.weeks[weekIndex]
+    const dayIndex=week?.days.findIndex(d=>d.id===state.selectedDayId)
+    const day=week?.days[dayIndex]
+    if (!day) return null
+    const visible=new Set(listDaySets(adaptedTrainingDay(week,day)).map(r=>r.sourceSet.id))
+    const found=new Map()
+    const lines=[]
+    for (const row of listDaySets(day)) {
+      const {sourceSet,exercise,setInExerciseIndex}=row
+      if (!visible.has(sourceSet.id)) continue
+      const current=getSetState(state,sourceSet)
+      const key=String(sourceSet.id)
+      if (!sourceSet.id || found.has(key)) return null
+      found.set(key,{...row,week,day,weekIndex,dayIndex})
+      const kg=asKg(current.load) ?? recoveryLoadForAthlete(exercise,sourceSet,sbdPrs,recoveryState)?.loadKg ?? null
+      const plan=formatReps(sourceSet.reps)
+      const target=repTarget(sourceSet.reps)
+      const line={
+        key,name:String(exerciseDisplayName(exercise)||'Exercice'),
+        number:setInExerciseIndex+1,count:exercise.sets.length,
+        needsRPE:isSbdExercise(exercise),plan,kg,loadHint:timerLoadLabel(row),
+        reps:target==null ? null : current.actualReps ?? target,
+        rest:restSecondsForExercise(exercise),
+      }
+      lines.push({line,current})
+    }
+    const identity=watchIdentity(weekIndex,dayIndex)
+    const before=JSON.stringify(state.watchSessions?.[identity])
+    const snapshot=workoutFrame(state,identity,lines,activeRestTimer?.endAt || 0)
+    // A cold start can follow a local save but precede the outbox write. Repair
+    // only that exact validation, never award XP or restart rest on replay.
+    for (const [id,change] of Object.entries(snapshot.journal.unsent || {})) {
+      const row=found.get(change.key)
+      if (!row) continue
+      const saved=getSetState(state,row.sourceSet)
+      if (saved.status==='done' && saved.performedAt===change.performedAt) {
+        queueFoundSet(row)
+        queueSessionState(weekIndex,dayIndex)
+      }
+      delete snapshot.journal.unsent[id]
+    }
+    if (JSON.stringify(snapshot.journal)!==before) saveState(STORAGE_KEY,state)
+    return {...snapshot,found}
+  }
+
+  function receiveWatchSet(action,{found,journal}) {
+    const row=found.get(action.key)
+    if (!row || !canEdit) throw Error('Séance indisponible')
+    const changes=actionChanges(action)
+    journal.applied[action.id]=action.key
+    journal.unsent ||= {}
+    journal.unsent[action.id]={key:action.key,performedAt:changes.performedAt}
+    try {
+      const rest=completeFoundSet(row,changes)
+      delete journal.unsent[action.id]
+      persist()
+      return rest
+    } catch (error) {
+      // Keep the durable receipt if the local commit succeeded before a later error.
+      const saved=loadState(STORAGE_KEY,block)
+      if (!Object.values(saved.watchSessions || {}).some(x=>x.applied[action.id]===action.key)) {
+        delete journal.applied[action.id]
+        delete journal.unsent[action.id]
+        state=saved
+      }
+      throw error
+    }
+  }
+
   function payloadForFound(
     found,
     overrideState = null
@@ -8951,8 +9036,10 @@ export function mountTraining(
         sourceSet
       )
 
-    const nextChanges = {
-      ...changes,
+    const nextChanges = { ...changes }
+    if (changes.status && changes.status!=='done') {
+      nextChanges.actualReps=null
+      nextChanges.performedAt=null
     }
 
     /*
@@ -9003,7 +9090,8 @@ export function mountTraining(
 
       reconcileSessionClock(
         found.weekIndex,
-        found.dayIndex
+        found.dayIndex,
+        changes.performedAt
       )
 
       sessionIsCompleted =
@@ -9186,9 +9274,7 @@ export function mountTraining(
         found
       )
 
-      void startRestAfterFoundSet(
-        found
-      )
+      return startRestAfterFoundSet(found,changes.performedAt ? Date.parse(changes.performedAt) : Date.now(),!!changes.performedAt)
     }
   }
 
@@ -9273,8 +9359,10 @@ export function mountTraining(
       }
     )
 
-    const resetSession =
-      emptySessionState()
+    // A watch may still hold pending tokens for a reset day.
+    const identity=watchIdentity(weekIndex,dayIndex)
+    if (state.watchSessions?.[identity]) state.watchSessions[identity].marks={}
+    const resetSession = emptySessionState()
 
     setSessionState(
       weekIndex,
@@ -9342,11 +9430,10 @@ export function mountTraining(
       return
     }
 
-    const activeBlock =
-      block
-
-    const activeProgramKey =
-      programKey()
+    const activeBlock = block
+    // Do not hydrate over a validation that finished during a slow network read.
+    const beforeFetch = new Map(Object.entries(state.sets))
+    const activeProgramKey = programKey()
 
     const result =
       await loadRemoteWorkoutSets({
@@ -9465,6 +9552,8 @@ export function mountTraining(
                     )
 
                   if (remote) {
+                    const localSnapshot=state.sets[row.sourceSet.id]
+                    if (beforeFetch.get(row.sourceSet.id)!==localSnapshot) return
                     state.sets[
                       row.sourceSet.id
                     ] =
@@ -10003,17 +10092,7 @@ export function mountTraining(
       return ''
     }
 
-    const values = [
-      6,
-      6.5,
-      7,
-      7.5,
-      8,
-      8.5,
-      9,
-      9.5,
-      10,
-    ]
+    const values = RPE_VALUES
 
     return `
       <select
@@ -10175,13 +10254,8 @@ export function mountTraining(
         </div>
 
         <div class="set-prescription">
-          <strong>
-            ${escapeHtml(
-              formatReps(
-                sourceSet.reps
-              )
-            )}
-          </strong>
+          <strong>${escapeHtml(set.actualReps!=null ? set.actualReps+' reps réalisées' : formatReps(sourceSet.reps))}</strong>
+          ${set.actualReps!=null ? '<span>Prévu · '+escapeHtml(formatReps(sourceSet.reps))+'</span>':''}
 
           <span>
             ${
@@ -10589,6 +10663,7 @@ export function mountTraining(
       </main>
     `
 
+    publishWatch?.()
     updateDisplayedTimer()
     restoreSetViewport()
 
@@ -12008,6 +12083,16 @@ export function mountTraining(
     'visibilitychange',
     handleRestTimerVisibility
   )
+
+  const workoutClick = root.onclick
+  publishWatch=connectWatch({
+    root,
+    enabled:!!options.watchOwner && canEdit,
+    active:()=>root.onclick===workoutClick && !!root.querySelector('.training-page'),
+    snapshot:watchContext,
+    commit:receiveWatchSet,
+    notice:message=>setSyncStatus('error',message),
+  })
 
   sessionTimerInterval =
     setInterval(

@@ -287,7 +287,7 @@ export function buildWorkoutSetPayload({
 
     completed_at:
       completed
-        ? now
+        ? (setState.performedAt || now)
         : null,
 
     updated_at:
@@ -309,7 +309,9 @@ export function buildWorkoutSetPayload({
       prescription.trackingMode,
 
     actual_reps:
-      null,
+      completed && !failed && prescription.trackingMode==='reps' &&
+      Number.isInteger(setState.actualReps) && setState.actualReps>0
+        ? setState.actualReps : null,
 
     duration_seconds:
       null,
@@ -404,6 +406,9 @@ async function persistPayload(
   const mutable = {
     load_kg:
       payload.load_kg,
+
+    actual_reps:
+      payload.actual_reps ?? null,
 
     rpe:
       payload.rpe,
@@ -714,6 +719,7 @@ export async function loadRemoteWorkoutSets({
       day_index,
       set_index,
       load_kg,
+      actual_reps,
       rpe,
       completed,
       set_outcome,
@@ -735,6 +741,8 @@ export function remoteRowToLocalState(
   row
 ) {
   return {
+    ...(row.actual_reps!=null ? {actualReps:Number(row.actual_reps)} : {}),
+    ...(row.actual_reps!=null && row.completed_at ? {performedAt:row.completed_at} : {}),
     load:
       row.load_kg === null ||
       row.load_kg === undefined

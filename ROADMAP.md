@@ -1,5 +1,10 @@
 # Feuille de route · 8 décembre 2026
 
+## Séance Apple Watch · GA Coaching
+
+- **Intégré** · Affichage de la prochaine série, charge et reps à la couronne, RPE direct, accessoires sans RPE, repos absolu, reprise et détection de conflits. [Recette](docs/APPLE_WATCH.md).
+- **À vérifier avant distribution** · Paire physique, exécution en veille et profils de signature distincts iPhone, widget et montre. Vérifier la file cloud sur un profil de recette isolé.
+
 ## GA Coaching · Nutrition · 29 décembre 2026
 
 - **Correction des fibres** — Correspondances exactes des références importées, conservation des zéros et limites, édition d’après l’étiquette, borne basse et répartition arrondie. Données Supabase et lecteur de produits corrigés. Reste la distribution du client natif et la vérification des références produit ambiguës.

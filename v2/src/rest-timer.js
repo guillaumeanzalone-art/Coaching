@@ -574,6 +574,10 @@ async function updateSystemTimer(
     }
   }
 
+  // Remember which deadline had no Live Activity. A missing Activity after a
+  // successful start means the athlete used Skip from the lock screen.
+  const current=loadActiveRestTimer(timer.athleteSlug)
+  if (current?.endAt===timer.endAt) storeActive({...current,notificationOnly:true})
   await scheduleFallbackNotification(
     timer
   )
@@ -606,6 +610,7 @@ export async function startRestTimer(
     nextSet = '',
     nextLoad = '',
     nextReps = '',
+    validatedAt = Date.now(),
   }
 ) {
   const duration =
@@ -613,8 +618,10 @@ export async function startRestTimer(
       durationSeconds
     )
 
-  const now =
-    Date.now()
+  const now = validatedAt
+  if (now + duration*1000 <= Date.now()) {
+    return stopRestTimer({athleteSlug})
+  }
 
   const timer = {
     version:1,
@@ -696,6 +703,7 @@ export async function adjustRestTimer(
 
   const next = {
     ...timer,
+    notificationOnly:false,
     endAt:
       Date.now() +
       adjusted * 1000,
@@ -769,12 +777,9 @@ export async function syncRestTimerFromNative(
       !native?.active ||
       !native?.endAt
     ) {
-      removeStored(
-        activeKey(
-          athleteSlug
-        )
-      )
-
+      const local=loadActiveRestTimer(athleteSlug)
+      if (local?.notificationOnly) return local
+      removeStored(activeKey(athleteSlug))
       return null
     }
 

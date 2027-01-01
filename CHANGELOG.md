@@ -1,5 +1,11 @@
 # Historique des modifications
 
+## 1er janvier 2027 · GA Coaching · Compagnon de séance
+
+- Ajout de GAWatch, app SwiftUI native embarquée sur iPhone, et d’un récepteur WatchConnectivity avec accusés persistants. Haptique après sauvegarde locale. La séance reste pilotée par le contrôleur d’entraînement existant.
+- Le journal conserve les répétitions réalisées et la date réelle de validation. Le repos reprend l’échéance calculée au poignet. Les modifications concurrentes sont signalées. Les actions rejouées sont dédupliquées.
+- [Parcours et procédure de vérification](docs/APPLE_WATCH.md). Contrôles sur Windows avec Chromium et WebKit, projet analysé par le lecteur Xcode et sept fichiers Swift analysés syntaxiquement. Validation native sur appareils jumelés en attente.
+
 ## 30 décembre 2026 · Daily Diète · Complétude nutritionnelle
 
 - Complément ciblé des fibres à partir de références Ciqual 2025 et correction des lectures de codes-barres. Vrais zéros, traces, seuils et champs vides distincts. Aucune modification des quantités, des validations ni des quatre autres nutriments par la migration.

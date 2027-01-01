@@ -1,3 +1,4 @@
+import { clearWatch } from './watch-bridge.js'
 import { mountProgramEditor } from './program-editor.js'
 // The RPG is loaded on demand, outside the coaching startup bundle.
 import { mountCut } from './cut.js'
@@ -328,6 +329,7 @@ function renderLogin(
   message = '',
   isError = false
 ) {
+  clearWatch()
   currentUser = null
   currentMember = null
   birthPromptUserId = null
@@ -2687,6 +2689,7 @@ async function openAthlete(
       },
       program,
       {
+        watchOwner: athlete.id===resolveAthleteIdFromMember() ? currentUser?.id : null,
         cloudAthleteSlug:
           athlete.id,
 

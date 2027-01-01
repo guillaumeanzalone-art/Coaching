@@ -1,5 +1,11 @@
 # État réel du projet · 8 décembre 2026
 
+## GA Coaching · Apple Watch · V1 locale
+
+- **Intégré** · [Compagnon GAWatch](docs/APPLE_WATCH.md), pont Capacitor WorkoutWatch et transfert WatchConnectivity avec file native. Le contrôleur de séance du téléphone valide, journalise et utilise les files existantes. Les répétitions réalisées restent séparées de la prescription. Conflit de révision signalé, priorité à la correction iPhone.
+- **Vérifié** · Projet Xcode analysé, syntaxes Swift contrôlées, build et copie des ressources iOS. [Scénario de reprise verrouillée simulée](v2/scripts/watch-workout-check.mjs) sur Chromium et WebKit avec données QA, stockage et file de sortie réels. 513 tests Node.
+- **En attente** · Compilation et signature sur Mac, iPhone verrouillé, Apple Watch jumelée hors de portée, retour haptique, reprise après déverrouillage et vérification authentifiée. Aucune migration ou publication.
+
 Référence de développement · `develop/valebrume`. Cette branche réunit le lot de développement local (`89ca24c`) et les trois commits de publication présents sur `origin/release-valebrume` jusqu’à `c4c4409`, intégrés dans `fe6e1de`. `main` contient un historique distinct avec des fichiers hérités. Les builds actuels partent de `v2/`.
 
 ## Application GA Coaching

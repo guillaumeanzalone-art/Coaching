@@ -8,6 +8,7 @@ class HealthBridgeViewController: CAPBridgeViewController {
 
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(HealthStepsPlugin())
+        bridge?.registerPluginInstance(WorkoutWatchPlugin())
         bridge?.registerPluginInstance(ValebrumeDisplayPlugin())
     }
 

@@ -1,5 +1,9 @@
 # Versions et compilation · 8 décembre 2026
 
+## GAWatch · Build de développement uniquement
+
+Le projet local [App.xcodeproj](v2/ios/App/App.xcodeproj/project.pbxproj) contient App, RestTimerWidget et GAWatch. Le schéma GAWatch s’utilise avec une Apple Watch jumelée. Vérifier les trois profils de développement, la version et le numéro de build alignés sur les trois cibles. [Installation et recette](docs/APPLE_WATCH.md). Web compilé et copié dans iOS. Aucun archivage ni publication. Compilation watchOS, signature et validation de la connectivité native à faire sur Mac.
+
 ## Contrôle Daily Diète · 29 décembre 2026
 
 Développement uniquement. Build Vite et APK de débogage réussis, installation sur Android 14 émulé et ouverture du module avec données isolées. Copie du bundle Capacitor iOS effectuée. Compilation Xcode, signature et distribution à réaliser lors d’une demande distincte. La fonction serveur `diet` et les migrations sont en place. [Configuration et vérifications restantes](docs/DAILY_DIET.md).

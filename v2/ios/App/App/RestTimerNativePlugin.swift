@@ -16,6 +16,11 @@ public class RestTimerNativePlugin: CAPPlugin, CAPBridgedPlugin {
     ]
 
     private let iso = ISO8601DateFormatter()
+    private let fractionalISO: ISO8601DateFormatter = {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter
+    }()
 
     @objc func requestTimerPermissions(_ call: CAPPluginCall) {
         UNUserNotificationCenter.current().requestAuthorization(
@@ -75,7 +80,7 @@ public class RestTimerNativePlugin: CAPPlugin, CAPBridgedPlugin {
                     RestTimerAttributes(
                         athleteSlug: payload.athleteSlug,
                         exerciseKey: payload.exerciseKey,
-                        startedAt: Date()
+                        startedAt: payload.state.endDate.addingTimeInterval(-Double(payload.state.durationSeconds))
                     )
 
                 let content =
@@ -251,11 +256,7 @@ public class RestTimerNativePlugin: CAPPlugin, CAPBridgedPlugin {
         guard
             let endAtRaw =
                 call.getString("endAt"),
-            let endDate =
-                iso.date(
-                    from:
-                        endAtRaw
-                )
+            let endDate = fractionalISO.date(from: endAtRaw) ?? iso.date(from: endAtRaw)
         else {
             return nil
         }
