@@ -2,9 +2,13 @@
 
 ## Accès direct sur le PC de développement
 
-Depuis `v2/`, lancer `npm run preview:fonte` puis ouvrir [la Taverne](http://127.0.0.1:5263/#royaume) ou [le choix du classement](http://127.0.0.1:5263/). Le serveur écoute uniquement sur ce PC. Il utilise le vrai rendu de l’application et des profils fictifs. L’athlète de démonstration a déjà activé le mode. Le classement XP et sa préférence utilisent une base PostgreSQL en mémoire. Les classements classiques reçoivent des lignes d’essai. Arrêter le processus réinitialise ces données. Aucune connexion au compte personnel.
+Sur [localhost:5173](http://localhost:5173/) avec `npm run dev`, ouvrir **Leaderboards → Royaume de la Fonte**. Le classement classique reste sélectionné à l’entrée. Quand `VITE_RPG_ENABLED` est absent, Vite sur localhost ou une adresse de bouclage affiche « Mode RPG · Aperçu local » aux coachs et athlètes connectés. Seul l’onglet XP utilise les scores fictifs du profil Atlas. Son interrupteur est réinitialisé à chaque entrée et ne modifie aucune préférence réelle. Les données de démonstration sont exclues du build. Une valeur explicite `false` masque le mode, `true` utilise exclusivement le serveur configuré.
 
-Le serveur habituel sur le port 5173 conserve les paramètres de l’application. Sans le flag et la migration, il affiche seulement la navigation classique actualisée. Le port 5263 est réservé à cet aperçu.
+Pour actualiser les scores fictifs depuis la même base de test que le serveur isolé, exécuter `node scripts/fonte-preview.mjs --snapshot`. Pour vérifier l’accès depuis l’accueil, garder le serveur habituel démarré puis lancer `node scripts/fonte-local-check.mjs` dans un autre terminal. Le test substitue une identité fictive dans son navigateur et bloque les requêtes externes. Utiliser `QA_WEBKIT=1` pour WebKit ou `QA_CAPTURE=1` pour la capture.
+
+## Démonstration indépendante
+
+Depuis `v2/`, lancer `npm run preview:fonte` puis ouvrir [la Taverne](http://127.0.0.1:5263/#royaume) ou [le choix du classement](http://127.0.0.1:5263/). Le serveur écoute uniquement sur ce PC. Il utilise le vrai rendu de l’application et des profils fictifs. L’athlète de démonstration a déjà activé le mode. Le classement XP et sa préférence utilisent une base PostgreSQL en mémoire. Les classements classiques reçoivent des lignes d’essai. Arrêter le processus réinitialise ces données. Aucune connexion au compte personnel.
 
 ## Essai isolé
 

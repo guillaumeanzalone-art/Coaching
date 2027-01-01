@@ -44,16 +44,18 @@ export function renderFonte(rows) {
     <small>Les bonus de séance et de semaine comptent uniquement dans le cumul et le classement.</small>`:''}`
 }
 
-export async function mountFonte(shell) {
+export async function mountFonte(shell, demo = null) {
   const nav = shell.querySelector('[data-fonte-nav]')
   const panel = shell.querySelector('[data-fonte-panel]')
   let mode, open=false, period='week', serial=0
-  try { mode=await fonteMode() } catch {
+  // The fictitious profile starts opted in. Changes last only while viewing this screen.
+  const readMode = demo ? (on = true) => ({ enabled: true, epoch: on }) : fonteMode
+  try { mode=await readMode() } catch {
     if (!shell.isConnected) return
     nav.innerHTML='<small role="status">Mode RPG indisponible pour le moment.</small> <button type="button">Réessayer</button>'
     nav.querySelector('button').onclick=()=>{
       nav.replaceChildren()
-      void mountFonte(shell)
+      void mountFonte(shell, demo)
     }
     return
   }
@@ -77,12 +79,14 @@ export async function mountFonte(shell) {
       return
     }
     shell.classList.toggle('fonte-open',open)
-    nav.innerHTML=`<label class="fonte-switch">Mode RPG
+    nav.innerHTML=`<label class="fonte-switch">Mode RPG${demo?' · Aperçu local':''}
       <input type="checkbox" role="switch" ${mode.epoch?'checked':''}></label>
       ${mode.epoch?`<div class="fonte-buttons">
         <button aria-pressed="${!open}">Classement</button>
         <button aria-pressed="${open}" data-kingdom>Royaume de la Fonte</button>
-      </div>`:''}<small role="status"></small>`
+      </div>`:''}
+      ${demo && open ? '<p class="fonte-demo">Profil de démonstration · Atlas<br>Scores fictifs, sans effet sur ton compte.</p>' : ''}
+      <small role="status"></small>`
     panel.hidden=!open
     if (!open) { serial++; panel.replaceChildren() }
   }
@@ -94,7 +98,7 @@ export async function mountFonte(shell) {
       <div role="status">Lecture du classement…</div>`
     const content=panel.lastElementChild
     try {
-      const {data,error}=await supabase.rpc('fonte_board',{p_period:period})
+      const {data,error}=demo ? {data:demo[period]} : await supabase.rpc('fonte_board',{p_period:period})
       if (error) throw error
       if (serial===ticket) content.innerHTML=renderFonte(data)
     } catch {
@@ -105,7 +109,7 @@ export async function mountFonte(shell) {
     e.target.disabled=true
     let error=false
     try {
-      mode=await fonteMode(e.target.checked)
+      mode=await readMode(e.target.checked)
       open=false
     } catch { error=true }
     draw()

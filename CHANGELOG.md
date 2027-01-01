@@ -2,6 +2,8 @@
 
 ## 1er janvier 2027 · Royaume de la Fonte
 
+- L’aperçu du Royaume est accessible dans Leaderboards sur le serveur de développement habituel, sans lancer un second serveur. Les choix explicites du flag restent prioritaires.
+
 - Ajout de l’aperçu local interactif avec profils fictifs. Le choix Force GL, Pas ou Difficulté est lisible dès l’ouverture du classement classique. En cas d’échec de la lecture de préférence avec le flag activé, un bouton permet de réessayer.
 
 - Mode facultatif dans le classement de coaching, sans changement des rangs classiques. Crédits calculés sur la prescription, périodes Europe/Paris, bonus de complétion réversibles, conservation du cumul et des compteurs historiques.

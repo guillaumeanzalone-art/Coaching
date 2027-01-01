@@ -1,0 +1,96 @@
+{
+  "week": [
+    {
+      "me": true,
+      "xp": 56,
+      "rank": 1,
+      "total": 56,
+      "avatar": "avatar_default",
+      "pseudo": "Atlas",
+      "regions": [
+        20,
+        36,
+        0,
+        0
+      ],
+      "favorite": "bench"
+    },
+    {
+      "me": false,
+      "xp": 30,
+      "rank": 2,
+      "total": 30,
+      "avatar": "lou",
+      "pseudo": "Lynx",
+      "regions": null,
+      "favorite": "deadlift"
+    },
+    {
+      "me": false,
+      "xp": 30,
+      "rank": 2,
+      "total": 30,
+      "avatar": "benoit",
+      "pseudo": "Sol",
+      "regions": null,
+      "favorite": "squat"
+    },
+    {
+      "me": false,
+      "xp": 10,
+      "rank": 4,
+      "total": 82,
+      "avatar": "serena",
+      "pseudo": "Nova",
+      "regions": null,
+      "favorite": "squat"
+    }
+  ],
+  "season": [
+    {
+      "me": false,
+      "xp": 82,
+      "rank": 1,
+      "total": 82,
+      "avatar": "serena",
+      "pseudo": "Nova",
+      "regions": null,
+      "favorite": "squat"
+    },
+    {
+      "me": true,
+      "xp": 56,
+      "rank": 2,
+      "total": 56,
+      "avatar": "avatar_default",
+      "pseudo": "Atlas",
+      "regions": [
+        20,
+        36,
+        0,
+        0
+      ],
+      "favorite": "bench"
+    },
+    {
+      "me": false,
+      "xp": 30,
+      "rank": 3,
+      "total": 30,
+      "avatar": "lou",
+      "pseudo": "Lynx",
+      "regions": null,
+      "favorite": "deadlift"
+    },
+    {
+      "me": false,
+      "xp": 30,
+      "rank": 3,
+      "total": 30,
+      "avatar": "benoit",
+      "pseudo": "Sol",
+      "regions": null,
+      "favorite": "squat"
+    }
+  ]
+}

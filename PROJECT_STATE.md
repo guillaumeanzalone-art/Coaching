@@ -2,6 +2,8 @@
 
 ## GA Coaching · Royaume de la Fonte · V1 locale
 
+Sur [localhost:5173](http://localhost:5173/), **Leaderboards → Royaume de la Fonte** donne accès à l’aperçu si `VITE_RPG_ENABLED` est absent. Scores fictifs uniquement dans l’onglet XP, sans écriture sur le compte. Parcours depuis l’accueil vérifié sous Chromium et WebKit avec les deux rôles fictifs. Build réussi, 517 tests Node réussis. Voir [le guide local](docs/ROYAUME_FONTE.md).
+
 Prévisualisation locale interactive depuis `v2/` avec `npm run preview:fonte`, puis [accès sur le PC](http://127.0.0.1:5263/#royaume). Profil fictif et PostgreSQL en mémoire. Navigation classique actualisée dès l’entrée sur l’écran, même sans le mode RPG.
 
 Intégré à l’écran Leaderboards Web et Capacitor. Le classement classique reste indépendant. La préférence individuelle, la lecture restreinte et la projection transactionnelle des séries font l’objet d’une [migration à relire](v2/supabase/migrations/20270101150000_fonte.sql), non appliquée en production. Mode désactivé par défaut. La montre transmet la participation de sa copie de séance.

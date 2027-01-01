@@ -24,6 +24,17 @@ await db.exec(`
           ('serena','demo',0,1,1,1,'squat',30,36,4,8,now()-interval '10 days');
 `)
 await login(a)
+// Reuse the same PostgreSQL results on the normal dev server, without a second process.
+if (process.argv.includes('--snapshot')) {
+  const {writeFile}=await import('node:fs/promises')
+  const snapshot={}
+  for (const period of ['week','season']) {
+    snapshot[period]=(await one('fonte_board($1) as result',[period])).result
+  }
+  await writeFile(new URL('../src/fonte-demo.json',import.meta.url),JSON.stringify(snapshot,null,2)+'\n')
+  await close()
+  process.exit(0)
+}
 const server=await createServer({
   cacheDir:'node_modules/.vite-fonte-preview',
   define:{'import.meta.env.VITE_RPG_ENABLED':'"true"'},
