@@ -589,6 +589,7 @@ button{
 }
 </style>
 
+<link rel="stylesheet" href="./fonte/board.css?v=1">
 </head>
 
 <body>
@@ -660,6 +661,7 @@ button{
   </section>
 
   <section class="view" id="leaderboard">
+    <div id="fonte-host"></div>
     <div class="list" id="rankList"></div>
   </section>
 </main>
@@ -1051,7 +1053,8 @@ function uniqueSlugs(rows){
     .map(row=>norm(typeof row==='string'?row:row?.athlete_slug))
     .filter(slug=>slug&&!EXCLUDED_ATHLETE_SLUGS.has(slug)))];
 }
-async function loadAppUserSlugs(){
+function homeClient(){
+  if(HOME_SUPABASE_CLIENT)return HOME_SUPABASE_CLIENT;
   const config=window.COACHING_SUPABASE||{};
   if(!window.supabase||!config.url||!config.publishableKey){
     throw new Error('Configuration Supabase absente');
@@ -1061,6 +1064,11 @@ async function loadAppUserSlugs(){
     global:{headers:{'x-application-name':'ga-coaching-home-v171'}}
   });
   HOME_SUPABASE_CLIENT=client;
+  return client;
+}
+
+async function loadAppUserSlugs(){
+  const client=homeClient();
 
   const rpc=await client.rpc(HOME_ATHLETES_RPC);
   if(!rpc.error){
@@ -1153,7 +1161,21 @@ function render(list){
   const miss=incomplete.map(a=>`<div class="rank missing"><div class="place">—</div><div class="info"><div class="name">${esc(a.name)}</div><div class="sub">${a.file?(a.bw?'Max manquant':'Poids de corps manquant'):'Page HTML introuvable'}</div></div><div class="score"><div class="gl">—</div><div class="total">Non classé</div></div></div>`);
   document.getElementById('rankList').innerHTML=[...rows,...miss].join('')||'<div class="empty">Aucune donnée trouvée.</div>';
 }
+let fonteMounted=false;
+async function openFonte(){
+  if(fonteMounted)return;
+  fonteMounted=true;
+  const host=document.getElementById('fonte-host');
+  try{
+    const {attachFonte}=await import('./fonte/board.js?v=1');
+    attachFonte(homeClient(),host);
+  }catch{
+    fonteMounted=false;
+    host.textContent='Royaume de la Fonte indisponible pour le moment.';
+  }
+}
 function show(v){
+  if(v==='leaderboard')void openFonte();
   ACTIVE_VIEW=v;
   document.querySelectorAll('.view').forEach(x=>x.classList.remove('visible'));
   document.getElementById(v).classList.add('visible');
@@ -1258,6 +1280,7 @@ clearSearch.addEventListener('click',()=>{
   athleteSearch.focus();
   applySearch('');
 });
+if(location.hash==='#royaume')show('leaderboard');
 window.addEventListener('pageshow',refreshHomeWeeks);
 window.addEventListener('focus',refreshHomeWeeks);
 window.addEventListener('storage',refreshHomeWeeks);
