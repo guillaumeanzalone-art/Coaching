@@ -1,5 +1,32 @@
 # Inventaire des assets de Valebrume
 
+## GA Coaching · Royaume de la Fonte · 1er janvier 2027
+
+20 PNG natifs dans `v2/public/assets/rpg/`. Première génération avec Pixen, puis 19 générations Pro avec la Taverne comme référence de contour, détail et ombrage. Quota de l'abonnement, aucun achat. Décors opaques, autres PNG avec alpha. Les index commencent à zéro. Les planches de sélection restent dans PixelLab. Slugs contrôlés dans `v2/src/athletes.js`. Aucun portrait envoyé. Le bandeau sert au retour d'XP et le panneau utilise un cadre extensible. [Capture de contrôle](docs/screenshots/fonte/classement.png).
+
+| Fichier | Pixels | Job PixelLab | Variante | Prompt de base |
+|---|---|---|---:|---|
+| `home_bg.png` | 320 × 180 | `ac7d05e4-d86a-4063-a025-d3915c5e9b95` | unique | 16-bit pixel art medieval strength guild tavern, slate walls, warm torches, barbells and iron plates, calm dark center for UI, no lettering. |
+| `region_squat.png` | 320 × 180 | `7f437185-46f5-41bd-ac12-c956453d8518` | unique | 16-bit pixel art snowy mountain stronghold, stone stairs carved into a cliff, giant squat rack at the summit, glacier-blue dawn, no lettering. |
+| `region_bench.png` | 320 × 180 | `64f91297-7754-4abf-b7a3-a552391cfe05` | unique | 16-bit pixel art dwarven forge, stone bench altar, anvils, molten metal, orange embers and dark iron, no lettering. |
+| `region_deadlift.png` | 320 × 180 | `17df9699-6bb0-4340-987c-3a50d425f5d1` | unique | 16-bit pixel art violet crystal mine, heavy chains lifting blocks, iron platform and lanterns, no lettering. |
+| `region_camp.png` | 320 × 180 | `bcf59008-daa8-4079-bed6-92e632906e73` | unique | 16-bit pixel art forest training village, ropes, kettlebells, wooden dummies and canvas tents, moss green and amber, no lettering. |
+| `leaderboard_board.png` | 192 × 256 | `41b792c1-e0d2-4185-837b-984d42cdb4bf` | unique | front-view wooden tavern ranking board, iron corner brackets, small chains, empty dark center, pixel art UI, no lettering. thin symmetrical rim, square corners, straight edges for nine-slice. |
+| `levelup_banner.png` | 256 × 96 | `d367af39-f228-4efb-bdf2-e6b007f4b658` | unique | golden iron pixel art banner, tiny weight plates, sparks, empty dark center, no lettering. |
+| `icons/xp_orb.png` | 32 × 32 | `5a033add-dddf-49d2-936e-eeaabeab1ac8` | 29 | glowing blue experience orb, crisp high-contrast pixel art. |
+| `icons/emblem_squat.png` | 32 × 32 | `66da5eed-af86-491d-b4b3-823caaef6269` | 35 | glacier-blue pixel art shield, mountain peak and barbell silhouette. |
+| `icons/emblem_bench.png` | 32 × 32 | `a156da2e-5452-4819-a21b-71b28120c45a` | 3 | ember-orange pixel art shield, anvil and flame silhouette. |
+| `icons/emblem_deadlift.png` | 32 × 32 | `70fd7e1c-6fc9-41c9-9dd5-f0eb43f55383` | 7 | violet pixel art shield, lifting chain and crystal silhouette. |
+| `icons/medal_gold.png` | 32 × 32 | `919f9310-960b-4adc-a3a4-36753891d342` | 0 | pixel art gold medal engraved with a tiny iron weight plate, distinct silhouette. |
+| `icons/medal_silver.png` | 32 × 32 | `90a855e6-211a-4fcd-a056-2318e7e33129` | 0 | pixel art silver medal engraved with a tiny iron weight plate, distinct silhouette. |
+| `icons/medal_bronze.png` | 32 × 32 | `fe242b2f-7fd5-4199-a6da-68b86463162d` | 0 | pixel art bronze medal engraved with a tiny iron weight plate, distinct silhouette. |
+| `avatars/avatar_default.png` | 64 × 64 | `70470ac5-c57e-4a65-a583-4163605f4ba7` | 11 | 16-bit pixel art hooded strength guild squire holding a barbell, clear silhouette. |
+| `avatars/jolan.png` | 64 × 64 | `96543779-6424-400a-83c9-267cda8c33ad` | 4 | 16-bit pixel art wandering swordsman with a steel-blue scarf, wind curling around an iron barbell. |
+| `avatars/lou.png` | 64 × 64 | `d7a677d3-93cf-41e9-a830-1d654ed33056` | 2 | 16-bit pixel art biker knight with a kitten on the shoulder, neon techno accents, lifting an iron barbell. |
+| `avatars/benoit.png` | 64 × 64 | `ea35c2f4-7cc3-4b75-942c-24b9291fce34` | 13 | 16-bit pixel art paladin, glowing scroll and golden rays, holding an iron barbell. |
+| `avatars/serena.png` | 64 × 64 | `82fc3765-5f53-4a50-a124-deb2455d2010` | 8 | 16-bit pixel art armored queen with crown and royal purple cape, powerful deadlift stance. |
+| `avatars/marvin.png` | 64 × 64 | `62ecf949-f157-4220-b1ef-52737276adb2` | 0 | 16-bit pixel art frontier outlaw with wide hat, crimson and gold, blank wanted poster behind him, carrying an iron barbell. |
+
 ## GA Coaching · Daily Diète · 29 décembre 2026
 
 Séries du journal · réemploi de la flamme PixelLab `v2/public/diet-pixel/energy.png` du registre ci-dessous. Paliers, animation par pas et mode réduit côté interface. Aucune nouvelle génération.

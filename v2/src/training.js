@@ -1,4 +1,5 @@
 import { connectWatch } from './watch-bridge.js'
+import { RPG_ENABLED, fonteEpoch, rememberRevision, onFonteConflict } from './fonte-sync.js'
 import { asKg, actionChanges, repTarget, RPE_VALUES, workoutFrame } from './watch-workout.mjs'
 import { athleteSprite, athleteSpriteHtml } from './athlete-sprites.js'
 import { renderCinematicAthleteBanner } from './athlete-cinematic-banner.js'
@@ -300,6 +301,7 @@ function getSetState(
 
   return {
     actualReps:saved.actualReps ?? null,
+    ...(RPG_ENABLED ? {fonteEpoch:saved.fonteEpoch ?? null} : {}),
     performedAt:saved.performedAt ?? null,
     load:
       saved.load ??
@@ -8873,6 +8875,7 @@ export function mountTraining(
     const identity=watchIdentity(weekIndex,dayIndex)
     const before=JSON.stringify(state.watchSessions?.[identity])
     const snapshot=workoutFrame(state,identity,lines,activeRestTimer?.endAt || 0)
+    if (RPG_ENABLED) snapshot.frame.fonteEpoch=fonteEpoch(cloudAthleteSlug)
     // A cold start can follow a local save but precede the outbox write. Repair
     // only that exact validation, never award XP or restart rest on replay.
     for (const [id,change] of Object.entries(snapshot.journal.unsent || {})) {
@@ -8893,6 +8896,7 @@ export function mountTraining(
     const row=found.get(action.key)
     if (!row || !canEdit) throw Error('Séance indisponible')
     const changes=actionChanges(action)
+    if (RPG_ENABLED) changes.fonteEpoch=action.fonteEpoch ?? null
     journal.applied[action.id]=action.key
     journal.unsent ||= {}
     journal.unsent[action.id]={key:action.key,performedAt:changes.performedAt}
@@ -8917,7 +8921,7 @@ export function mountTraining(
     found,
     overrideState = null
   ) {
-    return buildWorkoutSetPayload({
+    const payload = buildWorkoutSetPayload({
       athleteSlug:
         cloudAthleteSlug,
 
@@ -8950,6 +8954,11 @@ export function mountTraining(
           found.sourceSet
         ),
     })
+    if (RPG_ENABLED) payload.fonteSource = {
+      source:found.sourceSet.id, version:program.cloudVersion || 0,
+      epoch:state.sets[found.sourceSet.id]?.fonteEpoch ?? null,
+    }
+    return payload
   }
 
   function queueFoundSet(
@@ -9037,6 +9046,9 @@ export function mountTraining(
       )
 
     const nextChanges = { ...changes }
+    if (RPG_ENABLED && current.status !== 'done' && !('fonteEpoch' in nextChanges)) {
+      nextChanges.fonteEpoch = fonteEpoch(cloudAthleteSlug)
+    }
     if (changes.status && changes.status!=='done') {
       nextChanges.actualReps=null
       nextChanges.performedAt=null
@@ -9554,6 +9566,7 @@ export function mountTraining(
                   if (remote) {
                     const localSnapshot=state.sets[row.sourceSet.id]
                     if (beforeFetch.get(row.sourceSet.id)!==localSnapshot) return
+                    rememberRevision(identity,remote.fonte_revision)
                     state.sets[
                       row.sourceSet.id
                     ] =
@@ -12085,6 +12098,11 @@ export function mountTraining(
   )
 
   const workoutClick = root.onclick
+  if (RPG_ENABLED) onFonteConflict(payload => {
+    if (root.onclick===workoutClick && payload.athlete_slug===cloudAthleteSlug && payload.program_key===programKey()) {
+      void hydrateFromCloud()
+    }
+  })
   publishWatch=connectWatch({
     root,
     enabled:!!options.watchOwner && canEdit,

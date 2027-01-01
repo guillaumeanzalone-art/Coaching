@@ -605,6 +605,7 @@ export async function loadStepsLeaderboard({
 }
 
 export function renderStepsLeaderboard({
+  self,
   state,
 } = {}) {
   const rows =
@@ -718,7 +719,7 @@ export function renderStepsLeaderboard({
               index
             ) => `
               <article
-                class="sbd-leaderboard__row${index < 3 ? ` is-podium is-podium--${index + 1}` : ''}"
+                class="sbd-leaderboard__row${self && self===row.athlete_slug ? ' is-self' : ''}${index < 3 ? ` is-podium is-podium--${index + 1}` : ''}"
               >
                 <span class="sbd-leaderboard__rank">
                   ${index + 1}

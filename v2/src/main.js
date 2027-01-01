@@ -10,6 +10,8 @@ import { mountAdventDay19 } from './advent-day19.js'
 import './advent-day19.css'
 import { getAthleteProgress, xpProgressFromTotal } from './xp.js'
 import './style.css'
+import './fonte.css'
+import { RPG_ENABLED, startFonte } from './fonte-sync.js'
 import './home-web.css'
 import { loadHomeSinglePr, renderHomeProfile } from './home-profile.js'
 import { mountHomeWeb } from './home-web.js'
@@ -330,6 +332,7 @@ function renderLogin(
   isError = false
 ) {
   clearWatch()
+  startFonte(null)
   currentUser = null
   currentMember = null
   birthPromptUserId = null
@@ -660,6 +663,7 @@ function routeAuthenticatedUser() {
     return
   }
 
+  startFonte(currentMember)
   startPresenceHeartbeat({
     userId:
       currentUser?.id,
@@ -1327,6 +1331,7 @@ function renderHome() {
 
 async function renderSbdLeaderboardScreen() {
   clearAppHandlers()
+  const self = currentMember?.athlete_slug
 
   const renderLeaderboardBody =
     () => {
@@ -1335,6 +1340,7 @@ async function renderSbdLeaderboardScreen() {
         'steps'
       ) {
         return renderStepsLeaderboard({
+          self,
           state:
             stepsLeaderboardState,
         })
@@ -1345,6 +1351,7 @@ async function renderSbdLeaderboardScreen() {
         'difficulty'
       ) {
         return renderDifficultyLeaderboard({
+          self,
           state:
             difficultyLeaderboardState,
         })
@@ -1355,6 +1362,7 @@ async function renderSbdLeaderboardScreen() {
         'gl'
       ) {
         return renderSbdLeaderboard({
+          self,
           state:
             sbdLeaderboardState,
         })
@@ -1386,6 +1394,7 @@ async function renderSbdLeaderboardScreen() {
           <h1>Leaderboards</h1>
         </div>
       </header>
+      ${RPG_ENABLED ? '<div data-fonte-nav></div><div data-fonte-panel hidden></div>' : ''}
 
       <div
         class="sbd-leaderboard__lifts"
@@ -1435,6 +1444,11 @@ async function renderSbdLeaderboardScreen() {
       </div>
     </main>
   `
+
+  const shell = app.querySelector('.leaderboard-shell')
+  if (RPG_ENABLED) void import('./fonte-board.js').then(({ mountFonte }) => {
+    if (shell.isConnected) void mountFonte(shell)
+  }).catch(() => {})
 
   const rerender = () => {
     app

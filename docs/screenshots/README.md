@@ -1,5 +1,9 @@
 # Valebrume · Captures du 8 décembre 2026
 
+## GA Coaching · Royaume de la Fonte
+
+[Classement dans la Taverne, saison et régions](fonte/classement.png). Capture Chromium du véritable écran de classement à 393 × 852, page entière, profils fictifs et scores PostgreSQL locaux. Deux ex æquo au deuxième rang. Depuis `v2/`, définir `QA_CAPTURE=1` et exécuter `node scripts/fonte-check.mjs` avec le mode de test activé par défaut. Aucun compte réel.
+
 ## GA Coaching · Compagnon Apple Watch
 
 [Journal sur iPhone après une validation — profil QA](watch/phone-after.png). Rendu mobile Chromium 393 × 852 avec pont WatchConnectivity simulé, données fictives et réseau externe bloqué. La charge corrigée, les répétitions réalisées et le repos sont affichés après une reprise décalée de 19 secondes. [Scénario reproductible](../../v2/scripts/watch-workout-check.mjs) · [Contrôles de projet](../../v2/tests/watch-workout.test.mjs) · [Procédure sur les appareils](../APPLE_WATCH.md). Capture de montre à réaliser sur watchOS.

@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js'
+import { RPG_ENABLED, attachFonte, saveFonte, reconcileConflict } from './fonte-sync.js'
 
 const OUTBOX_KEY =
   'ga-v2-workout-outbox-v1'
@@ -365,9 +366,9 @@ export function queueWorkoutSet(
   const outbox =
     readOutbox()
 
-  outbox[
-    payloadIdentity(payload)
-  ] = payload
+  const key = payloadIdentity(payload)
+  attachFonte(payload, key, outbox[key])
+  outbox[key] = payload
 
   writeOutbox(outbox)
 }
@@ -394,6 +395,8 @@ async function persistPayload(
   rawPayload,
   userId
 ) {
+  const saved = await saveFonte(rawPayload,payloadIdentity(rawPayload))
+  if (saved) return saved
   const payload = {
     ...rawPayload,
 
@@ -686,17 +689,14 @@ export async function flushWorkoutOutbox(
        * outbox a changé. On ne supprime donc que
        * l'ancienne version réellement envoyée.
        */
-      if (
-        JSON.stringify(
-          latest[key]
-        ) ===
-        JSON.stringify(
-          payload
-        )
-      ) {
+      if (JSON.stringify(latest[key]) === JSON.stringify(payload)) {
         delete latest[key]
         writeOutbox(latest)
+      } else if (latest[key]?.fonte && result.data?.revision && !result.data.conflict) {
+        latest[key].fonte.base = result.data.revision
+        writeOutbox(latest)
       }
+      if (result.data?.conflict) reconcileConflict(payload)
     }
   })()
 
@@ -710,8 +710,9 @@ export async function flushWorkoutOutbox(
 export async function loadRemoteWorkoutSets({
   athleteSlug,
   programKey,
+  revisions = RPG_ENABLED,
 }) {
-  return await supabase
+  const result = await supabase
     .from('workout_sets')
     .select(
       `
@@ -724,6 +725,7 @@ export async function loadRemoteWorkoutSets({
       completed,
       set_outcome,
       completed_at,
+      ${revisions ? 'fonte_revision,' : ''}
       updated_at
       `
     )
@@ -735,6 +737,10 @@ export async function loadRemoteWorkoutSets({
       'program_key',
       programKey
     )
+  if (revisions && result.error?.code === '42703') {
+    return loadRemoteWorkoutSets({athleteSlug,programKey,revisions:false})
+  }
+  return result
 }
 
 export function remoteRowToLocalState(

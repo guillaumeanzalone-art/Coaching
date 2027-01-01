@@ -1,5 +1,11 @@
 # État réel du projet · 8 décembre 2026
 
+## GA Coaching · Royaume de la Fonte · V1 locale
+
+Intégré à l’écran Leaderboards Web et Capacitor. Le classement classique reste indépendant. La préférence individuelle, la lecture restreinte et la projection transactionnelle des séries font l’objet d’une [migration à relire](v2/supabase/migrations/20270101150000_fonte.sql), non appliquée en production. Mode désactivé par défaut. La montre transmet la participation de sa copie de séance.
+
+Vérifié localement avec PostgreSQL embarqué, Chromium et WebKit, 517 tests Node et builds avec flag actif et inactif. Tests natifs et recette Supabase distante en attente. [Procédure et limites](docs/ROYAUME_FONTE.md) · [Classification](docs/FONTE_EXERCICES.md) · [Capture](docs/screenshots/fonte/classement.png).
+
 ## GA Coaching · Apple Watch · V1 locale
 
 - **Intégré** · [Compagnon GAWatch](docs/APPLE_WATCH.md), pont Capacitor WorkoutWatch et transfert WatchConnectivity avec file native. Le contrôleur de séance du téléphone valide, journalise et utilise les files existantes. Les répétitions réalisées restent séparées de la prescription. Conflit de révision signalé, priorité à la correction iPhone.

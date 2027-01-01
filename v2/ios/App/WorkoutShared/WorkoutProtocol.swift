@@ -17,6 +17,7 @@ struct WatchSet: Codable, Identifiable {
 }
 
 struct WatchWorkout: Codable {
+    let fonteEpoch: String?
     let session: String
     let rows: [WatchSet]
     let rpes: [Double]
@@ -32,6 +33,7 @@ struct WatchAction: Codable, Identifiable {
     let reps: Int?
     let rpe: Double?
     let at: Int64
+    let fonteEpoch: String?
 }
 
 struct WorkoutPacket: Codable {

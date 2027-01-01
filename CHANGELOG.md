@@ -1,5 +1,10 @@
 # Historique des modifications
 
+## 1er janvier 2027 · Royaume de la Fonte
+
+- Mode facultatif dans le classement de coaching, sans changement des rangs classiques. Crédits calculés sur la prescription, périodes Europe/Paris, bonus de complétion réversibles, conservation du cumul et des compteurs historiques.
+- Intégration de 20 PNG PixelLab et du contexte de participation des séries Watch. Aucune modification des programmes ou mise en production. [Instructions et contrôles](docs/ROYAUME_FONTE.md).
+
 ## 1er janvier 2027 · GA Coaching · Compagnon de séance
 
 - Ajout de GAWatch, app SwiftUI native embarquée sur iPhone, et d’un récepteur WatchConnectivity avec accusés persistants. Haptique après sauvegarde locale. La séance reste pilotée par le contrôleur d’entraînement existant.

@@ -86,7 +86,8 @@ final class WristSession: NSObject, ObservableObject, WCSessionDelegate {
               Date().timeIntervalSince(lastTap) > 0.8 else { return }
         let now = Date()
         let action = WatchAction(id: UUID().uuidString,session: session.session,key: set.key,
-            token: set.token,kg:kg,reps:reps,rpe:rpe,at:Int64(now.timeIntervalSince1970*1000))
+            token: set.token,kg:kg,reps:reps,rpe:rpe,at:Int64(now.timeIntervalSince1970*1000),
+            fonteEpoch: session.fonteEpoch)
         var local = cache
         local.queue.append(action)
         local.restToken = action.id

@@ -578,7 +578,7 @@ export async function loadSbdLeaderboard({
   return state
 }
 
-export function renderSbdLeaderboard({ state } = {}) {
+export function renderSbdLeaderboard({ state, self } = {}) {
   const rows = (state?.rows || [])
     .filter(row => (
       row.lift === state.lift &&
@@ -722,7 +722,7 @@ export function renderSbdLeaderboard({ state } = {}) {
                   : 'Non classé'
 
             return `
-              <article class="sbd-leaderboard__row${rank && rank <= 3 ? ` is-podium is-podium--${rank}` : ''}">
+              <article class="sbd-leaderboard__row${self && self===row.athlete_slug ? ' is-self' : ''}${rank && rank <= 3 ? ` is-podium is-podium--${rank}` : ''}">
                 <span class="sbd-leaderboard__rank">
                   ${rank || '—'}
                 </span>

@@ -437,6 +437,7 @@ export async function loadDifficultyLeaderboard({
 }
 
 export function renderDifficultyLeaderboard({
+  self,
   state,
 } = {}) {
   const scope =
@@ -571,7 +572,7 @@ export function renderDifficultyLeaderboard({
                 !row.ranked
               ) {
                 return `
-                  <article class="sbd-leaderboard__row">
+                  <article class="sbd-leaderboard__row${self && self===row.athlete_slug ? ' is-self' : ''}">
                     <span class="sbd-leaderboard__rank">—</span>
 
                     <div class="sbd-leaderboard__athlete">
@@ -623,7 +624,7 @@ export function renderDifficultyLeaderboard({
 
               return `
                 <article
-                  class="sbd-leaderboard__row${index < 3 ? ` is-podium is-podium--${index + 1}` : ''}"
+                  class="sbd-leaderboard__row${self && self===row.athlete_slug ? ' is-self' : ''}${index < 3 ? ` is-podium is-podium--${index + 1}` : ''}"
                 >
                   <span class="sbd-leaderboard__rank">
                     ${index + 1}

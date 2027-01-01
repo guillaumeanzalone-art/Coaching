@@ -57,6 +57,13 @@ try {
       window.receipts=[]
       if (window.inbox.length) { const real=Date.now.bind(Date); Date.now=()=>real()+19000 }
       const {mountTraining}=await import('/src/training.js')
+      const {RPG_ENABLED,startFonte}=await import('/src/fonte-sync.js')
+      if(RPG_ENABLED) {
+        const {supabase}=await import('/src/supabase.js')
+        supabase.rpc=async name=>({data:name==='fonte_mode'?{enabled:true,epoch:'qa-watch-epoch'}:null,error:null})
+        startFonte({user_id:'qa',athlete_slug:'qa-watch'})
+        await Promise.resolve()
+      }
       const athlete={id:'qa-watch',slug:'qa-watch',name:'QA'}
       const exercises=[
         {id:'sq-1',name:'Squat',type:'sq',sets:[1,2,3,4].map(n=>({id:'s'+n,reps:'4–6',load:'125'}))},
@@ -77,7 +84,7 @@ try {
     await page.waitForFunction(n=>window.receipts.length>=n,start+actions.length)
     return page.evaluate(n=>window.receipts.slice(n),start)
   }
-  const command=(snap,index=0)=>({...snap.rows[index],session:snap.session,id:crypto.randomUUID(),
+  const command=(snap,index=0)=>({...snap.rows[index],session:snap.session,id:crypto.randomUUID(),fonteEpoch:snap.fonteEpoch,
     kg:142.5,reps:5,rpe:snap.rows[index].needsRPE ? 8:null,at:Date.now()})
   await launch()
   const initial=await frame()
@@ -115,6 +122,11 @@ try {
     return {entry:log?.sets.s2,queued:Object.values(outbox||{}).filter(x=>x?.actual_reps===5).length}
   })
   const info=await check()
+  if(process.env.VITE_RPG_ENABLED==='true'){
+    const queued=await page.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('ga-v2-workout-outbox-v1'))))
+    assert.deepEqual(queued.map(q=>q.fonte.source),['s1','s2'])
+    assert.ok(queued.every(q=>q.fonte.epoch==='qa-watch-epoch'))
+  }
   assert.equal(info.entry.actualReps,5)
   assert.equal(info.entry.rpe,'8')
   assert.equal(info.entry.load,'142.5')

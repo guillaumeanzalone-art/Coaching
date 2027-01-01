@@ -1,5 +1,10 @@
 # Feuille de route · 8 décembre 2026
 
+## Royaume de la Fonte · GA Coaching
+
+- **Intégré localement** — classement facultatif, semaines Paris et saison, niveaux, régions, 20 PNG PixelLab, contrôle de révision et synchronisation via la file de séance.
+- **Avant ouverture** — relire la [migration](v2/supabase/migrations/20270101150000_fonte.sql), vérifier les affectations et les [57 libellés ambigus](docs/FONTE_EXERCICES.md), auditer les politiques historiques, tester PostgREST et les appareils iOS, watchOS et Android. Bonus PR suspendu en l’absence de preuve serveur.
+
 ## Séance Apple Watch · GA Coaching
 
 - **Intégré** · Affichage de la prochaine série, charge et reps à la couronne, RPE direct, accessoires sans RPE, repos absolu, reprise et détection de conflits. [Recette](docs/APPLE_WATCH.md).
