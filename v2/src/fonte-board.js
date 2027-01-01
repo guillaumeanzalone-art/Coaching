@@ -48,7 +48,15 @@ export async function mountFonte(shell) {
   const nav = shell.querySelector('[data-fonte-nav]')
   const panel = shell.querySelector('[data-fonte-panel]')
   let mode, open=false, period='week', serial=0
-  try { mode=await fonteMode() } catch { return }
+  try { mode=await fonteMode() } catch {
+    if (!shell.isConnected) return
+    nav.innerHTML='<small role="status">Mode RPG indisponible pour le moment.</small> <button type="button">Réessayer</button>'
+    nav.querySelector('button').onclick=()=>{
+      nav.replaceChildren()
+      void mountFonte(shell)
+    }
+    return
+  }
   if (!mode?.enabled || !shell.isConnected) return
   panel.addEventListener('error', event => {
     const img=event.target

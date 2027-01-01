@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "preview:fonte": "node scripts/fonte-preview.mjs",
     "build": "vite build",
     "tcg:validate": "node scripts/tcg-validate.mjs",
     "tcg:simulate": "node scripts/tcg-simulate.mjs",

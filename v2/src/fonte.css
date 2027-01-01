@@ -4,6 +4,44 @@
 .leaderboard-shell .sbd-leaderboard__row strong {font-size:13px; overflow-wrap:anywhere}
 .leaderboard-shell .sbd-leaderboard__row small {font-size:10px; color:#aec0d2}
 .leaderboard-shell .sbd-leaderboard__gl strong {font-size:16px}
+.leaderboard-shell .leaderboard-choices {margin-bottom:14px}
+.leaderboard-shell .leaderboard-choices button {align-content:center;color:#e0e6f4;border-bottom:3px solid #536078}
+.leaderboard-shell .leaderboard-choices button:is(:hover,:focus-visible,.active) {color:#ffe8a2;background:#2c2317;border-color:#e4b85c}
+.leaderboard-shell .leaderboard-choices button[role=tab] b {font-size:14px;line-height:1.3}
+.leaderboard-shell .leaderboard-choices button[role=tab] span {display:none}
+.leaderboard-shell.leaderboard-start .leaderboard-choices {grid-template-columns:1fr;gap:12px;counter-reset:choice}
+.leaderboard-start .leaderboard-choices button[role=tab] {
+  counter-increment:choice;grid-template-columns:42px 1fr 22px;gap:4px 12px;
+  min-height:94px;padding:14px;text-align:left;background-color:#131522;
+  border:1px solid #393849;border-left:3px solid var(--tint,#f6cd76)
+}
+.leaderboard-choices [data-mode=steps] {--tint:#89dfbf}
+.leaderboard-choices [data-mode=difficulty] {--tint:#b9acff}
+.leaderboard-start .leaderboard-choices button::before,.leaderboard-start .leaderboard-choices button::after {
+  align-self:center;grid-row:1/3;color:var(--tint,#f6cd76);font-variant-numeric:tabular-nums
+}
+.leaderboard-start .leaderboard-choices button::before {content:counter(choice,decimal-leading-zero);font-size:23px;grid-column:1}
+.leaderboard-start .leaderboard-choices button::after {content:'›';font-size:28px;grid-column:3;text-align:center}
+.leaderboard-shell.leaderboard-start .leaderboard-choices button b {font-size:18px}
+.leaderboard-shell.leaderboard-start .leaderboard-choices button span {display:block;color:#b8c5d8;font:500 13px/1.35 system-ui}
+.leaderboard-shell .sbd-leaderboard__intro p {color:#b6bfd1;font-size:12px;line-height:1.45}
+.leaderboard-shell .sbd-leaderboard__intro button {font-size:12px;min-height:44px}
+.leaderboard-shell .sbd-leaderboard__reps button {min-height:44px;font-size:13px}
+.leaderboard-shell .sbd-leaderboard__lifts button span {color:#b6bfd1;font-size:11px}
+.leaderboard-shell .sbd-leaderboard__row.is-self .sbd-leaderboard__rank {color:#ffdc8d}
+@media(max-width:600px){
+  .leaderboard-shell .sbd-leaderboard__reps:not([style]) {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .leaderboard-shell .sbd-leaderboard__reps:has([data-action="steps-period"]) {grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+  .leaderboard-shell .sbd-leaderboard__intro h2 {font-size:20px}
+  .leaderboard-shell .sbd-leaderboard__intro {gap:8px}
+  .leaderboard-shell .sbd-leaderboard__intro span {display:none}
+  .leaderboard-shell .topbar .back-button {font-size:12px}
+}
+@media(max-width:370px){
+  .leaderboard-shell .topbar::before {display:none}
+  .leaderboard-shell .leaderboard-choices button[role=tab] b {font-size:12px}
+}
+.leaderboard-shell .sbd-leaderboard__row.is-self .sbd-leaderboard__athlete strong::after {content:' · moi';color:#ffdc8d}
 .leaderboard-shell.fonte-open > :is(.sbd-leaderboard__lifts,[data-leaderboard-body]) {display:none}
 .fonte-switch,.fonte-buttons,[data-fonte-panel] h3,[data-fonte-panel] h3 span {display:flex; align-items:center; gap:8px; justify-content:space-between}
 .fonte-switch {min-height:44px; margin-bottom:8px; font-size:15px; font-weight:750;cursor:pointer}

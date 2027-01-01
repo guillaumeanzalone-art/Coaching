@@ -2,6 +2,8 @@
 
 ## GA Coaching · Royaume de la Fonte · V1 locale
 
+Prévisualisation locale interactive depuis `v2/` avec `npm run preview:fonte`, puis [accès sur le PC](http://127.0.0.1:5263/#royaume). Profil fictif et PostgreSQL en mémoire. Navigation classique actualisée dès l’entrée sur l’écran, même sans le mode RPG.
+
 Intégré à l’écran Leaderboards Web et Capacitor. Le classement classique reste indépendant. La préférence individuelle, la lecture restreinte et la projection transactionnelle des séries font l’objet d’une [migration à relire](v2/supabase/migrations/20270101150000_fonte.sql), non appliquée en production. Mode désactivé par défaut. La montre transmet la participation de sa copie de séance.
 
 Vérifié localement avec PostgreSQL embarqué, Chromium et WebKit, 517 tests Node et builds avec flag actif et inactif. Tests natifs et recette Supabase distante en attente. [Procédure et limites](docs/ROYAUME_FONTE.md) · [Classification](docs/FONTE_EXERCICES.md) · [Capture](docs/screenshots/fonte/classement.png).

@@ -1,5 +1,11 @@
 # Le Royaume de la Fonte · V1 locale
 
+## Accès direct sur le PC de développement
+
+Depuis `v2/`, lancer `npm run preview:fonte` puis ouvrir [la Taverne](http://127.0.0.1:5263/#royaume) ou [le choix du classement](http://127.0.0.1:5263/). Le serveur écoute uniquement sur ce PC. Il utilise le vrai rendu de l’application et des profils fictifs. L’athlète de démonstration a déjà activé le mode. Le classement XP et sa préférence utilisent une base PostgreSQL en mémoire. Les classements classiques reçoivent des lignes d’essai. Arrêter le processus réinitialise ces données. Aucune connexion au compte personnel.
+
+Le serveur habituel sur le port 5173 conserve les paramètres de l’application. Sans le flag et la migration, il affiche seulement la navigation classique actualisée. Le port 5263 est réservé à cet aperçu.
+
 ## Essai isolé
 
 Depuis `v2/` avec Node 24, après `npm ci`, lancer les commandes PowerShell suivantes. Les contrôles navigateur utilisent Edge et le navigateur WebKit de Playwright. Ils bloquent le réseau externe, utilisent un profil fictif et ne modifient aucun compte. Le banc d’essai démarre Vite puis le ferme.

@@ -1368,14 +1368,7 @@ async function renderSbdLeaderboardScreen() {
         })
       }
 
-      return `
-        <section class="sbd-leaderboard">
-          <div class="sbd-leaderboard__empty">
-            Choisis GL, Steps ou Difficulté.
-            Les données cloud ne sont chargées qu’à l’ouverture de l’onglet.
-          </div>
-        </section>
-      `
+      return ''
     }
 
   app.innerHTML = `
@@ -1391,14 +1384,13 @@ async function renderSbdLeaderboardScreen() {
 
         <div>
           <span class="version">LA BRIGADE DE L’ARAIGNÉE</span>
-          <h1>Leaderboards</h1>
+          <h1>Classements</h1>
         </div>
       </header>
       ${RPG_ENABLED ? '<div data-fonte-nav></div><div data-fonte-panel hidden></div>' : ''}
 
       <div
-        class="sbd-leaderboard__lifts"
-        style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px"
+        class="sbd-leaderboard__lifts leaderboard-choices"
         role="tablist"
         aria-label="Type de classement"
       >
@@ -1410,8 +1402,8 @@ async function renderSbdLeaderboardScreen() {
           data-action="leaderboard-mode"
           data-mode="gl"
         >
-          <b>🏋️ GL</b>
-          <span>SBD par mouvement</span>
+          <b>Force · GL</b>
+          <span>Squat, bench et soulevé de terre</span>
         </button>
 
         <button
@@ -1422,8 +1414,8 @@ async function renderSbdLeaderboardScreen() {
           data-action="leaderboard-mode"
           data-mode="steps"
         >
-          <b>👟 Steps</b>
-          <span>Jour · semaine · mois · année</span>
+          <b>Pas</b>
+          <span>Du jour à l’année</span>
         </button>
 
         <button
@@ -1434,8 +1426,8 @@ async function renderSbdLeaderboardScreen() {
           data-action="leaderboard-mode"
           data-mode="difficulty"
         >
-          <b>🔥 Difficulté</b>
-          <span>Blocs · semaines actuelles</span>
+          <b>Difficulté</b>
+          <span>Bloc ou semaine en cours</span>
         </button>
       </div>
 
@@ -1451,6 +1443,7 @@ async function renderSbdLeaderboardScreen() {
   }).catch(() => {})
 
   const rerender = () => {
+    shell.classList.toggle('leaderboard-start', !leaderboardMode)
     app
       .querySelectorAll(
         '[data-action="leaderboard-mode"]'

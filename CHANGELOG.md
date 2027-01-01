@@ -2,6 +2,8 @@
 
 ## 1er janvier 2027 · Royaume de la Fonte
 
+- Ajout de l’aperçu local interactif avec profils fictifs. Le choix Force GL, Pas ou Difficulté est lisible dès l’ouverture du classement classique. En cas d’échec de la lecture de préférence avec le flag activé, un bouton permet de réessayer.
+
 - Mode facultatif dans le classement de coaching, sans changement des rangs classiques. Crédits calculés sur la prescription, périodes Europe/Paris, bonus de complétion réversibles, conservation du cumul et des compteurs historiques.
 - Intégration de 20 PNG PixelLab et du contexte de participation des séries Watch. Aucune modification des programmes ou mise en production. [Instructions et contrôles](docs/ROYAUME_FONTE.md).
 
