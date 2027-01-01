@@ -23,7 +23,7 @@ const server=await createServer({
 const origin='http://127.0.0.1:5262'
 let browser
 try {
-  await db.exec("update fonte.settings set enabled=true; update app_users set display_name='Atlas' where athlete_slug='a'")
+  await db.exec("update fonte.settings set enabled=true; update app_users set display_name='Profil A' where athlete_slug='a'")
   await login(a)
   await server.listen()
   browser=process.env.QA_WEBKIT?await webkit.launch():await chromium.launch({channel:'msedge'})
@@ -63,7 +63,7 @@ try {
   } else assert.equal(await toggle.count(),0)
   await page.evaluate(()=>{
     Object.defineProperty(navigator,'onLine',{value:false,configurable:true})
-    const athlete={id:'a',slug:'a',name:'Atlas'}
+    const athlete={id:'a',slug:'a',name:'Profil A'}
     const exercises=[{id:'bench',name:'Bench',type:'BN',sets:[{id:'s',reps:'5',intensity:'@7,5',load:'125'},{id:'next',reps:'4',load:'120'}]}]
     const plan={id:'block1',athlete,cloudVersion:1,blocks:[{id:'block1',sourceKey:'block1',weeks:[{id:'w1',label:'Semaine 1',days:[{id:'d1',name:'Séance QA',exercises}]}]}]}
     window.training(document.querySelector('#app'),()=>{},plan,{canEdit:true,cloudAthleteSlug:'a',isOwnAthlete:true})
@@ -84,11 +84,11 @@ try {
     })
     await page.getByText('+36 XP',{exact:true}).waitFor()
     await db.exec(`reset role;
-      insert into auth.users select gen_random_uuid() from generate_series(1,3);
+      insert into auth.users(id) select gen_random_uuid() from generate_series(1,3);
       insert into app_users select id,'athlete',slug,pseudo from
         (select id,row_number() over() as n from auth.users where id not in(select user_id from app_users)) q
-        join (values (1,'lou','Lynx'),(2,'benoit','Sol'),(3,'serena','Nova')) f(n,slug,pseudo) using(n);
-      insert into fonte.preferences select user_id,gen_random_uuid() from app_users where athlete_slug in ('lou','benoit','serena');
+        join (values (1,'lou','Profil B'),(2,'benoit','Profil C'),(3,'serena','Profil D')) f(n,slug,pseudo) using(n);
+      insert into fonte.preferences(uid,epoch) select user_id,gen_random_uuid() from app_users where athlete_slug in ('lou','benoit','serena');
       insert into fonte.events(slug,block,w,d,i,version,region,base,points,day_size,week_size)
         values('lou','demo',0,0,0,1,'deadlift',30,30,4,8),('benoit','demo',0,0,0,1,'squat',30,30,4,8),('serena','demo',0,0,0,1,'camp',10,10,4,8);`)
     await login(a)

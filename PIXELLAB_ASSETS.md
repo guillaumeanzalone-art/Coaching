@@ -2,6 +2,8 @@
 
 ## GA Coaching · Royaume de la Fonte · 1er janvier 2027
 
+Le classement utilise désormais les sprites existants de v2/public/athlete-sprites via athleteSprite. Vérification des correspondances à l’ouverture du service sur 37 comptes, dont 33 APNG animés et quatre PNG statiques. Aucun nouveau personnage généré. Les anciens portraits du pack restent archivés, seul le portrait de secours est chargé si nécessaire.
+
 20 PNG natifs dans `v2/public/assets/rpg/`. Première génération avec Pixen, puis 19 générations Pro avec la Taverne comme référence de contour, détail et ombrage. Quota de l'abonnement, aucun achat. Décors opaques, autres PNG avec alpha. Les index commencent à zéro. Les planches de sélection restent dans PixelLab. Slugs contrôlés dans `v2/src/athletes.js`. Aucun portrait envoyé. Le bandeau sert au retour d'XP et le panneau utilise un cadre extensible. [Capture de contrôle](docs/screenshots/fonte/classement.png).
 
 | Fichier | Pixels | Job PixelLab | Variante | Prompt de base |

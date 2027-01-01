@@ -24,14 +24,17 @@ test('Classement classique • la mise en évidence ne modifie aucun rang, filtr
     assert.equal(self.match(/Atlas|Bravo/)[0],leader)
   }
 })
-test('Royaume • le niveau dépend du cumul, les ex æquo du rang serveur',()=>{
-  const me={pseudo:'<Atlas>',avatar:'../unknown',me:true,rank:1,total:50,xp:5,regions:[0,0,0,5]}
-  const html=renderFonte([me,{...me,pseudo:'B',total:5,me:false}])
-  assert.match(html,/Niv. 2/)
+test('Royaume • le niveau et la classe du profil, le sprite partagé et les ex æquo du serveur',()=>{
+  const me={pseudo:'<A>',avatar:'../unknown',me:true,rank:1,total:50,xp:5,regions:[0,0,0,5],level:27,rpg_class:'warrior'}
+  const html=renderFonte([me,{...me,pseudo:'B',avatar:'marvin',level:1,total:5,me:false}])
+  assert.match(html,/Niv. 27/)
+  assert.match(html,/Guerrier/)
+  assert.match(html,/ · Moi/)
+  assert.equal(html.match(/athlete-sprites\/marvin\.png/g).length,2)
   assert.match(html,/Niv. 1/)
   assert.match(html,/Région à découvrir/)
   assert.equal(html.match(/medal_gold/g).length,2)
-  assert.ok(html.includes('avatar_default') && !html.includes('../unknown') && !html.includes('<Atlas>'))
+  assert.ok(html.includes('avatar_default') && !html.includes('../unknown') && !html.includes('<A>'))
 })
 test('PixelLab • PNG individuels de la taille demandée',async()=>{
   for (const [width,height,paths] of [

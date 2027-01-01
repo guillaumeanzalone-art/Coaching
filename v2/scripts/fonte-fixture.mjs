@@ -17,6 +17,14 @@ export async function fonteFixture(t) {
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
     create table public.app_users(user_id uuid primary key, role text,athlete_slug text,display_name text);
     insert into auth.users values ('${a}'),('${b}'),('${coach}'),('${unknown}');
+    alter table auth.users add column email text,add column raw_app_meta_data jsonb,add column deleted_at timestamptz,add column banned_until timestamptz;
+    create table athlete_profiles_v3(slug text primary key,active boolean,display_name text);
+    create table athlete_progress(athlete_slug text primary key,level int,rpg_class text);
+    insert into athlete_progress values ('a',23,'mage'),('b',14,'archer');
+    create table xp_transactions(athlete_slug text,program_key text,week_index int,day_index int,set_index int,created_at timestamptz,reason text);
+    alter table xp_transactions enable row level security;
+    grant select on xp_transactions to authenticated;
+    create policy xp_read_authenticated on xp_transactions for select to authenticated using(true);
     insert into app_users values ('${a}','athlete','a','A'),('${b}','athlete','b','B'),('${coach}','coach',null,'C'),('${unknown}','pending',null,'P');
     create function public.can_edit_athlete(slug text) returns boolean language sql stable security definer as $$
      select exists(select from public.app_users where user_id=auth.uid() and (role='coach' or (role='athlete' and athlete_slug=slug))) $$;
@@ -31,7 +39,8 @@ export async function fonteFixture(t) {
     alter table workout_sets enable row level security;
     create policy training on workout_sets to authenticated using (can_edit_athlete(athlete_slug)) with check(can_edit_athlete(athlete_slug));
   `)
-  await db.exec(await readFile('supabase/migrations/20270101150000_fonte.sql','utf8'))
+  await db.exec(await readFile('supabase/migrations/20270101214214_fonte.sql','utf8'))
+  await db.exec(await readFile('supabase/migrations/20270101214703_fonte_private_api.sql','utf8'))
   const one=async(s,params=[])=>(await db.query('select '+s,params)).rows[0]
   const login=id=>db.exec(`reset role; set role authenticated; set request.jwt.claim.sub='${id}'`)
   return {db,a,b,coach,unknown,one,login}

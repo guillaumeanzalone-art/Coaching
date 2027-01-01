@@ -11,7 +11,7 @@ import './advent-day19.css'
 import { getAthleteProgress, xpProgressFromTotal } from './xp.js'
 import './style.css'
 import './fonte.css'
-import { RPG_ENABLED, startFonte } from './fonte-sync.js'
+import { RPG_ENABLED, startFonte, fonteApi } from './fonte-sync.js'
 import './home-web.css'
 import { loadHomeSinglePr, renderHomeProfile } from './home-profile.js'
 import { mountHomeWeb } from './home-web.js'
@@ -1332,12 +1332,6 @@ function renderHome() {
 async function renderSbdLeaderboardScreen() {
   clearAppHandlers()
   const self = currentMember?.athlete_slug
-  // Only an unconfigured loopback dev server gets the isolated preview.
-  // Explicit true / false always use the normal feature flag path.
-  const previewFonte = import.meta.env.DEV && import.meta.env.VITE_RPG_ENABLED === undefined
-    && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
-    && currentMember?.user_id && ['coach', 'athlete'].includes(currentMember.role)
-
   const renderLeaderboardBody =
     () => {
       if (
@@ -1392,7 +1386,7 @@ async function renderSbdLeaderboardScreen() {
           <h1>Classements</h1>
         </div>
       </header>
-      ${RPG_ENABLED || previewFonte ? '<div data-fonte-nav></div><div data-fonte-panel hidden></div>' : ''}
+      ${RPG_ENABLED ? '<div data-fonte-nav></div><div data-fonte-panel hidden></div>' : ''}
 
       <div
         class="sbd-leaderboard__lifts leaderboard-choices"
@@ -1443,10 +1437,9 @@ async function renderSbdLeaderboardScreen() {
   `
 
   const shell = app.querySelector('.leaderboard-shell')
-  if (RPG_ENABLED || previewFonte) {
+  if (RPG_ENABLED) {
     void import('./fonte-board.js').then(async ({ mountFonte }) => {
-      const demo = import.meta.env.DEV && previewFonte ? (await import('./fonte-demo.json')).default : null
-      if (shell.isConnected) await mountFonte(shell, demo)
+      if (shell.isConnected) await mountFonte(shell, fonteApi)
     }).catch(() => {
       if (shell.isConnected) shell.querySelector('[data-fonte-nav]').textContent = 'Mode RPG indisponible pour le moment.'
     })

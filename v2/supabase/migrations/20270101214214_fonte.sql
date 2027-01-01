@@ -1,4 +1,4 @@
--- Local review only. No updates to app_users, programs, athlete_progress or xp_transactions.
+-- Opt-in scoring. Never rewrite historical sets or existing progress.
 begin;
 create schema fonte;
 revoke all on schema fonte from public,anon,authenticated;
@@ -14,8 +14,20 @@ create table fonte.settings(
 insert into fonte.settings default values;
 create table fonte.preferences(
  uid uuid primary key references auth.users on delete cascade,
+ joined_at timestamptz not null default statement_timestamp(),
  epoch uuid -- new proof on each opt-in; NULL when off
 );
+-- The directory is private. Never pass an email, UID or auth metadata to the browser.
+create view fonte.members as
+ select u.user_id,u.role,lower(u.athlete_slug) slug,
+  coalesce(case when u.display_name not like '%@%' then nullif(trim(u.display_name),'') end,
+           case when ap.display_name not like '%@%' then nullif(trim(ap.display_name),'') end,'Athlète') pseudo
+ from public.app_users u join auth.users au on au.id=u.user_id
+ left join public.athlete_profiles_v3 ap on ap.slug=u.athlete_slug
+ where (u.role='coach' or (u.role='athlete' and nullif(trim(u.athlete_slug),'') is not null))
+ and coalesce(ap.active,true) and au.deleted_at is null and (au.banned_until is null or au.banned_until<now())
+ and coalesce(au.raw_app_meta_data->>'is_test','false')<>'true'
+ and concat_ws(' ',u.display_name,u.athlete_slug,au.email) !~* '(^|[^[:alnum:]])(test|demo|démo|sandbox|qa|review|appletest|testflight)[0-9]*([^[:alnum:]]|$)|@example[.](org|net|com)$';
 
 -- Match the SQ/BN/DL codes and competition exclusions of block-analytics.js.
 -- Refine aliases here, before freezing future prescriptions.
@@ -109,6 +121,7 @@ create table fonte.events(
  slug text, block text, w int,d int,i int, version int, region text,
  happened timestamptz not null default statement_timestamp(),
  base int not null, target numeric, day_size int, week_size int, points int not null,
+ legacy boolean not null default false, joined_at timestamptz,
  primary key(slug,block,w,d,i)
 );
 alter table fonte.events enable row level security;
@@ -117,27 +130,35 @@ alter table fonte.prescriptions enable row level security;
 alter table fonte.settings enable row level security;
 
 -- A bonus is a derived event, dated at the last required credit. Revocation is immediate.
+-- Older mobile clients cannot supply a Fonte operation. Require their actual
+-- XP receipt as well as a new successful prescribed set while opted in.
 create view fonte.scores as
- select slug,block,w,region,happened,points from fonte.events where points>0
+ with credits as (
+ select e.* from fonte.events e where points>0 and (not legacy or exists (
+   select from public.xp_transactions x where x.athlete_slug=e.slug and x.program_key=e.block
+    and x.week_index=e.w and x.day_index=e.d and x.set_index=e.i
+    and x.created_at>=e.joined_at and x.reason like 'Série validée%'
+ )))
+ select slug,block,w,region,happened,points from credits
  union all
  select slug,block,w,null,max(happened),(select day_points from fonte.settings)
- from fonte.events where points>0 group by slug,block,w,d
+ from credits group by slug,block,w,d
  having count(*)=max(day_size) and count(distinct version)=1
  union all
  select slug,block,w,null,max(happened),(select week_points from fonte.settings)
- from fonte.events where points>0 group by slug,block,w
+ from credits group by slug,block,w
  having count(*)=max(week_size) and count(distinct version)=1;
 
 create function public.fonte_mode(p_enabled boolean default null) returns jsonb
 language plpgsql security definer set search_path='' as $$
 declare token uuid;
 begin
- if not exists(select from public.app_users where user_id=auth.uid() and
-  (role='coach' or (role='athlete' and nullif(athlete_slug,'') is not null))) then raise insufficient_privilege; end if;
+ if not exists(select from fonte.members where user_id=auth.uid()) then raise insufficient_privilege; end if;
  if not (select enabled from fonte.settings) then return jsonb_build_object('enabled',false); end if;
  if p_enabled is not null then
-   insert into fonte.preferences as p values(auth.uid(),case when p_enabled then gen_random_uuid() end)
-   on conflict(uid) do update set epoch=case when p_enabled then coalesce(p.epoch,excluded.epoch) end;
+   insert into fonte.preferences as p(uid,epoch) values(auth.uid(),case when p_enabled then gen_random_uuid() end)
+   on conflict(uid) do update set epoch=case when p_enabled then coalesce(p.epoch,excluded.epoch) end,
+     joined_at=case when p.epoch is null and p_enabled then excluded.joined_at else p.joined_at end;
  end if;
  select epoch into token from fonte.preferences where uid=auth.uid();
  return jsonb_build_object('enabled',true,'epoch',token);
@@ -165,6 +186,7 @@ declare
  p fonte.prescriptions;
  e fonte.events;
  token uuid;
+ joined timestamptz;
  initial int;
  eligible boolean:=false;
  success boolean:=new.completed and new.set_outcome='success';
@@ -176,29 +198,31 @@ begin
  select * into cfg from fonte.settings;
  perform pg_advisory_xact_lock(hashtext(a),hashtext(new.program_key));
  select * into e from fonte.events where slug=a and block=new.program_key and w=new.week_index and d=new.day_index and i=new.set_index;
- if cfg.enabled and success and ctx is not null and exists(
-   select from public.app_users where user_id=auth.uid() and role in ('athlete','coach') and athlete_slug=new.athlete_slug
+ if cfg.enabled and success and exists(
+   select from fonte.members where user_id=auth.uid() and role='athlete' and slug=a
  ) then
-   select epoch into token from fonte.preferences where uid=auth.uid() for share;
-   eligible:=coalesce(token::text=ctx->>'epoch',false);
+   select epoch,joined_at into token,joined from fonte.preferences where uid=auth.uid() for share;
+   eligible:=token is not null and (ctx is null or coalesce(token::text=ctx->>'epoch',false));
  end if;
  if e.slug is null then
    if eligible and not was_done and success then
      select * into p from fonte.prescriptions
       where slug=a and block=new.program_key and w=new.week_index and d=new.day_index and i=new.set_index
-       and source_id=ctx->>'source' and exercise_id=new.exercise_key
-       and (version::text=ctx->>'version' or (ctx->>'version'='0' and
+       and (ctx is null or source_id=ctx->>'source') and exercise_id=new.exercise_key
+       and (version::text=ctx->>'version' or ((ctx is null or ctx->>'version'='0') and
          (select count(*) from fonte.prescriptions q where q.slug=a and q.block=new.program_key
           and q.w=new.week_index and q.d=new.day_index and q.i=new.set_index)=1))
       order by version desc limit 1;
    end if;
    -- Also remember an ineligible first validation, including a legacy one.
-   insert into fonte.events(slug,block,w,d,i,version,region,base,target,day_size,week_size,points)
-   values(a,new.program_key,new.week_index,new.day_index,new.set_index,p.version,p.region,coalesce(p.base,0),p.target,p.day_size,p.week_size,0)
+   insert into fonte.events(slug,block,w,d,i,version,region,base,target,day_size,week_size,points,legacy,joined_at)
+   values(a,new.program_key,new.week_index,new.day_index,new.set_index,p.version,p.region,coalesce(p.base,0),p.target,p.day_size,p.week_size,0,ctx is null,joined)
    returning * into e;
  end if;
  if e.base=0 then return null; end if;
- select coalesce(sum(points),0) into initial from fonte.scores where slug=a and block=e.block and w=e.w;
+ if ctx is not null then
+   select coalesce(sum(points),0) into initial from fonte.scores where slug=a and block=e.block and w=e.w;
+ end if;
  update fonte.events set points=case
    when not success then 0
    when e.points=0 and (not eligible or was_done) then 0
@@ -261,18 +285,16 @@ $$;
 create function public.fonte_board(p_period text) returns jsonb language plpgsql stable security definer set search_path='' as $$
 declare result jsonb;
 begin
- if p_period not in ('week','season') or not exists(
-   select from public.app_users u join fonte.preferences p on p.uid=u.user_id
-   where u.user_id=auth.uid() and (u.role='coach' or (u.role='athlete' and u.athlete_slug is not null))
+ if p_period is null or p_period not in ('week','season') or not exists(
+   select from fonte.members u join fonte.preferences p on p.uid=u.user_id
+   where u.user_id=auth.uid()
    and p.epoch is not null and (select enabled from fonte.settings)
  ) then raise insufficient_privilege; end if;
  with members as (
-   select distinct on (lower(athlete_slug)) lower(athlete_slug) as slug,
-     user_id=auth.uid() as me,
-     case when display_name like '%@%' then 'Athlète' else coalesce(nullif(split_part(trim(display_name),' ',1),''),'Athlète') end as pseudo
-   from public.app_users join fonte.preferences on uid=user_id
-   where role in ('coach','athlete') and athlete_slug is not null and epoch is not null
-   order by lower(athlete_slug), (user_id=auth.uid()) desc,user_id
+   select distinct on (slug) slug,user_id=auth.uid() as me,pseudo
+   from fonte.members join fonte.preferences on uid=user_id
+   where role='athlete' and epoch is not null
+   order by slug, (user_id=auth.uid()) desc,user_id
  ), totals as (
    select m.slug,m.me,m.pseudo,
     coalesce(sum(points) filter(where happened>=lo and happened<hi),0) as xp,
@@ -284,17 +306,21 @@ begin
    from members m cross join fonte.period_bounds(p_period,statement_timestamp())
    left join fonte.scores s on m.slug=s.slug group by m.slug,m.me,m.pseudo
  ), ranked as (
-   select *,case when xp>0 then rank() over(order by xp desc) end as place from totals where xp>0 or me
+   select *,case when xp>0 then rank() over(order by xp desc) end as place from totals
  )
  select coalesce(jsonb_agg(jsonb_build_object(
    'pseudo',pseudo,'me',me,'rank',place,'xp',xp,'total',total,
-   'avatar',case when slug in ('marvin','jolan','lou','benoit','serena') then slug else 'avatar_default' end,
+   'avatar',slug,'level',p.level,'rpg_class',p.rpg_class,
    'favorite',case when greatest(squat,bench,deadlift)=0 then null when squat>=greatest(bench,deadlift) then 'squat' when bench>=deadlift then 'bench' else 'deadlift' end,
    'regions',case when me then jsonb_build_array(squat,bench,deadlift,camp) end
- ) order by place,pseudo),'[]'::jsonb) into result from ranked;
+ ) order by place,pseudo,slug),'[]'::jsonb) into result from ranked left join public.athlete_progress p on p.athlete_slug=slug;
  return result;
 end $$;
 revoke all on all functions in schema fonte from public,anon,authenticated;
+revoke all on all tables in schema fonte from public,anon,authenticated;
 revoke all on function public.fonte_mode(boolean),public.fonte_board(text),public.fonte_save(jsonb,jsonb) from public,anon;
 grant execute on function public.fonte_mode(boolean),public.fonte_board(text),public.fonte_save(jsonb,jsonb) to authenticated;
+-- The public leaderboard is an aggregate, never a grant to read other athletes' raw receipts.
+create policy fonte_receipt_isolation on public.xp_transactions as restrictive for select
+ to anon,authenticated using (public.can_edit_athlete(athlete_slug));
 commit;

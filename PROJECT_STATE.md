@@ -1,14 +1,8 @@
 # État réel du projet · 8 décembre 2026
 
-## GA Coaching · Royaume de la Fonte · V1 locale
+## GA Coaching · Royaume de la Fonte
 
-Sur [localhost:5173](http://localhost:5173/), **Leaderboards → Royaume de la Fonte** donne accès à l’aperçu si `VITE_RPG_ENABLED` est absent. Scores fictifs uniquement dans l’onglet XP, sans écriture sur le compte. Parcours depuis l’accueil vérifié sous Chromium et WebKit avec les deux rôles fictifs. Build réussi, 517 tests Node réussis. Voir [le guide local](docs/ROYAUME_FONTE.md).
-
-Prévisualisation locale interactive depuis `v2/` avec `npm run preview:fonte`, puis [accès sur le PC](http://127.0.0.1:5263/#royaume). Profil fictif et PostgreSQL en mémoire. Navigation classique actualisée dès l’entrée sur l’écran, même sans le mode RPG.
-
-Intégré à l’écran Leaderboards Web et Capacitor. Le classement classique reste indépendant. La préférence individuelle, la lecture restreinte et la projection transactionnelle des séries font l’objet d’une [migration à relire](v2/supabase/migrations/20270101150000_fonte.sql), non appliquée en production. Mode désactivé par défaut. La montre transmet la participation de sa copie de séance.
-
-Vérifié localement avec PostgreSQL embarqué, Chromium et WebKit, 517 tests Node et builds avec flag actif et inactif. Tests natifs et recette Supabase distante en attente. [Procédure et limites](docs/ROYAUME_FONTE.md) · [Classification](docs/FONTE_EXERCICES.md) · [Capture](docs/screenshots/fonte/classement.png).
+[Portail web](https://guillaumeanzalone-art.github.io/Coaching/#royaume) intégré sur main (87f31df). Supabase activé, deux migrations appliquées. Seuls les participants sont affichés, sans rétroactivité. Niveaux, classes et portraits du profil, classement hebdomadaire et saisonnier, contrôle des droits avec deux identités d’athlètes et un coach en transaction annulée. Builds Vite et Pages réussis, 518 tests Node réussis. Parcours Chromium et WebKit avec stockage isolé et vérification de l’entrée publique sans identifiants. Aucun déploiement mobile. [Exploitation et tests](docs/ROYAUME_FONTE.md).
 
 ## GA Coaching · Apple Watch · V1 locale
 

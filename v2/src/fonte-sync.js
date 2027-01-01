@@ -1,7 +1,7 @@
 import { supabase } from './supabase.js'
 
 // The build flag can hide the feature. Only the server can authorize participation.
-export const RPG_ENABLED = import.meta.env?.VITE_RPG_ENABLED === 'true'
+export const RPG_ENABLED = import.meta.env?.VITE_RPG_ENABLED !== 'false'
 let account, mode, request = 0, toast
 let reconcile
 export function onFonteConflict(callback) { reconcile = callback }
@@ -91,3 +91,5 @@ export async function saveFonte(payload,key) {
   else if (delta && (!fonte.epoch || fonte.epoch === fonteEpoch(row.athlete_slug))) feedback(row.athlete_slug,(delta>0?'+':'')+delta+' XP')
   return result
 }
+
+export const fonteApi = { mode: fonteMode, board: period => supabase.rpc('fonte_board', {p_period:period}) }

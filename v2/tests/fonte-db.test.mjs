@@ -4,6 +4,40 @@ import {fonteFixture} from '../scripts/fonte-fixture.mjs'
 import {randomUUID} from 'node:crypto'
 import {enhanceProgramForAthlete} from '../src/program-enhancements.js'
 
+test('Fonte • inscription volontaire, comptes exclus et reçus des anciennes versions mobiles',async t=>{
+  const {db,a,b,coach,login,one}=await fonteFixture(t)
+  await db.exec(`update fonte.settings set enabled=true;
+    update app_users set display_name='A B' where athlete_slug='a';
+    update auth.users set raw_app_meta_data='{"is_test":true}' where id='${b}'`)
+  const board=async()=> (await one("fonte_board('week') as rows")).rows
+  await login(b)
+  await assert.rejects(one('fonte_mode(true)'))
+  await login(coach)
+  await one('fonte_mode(true)')
+  assert.deepEqual(await board(),[])
+  await login(a)
+  const insert=i=>db.exec(`insert into workout_sets(athlete_slug,program_key,week_index,day_index,set_index,exercise_key,completed,set_outcome,rpe)
+    values ('a','block1',0,0,${i},'${i===0?'bench':'rdl'}',true,'success',8)`)
+  await insert(1)
+  await one('fonte_mode(true)')
+  await insert(0)
+  assert.equal((await board())[0].xp,0)
+  await db.exec(`reset role; insert into xp_transactions select 'a','block1',0,0,i,now(),'Série validée' from generate_series(0,1) i`)
+  await login(a)
+  const [me]=await board()
+  assert.deepEqual([me.pseudo,me.me,me.xp,me.regions],['A B',true,36,[0,36,0,0]])
+  await login(coach)
+  const [row]=await board()
+  assert.deepEqual([row.me,row.xp,row.regions],[false,36,null])
+  await login(b)
+  assert.equal((await one('count(*) from xp_transactions')).count,0)
+  await login(a)
+  await db.exec("update workout_sets set completed=false where set_index=0")
+  assert.equal((await board())[0].xp,0)
+  await db.exec("update workout_sets set completed=true where set_index=0")
+  assert.equal((await board())[0].xp,36)
+})
+
 test('Fonte • droits, révisions et attribution transactionnelle sur PostgreSQL',async t=>{
   const {db,a,b,coach,unknown,one,login}=await fonteFixture(t)
   const mode=async enabled=>(await one('fonte_mode($1) as m',[enabled])).m
@@ -69,7 +103,9 @@ test('Fonte • droits, révisions et attribution transactionnelle sur PostgreSQ
   assert.deepEqual(result.map(x=>x.rank),[1,1])
   assert.equal(result[0].total,36)
   assert.equal(result[1].regions,null)
-  assert.deepEqual(Object.keys(result[1]).sort(),['avatar','favorite','me','pseudo','rank','regions','total','xp'])
+  assert.equal(result[0].level,23)
+  assert.equal(result[1].rpg_class,'archer')
+  assert.deepEqual(Object.keys(result[1]).sort(),['avatar','favorite','level','me','pseudo','rank','regions','rpg_class','total','xp'])
   assert.equal((await one("count(*) from workout_sets where athlete_slug='b'")).count,0)
   await db.exec("reset role;update fonte.settings set season_start=current_date+1,season_end=current_date+90")
   await login(a)

@@ -1,5 +1,9 @@
 # Versions et compilation · 8 décembre 2026
 
+## Royaume de la Fonte · 1er janvier 2027
+
+Portail GitHub Pages sur main, commit 87f31df. Deux migrations Supabase appliquées et service activé. Aucun binaire envoyé aux stores. Le bundle local des versions installées reste inchangé.
+
 ## GAWatch · Build de développement uniquement
 
 Le projet local [App.xcodeproj](v2/ios/App/App.xcodeproj/project.pbxproj) contient App, RestTimerWidget et GAWatch. Le schéma GAWatch s’utilise avec une Apple Watch jumelée. Vérifier les trois profils de développement, la version et le numéro de build alignés sur les trois cibles. [Installation et recette](docs/APPLE_WATCH.md). Web compilé et copié dans iOS. Aucun archivage ni publication. Compilation watchOS, signature et validation de la connectivité native à faire sur Mac.

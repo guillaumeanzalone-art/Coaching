@@ -1,7 +1,7 @@
 // Reads only the bundled programs. No Supabase connection or athlete names in the report.
 import {PGlite} from '@electric-sql/pglite'
 import {readFile,readdir} from 'node:fs/promises'
-const sql=await readFile('supabase/migrations/20270101150000_fonte.sql','utf8')
+const sql=await readFile('supabase/migrations/20270101214214_fonte.sql','utf8')
 const db=new PGlite()
 try {
   await db.exec('create schema fonte;'+sql.slice(sql.indexOf('create function fonte.classify'),sql.indexOf('-- Snapshot only')))

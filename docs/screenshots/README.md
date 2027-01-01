@@ -2,11 +2,7 @@
 
 ## GA Coaching · Royaume de la Fonte
 
-[Entrée depuis l’accueil du serveur habituel](fonte/localhost.png). Chromium mobile 393 × 852 sur localhost:5173, profil fictif. Capture obtenue avec `QA_CAPTURE=1` et `node scripts/fonte-local-check.mjs`.
-
-[Choix du classement](fonte/choix-local.png) · [Aperçu interactif du Royaume](fonte/apercu-local.png). Chromium mobile à 393 × 852 dans le serveur isolé `npm run preview:fonte`. Les profils et valeurs sont fictifs.
-
-[Classement dans la Taverne, saison et régions](fonte/classement.png). Capture Chromium du véritable écran de classement à 393 × 852, page entière, profils fictifs et scores PostgreSQL locaux. Deux ex æquo au deuxième rang. Depuis `v2/`, définir `QA_CAPTURE=1` et exécuter `node scripts/fonte-check.mjs` avec le mode de test activé par défaut. Aucun compte réel.
+[Connexion sur le portail publié](fonte/connexion-web.png). Vérifiée sur Chromium et WebKit en vue mobile le 1er janvier 2027. Aucun compte réel en capture. Les captures précédentes du dossier fonte documentent l’ancienne maquette, retirée de l’application.
 
 ## GA Coaching · Compagnon Apple Watch
 

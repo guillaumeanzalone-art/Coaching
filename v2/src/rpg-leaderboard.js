@@ -1,10 +1,6 @@
 import { supabase } from './supabase.js'
 
-const CLASS_LABELS = {
-  warrior: 'Guerrier',
-  archer: 'Archer',
-  mage: 'Mage',
-}
+import { CLASS_LABELS } from './rpg-class-labels.js'
 
 const CLASS_ICONS = {
   warrior: '⚔️',

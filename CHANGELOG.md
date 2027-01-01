@@ -2,6 +2,10 @@
 
 ## 1er janvier 2027 · Royaume de la Fonte
 
+- Passage à Supabase, fin des aperçus locaux et du serveur 5263. Le classement reprend les identités, niveaux, classes et sprites du profil. Publication dans Leaderboard sur GitHub Pages et restriction de la lecture des reçus XP.
+
+### Historique de la préparation locale
+
 - L’aperçu du Royaume est accessible dans Leaderboards sur le serveur de développement habituel, sans lancer un second serveur. Les choix explicites du flag restent prioritaires.
 
 - Ajout de l’aperçu local interactif avec profils fictifs. Le choix Force GL, Pas ou Difficulté est lisible dès l’ouverture du classement classique. En cas d’échec de la lecture de préférence avec le flag activé, un bouton permet de réessayer.

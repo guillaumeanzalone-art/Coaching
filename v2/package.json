@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "preview:fonte": "node scripts/fonte-preview.mjs",
     "build": "vite build",
+    "build:fonte-pages": "node scripts/fonte-pages.mjs",
     "tcg:validate": "node scripts/tcg-validate.mjs",
     "tcg:simulate": "node scripts/tcg-simulate.mjs",
     "test:importer": "node --test tests/program-importer.test.js",
