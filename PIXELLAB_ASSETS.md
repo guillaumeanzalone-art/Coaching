@@ -1,5 +1,23 @@
 # Inventaire des assets de Valebrume
 
+## PIXEL SPIDER · 2 janvier 2027
+
+Neuf PNG PixelLab Pro dans `v2/public/pixel-spider/` (53 233 octets). Les index des variantes commencent à zéro. Les fichiers d’icônes contiennent une seule variante. Le cadre se découpe à 14 pixels du bord pour préserver les coins. La bannière garde la zone de texte à gauche.
+
+| Fichier | Pixels | Job PixelLab | Variante | Sujet |
+|---|---|---|---|---|
+| hall.png | 384 × 160 | 08237a77-f601-4ec4-8ef6-dbc8edadd491 | unique | Salle de force médiévale, mur d’ardoise et forge à droite |
+| frame.png | 128 × 80 | 2fab2709-d452-47f2-8f7e-baeb3fe409f7 | unique | Cadre en acier bleui et coins en bronze |
+| check.png | 32 × 32 | c22fc485-23b1-47e9-887b-c3811dacd100 | 12 | Coche émeraude |
+| start.png | 32 × 32 | 1e151215-f622-451e-aa4d-3bd6bda990f0 | 0 | Triangle ambre |
+| pause.png | 32 × 32 | 60616683-9455-45fb-a478-644d2ef8468b | 0 | Repère de repos |
+| reset.png | 32 × 32 | 17914aee-db30-45d3-9bbf-097a25c34064 | 4 | Flèche circulaire |
+| squat.png | 48 × 48 | 0c4fd10d-b6d5-4b24-bf19-25421b1da5fa | 0 | Chevalier en flexion, barre sur les épaules |
+| bench.png | 48 × 48 | e08b11f6-638e-4692-b48c-cf28b2334a17 | 0 | Développé couché |
+| deadlift.png | 48 × 48 | f608aac7-7fd0-472d-91c6-b602310a2210 | 0 | Départ du soulevé de terre |
+
+Réemploi des médailles de la Taverne, du bouton en bois d’Amore, des icônes de Valebrume, du livre de Diète et de la police du calendrier. Le livre des statistiques utilise la case supérieure gauche de l’atlas 4 × 4 du HUD. Le catalogue local `v2/src/athletes.js` référence 38 portraits distincts dont 34 APNG avec bloc acTL et quatre PNG fixes. Ce décompte porte sur les fichiers du dépôt, indépendamment des comptes actifs.
+
 ## GA Coaching · Royaume de la Fonte · 1er janvier 2027
 
 Le classement utilise désormais les sprites existants de v2/public/athlete-sprites via athleteSprite. Vérification des correspondances à l’ouverture du service sur 37 comptes, dont 33 APNG animés et quatre PNG statiques. Aucun nouveau personnage généré. Les anciens portraits du pack restent archivés, seul le portrait de secours est chargé si nécessaire.

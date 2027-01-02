@@ -1,5 +1,13 @@
 # État réel du projet · 8 décembre 2026
 
+## PIXEL SPIDER · 2 janvier 2027
+
+**Intégré dans v2.** Le module `src/pixel-spider.js` fournit onze composants de présentation. Les feuilles `pixel-spider.css` et `pixel-guild.css` ciblent l’accueil, le profil de séance, les exercices, les chronos et les classements. Les données restent gérées par les modules d’origine. Aucune migration, publication ou modification des programmes. Le filtre GL ×10 lit les données disponibles sans extrapolation. La fonction de saisie historique limite les PR à ×1–9.
+
+**Vérifié localement.** Build Vite réussi avec avertissement sur des fichiers de plus de 500 ko après minification. 522 tests Node réussis. Parcours `scripts/pixel-spider-check.mjs` sur Chromium et WebKit en 320 × 852, 393 × 852, 844 × 390 et 1280 × 852. Contrôle du changement de semaine et de jour, de la saisie de 127,5 kg puis RPE 7,5, du repos, de l’échec, de la série passée puis rétablie, des onglets du profil et des classements. `scripts/fonte-check.mjs` réussi sur Chromium avec le flag activé et désactivé sur base isolée. [Vues de contrôle](docs/screenshots/README.md).
+
+**À vérifier sur appareils.** Claviers des téléphones, notifications natives, personnalisation par athlète et conditions réseau réelles. Les tests navigateur n’ont effectué aucune écriture Supabase distante.
+
 ## GA Coaching · Royaume de la Fonte
 
 [Portail web](https://guillaumeanzalone-art.github.io/Coaching/#royaume) intégré sur main (87f31df). Supabase activé, deux migrations appliquées. Seuls les participants sont affichés, sans rétroactivité. Niveaux, classes et portraits du profil, classement hebdomadaire et saisonnier, contrôle des droits avec deux identités d’athlètes et un coach en transaction annulée. Builds Vite et Pages réussis, 518 tests Node réussis. Parcours Chromium et WebKit avec stockage isolé et vérification de l’entrée publique sans identifiants. Aucun déploiement mobile. [Exploitation et tests](docs/ROYAUME_FONTE.md).

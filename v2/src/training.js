@@ -1,3 +1,4 @@
+import { pixelIcon, PixelButton, PixelTabs, PixelPanel, PixelInput, PixelExercise, PixelTimer, PixelSetRow, PixelProgressBar } from './pixel-spider.js'
 import { connectWatch } from './watch-bridge.js'
 import { RPG_ENABLED, fonteEpoch, rememberRevision, onFonteConflict } from './fonte-sync.js'
 import { asKg, actionChanges, repTarget, RPE_VALUES, workoutFrame } from './watch-workout.mjs'
@@ -637,6 +638,7 @@ export function mountTraining(
   const TRAINING_FOCUS_KEY = 'ga-v2-training-focus:' + cloudAthleteSlug
   let focusMode = localStorage.getItem(TRAINING_FOCUS_KEY) === '1'
   let preservedSetAnchor = null
+  let lastConfirmation = null
 
   function rememberSetViewport(setId) {
     const row = [...root.querySelectorAll('.training-set[data-set-id]')]
@@ -1320,7 +1322,7 @@ export function mountTraining(
         <div class="rest-timer-dock__top">
           <div>
             <span>
-              REPOS · ${escapeHtml(activeRestTimer.exerciseName)}
+              ${pixelIcon("pause",22)} REPOS · ${escapeHtml(activeRestTimer.exerciseName)}
             </span>
 
             <strong data-rest-timer-countdown>
@@ -1346,7 +1348,7 @@ export function mountTraining(
 
         <div class="rest-timer-dock__context">
           <span>
-            ✓ ${escapeHtml(activeRestTimer.completedSet || 'Série validée')}
+            ${pixelIcon("check",18)} ${escapeHtml(activeRestTimer.completedSet || 'Série validée')}
           </span>
 
           <b>
@@ -4510,7 +4512,7 @@ export function mountTraining(
               text-transform:uppercase;
             "
           >
-            🗂 RETROUVE TON BLOC
+            ${pixelIcon('notes',20)} RETROUVE TON BLOC
           </span>
 
           <div
@@ -4548,7 +4550,7 @@ export function mountTraining(
               text-transform:uppercase;
             "
           >
-            🗂 RETROUVE TON BLOC
+            ${pixelIcon('notes',20)} RETROUVE TON BLOC
           </span>
 
           <div
@@ -4627,7 +4629,7 @@ export function mountTraining(
                 text-transform:uppercase;
               "
             >
-              🗂 RETROUVE TON BLOC
+              ${pixelIcon('notes',20)} RETROUVE TON BLOC
             </span>
 
             <strong
@@ -6938,7 +6940,7 @@ export function mountTraining(
     return `
       <section class="athlete-theme-banner">
         <span class="athlete-theme-banner__mark">
-          🕷
+          ${pixelIcon('spider',40)}
         </span>
 
         
@@ -7058,7 +7060,7 @@ export function mountTraining(
         ${prFlash
           ? `
             <div class="athlete-pr-flash">
-              🏆 Nouveau PR
+              ${pixelIcon('record',24)} Nouveau PR
               ${escapeHtml(
                 liftLabel(
                   prFlash.lift
@@ -7087,7 +7089,7 @@ export function mountTraining(
               return `
                 <article class="athlete-pr-card athlete-pr-card--${lift}">
                   <span>
-                    ${shortLabel}
+                    ${PixelExercise(lift,32)} ${shortLabel}
                   </span>
 
                   ${editingSbdPrs ? `
@@ -7195,7 +7197,7 @@ export function mountTraining(
       <section class="athlete-steps-panel-v249">
         <div class="athlete-steps-head-v249">
           <div>
-            <span>🚶 ACTIVITÉ DU JOUR</span>
+            <span>${pixelIcon('steps',24)} ACTIVITÉ DU JOUR</span>
             <strong>
               ${athleteSteps.loading
                 ? 'Synchronisation…'
@@ -7255,7 +7257,7 @@ export function mountTraining(
             data-action="athlete-insight-tab"
             data-insight="prs"
           >
-            🏆 PR SBD
+            ${PixelButton('PR SBD','record')}
           </button>
 
           <button
@@ -7266,7 +7268,7 @@ export function mountTraining(
             data-action="athlete-insight-tab"
             data-insight="stats"
           >
-            📈 Statistiques
+            ${PixelButton('Statistiques','stats')}
           </button>
 
           <button
@@ -7277,8 +7279,8 @@ export function mountTraining(
             data-action="athlete-insight-tab"
             data-insight="wellness"
           >
-            ❤️ Récupération & mobilité
-            ${healthState.mobilityCompleted ? '<span class="athlete-insights-tabs__done">✓</span>' : ''}
+            ${PixelButton('Récupération & mobilité','recovery')}
+            ${healthState.mobilityCompleted ? pixelIcon('check',18) : ''}
           </button>
         </div>
 
@@ -8318,7 +8320,7 @@ export function mountTraining(
         <div class="training-session-v11__top">
           <div>
             <span class="training-session-v11__kicker">
-              CHRONO DE SÉANCE
+              ${PixelTimer(session.status)} CHRONO DE SÉANCE
             </span>
 
             <strong
@@ -8338,7 +8340,7 @@ export function mountTraining(
               data-action="session-timer-reset"
               ${canEdit ? '' : 'disabled'}
             >
-              ↻ Reset chrono
+              ${PixelButton('Réinitialiser','reset')}
             </button>
           </div>
 
@@ -9269,6 +9271,10 @@ export function mountTraining(
         found.sourceSet
       )
 
+    // A render rebuilds every row. Only the newly completed set earns a flash.
+    if (previous.status !== 'done') {
+      lastConfirmation = {id: found.sourceSet.id, until: performance.now() + 180}
+    }
     updateSet(
       found.sourceSet,
       {
@@ -9696,6 +9702,7 @@ export function mountTraining(
                 "
                 data-action="block"
                 data-block-id="${escapeHtml(item.id)}"
+                aria-pressed="${active}"
               >
                 <strong>
                   ${escapeHtml(item.label)}
@@ -9727,6 +9734,7 @@ export function mountTraining(
       })
 
     return `
+      ${PixelPanel("Chapitres","notes")}
       <div
         class="week-tabs"
         style="--tab-count:${Math.max(block.weeks.length, 1)}"
@@ -9770,14 +9778,16 @@ export function mountTraining(
                   }
                 "
                 data-action="week"
-                data-week-id="${escapeHtml(week.id)}"
+                data-week-id="${escapeHtml(week.id)}" aria-pressed="${active}"
               >
+                ${PixelTabs("Chap.",weekIndex)}
                 <strong>
                   ${escapeHtml(week.label)}
                 </strong>
 
                 <span>
-                  ${progress.completed}/${progress.total}
+                  ${progress.completed}/${progress.total} séries
+                  ${PixelProgressBar(progress)}
                 </span>
 
                 <small class="week-tab__tonnage">
@@ -9951,6 +9961,7 @@ export function mountTraining(
     }
 
     return `
+      ${PixelPanel("Missions","crest")}
       <div
         class="day-tabs-v2"
         style="--tab-count:${Math.max(currentWeek.days.length, 1)}"
@@ -9999,22 +10010,18 @@ export function mountTraining(
                   }
                 "
                 data-action="day"
-                data-day-id="${escapeHtml(day.id)}"
-              >
-                <strong>
-                  ${
-                    day.emoji
-                      ? `${escapeHtml(day.emoji)} `
-                      : ''
-                  }${escapeHtml(day.name)}
+                data-day-id="${escapeHtml(day.id)}" aria-pressed="${active}">
+                ${PixelTabs("Mission",dayIndex)}
+                <strong>${escapeHtml(day.name)}
 
                   ${hasNote
-                    ? '<span class="day-note-indicator" title="Notes renseignées" aria-label="Notes renseignées">📝</span>'
+                    ? `<span class="day-note-indicator" title="Notes renseignées" aria-label="Notes renseignées">${pixelIcon("notes",16)}</span>`
                     : ''}
                 </strong>
 
                 <span>
-                  ${progress.completed}/${progress.total}
+                  ${progress.completed}/${progress.total} séries
+                  ${PixelProgressBar(progress)}
                 </span>
 
                 ${
@@ -10063,12 +10070,12 @@ export function mountTraining(
       '<div class="training-ux-dock__progress"><i style="width:' + percent + '%"></i></div>',
       '<div class="training-ux-dock__inner">',
       '<div class="training-ux-dock__info">',
-      '<strong>' + progress.completed + ' / ' + progress.total + ' séries · ⏱ <span id="trainingUxElapsed">00:00:00</span></strong>',
+      '<strong>' + progress.completed + ' / ' + progress.total + ' séries · ' + pixelIcon('clock',18) + ' <span id="trainingUxElapsed">00:00:00</span></strong>',
       '<span>' + escapeHtml(label) + '</span>',
       '<small data-training-ux-sync data-sync-kind="' + escapeHtml(syncStatus.kind) + '">' + escapeHtml(syncStatus.label) + '</small>',
       '</div>',
       '<button type="button" data-action="training-next-set" class="training-ux-dock__next">',
-      next ? 'Série suivante ↗' : 'Voir la séance ✓',
+      next ? PixelButton('Série suivante','start') : PixelButton('Voir la séance','check'),
       '</button></div></aside>',
     ].join('')
   }
@@ -10246,6 +10253,7 @@ export function mountTraining(
       <div
         class="
           training-set
+          ${isDone && lastConfirmation?.id === sourceSet.id && lastConfirmation.until > performance.now() ? 'ps-just-confirmed' : ''}
           ${isSbd
             ? 'training-set--sbd'
             : 'training-set--accessory'}
@@ -10262,9 +10270,7 @@ export function mountTraining(
         "
         data-set-id="${escapeHtml(sourceSet.id)}"
       >
-        <div class="set-number">
-          Série ${index + 1}
-        </div>
+        ${PixelSetRow(index,isDone,isFailed,isSbd)}
 
         <div class="set-prescription">
           <strong>${escapeHtml(set.actualReps!=null ? set.actualReps+' reps réalisées' : formatReps(sourceSet.reps))}</strong>
@@ -10284,18 +10290,10 @@ export function mountTraining(
         ${planned?.interval && !isDone && !isFailed ? `<span class="set-recovery-advice">${escapeHtml('Conseil : ' + formatPlannedLoad(plannedKg) + ' kg · ' + recoveryLabel)}</span>` : ''}
         </div>
 
-        <input
-          class="set-load"
-          type="text"
-          inputmode="decimal"
-          autocomplete="off"
-          value="${escapeHtml(set.load)}"
-          placeholder="${escapeHtml(placeholder)}"
-          ${canEdit ? '' : 'readonly'}
-          data-action="load"
-          data-set-id="${escapeHtml(sourceSet.id)}"
-          aria-label="Charge série ${index + 1}"
-        >
+        ${PixelInput({
+          id: escapeHtml(sourceSet.id), value: escapeHtml(set.load),
+          placeholder: escapeHtml(placeholder), index, canEdit
+        })}
 
         ${usePlanned ? `
           <button class="training-ux-planned" type="button"
@@ -10304,7 +10302,7 @@ export function mountTraining(
             data-set-id="${escapeHtml(sourceSet.id)}"
             title="${escapeHtml(plannedExplanation)}"
             aria-label="${escapeHtml(plannedExplanation)} : saisir ${formatPlannedLoad(plannedKg)} kilogrammes">
-            ↳ ${escapeHtml(plannedButtonLabel)}
+            ${escapeHtml(plannedButtonLabel)}
           </button>
         ` : ''}
 
@@ -10317,6 +10315,7 @@ export function mountTraining(
 
         ${isSbd && canEdit ? `
           <div class="training-ux-rpe-chips" aria-label="Choisir et valider le RPE en un toucher">
+            <span class="ps-field-name">RPE · toucher pour valider</span>
             ${QUICK_RPE_VALUES.map(value => `
               <button type="button"
                 class="training-ux-rpe-chip ${String(set.rpe) === String(value) && isDone ? 'is-active' : ''}"
@@ -10336,12 +10335,14 @@ export function mountTraining(
             <div class="set-actions" aria-label="Validation de la série ${index + 1}">
               <button
                 class="set-validate ${isDone ? 'set-validate--active' : ''}"
+                aria-pressed="${isDone}"
+                aria-label="${isDone ? 'Annuler la validation' : 'Valider le RPE'} · série ${index+1}"
                 ${canEdit ? '' : 'disabled'}
                 data-action="toggle"
                 data-set-id="${escapeHtml(sourceSet.id)}"
                 type="button"
               >
-                ${isDone ? '✓ VALIDÉ' : 'VALIDER LE RPE'}
+                ${isDone ? PixelButton('Validée','check') : 'Valider le RPE'}
               </button>
             </div>
           `
@@ -10359,9 +10360,7 @@ export function mountTraining(
                 aria-pressed="${isDone}"
                 aria-label="${isDone ? 'Annuler la validation' : 'Valider série accessoire'} ${index + 1}"
               >
-                ${isDone
-                  ? '✓ VALIDÉ'
-                  : 'VALIDER'}
+                ${isDone ? PixelButton('Validée','check') : 'Valider'}
               </button>
 
               <button
@@ -10373,9 +10372,7 @@ export function mountTraining(
                 aria-pressed="${isFailed}"
                 aria-label="${isFailed ? 'Annuler le skip' : 'Passer série accessoire'} ${index + 1}"
               >
-                ${isFailed
-                  ? '↩ REVENIR'
-                  : 'SKIP'}
+                ${isFailed ? 'Revenir' : 'Passer'}
               </button>
             </div>
           `}
@@ -10386,23 +10383,7 @@ export function mountTraining(
   function renderExercise(
     exercise
   ) {
-    const completed =
-      exercise.sets.filter(
-        (sourceSet) => {
-          const set =
-            getSetState(
-              state,
-              sourceSet
-            )
-
-          return (
-            set.status ===
-              'done' ||
-            set.status ===
-              'failed'
-          )
-        }
-      ).length
+    const completed = exercise.sets.filter(source => getSetState(state,source).status === "done").length
 
     const displayName =
       exerciseDisplayName(
@@ -10432,7 +10413,7 @@ export function mountTraining(
             <span
               class="exercise-type"
             >
-              ${escapeHtml(exercise.type)}
+              ${PixelExercise(exercise.type)}
             </span>
 
             <div
@@ -10465,7 +10446,7 @@ export function mountTraining(
               ${canEdit ? '' : 'disabled'}
               aria-label="Régler le temps de repos"
             >
-              <span>◷</span>
+              ${pixelIcon("clock",20)}
               <b>
                 ${restSeconds <= 0
                   ? 'OFF'
@@ -10480,9 +10461,7 @@ export function mountTraining(
             <span
               class="exercise-progress"
             >
-              ${completed}
-              /
-              ${exercise.sets.length}
+              ${completed}/${exercise.sets.length} validées
             </span>
           </div>
         </header>
@@ -10567,6 +10546,7 @@ export function mountTraining(
               ${progress.total}
               séries
             </strong>
+            ${PixelProgressBar(progress)}
           </section>
 
           ${focusMode ? `
@@ -10593,7 +10573,7 @@ export function mountTraining(
 
     root.innerHTML = `
       <main
-        class="training-page ${athleteTheme?.cinematicProfile ? 'training-page--cinematic-profile' : ''} ${focusMode ? 'training-page--focus' : ''} ${activeRestTimer ? 'training-page--rest-active' : ''}"
+        class="training-page pixel-spider ${athleteTheme?.cinematicProfile ? 'training-page--cinematic-profile' : ''} ${focusMode ? 'training-page--focus' : ''} ${activeRestTimer ? 'training-page--rest-active' : ''}"
         data-athlete-theme="${escapeHtml(cloudAthleteSlug)}"
         style="${escapeHtml(
           athleteThemeStyle(
@@ -10619,7 +10599,7 @@ export function mountTraining(
                 ? ''
                 : escapeHtml(
                     athleteTheme?.headerKicker ||
-                    'GA COACHING · V3'
+                    'PIXEL SPIDER'
                   )}
             </span>
 
@@ -10644,7 +10624,7 @@ export function mountTraining(
           <button type="button" class="training-ux-focus-toggle"
             data-action="training-focus-toggle"
             aria-pressed="${focusMode}">
-            ${focusMode ? '☰ Vue complète' : '⚡ Mode séance'}
+            ${focusMode ? PixelButton('Vue complète','notes') : PixelButton('Mode séance','accessory')}
           </button>
         </div>
 
@@ -10676,6 +10656,13 @@ export function mountTraining(
       </main>
     `
 
+    // Only scroll the chapter and mission strips, never the active set.
+    for (const tab of root.querySelectorAll('.week-tab--active,.day-tab-v2--active')) {
+      const strip = tab.parentElement
+      const { left, right } = tab.getBoundingClientRect()
+      const bounds = strip.getBoundingClientRect()
+      if (right > bounds.right || left < bounds.left) strip.scrollLeft += left - bounds.left
+    }
     publishWatch?.()
     updateDisplayedTimer()
     restoreSetViewport()

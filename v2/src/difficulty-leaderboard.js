@@ -1,3 +1,4 @@
+import { PixelBadge, PixelAvatar, pixelIcon } from './pixel-spider.js'
 import { supabase } from './supabase.js'
 import { analyzeTrainingBlock } from './block-analytics.js'
 import { getProgramForAthlete } from './program.js'
@@ -503,7 +504,7 @@ export function renderDifficultyLeaderboard({
       <div class="sbd-leaderboard__intro">
         <div>
           <span>CLASSEMENT DE LA BRIGADE</span>
-          <h2>Leaderboard Difficulté</h2>
+          <h2>Difficulté</h2>
           <p>
             ${esc(
               scopeLabel(
@@ -538,7 +539,7 @@ export function renderDifficultyLeaderboard({
           data-action="difficulty-scope"
           data-scope="block"
         >
-          <b>🧱 Bloc</b>
+          <b>${pixelIcon("notes",20)} Bloc</b>
           <span>Bloc actuel</span>
         </button>
 
@@ -550,7 +551,7 @@ export function renderDifficultyLeaderboard({
           data-action="difficulty-scope"
           data-scope="week"
         >
-          <b>📅 Semaine</b>
+          <b>${pixelIcon("calendar",20)} Semaine</b>
           <span>Semaine actuelle</span>
         </button>
       </div>
@@ -575,7 +576,7 @@ export function renderDifficultyLeaderboard({
                   <article class="sbd-leaderboard__row${self && self===row.athlete_slug ? ' is-self' : ''}">
                     <span class="sbd-leaderboard__rank">—</span>
 
-                    <div class="sbd-leaderboard__athlete">
+                    <div class="sbd-leaderboard__athlete">${PixelAvatar(row.athlete_slug)}
                       <strong>
                         ${esc(
                           row.athlete_name
@@ -627,10 +628,10 @@ export function renderDifficultyLeaderboard({
                   class="sbd-leaderboard__row${self && self===row.athlete_slug ? ' is-self' : ''}${index < 3 ? ` is-podium is-podium--${index + 1}` : ''}"
                 >
                   <span class="sbd-leaderboard__rank">
-                    ${index + 1}
+                    ${PixelBadge(index+1)}${index + 1}
                   </span>
 
-                  <div class="sbd-leaderboard__athlete">
+                  <div class="sbd-leaderboard__athlete">${PixelAvatar(row.athlete_slug)}
                     <strong>
                       ${esc(
                         row.athlete_name

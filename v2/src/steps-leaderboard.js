@@ -1,3 +1,4 @@
+import { PixelBadge, PixelAvatar } from './pixel-spider.js'
 import { supabase } from './supabase.js'
 
 const STEPS_PERIODS = {
@@ -633,7 +634,7 @@ export function renderStepsLeaderboard({
       <div class="sbd-leaderboard__intro">
         <div>
           <span>CLASSEMENT DE LA BRIGADE</span>
-          <h2>Leaderboard Steps</h2>
+          <h2>Marche · Pas</h2>
           <p>
             ${esc(
               periodLabel(
@@ -722,10 +723,10 @@ export function renderStepsLeaderboard({
                 class="sbd-leaderboard__row${self && self===row.athlete_slug ? ' is-self' : ''}${index < 3 ? ` is-podium is-podium--${index + 1}` : ''}"
               >
                 <span class="sbd-leaderboard__rank">
-                  ${index + 1}
+                  ${PixelBadge(index+1)}${index + 1}
                 </span>
 
-                <div class="sbd-leaderboard__athlete">
+                <div class="sbd-leaderboard__athlete">${PixelAvatar(row.athlete_slug)}
                   <strong>
                     ${esc(
                       row.athlete_name

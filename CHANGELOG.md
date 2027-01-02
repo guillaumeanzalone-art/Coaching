@@ -1,5 +1,12 @@
 # Historique des modifications
 
+## 2 janvier 2027 · PIXEL SPIDER
+
+- Ajout du décor de forge, du cadre extensible en acier et de sept icônes PixelLab. Utilisation des médailles existantes et des portraits des athlètes sur les classements.
+- Chapitres et missions, jauges, saisie des séries et raccourcis RPE par demi-point de 7 à 10. Les anciens choix du sélecteur natif restent disponibles. La ligne d’exercice compte les réussites. La progression de séance conserve les états terminaux historiques.
+- Correction de l’ancrage des chronos de repos et d’un toucher perdu lors du passage de la charge à un RPE sous la barre inférieure. Le démarrage et l’arrêt restent automatiques.
+- [Captures d’interface](docs/screenshots/README.md) et [provenance des images](PIXELLAB_ASSETS.md).
+
 ## 1er janvier 2027 · Royaume de la Fonte
 
 - Passage à Supabase, fin des aperçus locaux et du serveur 5263. Le classement reprend les identités, niveaux, classes et sprites du profil. Publication dans Leaderboard sur GitHub Pages et restriction de la lecture des reçus XP.

@@ -1,5 +1,11 @@
 # Feuille de route · 8 décembre 2026
 
+## PIXEL SPIDER · 2 janvier 2027
+
+- **Intégré dans v2** · composants pixel art communs, accès de l’accueil, séance, profil d’entraînement, chronos, classements de guilde et Royaume de la Fonte.
+- **À vérifier** · matériel iOS et Android, clavier logiciel, encoches, rappels en arrière-plan et personnalisation de chaque profil. Le filtre GL ×10 reste en lecture seule. La saisie de PR ×10 nécessiterait une décision distincte sur les règles de programmation et le stockage.
+- **Suite graphique** · poursuivre l’adoption des composants par les écrans secondaires et les thèmes personnalisés. Aucun changement de programme ou de moteur XP requis.
+
 ## Royaume de la Fonte · GA Coaching
 
 - **Activé** · Supabase et portail web. La démonstration a été retirée.

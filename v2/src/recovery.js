@@ -1,4 +1,5 @@
 import { Capacitor } from '@capacitor/core'
+import { pixelIcon } from './pixel-spider.js'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { supabase } from './supabase.js'
 
@@ -1437,7 +1438,7 @@ export function renderRecoverySnapshot({
     >
       <div class="recovery-hp-v1__head">
         <div>
-          <span>❤️ PV RÉCUPÉRATION</span>
+          <span>${pixelIcon('recovery',22)} PV RÉCUPÉRATION</span>
           <strong>
             ${state.loading
               ? 'Calcul…'

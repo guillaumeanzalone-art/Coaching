@@ -1,0 +1,155 @@
+/* Scoped to the three guild screens. Important layer isolates the historical
+   per-athlete and iOS layout overrides without changing other modules. */
+@font-face {
+  font-family:SpiderPixel;
+  src:url('/calendar-pixel/calendar.ttf') format('truetype');
+  font-display:swap;
+}
+.pixel-spider {
+  --night:#0c111c; --slate:#202836; --iron:#354054; --rim:#586379;
+  --gold:#ffd183; --cream:#fff2d6; --muted:#c0cada; --jade:#73e5b3;
+  --pixel:SpiderPixel,system-ui,sans-serif;
+  --frame:url('/pixel-spider/frame.png') 14 fill / 12px stretch;
+  --wood:url('/valebrume/ultimate/ui/run-art/amore-button.png') 12 20 fill / 10px 16px stretch;
+  font-variant-numeric:tabular-nums;
+}
+body:has(.pixel-spider) {background:#0b0f18}
+.ps-icon,.ps-avatar {image-rendering:pixelated;object-fit:contain;vertical-align:middle;flex-shrink:0;pointer-events:none}
+.ps-book {display:inline-block;background:url('/valebrume/ultimate/ui/hud/stats.png') left top / 400% 400% no-repeat}
+.pixel-spider .ps-heading {display:flex;align-items:center;gap:8px;margin:18px 0 7px;font:22px/1.2 var(--pixel);color:var(--gold)}
+.ps-heading:after {content:"";flex:1;border-top:2px solid #49546a;border-bottom:2px solid #050812}
+@layer spider {
+.pixel-spider :is(.recovery-hp-v1,.athlete-pr-panel,.pr-stats-hero,.pr-stats-history,.recovery-panel-v1,.rpg-wellness-v47,.training-v3-overview-launcher,.training-v3-history,
+  .training-exercise,.training-session-v11,.training-ux-session-details,.training-ux-mode-switch,.training-summary,.rest-timer-dock,.rest-timer-modal__card,.training-ux-dock,.sbd-leaderboard__table,.cards>.card,.home-profile-bar) {
+  background:var(--slate)!important;
+  border:8px solid transparent!important; border-image:var(--frame)!important;
+  border-radius:0!important;box-shadow:0 3px #04060b!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  image-rendering:pixelated;
+}
+.pixel-spider :is(.training-topbar,.training-sync,.training-sets,.exercise-header,.sbd-leaderboard,.sbd-leaderboard__intro,.week-tabs,.day-tabs-v2,.training-session-v11__top) {
+  background:none!important;box-shadow:none!important;border-radius:0!important;border:none!important;backdrop-filter:none!important;
+}
+.pixel-spider :is(.athlete-insights-tabs__nav button,.athlete-pr-panel button,.pr-stats-panel button,.training-v3-overview-launcher button,.training-v3-history button,
+  .back-button,.reset-button,.training-ux-focus-toggle,.training-ux-dock__next,.set-actions button,.training-ux-planned,.exercise-rest-control,.training-ux-rpe-chip,.training-session-v11__timer-reset,.rest-timer-dock button,.rest-timer-modal button,.week-tab,.day-tab-v2,.sbd-leaderboard button,.leaderboard-choices button,.fonte-buttons button,.home-calendar-profile,.training-session-gauge button) {
+  min-height:44px!important; min-width:0!important; padding:7px 9px!important;
+  font:750 14px/1.2 system-ui,sans-serif!important; text-transform:none!important;letter-spacing:normal!important;
+  color:var(--cream)!important;background:#293548!important;border:2px solid var(--rim)!important;
+  border-radius:2px!important;box-shadow:inset 0 2px #445168,inset 0 -3px #141b29,0 2px #060911!important;
+  text-shadow:none!important;cursor:pointer; touch-action:manipulation;white-space:normal!important;
+}
+.pixel-spider :is(.training-ux-focus-toggle,.training-ux-dock__next,.sbd-leaderboard__intro button,.back-button,.leaderboard-choices button.active) {
+  border:5px solid transparent!important;border-image:var(--wood)!important;
+  image-rendering:pixelated;background:#241912!important;color:var(--gold)!important;padding:6px 13px!important;
+  box-shadow:0 2px #04060b!important;text-shadow:1px 2px #090706!important;
+}
+.pixel-spider :is(.week-tab,.day-tab-v2,.sbd-leaderboard button,.rest-timer-presets button,.fonte-buttons button):is(.active,[aria-selected=true],[aria-pressed=true]),
+.pixel-spider .athlete-insights-tabs button[aria-selected=true],
+.pixel-spider .training-session-gauge button[aria-pressed=true] {
+  border-color:#e4a857!important; background:#3a281c!important;color:var(--gold)!important;
+  box-shadow:inset 0 2px #855332,inset 0 -3px #1c110a,0 2px #05070b!important;
+}
+.pixel-spider button:focus-visible {outline:3px solid #ffdc94!important;outline-offset:1px}
+.pixel-spider button:disabled {opacity:.6;cursor:default}
+.pixel-spider button:active:not(:disabled) {translate:0 1px}
+@media (hover:hover) {.pixel-spider button:hover:not(:disabled) {outline:1px solid #c29759;outline-offset:-2px}}
+.pixel-spider :is(.set-load,.set-rpe,.training-session-v11 input,.training-session-v11 textarea) {
+  background:#0b111c!important;color:var(--cream)!important;border:2px solid #677387!important;
+  border-radius:1px!important;box-shadow:inset 2px 3px #03060a,0 2px #3a4554!important;
+  min-height:46px!important;font:700 16px/1.3 system-ui,Arial,sans-serif!important;padding:7px!important;text-align:left!important;
+}
+.pixel-spider select.set-rpe {
+  -webkit-appearance:none!important;appearance:none!important;color-scheme:dark;
+  background:#0b111c url('/pixel-spider/start.png') right 6px center / 18px 18px no-repeat!important;
+  image-rendering:pixelated;padding-right:25px!important;cursor:pointer
+}
+.pixel-spider :is(input,textarea,select):focus {outline:2px solid var(--gold)!important;outline-offset:1px}
+.pixel-spider input::placeholder {color:#b4c0cf!important;opacity:1!important}
+
+.pixel-spider .training-set .set-load {padding-right:34px!important}
+.pixel-spider .ps-kg {grid-area:load;justify-self:end;align-self:center;z-index:1;pointer-events:none;margin-right:8px;color:var(--muted);font:600 13px system-ui}
+.pixel-spider .set-load:placeholder-shown + .ps-kg {visibility:hidden}
+@media (max-width:760px) {
+  .pixel-spider .training-set--accessory .ps-kg {grid-area:2/1/3/-1!important}
+}
+
+/* Chapter and mission selection */
+.training-page.pixel-spider {backdrop-filter:none!important;-webkit-backdrop-filter:none!important;max-width:1040px!important;margin:auto;padding-inline:clamp(9px,2.4vw,24px)!important;background:var(--night)!important}
+.pixel-spider .training-topbar {padding:8px 0!important;gap:8px!important}
+.training-page.pixel-spider .training-topbar {
+  background:#09101c url('/pixel-spider/hall.png') center right/cover no-repeat!important;
+  border:6px solid transparent!important; border-image:url('/pixel-spider/frame.png') 14 / 9px stretch!important;
+  padding:10px!important;image-rendering:pixelated;
+}
+.pixel-spider .training-topbar h1 {font:24px/1.15 var(--pixel)!important;color:var(--cream)!important;text-shadow:none!important;overflow-wrap:anywhere}
+.pixel-spider .training-topbar>div {width:fit-content;max-width:100%;text-shadow:1px 2px #04060b}
+.pixel-spider .training-kicker {color:var(--gold)!important}
+.pixel-spider .training-ux-mode-switch {padding:5px 8px!important;gap:6px!important;margin-bottom:8px!important}
+.pixel-spider .training-ux-mode-switch strong {color:var(--cream)!important;font:20px/1 var(--pixel)!important}
+.pixel-spider .training-ux-mode-switch span {color:var(--muted)!important}
+.pixel-spider .training-ux-focus-toggle span {color:var(--gold)!important}
+.pixel-spider .training-sync {font-size:12px!important;margin:6px 0!important;padding:2px 0!important;color:var(--muted)!important}
+.pixel-spider :is(.week-tabs,.day-tabs-v2) {display:flex!important;overflow-x:auto!important;scroll-snap-type:x proximity;gap:8px!important;padding:0 0 5px!important;margin:0 0 10px!important;scrollbar-width:thin}
+.pixel-spider :is(.week-tab,.day-tab-v2) {flex:1 0 124px!important;display:flex!important;flex-direction:column;justify-content:center;align-items:stretch!important;gap:5px!important;text-align:left!important;scroll-snap-align:start}
+.pixel-spider .day-tab-v2 {flex-basis:145px!important}
+.pixel-spider :is(.week-tab,.day-tab-v2) strong {color:var(--cream)!important;white-space:normal!important;overflow-wrap:anywhere;font:700 15px/1.25 system-ui,Arial,sans-serif!important}
+.pixel-spider :is(.week-tab,.day-tab-v2) :is(span,small) {font-size:12px!important;color:var(--muted)!important}
+.pixel-spider .ps-tab-label {font:800 11px/1.1 system-ui,Arial,sans-serif!important;letter-spacing:1px;text-transform:uppercase;color:var(--gold)}
+.pixel-spider :is(.ps-progress,.training-ux-dock__progress,.rest-timer-dock__progress) {
+  position:relative;display:block!important;background:#060b12!important;height:9px!important;border-radius:0!important;
+  padding:1px!important;overflow:hidden;box-shadow:0 1px #526077!important;width:100%!important;
+}
+.pixel-spider .ps-progress {margin-top:5px;grid-column:1/-1}
+.pixel-spider :is(.ps-progress,.training-ux-dock__progress,.rest-timer-dock__progress)>i {
+  display:block;height:100%;background:#df963b!important;box-shadow:inset 0 2px #ffdb86,inset 0 -2px #a85719;
+}
+.pixel-spider :is(.ps-progress[data-stage=done],.rest-timer-dock__progress)>i {background:#3eb490!important;box-shadow:inset 0 2px #9aebbb,inset 0 -2px #205e52}
+.pixel-spider .training-summary {padding:8px 10px!important;display:grid!important;grid-template-columns:1fr auto;gap:6px;margin:10px 0!important}
+.pixel-spider .training-summary span {color:var(--cream)!important}
+.pixel-spider .training-summary strong {color:var(--gold)!important;font-size:15px!important}
+
+/* Exercise panels and native entry controls */
+.pixel-spider .training-exercise {padding:0!important;margin-bottom:12px!important}
+.pixel-spider .exercise-header {display:flex!important;align-items:center!important;justify-content:space-between!important;padding:9px 6px!important;gap:6px!important}
+.pixel-spider .exercise-heading {display:flex!important;gap:7px!important;min-width:0;align-items:center!important}
+.pixel-spider .exercise-type {width:48px!important;height:48px!important;flex:none!important;background:none!important;box-shadow:none!important;border:0!important;padding:0!important}
+.pixel-spider .exercise-header h2 {font:800 clamp(16px,3vw,20px)/1.2 system-ui,Arial,sans-serif!important;letter-spacing:0!important;color:var(--cream)!important;overflow-wrap:anywhere}
+.pixel-spider .exercise-description {color:var(--muted)!important;font-size:13px!important}
+.pixel-spider .exercise-header__actions {display:grid!important;justify-items:stretch;gap:5px;flex-shrink:0}
+.pixel-spider .exercise-progress {color:var(--jade)!important;font:700 12px/1.25 system-ui,Arial,sans-serif!important;padding:0!important;border:0!important;background:none!important;text-align:center}
+.pixel-spider .training-sets {display:grid!important;grid-template-columns:minmax(0,1fr);gap:8px!important;padding:4px!important}
+.pixel-spider .training-set {padding:10px!important;background:#121b29!important;border:1px solid #495771!important;border-left:4px solid #8192aa!important;box-shadow:none!important;border-radius:0!important;gap:8px!important}
+.pixel-spider .training-set--done {background:#102722!important;border-color:#449d7e!important}
+.pixel-spider .training-set--failed {background:#321d24!important;border-color:#d97d61!important}
+.pixel-spider .training-set--targeted {outline:2px solid var(--gold)!important}
+.pixel-spider .set-number {color:var(--gold)!important;font:800 14px/1.3 system-ui,Arial,sans-serif!important;text-align:left!important}
+.pixel-spider .set-number small {display:block;color:var(--jade);font-size:12px}
+.pixel-spider .training-set--failed .set-number {text-decoration:none!important}
+.pixel-spider .training-set--failed small {color:#ffb996}
+.pixel-spider .set-prescription strong {font:800 18px/1.3 system-ui,Arial,sans-serif!important;color:var(--cream)!important}
+.pixel-spider .set-prescription span {font:600 13px/1.35 system-ui,Arial,sans-serif!important;color:var(--muted)!important;overflow-wrap:anywhere}
+.pixel-spider .set-actions button {flex:1!important;width:auto!important;font-size:14px!important;padding-inline:5px!important}
+.pixel-spider .set-actions .set-validate,.pixel-spider .training-ux-rpe-chip.is-active {
+  background:#174438!important;border-color:#43aa87!important;box-shadow:inset 0 2px #286253,inset 0 -3px #0e2e27!important;color:#c0ffdb!important;
+}
+.pixel-spider .set-actions .set-skip--undo {color:#ffc49c!important;border-color:#e6906e!important}
+.pixel-spider .training-ux-planned {color:var(--gold)!important;overflow-wrap:anywhere}
+.pixel-spider .training-ux-rpe-chips {display:grid;grid-template-columns:repeat(7,minmax(44px,1fr))!important;gap:5px!important}
+.pixel-spider .ps-field-name {font:700 12px/1.25 system-ui,Arial,sans-serif;color:var(--muted);grid-column:1/-1}
+.pixel-spider button.training-ux-rpe-chip {padding:3px 1px!important;font-size:16px!important}
+.pixel-spider .training-ux-rpe-chip:nth-last-child(even):not(.is-active) {color:#c6d3ea!important;background:#1a2535!important}
+@media (max-width:820px) {
+  .pixel-spider .training-set.training-set--sbd {display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-areas:"number prescription" "load rpe" "planned planned" "chips chips" "actions actions"!important;grid-template-rows:auto!important}
+  .pixel-spider .training-set--sbd:not(:has(.training-ux-planned)) {grid-template-areas:"number prescription" "load rpe" "chips chips" "actions actions"!important}
+}
+@media (min-width:390px) and (max-width:415px) {
+  .pixel-spider .training-ux-rpe-chips {gap:2px!important}
+}
+@media (max-width:389px) {
+  .pixel-spider .training-ux-rpe-chips {grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .pixel-spider .ps-just-confirmed .set-validate--active .ps-icon {animation:ps-confirm .18s ease-out}
+}
+@keyframes ps-confirm {from {transform:scale(.6) translateY(3px)}to{transform:none}}
+}

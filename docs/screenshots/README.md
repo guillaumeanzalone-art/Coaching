@@ -1,5 +1,15 @@
 # Valebrume · Captures du 8 décembre 2026
 
+## PIXEL SPIDER · 2 janvier 2027
+
+Rendus de l’application Vite dans des profils isolés. Les programmes, points et identités de contrôle sont fictifs, les sprites sont ceux du dépôt. Les requêtes externes sont bloquées. Ces images ne montrent aucun compte de production.
+
+- [Chapitres et missions](pixel-spider/missions-393.png) · [Séries et RPE](pixel-spider/sets-393.png) · [WebKit 320 px](pixel-spider/sets-webkit-320.png) · [Succès et échec](pixel-spider/failure-393.png) · [Records](pixel-spider/records-393.png)
+- [Chrono de séance](pixel-spider/timer-393.png) · [Durée du repos](pixel-spider/editor-393.png) · [Repos](pixel-spider/rest-393.png) · [Paysage](pixel-spider/rest-844.png)
+- [Guilde](pixel-spider/guild-393.png) · [GL mobile](pixel-spider/ranks-393.png) · [GL ordinateur](pixel-spider/ranks-1280.png) · [Royaume de la Fonte](pixel-spider/fonte-393.png)
+
+Depuis `v2/`, définir `QA_CAPTURE` avec le dossier de sortie puis exécuter `node scripts/pixel-spider-check.mjs`. Définir `QA_WEBKIT=1` pour WebKit. Les largeurs par défaut sont 393, 320, 844 et 1280 px. Chromium utilise Edge sous Windows.
+
 ## GA Coaching · Royaume de la Fonte
 
 [Connexion sur le portail publié](fonte/connexion-web.png). Vérifiée sur Chromium et WebKit en vue mobile le 1er janvier 2027. Aucun compte réel en capture. Les captures précédentes du dossier fonte documentent l’ancienne maquette, retirée de l’application.

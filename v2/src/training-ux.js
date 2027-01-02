@@ -1,6 +1,6 @@
 // Fonctions pures pour le confort de saisie mobile.
 // Aucune écriture serveur et aucune mutation de programmation.
-export const QUICK_RPE_VALUES = Object.freeze([7, 8, 8.5, 9, 9.5])
+export const QUICK_RPE_VALUES = Object.freeze([7, 7.5, 8, 8.5, 9, 9.5, 10])
 
 // The two accessory controls have independent transitions; only "done"
 // is a successful completion and may enter the existing XP pathway.

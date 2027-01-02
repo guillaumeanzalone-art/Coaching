@@ -31,6 +31,9 @@ import './theme-benjamin.css'
 import './theme-athletes-christmas.css'
 import './training-ux.css'
 import './coach-hq.css'
+import './pixel-spider.css'
+import './pixel-guild.css'
+import { pixelIcon, PixelLeaderboard } from './pixel-spider.js'
 import { getRecentActivities, getCurrentActivityUserId, toggleActivityLike } from './activity.js'
 
 import {
@@ -972,7 +975,7 @@ function renderHome() {
     : null
 
   app.innerHTML = `
-    <main class="app-shell home-christmas home-game-menu">
+    <main class="app-shell home-christmas home-game-menu pixel-spider">
       <header class="home-profile-bar">${renderHomeProfile(currentMember, profileAthlete)}<button class="home-calendar-profile" data-action="calendar-profile" type="button">Profil</button></header>
       <div class="home-profile-summary">
         <article class="home-single-pr" data-home-single-pr aria-live="polite" hidden></article>
@@ -983,7 +986,7 @@ function renderHome() {
       <section class="cards">
         ${ownSessionAthlete ? `
           <button class="card home-quick-session" data-action="my-session" type="button">
-            <span class="card-icon" aria-hidden="true">⚡</span>
+            ${pixelIcon("accessory",48)}
             <div>
               <strong>Reprendre ma séance</strong>
               <span>${ownSessionAthlete.name} · Accès direct à ma programmation</span>
@@ -1022,7 +1025,7 @@ function renderHome() {
           data-action="advent-day19"
           type="button"
         >
-          <span class="card-icon" aria-hidden="true">🎁</span>
+          ${pixelIcon("gift",48)}
           <div>
             <strong>Calendrier de l'Avent</strong>
             <span>Jour 19 · Ta prochaine carte TCG · ${currentMember?.role === 'coach' ? 'Réponses de l’équipe' : 'Ton message au coach'}</span>
@@ -1371,7 +1374,7 @@ async function renderSbdLeaderboardScreen() {
     }
 
   app.innerHTML = `
-    <main class="app-shell leaderboard-shell">
+    <main class="app-shell leaderboard-shell pixel-spider">
       <header class="topbar">
         <button
           class="back-button"
@@ -1381,10 +1384,7 @@ async function renderSbdLeaderboardScreen() {
           ← Accueil
         </button>
 
-        <div>
-          <span class="version">LA BRIGADE DE L’ARAIGNÉE</span>
-          <h1>Classements</h1>
-        </div>
+        ${PixelLeaderboard()}
       </header>
       ${RPG_ENABLED ? '<div data-fonte-nav></div><div data-fonte-panel hidden></div>' : ''}
 
@@ -1401,7 +1401,7 @@ async function renderSbdLeaderboardScreen() {
           data-action="leaderboard-mode"
           data-mode="gl"
         >
-          <b>Force · GL</b>
+          ${pixelIcon("accessory",40)}<b>Force · GL</b>
           <span>Squat, bench et soulevé de terre</span>
         </button>
 
@@ -1413,7 +1413,7 @@ async function renderSbdLeaderboardScreen() {
           data-action="leaderboard-mode"
           data-mode="steps"
         >
-          <b>Pas</b>
+          ${pixelIcon("steps",40)}<b>Pas</b>
           <span>Du jour à l’année</span>
         </button>
 
@@ -1425,7 +1425,7 @@ async function renderSbdLeaderboardScreen() {
           data-action="leaderboard-mode"
           data-mode="difficulty"
         >
-          <b>Difficulté</b>
+          ${pixelIcon("difficulty",40)}<b>Difficulté</b>
           <span>Bloc ou semaine en cours</span>
         </button>
       </div>

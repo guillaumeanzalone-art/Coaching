@@ -1,8 +1,8 @@
-import { athleteSpriteHtml } from './athlete-sprites.js'
+import { PixelExercise, PixelBadge, PixelAvatar } from './pixel-spider.js'
 import { supabase } from './supabase.js'
 import { SBD_PR_SEED } from './sbd-pr-seed.js'
 
-const REP_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+const REP_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 const LIFTS = {
   squat: {
@@ -657,8 +657,8 @@ export function renderSbdLeaderboard({ state, self } = {}) {
     <section class="sbd-leaderboard">
       <div class="sbd-leaderboard__intro">
         <div>
-          <span>CLASSEMENT DE LA BRIGADE</span>
-          <h2>Leaderboard GL</h2>
+          <span>TABLEAU DE GUILDE</span>
+          <h2>Force · GL</h2>
           <p>GL du mouvement calculé avec la formule IPF homme/femme · ${rows.length} athlètes affichés · ${rankedCount} classés.</p>
         </div>
 
@@ -677,7 +677,7 @@ export function renderSbdLeaderboard({ state, self } = {}) {
             data-action="leaderboard-lift"
             data-lift="${lift}"
           >
-            <b>${config.short}</b>
+            ${PixelExercise(lift)}<b>${config.short}</b>
             <span>${config.label}</span>
           </button>
         `).join('')}
@@ -724,11 +724,11 @@ export function renderSbdLeaderboard({ state, self } = {}) {
             return `
               <article class="sbd-leaderboard__row${self && self===row.athlete_slug ? ' is-self' : ''}${rank && rank <= 3 ? ` is-podium is-podium--${rank}` : ''}">
                 <span class="sbd-leaderboard__rank">
-                  ${rank || '—'}
+                  ${PixelBadge(rank)}${rank || '—'}
                 </span>
 
                 <div class="sbd-leaderboard__athlete athlete-record-identity">
-                  ${athleteSpriteHtml(row.athlete_slug)}
+                  ${PixelAvatar(row.athlete_slug)}
                   <div>
                   <strong>
                     ${esc(
